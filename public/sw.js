@@ -759,7 +759,7 @@ async function showAdhanLockScreenNotification(prayer, cityName) {
 
   const options = {
     body: `وقت الصلاة: ${prayer.time12Ar || ''} · ${cityName || ''}${prayer.voiceName ? ` — ${prayer.voiceName}` : ''}`,
-    icon: '/assets/aistudio/file_0000000017648210b60467c829f100db_a14db709.png',
+    icon: '/brand/logo.png',
     badge: '/pwa-192x192.png',
     dir: 'rtl',
     lang: 'ar',
@@ -888,7 +888,7 @@ self.addEventListener('push', (event) => {
 
   const options = {
     body: data.body,
-    icon: '/assets/aistudio/file_0000000017648210b60467c829f100db_a14db709.png',
+    icon: '/brand/logo.png',
     badge: '/pwa-192x192.png',
     dir: 'rtl',
     lang: 'ar',

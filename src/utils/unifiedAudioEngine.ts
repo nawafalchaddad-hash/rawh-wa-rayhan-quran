@@ -365,7 +365,7 @@ class UnifiedAudioEngine {
       };
 
       const artworkUrl =
-        '/assets/aistudio/file_0000000017648210b60467c829f100db_a14db709.png';
+        '/brand/logo.png';
 
       navigator.mediaSession.metadata = new MediaMetadata({
         title: track.title,

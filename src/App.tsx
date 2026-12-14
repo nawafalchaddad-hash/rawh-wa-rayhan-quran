@@ -52,7 +52,7 @@ type AppView =
   | 'adhan'
   | 'sources';
 
-const APP_LOGO_SRC = '/assets/aistudio/file_0000000017648210b60467c829f100db_a14db709.png';
+const APP_LOGO_SRC = '/brand/logo.png';
 
 const ADHAN_PRAYER_KEYS: PrayerKey[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 

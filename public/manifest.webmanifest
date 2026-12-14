@@ -14,7 +14,7 @@
   "categories": ["books", "lifestyle", "education"],
   "icons": [
     {
-      "src": "/assets/aistudio/file_0000000017648210b60467c829f100db_a14db709.png",
+      "src": "/brand/logo.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
