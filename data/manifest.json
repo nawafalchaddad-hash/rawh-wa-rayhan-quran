@@ -1,0 +1,425 @@
+{
+  "schemaVersion": 1,
+  "project": "روح وريحان",
+  "repository": "nawafalchaddad-hash/rawh-wa-rayhan-quran",
+  "baseCommit": "d62935a",
+  "createdAt": "2026-12-14",
+  "principle": "لا إلغاء أي ميزة أو فقرة؛ تصديق كل قسم وربطه بمصدره المعتمد وتوثيق مصدره وترخيصه.",
+  "statusLegend": {
+    "غير مصدّق بعد": "لم تتم المقابلة مع المصدر المعتمد بعد",
+    "قيد التصديق": "جارٍ العمل عليه في خطوة حالية",
+    "مصدّق": "قوبل بالمصدر المعتمد ووثّق تاريخ الاعتماد"
+  },
+  "sections": [
+    {
+      "id": "quran",
+      "name": "نص القرآن والمصحف",
+      "currentSource": "public/data/quran.json مجهول الأصل، ونسخ جزئية في src/data/quranData.ts",
+      "plannedApprovedSource": "مجمع الملك فهد لطباعة المصحف الشريف (بيانات حفص) أصلاً، وTanzil Uthmani للمقابلة",
+      "version": "غير مثبت بعد",
+      "url": "https://qurancomplex.gov.sa/",
+      "license": "غير موثق بعد؛ Tanzil CC BY 3.0 بالنقل الحرفي والنسبة",
+      "localFiles": [
+        {
+          "path": "public/data/quran.json",
+          "sha256": "d07bf7a96e725781b369693c694d976ea54fcae8bb66f2aacbb0bcb1124c87d4"
+        },
+        {
+          "path": "public/data/surahs.json",
+          "sha256": "96223975e0df61975110d3d7a95eb2b998da332775448e5ffd61be02a10c8ab2"
+        },
+        {
+          "path": "src/data/quranData.ts",
+          "sha256": "6a7c69a9868bf7c2de6cdde46fca9cb373647e6bb108737de2eb0ecc1f3fc643"
+        },
+        {
+          "path": "src/data/pages-meta.ts",
+          "sha256": "87704fbd4892c2975b1c7be460f813f71a56489611bdb9e7e3ff1f436a984618"
+        }
+      ],
+      "status": "غير مصدّق بعد",
+      "approvedAt": null,
+      "changesFromSource": null,
+      "notes": "114 سورة، 6236 آية، صفحات 1-604 بنيوياً. التصديق في الخطوة 9."
+    },
+    {
+      "id": "tafsir-muyassar",
+      "name": "التفسير الميسر",
+      "currentSource": "public/data/tafsir-by-page.json + احتياطي alquran.cloud",
+      "plannedApprovedSource": "التفسير الميسر، مجمع الملك فهد، الطبعة الثانية 1430هـ، عبر قاعدة مركز تفسير",
+      "version": "الطبعة الثانية 1430هـ (مخطط)",
+      "url": "https://tafsir.net/",
+      "license": "مركز تفسير CC BY 4.0 مع النسبة؛ إذن المجمع المباشر غير مثبت بعد",
+      "localFiles": [
+        {
+          "path": "public/data/tafsir-by-page.json",
+          "sha256": "93bc94f82dfa9edbc0cb0ecae0fa4408272153a367e36745ae50f854221f96b8"
+        }
+      ],
+      "status": "غير مصدّق بعد",
+      "approvedAt": null,
+      "changesFromSource": null,
+      "notes": "604 صفحات، 6236 مدخلاً. التصديق في الخطوة 11."
+    },
+    {
+      "id": "tafsir-external",
+      "name": "التفاسير الخارجية والإعراب والمعاني",
+      "currentSource": "api.quran.com (Quran Foundation) وalquran.cloud",
+      "plannedApprovedSource": "قاعدة مركز تفسير للدراسات القرآنية (الطبري، ابن كثير، البغوي، السعدي، الإعراب، المعاني)",
+      "version": "غير مثبت بعد",
+      "url": "https://tafsir.net/",
+      "license": "CC BY 4.0 مع النسبة (مركز تفسير)؛ Quran Foundation يمنع إعادة التوزيع/المستودع العام",
+      "localFiles": [
+        {
+          "path": "src/utils/extendedTafsirStorage.ts",
+          "sha256": "def70e62cde0f5107d95cc86e29a6cc6a373ca29d0a1c858600ea81b226d306a"
+        },
+        {
+          "path": "src/utils/tafsirStorage.ts",
+          "sha256": "6490723db426e1e8f3f443078a448d03860c616320cf62ed577e046f20446979"
+        },
+        {
+          "path": "src/data/quranLinguistics.ts",
+          "sha256": "0f6df4e617efa86c5b71e99d091580fc8c2b3730d72a95cd4bd5492a4b1f350e"
+        }
+      ],
+      "status": "غير مصدّق بعد",
+      "approvedAt": null,
+      "changesFromSource": null,
+      "notes": "إصلاح إسناد الاحتياطي في الخطوة 7، والربط في الخطوة 11."
+    },
+    {
+      "id": "hadith",
+      "name": "الأحاديث — الكتب الثمانية",
+      "currentSource": "ملفات محلية في data/hadith لكن الجلب من مستودع المطور namat4131-lgtm/rooh-wa-rayhan",
+      "plannedApprovedSource": "نصوص الكتب الثمانية بأرقامها، مقابلة مع sunnah.com والدرر السنية",
+      "version": "غير مثبت بعد",
+      "url": "https://sunnah.com/",
+      "license": "غير موثق بعد؛ sunnah.com للمقابلة لا لنسخ الكتب كاملة",
+      "localFiles": [
+        {
+          "path": "data/hadith/book-abu-dawud.json.gz",
+          "sha256": "d175f90e582b738b50316a1b6aa2a8d637f728b189e0486d48f157c73b243e5d"
+        },
+        {
+          "path": "data/hadith/book-ahmad.json.gz",
+          "sha256": "0032d17943f04bf55731cd2c6a2ff1d525ca956b1034eb63aa8147f83dd47017"
+        },
+        {
+          "path": "data/hadith/book-bukhari.json.gz",
+          "sha256": "ece474f9554250c12384b41c2e342062a97964efea55c1254314b0ceeacacfea"
+        },
+        {
+          "path": "data/hadith/book-ibn-majah.json.gz",
+          "sha256": "6241b2d4c087aacbb01712ef511f6ce5bade0b66bd16469ba5c990125b167fc0"
+        },
+        {
+          "path": "data/hadith/book-index-abu-dawud.json.gz",
+          "sha256": "60f0695f2d20ae748590be8caf437cd13c9dae27a1df4dd0109f958945c407ea"
+        },
+        {
+          "path": "data/hadith/book-index-ahmad.json.gz",
+          "sha256": "f8ada6636bd048b693a15d813ab51d303c64dfcb0e0a58f951ff8d77b8867f7a"
+        },
+        {
+          "path": "data/hadith/book-index-bukhari.json.gz",
+          "sha256": "56a4588eef10b82e09a6f0810ed47ff74dc8c46fe9fb763ac8765bc6ed9d0175"
+        },
+        {
+          "path": "data/hadith/book-index-ibn-majah.json.gz",
+          "sha256": "345169bab548a6f79cc1a08dc812f626ca0bd4fc55dd245b85ef8c4ee6147678"
+        },
+        {
+          "path": "data/hadith/book-index-malik.json.gz",
+          "sha256": "217cb4e2b03ae7a90dee46406ea20f84ac2c5a0a7f84bbd88518e24edf89b0e3"
+        },
+        {
+          "path": "data/hadith/book-index-muslim.json.gz",
+          "sha256": "12aa1496eeadc56d512bdee842441040d95968310c453283efc26564a22bbf43"
+        },
+        {
+          "path": "data/hadith/book-index-nasai.json.gz",
+          "sha256": "702f458b8b4374ce0254c92761f4fd0621d4244bfc97a4e600cc560335aeec14"
+        },
+        {
+          "path": "data/hadith/book-index-tirmidhi.json.gz",
+          "sha256": "9bd3f0d05633dcf2704a57068b19ee969b39a152094444eeb584b2d8f744db0d"
+        },
+        {
+          "path": "data/hadith/book-malik.json.gz",
+          "sha256": "fe9bdcbf680cae5f272eb1402715386da59b157d34aab02c51b7c6ff474ee495"
+        },
+        {
+          "path": "data/hadith/book-muslim.json.gz",
+          "sha256": "482b5f71deae5905af56918c98b4f2e2cdd7ea008cab47aad49014c4bbebf303"
+        },
+        {
+          "path": "data/hadith/book-nasai.json.gz",
+          "sha256": "c6aa98275838494b942657e23276c70ad54776e84d6bbeb741fcad940b1cd7d5"
+        },
+        {
+          "path": "data/hadith/book-tirmidhi.json.gz",
+          "sha256": "e5acc509b3a98ff328595b776b9573e6de2783675b5c39b66ebeb981b84b286e"
+        }
+      ],
+      "status": "غير مصدّق بعد",
+      "approvedAt": null,
+      "changesFromSource": null,
+      "notes": "الاستقلال في الخطوة 5، والتصديق في الخطوة 12."
+    },
+    {
+      "id": "duas",
+      "name": "الأدعية",
+      "currentSource": "data/duas.json غير مربوط بالواجهة، مصدره المعلن بيانات ترجمان",
+      "plannedApprovedSource": "القرآن والسنة بمصدر لكل دعاء، وحصن المسلم مرجعاً جامعاً",
+      "version": "غير مثبت بعد",
+      "url": null,
+      "license": "غير موثق بعد",
+      "localFiles": [
+        {
+          "path": "data/duas.json",
+          "sha256": "53c60a5095a3ce8edce1ad5e0a61589395b28885411125b80e411f8495754c8e"
+        }
+      ],
+      "status": "غير مصدّق بعد",
+      "approvedAt": null,
+      "changesFromSource": null,
+      "notes": "97 دعاءً في 12 فئة. الربط في الخطوة 13."
+    },
+    {
+      "id": "asma",
+      "name": "أسماء الله الحسنى",
+      "currentSource": "data/asma-allah.json غير مربوط بالواجهة",
+      "plannedApprovedSource": "قائمة الترمذي مع التنبيه العلمي، ومعانٍ موثقة المصدر",
+      "version": "غير مثبت بعد",
+      "url": null,
+      "license": "غير موثق بعد",
+      "localFiles": [
+        {
+          "path": "data/asma-allah.json",
+          "sha256": "30edc2b6a291ad452e1f1f0bb69554dd26d97f5784714bad9d2719f75832df0b"
+        }
+      ],
+      "status": "غير مصدّق بعد",
+      "approvedAt": null,
+      "changesFromSource": null,
+      "notes": "99 اسماً. الربط في الخطوة 13."
+    },
+    {
+      "id": "azkar",
+      "name": "الأذكار",
+      "currentSource": "src/data/azkar.ts مع مصدر جزئي",
+      "plannedApprovedSource": "حصن المسلم للقحطاني مع تخريج كل ذكر",
+      "version": "غير مثبت بعد",
+      "url": null,
+      "license": "غير موثق بعد",
+      "localFiles": [
+        {
+          "path": "src/data/azkar.ts",
+          "sha256": "2dee5952ac9807e06d0a6fa84c4a613cd388e0f07b2ad3d0bce21b17cefcbe53"
+        }
+      ],
+      "status": "غير مصدّق بعد",
+      "approvedAt": null,
+      "changesFromSource": null,
+      "notes": "التخريج في الخطوة 14."
+    },
+    {
+      "id": "virtues-reasons",
+      "name": "فضائل السور وأسباب النزول",
+      "currentSource": "src/data/surahVirtuesAndReasonsDb.ts",
+      "plannedApprovedSource": "أسباب النزول للواحدي/السيوطي وفضائل موثقة الإسناد، وقاعدة مركز تفسير",
+      "version": "غير مثبت بعد",
+      "url": "https://tafsir.net/",
+      "license": "CC BY 4.0 مع النسبة لما يؤخذ من مركز تفسير",
+      "localFiles": [
+        {
+          "path": "src/data/surahVirtuesAndReasonsDb.ts",
+          "sha256": "7046bd29d19fa7c61da353f6208e4320a628c6d22c3bfffac579ed58fb011997"
+        }
+      ],
+      "status": "غير مصدّق بعد",
+      "approvedAt": null,
+      "changesFromSource": null,
+      "notes": "التصديق في الخطوة 15."
+    },
+    {
+      "id": "tajweed",
+      "name": "التجويد والقراءات",
+      "currentSource": "بيانات داخلية ومكون QiraatTreeModal",
+      "plannedApprovedSource": "متن الجزرية/تحفة الأطفال وبيانات مركز تفسير",
+      "version": "غير مثبت بعد",
+      "url": "https://tafsir.net/",
+      "license": "CC BY 4.0 مع النسبة لما يؤخذ من مركز تفسير",
+      "localFiles": [
+        {
+          "path": "src/components/QiraatTreeModal.tsx",
+          "sha256": "eb359f863d299e599aad552e1efe802801f324e7716534c15d3324141d1a3aa0"
+        }
+      ],
+      "status": "غير مصدّق بعد",
+      "approvedAt": null,
+      "changesFromSource": null,
+      "notes": "التصديق في الخطوة 15."
+    },
+    {
+      "id": "recitations",
+      "name": "التلاوات الصوتية",
+      "currentSource": "روابط mp3quran وeveryayah وغيرها في كتالوجات محلية",
+      "plannedApprovedSource": "mp3quran بإذنه المنشور مع نسبة القارئ",
+      "version": "غير مثبت بعد",
+      "url": "https://mp3quran.net/",
+      "license": "mp3quran يسمح بنسخ مواده واستخدام روابطه مع النسبة؛ حقوق كل قارئ توثق في الخطوة 17",
+      "localFiles": [
+        {
+          "path": "src/data/mp3QuranFullCatalog.ts",
+          "sha256": "ab4da70b677c8a228273692ad4bca946caaeecc5895a74cce93767e502f06834"
+        },
+        {
+          "path": "src/data/reciters.ts",
+          "sha256": "892936f3e8953f6f27773e4b3579a2823f8ad7ec9ef48e72f9a9f65b90753db0"
+        },
+        {
+          "path": "src/data/recitersData.ts",
+          "sha256": "f353d652efa37ce87fc62ee650b5b812c5b647961f88ade80766436ddcccf3fe"
+        }
+      ],
+      "status": "غير مصدّق بعد",
+      "approvedAt": null,
+      "changesFromSource": null,
+      "notes": "بث/رابط، لا إعادة استضافة بلا حق موثق."
+    },
+    {
+      "id": "adhan",
+      "name": "الأذان",
+      "currentSource": "14 ملفاً محلياً في public/audio/adhan مع جلب من مستودع المطور",
+      "plannedApprovedSource": "تسجيلات موثقة الحقوق أو بث من مصدر مرخّص",
+      "version": "غير مثبت بعد",
+      "url": null,
+      "license": "غير موثق بعد — حقوق التسجيلات المحلية غير مثبتة",
+      "localFiles": [
+        {
+          "path": "public/audio/adhan/egypt-abdulbasit.mp3",
+          "sha256": "7647b908b03ab1944b1497d8cbbd726f26a288435cf35011f26b1593f7d0202d"
+        },
+        {
+          "path": "public/audio/adhan/egypt-cairo-fajr.mp3",
+          "sha256": "73415aeb4b699991a1c58edb20ff126922bd603952b8ac705ce9c745612c8b5e"
+        },
+        {
+          "path": "public/audio/adhan/gulf-dubai.mp3",
+          "sha256": "d1b368e3562690e46f9ef34f7aef0e53f4b84f1a85ebb147d14c679ebd4c0f30"
+        },
+        {
+          "path": "public/audio/adhan/gulf-kuwait.mp3",
+          "sha256": "5fcd2c06a9f388acd83424a3e6311b8b4220c2f1ae5813d16550bdf077ceebed"
+        },
+        {
+          "path": "public/audio/adhan/gulf-oman.mp3",
+          "sha256": "a458ed3b46d47d167db6cbc4a65e11a9bdb6fbce6e8b191396d67ca8ec5ca686"
+        },
+        {
+          "path": "public/audio/adhan/gulf-qatar.mp3",
+          "sha256": "e56ac9627572b62dbba87821610b55501066492c4c0899614db38a8141b7666f"
+        },
+        {
+          "path": "public/audio/adhan/iraq-arake.mp3",
+          "sha256": "1920a595a3170c0fa610438142d7c55827cb3eaaf3228822f2f114709e7bd0d3"
+        },
+        {
+          "path": "public/audio/adhan/iraq-fajr.mp3",
+          "sha256": "92ba630836528f30da4647cd93d096abdb8ffd46e3afbea2fbf6276aef105c96"
+        },
+        {
+          "path": "public/audio/adhan/jordan-albani.mp3",
+          "sha256": "3980d53ba151f6c8bac485e56bb7c101235a43eb1108390d06c637e04596aceb"
+        },
+        {
+          "path": "public/audio/adhan/saudi-madinah.mp3",
+          "sha256": "619605b98536264f6143d0b9d4d2725cf20ee85a827e4c038dc6e42583272958"
+        },
+        {
+          "path": "public/audio/adhan/saudi-riyadh.mp3",
+          "sha256": "bebc56751e0d66699fee9b58034446174db25261b00a522b5a4750e35ef97183"
+        },
+        {
+          "path": "public/audio/adhan/sham-aqsa.mp3",
+          "sha256": "05b894088dfe7133a2a7c1f1bf52056372cd309a6a0b9b558833cc5e44c86d61"
+        },
+        {
+          "path": "public/audio/adhan/sham-lebanon.mp3",
+          "sha256": "86a4890e5ecfc82ae881905be8d3a411c2253a3500be06905b7f63d9cfeccec4"
+        },
+        {
+          "path": "public/audio/adhan/sham-syria.mp3",
+          "sha256": "4a09613a39c30352f6d242cd3f428d23b9890635cf98a078db3a57e52e90882f"
+        }
+      ],
+      "status": "غير مصدّق بعد",
+      "approvedAt": null,
+      "changesFromSource": null,
+      "notes": "الاستقلال والتوثيق في الخطوة 6."
+    },
+    {
+      "id": "prayer-qibla",
+      "name": "مواقيت الصلاة والقبلة",
+      "currentSource": "حساب محلي في src/utils/prayerTimes.ts",
+      "plannedApprovedSource": "معادلات PrayTimes بطرق معلنة، مقارنة بجداول رسمية محلية",
+      "version": "غير مثبت بعد",
+      "url": null,
+      "license": "حساب محلي؛ الطريقة تعرض للمستخدم",
+      "localFiles": [
+        {
+          "path": "src/utils/prayerTimes.ts",
+          "sha256": "06cd605629180750f1a6802137bdf63e53a12b90965902f672b811d022ef9863"
+        }
+      ],
+      "status": "غير مصدّق بعد",
+      "approvedAt": null,
+      "changesFromSource": null,
+      "notes": "التصديق في الخطوة 18."
+    },
+    {
+      "id": "seerah",
+      "name": "السيرة النبوية",
+      "currentSource": "src/data/seerah.ts نص مؤلف داخلياً",
+      "plannedApprovedSource": "الرحيق المختوم/سيرة ابن هشام مصدراً ومراجعة",
+      "version": "غير مثبت بعد",
+      "url": null,
+      "license": "غير موثق بعد",
+      "localFiles": [
+        {
+          "path": "src/data/seerah.ts",
+          "sha256": "44b61b6af8fbda1961751913010c4e5a9ea9ea721d76d7a0fcaf31444574ae46"
+        }
+      ],
+      "status": "غير مصدّق بعد",
+      "approvedAt": null,
+      "changesFromSource": null,
+      "notes": "المراجعة في الخطوة 16."
+    },
+    {
+      "id": "font",
+      "name": "خط المصحف",
+      "currentSource": "UthmanicHafs مكرر باسمين متطابقين بايتياً",
+      "plannedApprovedSource": "خط KFGQPC HAFS Uthmanic Script من مجمع الملك فهد",
+      "version": "1.18 (من اسم الملف المرجعي)",
+      "url": "https://qurancomplex.gov.sa/",
+      "license": "ترخيص الخط المضمّن: استخدام ونسخ وتوزيع مجاناً بلا بيع أو تعديل",
+      "localFiles": [
+        {
+          "path": "public/fonts/UthmanicHafs.woff2",
+          "sha256": "8c00e7a7d5f773bcfb1642fdcfba505dbd81975fef39f14718827a32d075020c"
+        },
+        {
+          "path": "public/fonts/UthmanicHafs1Ver18.woff2",
+          "sha256": "8c00e7a7d5f773bcfb1642fdcfba505dbd81975fef39f14718827a32d075020c"
+        }
+      ],
+      "status": "غير مصدّق بعد",
+      "approvedAt": null,
+      "changesFromSource": null,
+      "notes": "حذف المكرر وتوثيق الترخيص في الخطوتين 4 و10."
+    }
+  ]
+}

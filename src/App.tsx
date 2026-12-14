@@ -38,6 +38,7 @@ import { TasbihView } from './components/TasbihView';
 import { AdhanView } from './components/AdhanView';
 import { FullScreenAdhanOverlay } from './components/FullScreenAdhanOverlay';
 import { PrayerTimesModal } from './components/PrayerTimesModal';
+import { SourcesPage } from './components/SourcesPage';
 import { MushafView } from './views/MushafView';
 
 type AppView =
@@ -48,7 +49,8 @@ type AppView =
   | 'qibla'
   | 'hadith'
   | 'tasbih'
-  | 'adhan';
+  | 'adhan'
+  | 'sources';
 
 const APP_LOGO_SRC = '/assets/aistudio/file_0000000017648210b60467c829f100db_a14db709.png';
 
@@ -564,8 +566,22 @@ export default function App() {
               </h1>
             </button>
 
-            {/* زرا الوضع الليلي/النهاري والسمات فقط */}
+            {/* أزرار المصادر والوضع الليلي/النهاري والسمات */}
             <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                data-testid="sources-btn"
+                onClick={() => setCurrentView('sources')}
+                className="min-h-[42px] px-3 sm:px-3.5 rounded-xl border flex items-center justify-center text-xs sm:text-sm font-semibold transition-colors active:scale-95 cursor-pointer rwr-focus whitespace-nowrap shrink-0"
+                style={{
+                  backgroundColor: 'var(--theme-surface)',
+                  borderColor: 'var(--theme-border)',
+                  color: 'var(--theme-text)',
+                }}
+                aria-label="المصادر والتراخيص"
+              >
+                <span>المصادر</span>
+              </button>
               <button
                 type="button"
                 data-testid="night-mode-toggle"
@@ -728,6 +744,9 @@ export default function App() {
           )}
           {currentView === 'tasbih' && (
             <TasbihView onBack={() => setCurrentView('dashboard')} />
+          )}
+          {currentView === 'sources' && (
+            <SourcesPage onBack={() => setCurrentView('dashboard')} />
           )}
           {currentView === 'adhan' && (
             <AdhanView
