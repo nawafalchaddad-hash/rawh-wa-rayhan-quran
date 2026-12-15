@@ -49,6 +49,12 @@ import {
   readMushafDisplayPrefs,
 } from '../src/views/mushafLogic';
 import {
+  OrnateSurahInfoCircle,
+  MushafPageNumberBadge,
+  UthmaniAyahMedallion,
+  renderTextWithOrnateMedallions,
+} from '../src/views/mushafOrnaments';
+import {
   getLibraryFavorites,
   toggleLibraryFavorite,
   isLibraryItemFavorite,
@@ -601,6 +607,39 @@ async function runTests() {
   assert.ok(mushafView.includes('تعذّر تحميل بيانات المصحف حالياً'), 'Approved mushaf load failure wording must remain');
   assert.ok(mushafView.includes('اذكر الله وصلِّ على النبي ﷺ، ثم أعد المحاولة.'), 'Approved dhikr retry wording must remain');
   console.log('  \u2713 Step 24 phase 2 mushaf logic split verified.');
+
+  // الخطوة 24 المرحلة الثالثة: المكوّنات الصغيرة العرضية في
+  // mushafOrnaments، نقل حرفي دون تغيير شكل أو سلوك
+  const mushafOrnaments = readText('src/views/mushafOrnaments.tsx');
+  for (const token of ['OrnateSurahInfoCircle', 'MushafPageNumberBadge', 'UthmaniAyahMedallion', 'renderTextWithOrnateMedallions']) {
+    assert.ok(mushafOrnaments.includes(token), `mushafOrnaments must carry ${token}`);
+  }
+  assert.ok(mushafView.includes("from './mushafOrnaments'"), 'MushafView must import its ornaments module');
+  assert.ok(!mushafView.includes('export const OrnateSurahInfoCircle'), 'Ornate circles must leave MushafView');
+  assert.ok(!mushafView.includes('export const MushafPageNumberBadge'), 'Page badge must leave MushafView');
+  assert.ok(!mushafView.includes('export const UthmaniAyahMedallion'), 'Ayah medallion must leave MushafView');
+  // فتح دائرتي (ف) و(س): النقر يوقف الانتشار ويستدعي
+  // الفتح بترتيبه، والعنوان والوسم كما هما
+  const openedCircles: string[] = [];
+  for (const side of ['right', 'left'] as const) {
+    const circle: any = OrnateSurahInfoCircle({ side, isDark: false, onClick: () => openedCircles.push(side) });
+    let stopped = false;
+    circle.props.onClick({ stopPropagation: () => { stopped = true; } });
+    assert.equal(stopped, true, `Circle ${side} click must stop propagation`);
+    assert.equal(circle.props['data-surah-ornate-circle'], side, `Circle ${side} marker preserved`);
+  }
+  assert.deepEqual(openedCircles, ['right', 'left'], 'Circles open virtue then reason in order');
+  // شارة رقم الصفحة: الرقم الغربي والنقر كما هما
+  let badgeClicked = false;
+  const badge: any = MushafPageNumberBadge({ page: 42, isDark: false, onClick: () => { badgeClicked = true; } });
+  badge.props.onClick({});
+  assert.equal(badgeClicked, true, 'Page badge click must fire');
+  assert.equal(badge.props['aria-label'], 'Page 42', 'Page badge western number preserved');
+  assert.equal(badge.props.title, 'اضغط للانتقال إلى صفحة', 'Page badge title preserved');
+  const medallion: any = UthmaniAyahMedallion({ ayahNumber: 255 });
+  assert.equal(medallion.props['aria-label'], 'آية ٢٥٥', 'Ayah medallion Arabic-Indic number preserved');
+  assert.ok(Array.isArray(renderTextWithOrnateMedallions('۞ ذَٰلِكَ ٢')), 'Medallion text rendering preserved');
+  console.log('  \u2713 Step 24 phase 3 mushaf ornaments split verified.');
 
   // تصحيح فروق الصفحات الخمس المضمّنة الستة بموافقة نواف
   // الصريحة (2026-12-15): مقابلة الآيات 46 كلها بالمصحف
