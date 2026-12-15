@@ -69,6 +69,7 @@ import { MushafPlayerBar } from '../src/views/mushafPlayerBar';
 import { MushafTopBar } from '../src/views/mushafTopBar';
 import { MushafPageHeader } from '../src/views/mushafPageHeader';
 import { MushafSideProgress } from '../src/views/mushafSideProgress';
+import { MushafBottomBar } from '../src/views/mushafBottomBar';
 import { LINGUISTIC_OPTIONS } from '../src/data/quranLinguistics';
 import { normalizeSurahSearchText } from '../src/views/mushafData';
 import {
@@ -1295,7 +1296,7 @@ async function runTests() {
   // mushafPageFrame، نقل حرفي والحالة والمراجع ومعالجات
   // الإيماءات في الأب
   const mushafPageFrame = readText('src/views/mushafPageFrame.tsx');
-  for (const token of ['MushafPageFrame', 'Floating Feedback Toast', 'MAIN AUTHENTIC MADINAH MUSHAF VIEWPORT', 'data-testid="mushaf-page-box"', 'Authentic King Fahd Complex Madinah Mushaf Page Image', 'DEDICATED BOTTOM FOOTER ROW', 'onTouchStart={handleTouchStart}', 'onPointerDown={handlePointerDown}', 'onWheel={handleViewportWheel}', 'ref={viewportRef}', 'ref={pageBoxRef}', 'ref={pageImgRef}']) {
+  for (const token of ['MushafPageFrame', 'Floating Feedback Toast', 'MAIN AUTHENTIC MADINAH MUSHAF VIEWPORT', 'data-testid="mushaf-page-box"', 'Authentic King Fahd Complex Madinah Mushaf Page Image', 'onTouchStart={handleTouchStart}', 'onPointerDown={handlePointerDown}', 'onWheel={handleViewportWheel}', 'ref={viewportRef}', 'ref={pageBoxRef}', 'ref={pageImgRef}']) {
     assert.ok(mushafPageFrame.includes(token), `mushafPageFrame must carry ${token}`);
   }
   assert.ok(mushafView.includes("from './mushafPageFrame'"), 'MushafView must import its page frame module');
@@ -1471,13 +1472,19 @@ async function runTests() {
   assert.ok(JSON.stringify(frameTextTree).includes('اذكر الله وصلِّ على النبي ﷺ، ثم أعد المحاولة'), 'Load failure dhikr wording must render in frame');
   frameTextEls.find((el) => el.type === 'button' && JSON.stringify(el.props.children).includes('إعادة المحاولة')).props.onClick({ stopPropagation: () => {} });
   assert.deepEqual(frameCalls.splice(0), [['loadError', false], ['retryTick', 1]], 'Retry must clear error and bump parent tick');
-  // أزرار الأسفل وشارة الصفحة وشريط المشغل
-  const frameBack = byTestId(frameTree, 'mushaf-back-home-btn');
+  // أزرار الأسفل وشارة الصفحة وشريط المشغل (شريط الأسفل
+  // في mushafBottomBar منذ تفكيك الإطار الخطوة الخامسة،
+  // وتقرأ هنا من موضعه الجديد بنفس التأكيدات)
+  const frameBottomBar = frameEls.find((el) => el.type && el.type.name === 'MushafBottomBar');
+  assert.ok(frameBottomBar && frameBottomBar.props.currentPage === 42 && frameBottomBar.props.currentHizbQuarterDisplay.fullLabel === 'الحزب 5', 'Page frame must render the bottom bar component with parent hizb data');
+  const bottomTree0: any = MushafBottomBar(frameProps);
+  const bottomEls0 = walkElements(bottomTree0);
+  const frameBack = byTestId(bottomTree0, 'mushaf-back-home-btn');
   frameBack.props.onClick({ stopPropagation: () => {} });
-  const frameMic = byTestId(frameTree, 'tarteel-mic-btn');
+  const frameMic = byTestId(bottomTree0, 'tarteel-mic-btn');
   frameMic.props.onClick({ stopPropagation: () => {} });
   assert.deepEqual(frameCalls.splice(0), [['back'], ['controls', false], ['ayahSheet', false], ['selectedAyah', null], ['tarteel', true]], 'Bottom buttons must call parent handlers as before');
-  const frameBadge = frameEls.find((el) => el.type && el.type.name === 'MushafPageNumberBadge');
+  const frameBadge = bottomEls0.find((el) => el.type && el.type.name === 'MushafPageNumberBadge');
   assert.ok(frameBadge && frameBadge.props.page === 42, 'Page number badge must render for page 42');
   frameBadge.props.onClick({ stopPropagation: () => {} });
   assert.deepEqual(frameCalls.splice(0), [['controls', false], ['jumpModal', true]], 'Page badge must open jump modal through parent');
@@ -1689,6 +1696,78 @@ async function runTests() {
   const sideDisabledTree: any = MushafSideProgress({ ...frameProps, mushafPrefs: { ...frameProps.mushafPrefs, sideProgressEnabled: false } });
   assert.ok(!JSON.stringify(sideDisabledTree).includes('mushaf-side-progress'), 'Disabled side progress must not render');
   console.log('  \\u2713 Step 24 phase 6 frame decomposition step 4 side progress verified.');
+
+  // الخطوة 24 المرحلة السادسة، تفكيك الإطار الخطوة
+  // الخامسة: شريط الأسفل في mushafBottomBar، نقل حرفي
+  // وفتح نافذة الانتقال وحالة التسميع وبيانات الحزب
+  // والربع في الأب
+  const mushafBottomBar = readText('src/views/mushafBottomBar.tsx');
+  for (const token of ['MushafBottomBar', 'DEDICATED BOTTOM FOOTER ROW', 'data-no-page-tap="true"', 'mushaf-back-home-btn', 'tarteel-mic-btn', 'MushafPageNumberBadge', 'setIsJumpModalOpen(true)', 'setIsTarteelMode((prev) => !prev)', 'currentHizbQuarterDisplay.quarterFraction', 'currentHizbQuarterDisplay.englishHizbStr', 'currentHizbQuarterDisplay.fullLabel', "setJuzModalTab('hizb')", 'setIsJuzModalOpen(true)', 'goToPage(targetHizb.page, targetHizb.ayah, targetHizb.surah)']) {
+    assert.ok(mushafBottomBar.includes(token), `mushafBottomBar must carry ${token}`);
+  }
+  assert.ok(mushafPageFrame.includes("from './mushafBottomBar'"), 'Page frame must import its bottom bar module');
+  assert.ok(!mushafPageFrame.includes('DEDICATED BOTTOM FOOTER ROW'), 'Bottom footer row must leave the page frame');
+  assert.ok(!mushafPageFrame.includes('mushaf-back-home-btn'), 'Back button must leave the page frame');
+  assert.ok(!mushafPageFrame.includes('tarteel-mic-btn'), 'Tarteel mic button must leave the page frame');
+  // شارة رقم الصفحة تفتح نافذة الانتقال عبر الأب
+  const bottomTree: any = MushafBottomBar(frameProps);
+  const bottomEls = walkElements(bottomTree);
+  const bottomBadge = bottomEls.find((el) => el.type && el.type.name === 'MushafPageNumberBadge');
+  assert.ok(bottomBadge && bottomBadge.props.page === 42, 'Bottom bar page badge must render for page 42');
+  let bottomBadgeStopped = false;
+  bottomBadge.props.onClick({ stopPropagation: () => { bottomBadgeStopped = true; } });
+  assert.equal(bottomBadgeStopped, true, 'Page badge click stops propagation so it cannot flip the page');
+  assert.deepEqual(frameCalls.splice(0), [['controls', false], ['jumpModal', true]], 'Page badge must hide controls and open jump modal through parent');
+  // تسمية الحزب والربع صحيحة لصفحات 1 و42 و604 وبداية
+  // الحزب 52 صفحة 511، ببيانات الحزب كما يمررها الأب
+  const bottomHizbCases: any[] = [
+    { page: 1, display: { hizbNum: 1, englishHizbStr: '1', quarterFraction: '', fullLabel: 'الحزب 1', hizbMeta: { hizb: 1, page: 1, surah: 1, ayah: 1, juz: 1 } }, start: { hizb: 1, page: 1, surah: 1, ayah: 1, juz: 1, topPct: 14 } },
+    { page: 42, display: frameProps.currentHizbQuarterDisplay, start: frameProps.hizbStartOnPage },
+    { page: 604, display: { hizbNum: 60, englishHizbStr: '60', quarterFraction: '3/4', fullLabel: '3/4 الحزب 60', hizbMeta: { hizb: 60, page: 591, surah: 87, ayah: 1, juz: 30 } }, start: null },
+    { page: 511, display: { hizbNum: 52, englishHizbStr: '52', quarterFraction: '', fullLabel: 'الحزب 52', hizbMeta: { hizb: 52, page: 511, surah: 48, ayah: 1, juz: 26 } }, start: { hizb: 52, page: 511, surah: 48, ayah: 1, juz: 26, topPct: 14 } },
+  ];
+  for (const hizbCase of bottomHizbCases) {
+    const caseTree: any = MushafBottomBar({ ...frameProps, currentPage: hizbCase.page, currentHizbQuarterDisplay: hizbCase.display, hizbStartOnPage: hizbCase.start });
+    const caseEls = walkElements(caseTree);
+    const caseBadge = caseEls.find((el) => el.type && el.type.name === 'MushafPageNumberBadge');
+    assert.ok(caseBadge && caseBadge.props.page === hizbCase.page, `Page badge must render for page ${hizbCase.page}`);
+    const hizbBtn = caseEls.find((el) => el.type === 'button' && el.props['aria-label'] === hizbCase.display.fullLabel);
+    assert.ok(hizbBtn, `Hizb badge must render label ${hizbCase.display.fullLabel} on page ${hizbCase.page}`);
+    assert.ok(String(hizbBtn.props.title).startsWith(hizbCase.display.fullLabel), 'Hizb badge title must carry its full label');
+    const caseText = JSON.stringify(caseTree);
+    assert.ok(caseText.includes('الحزب') && caseText.includes(hizbCase.display.englishHizbStr), 'Hizb badge must show hizb number as before');
+    if (hizbCase.display.quarterFraction) {
+      assert.ok(caseText.includes(hizbCase.display.quarterFraction), 'Quarter fraction must show on page 604');
+    }
+  }
+  // شارة الحزب بعيداً عن بدايته تنقل لبدايته، وعند
+  // بدايته بلا آية محددة تفتح فهرس الأحزاب
+  const bottomFarTree: any = MushafBottomBar({ ...frameProps, currentPage: 604, currentHizbQuarterDisplay: bottomHizbCases[2].display, hizbStartOnPage: null });
+  const bottomFarBtn = walkElements(bottomFarTree).find((el) => el.type === 'button' && el.props['aria-label'] === '3/4 الحزب 60');
+  bottomFarBtn.props.onClick({ stopPropagation: () => {} });
+  const bottomFarCalls = frameCalls.splice(0);
+  assert.deepEqual(bottomFarCalls[0], ['go', 591, 1, 87], 'Hizb badge away from its start must navigate to hizb 60 start');
+  assert.ok(String(bottomFarCalls[1][1]).includes('الحزب 60'), 'Hizb navigation toast must name hizb 60');
+  const bottomStartTree: any = MushafBottomBar({ ...frameProps, currentPage: 511, currentHizbQuarterDisplay: bottomHizbCases[3].display, hizbStartOnPage: bottomHizbCases[3].start, pageAyahs: [], selectedAyah: null });
+  const bottomStartBtn = walkElements(bottomStartTree).find((el) => el.type === 'button' && el.props['aria-label'] === 'الحزب 52');
+  bottomStartBtn.props.onClick({ stopPropagation: () => {} });
+  assert.deepEqual(frameCalls.splice(0), [['controls', false], ['juzTab', 'hizb'], ['juzModal', true]], 'Hizb 52 badge at its start must open hizb index through parent');
+  // زر التسميع يبدل حالته في الاتجاهين عبر الأب،
+  // وزر الرجوع يوقف التسميع ثم يرجع
+  const bottomMicOff = byTestId(MushafBottomBar(frameProps), 'tarteel-mic-btn');
+  assert.equal(bottomMicOff.props['aria-pressed'], false, 'Tarteel mic must start unpressed');
+  bottomMicOff.props.onClick({ stopPropagation: () => {} });
+  assert.deepEqual(frameCalls.splice(0), [['controls', false], ['ayahSheet', false], ['selectedAyah', null], ['tarteel', true]], 'Tarteel mic must turn tarteel on through parent');
+  const bottomOnProps = { ...frameProps, isTarteelMode: true, setIsTarteelMode: (v: any) => frameCalls.push(['tarteel', typeof v === 'function' ? v(true) : v]) };
+  const bottomOnTree: any = MushafBottomBar(bottomOnProps);
+  const bottomMicOn = byTestId(bottomOnTree, 'tarteel-mic-btn');
+  assert.equal(bottomMicOn.props['aria-pressed'], true, 'Tarteel mic must show pressed while tarteel is on');
+  assert.equal(bottomMicOn.props['aria-label'], 'إيقاف تدريب الترتيل', 'Tarteel mic label must switch while on');
+  bottomMicOn.props.onClick({ stopPropagation: () => {} });
+  assert.deepEqual(frameCalls.splice(0), [['tarteel', false]], 'Tarteel mic must turn tarteel off through parent');
+  byTestId(bottomOnTree, 'mushaf-back-home-btn').props.onClick({ stopPropagation: () => {} });
+  assert.deepEqual(frameCalls.splice(0), [['tarteel', false], ['back']], 'Back button must stop tarteel then go back through parent');
+  console.log('  \\u2713 Step 24 phase 6 frame decomposition step 5 bottom bar verified.');
 
 
   // تصحيح فروق الصفحات الخمس المضمّنة الستة بموافقة نواف
