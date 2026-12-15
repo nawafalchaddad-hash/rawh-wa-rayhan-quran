@@ -97,13 +97,13 @@ export const LicensedHadithReader: React.FC<{ bookId: LicensedHadithBookId }> = 
           </button>
         )}
       </div>
-      <p className="text-[11px] font-bold text-[#059669] dark:text-[#D4AF47]">
+      <p className="text-[11px] font-bold text-[#047857] dark:text-[#D4AF47]">
         {filtered.length.toLocaleString('ar-EG')} نتيجة · صفحة {safePage.toLocaleString('ar-EG')} من {totalPages.toLocaleString('ar-EG')}
       </p>
       <div className="space-y-2 max-h-[50vh] overflow-y-auto pl-1">
         {visible.map((rec, i) => (
           <article key={`${rec.n}-${i}`} className="p-3 rounded-xl bg-white/80 dark:bg-[#0F2E26]/80 border border-[#D8D1C0] dark:border-[#243B34]">
-            <div className="text-[11px] font-bold text-[#059669] dark:text-[#D4AF47] mb-1">
+            <div className="text-[11px] font-bold text-[#047857] dark:text-[#D4AF47] mb-1">
               {pack.book.titleAr} · رقم المصدر {rec.n.toLocaleString('ar-EG')}
               {rec.chapter ? ` · ${rec.chapter}` : ''}
               {rec.grade ? ` · الحكم: ${rec.grade}` : ''}

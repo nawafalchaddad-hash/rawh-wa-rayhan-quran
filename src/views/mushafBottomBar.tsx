@@ -71,10 +71,10 @@ export const MushafBottomBar: React.FC<{
   return (
     <div
       data-no-page-tap="true"
-      className="relative w-full max-w-[568px] mx-auto pt-1 pb-2 flex items-center justify-center px-4 z-20 shrink-0"
+      className="relative w-full max-w-[568px] mx-auto pt-1 pb-2 grid grid-cols-[1fr_auto_1fr] items-center gap-1 px-2 sm:px-4 z-20 shrink-0"
     >
       {/* Bottom-Right Controls: Back-to-Home Arrow Button + Free Tarteel Voice Recitation Mic Button */}
-      <div className="absolute right-3 sm:right-5 flex items-center gap-1.5 sm:gap-2">
+      <div className="flex items-center gap-1.5 sm:gap-2 justify-self-start min-w-0">
         <button
           type="button"
           data-testid="mushaf-back-home-btn"
@@ -85,7 +85,7 @@ export const MushafBottomBar: React.FC<{
           }}
           title="العودة إلى الواجهة الرئيسية"
           aria-label="العودة إلى الواجهة الرئيسية"
-          className={`w-[32px] h-[32px] sm:w-[34px] sm:h-[34px] rounded-full border flex items-center justify-center transition-all cursor-pointer select-none ${
+          className={`w-[44px] h-[44px] shrink-0 rounded-full border flex items-center justify-center transition-all cursor-pointer select-none ${
             isDark
               ? 'bg-[#1c1914] border-[#b99b66] text-[#e6cf9e] hover:border-[#d8bc86] shadow-[inset_0_0_0_1.5px_rgba(185,155,102,0.28)]'
               : 'bg-[#f6efe0] border-[#b39868] text-[#4a381d] hover:border-[#8c734b] shadow-[inset_0_0_0_1.5px_rgba(179,152,104,0.32)]'
@@ -117,7 +117,7 @@ export const MushafBottomBar: React.FC<{
               : 'بدء تدريب على الترتيل'
           }
           aria-pressed={isTarteelMode}
-          className={`w-[32px] h-[32px] sm:w-[34px] sm:h-[34px] rounded-full border flex items-center justify-center transition-all cursor-pointer select-none ${
+          className={`w-[44px] h-[44px] shrink-0 rounded-full border flex items-center justify-center transition-all cursor-pointer select-none ${
             isTarteelMode
               ? 'bg-emerald-600 border-emerald-400 text-white shadow-md ring-4 ring-emerald-500/25'
               : isDark
@@ -180,7 +180,7 @@ export const MushafBottomBar: React.FC<{
             }
           }
         }}
-        className="absolute left-3 sm:left-5 inline-flex items-center justify-center h-[30px] sm:h-[32px] px-3 cursor-pointer group select-none"
+        className="relative justify-self-end inline-flex items-center justify-center min-h-[44px] px-2 sm:px-3 cursor-pointer group select-none min-w-0"
         title={`${currentHizbQuarterDisplay.fullLabel} — اضغط للانتقال إلى بداية الحزب أو فتح فهرس الأحزاب`}
         aria-label={currentHizbQuarterDisplay.fullLabel}
       >

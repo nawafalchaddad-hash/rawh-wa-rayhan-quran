@@ -92,9 +92,9 @@ export const DuasNamesView: React.FC<DuasNamesViewProps> = ({ initialTab, onBack
 
       <div className="mt-6 flex items-center gap-3">
         {tab === 'duas' ? (
-          <Heart className="w-7 h-7 shrink-0" style={{ color: 'var(--theme-primary)' }} aria-hidden="true" />
+          <Heart className="w-7 h-7 shrink-0" style={{ color: 'var(--theme-primary-text)' }} aria-hidden="true" />
         ) : (
-          <Star className="w-7 h-7 shrink-0" style={{ color: 'var(--theme-primary)' }} aria-hidden="true" />
+          <Star className="w-7 h-7 shrink-0" style={{ color: 'var(--theme-primary-text)' }} aria-hidden="true" />
         )}
         <h2 className="text-2xl font-bold" style={{ color: 'var(--theme-text)' }}>
           {tab === 'duas' ? 'الأدعية المأثورة' : 'أسماء الله الحسنى'}
@@ -113,12 +113,13 @@ export const DuasNamesView: React.FC<DuasNamesViewProps> = ({ initialTab, onBack
             type="button"
             role="tab"
             aria-selected={tab === t.id}
+            tabIndex={tab === t.id ? 0 : -1}
             onClick={() => setTab(t.id)}
             className="min-h-[44px] rounded-xl border text-sm font-bold cursor-pointer rwr-focus"
             style={{
               ...cardStyle,
               backgroundColor: tab === t.id ? 'var(--theme-primary-soft)' : 'var(--theme-surface)',
-              color: tab === t.id ? 'var(--theme-primary)' : 'var(--theme-text)',
+              color: tab === t.id ? 'var(--theme-primary-text)' : 'var(--theme-text)',
             }}
           >
             {t.label}
@@ -155,7 +156,7 @@ export const DuasNamesView: React.FC<DuasNamesViewProps> = ({ initialTab, onBack
               style={{
                 ...cardStyle,
                 backgroundColor: category === 'all' ? 'var(--theme-primary-soft)' : 'var(--theme-surface)',
-                color: category === 'all' ? 'var(--theme-primary)' : 'var(--theme-text)',
+                color: category === 'all' ? 'var(--theme-primary-text)' : 'var(--theme-text)',
               }}
             >
               الكل ({duas.length})
@@ -171,7 +172,7 @@ export const DuasNamesView: React.FC<DuasNamesViewProps> = ({ initialTab, onBack
                   style={{
                     ...cardStyle,
                     backgroundColor: category === c.id ? 'var(--theme-primary-soft)' : 'var(--theme-surface)',
-                    color: category === c.id ? 'var(--theme-primary)' : 'var(--theme-text)',
+                    color: category === c.id ? 'var(--theme-primary-text)' : 'var(--theme-text)',
                   }}
                 >
                   {c.label} ({count})
@@ -189,7 +190,7 @@ export const DuasNamesView: React.FC<DuasNamesViewProps> = ({ initialTab, onBack
             {visibleDuas.map((dua, i) => (
               <article key={`${dua.category}-${i}`} className="rounded-2xl border p-4" style={cardStyle}>
                 {dua.title && (
-                  <h3 className="mb-2 text-sm font-bold" style={{ color: 'var(--theme-primary)' }}>
+                  <h3 className="mb-2 text-sm font-bold" style={{ color: 'var(--theme-primary-text)' }}>
                     {dua.title}
                   </h3>
                 )}
@@ -202,7 +203,7 @@ export const DuasNamesView: React.FC<DuasNamesViewProps> = ({ initialTab, onBack
                 {dua.count > 1 && (
                   <span
                     className="inline-block mt-2 text-xs font-bold px-2.5 py-1 rounded-full border"
-                    style={{ borderColor: 'var(--theme-border)', color: 'var(--theme-primary)' }}
+                    style={{ borderColor: 'var(--theme-border)', color: 'var(--theme-primary-text)' }}
                   >
                     يكرر {dua.count} مرات
                   </span>

@@ -1420,6 +1420,9 @@ export const MushafView: React.FC<MushafViewProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label="تشغيل إلى آية محددة"
             className="w-full max-w-[360px] bg-[#f4f3ee] text-[#1f2421] rounded-[24px] p-5 shadow-2xl space-y-4"
           >
             <div className="flex items-center justify-between border-b border-[#e2e0d8] pb-2.5">
@@ -1427,6 +1430,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
               <button
                 type="button"
                 onClick={() => setIsPlayUntilOpen(false)}
+                aria-label="إغلاق تشغيل إلى آية"
                 className="text-[#7a7d78] hover:text-[#1f2421]"
               >
                 <X className="w-5 h-5" />

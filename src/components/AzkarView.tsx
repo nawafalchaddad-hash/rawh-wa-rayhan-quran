@@ -274,6 +274,7 @@ export const AzkarView: React.FC<AzkarViewProps> = ({ onBack, initialCategory, i
               type="button"
               role="tab"
               aria-selected={isActive}
+              tabIndex={isActive ? 0 : -1}
               onClick={() => setActiveCategory(cat.id)}
               className="min-h-[42px] px-4 py-2 rounded-xl text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 border rwr-focus"
               style={
@@ -281,7 +282,7 @@ export const AzkarView: React.FC<AzkarViewProps> = ({ onBack, initialCategory, i
                   ? {
                       backgroundColor: 'var(--theme-primary)',
                       borderColor: 'var(--theme-primary)',
-                      color: '#FFFFFF',
+                      color: 'var(--theme-on-primary)',
                     }
                   : {
                       backgroundColor: 'var(--theme-surface)',
@@ -362,7 +363,7 @@ export const AzkarView: React.FC<AzkarViewProps> = ({ onBack, initialCategory, i
               {item.title && (
                 <h3
                   className="mb-2 text-sm font-bold"
-                  style={{ color: 'var(--theme-primary)' }}
+                  style={{ color: 'var(--theme-primary-text)' }}
                 >
                   {item.title}
                 </h3>
@@ -483,12 +484,12 @@ export const AzkarView: React.FC<AzkarViewProps> = ({ onBack, initialCategory, i
                         ? {
                             backgroundColor: 'var(--theme-primary)',
                             borderColor: 'var(--theme-primary)',
-                            color: '#FFFFFF',
+                            color: 'var(--theme-on-primary)',
                           }
                         : {
                             backgroundColor: 'var(--theme-primary-soft)',
                             borderColor: 'var(--theme-primary)',
-                            color: 'var(--theme-primary)',
+                            color: 'var(--theme-primary-text)',
                           }
                     }
                   >

@@ -10,10 +10,13 @@ import './index.css';
 import {initPWAInstallCapture} from './utils/pwaInstall.ts';
 import {SW_UPDATE_READY_EVENT} from './components/SwUpdateBanner.tsx';
 import {getConnectivityMode} from './utils/downloadManager.ts';
+import {installAccessibilityLayer} from './utils/accessibility.ts';
 
 if (typeof window !== 'undefined') {
   // التقاط مبكر مفرد لحدث تثبيت التطبيق قبل تركيب الواجهة (الخطوة 23)
   initPWAInstallCapture();
+  // مصيدة تركيز الحوارات وEscape والتبويبات (الخطوة 7)
+  installAccessibilityLayer();
   applyThemeToDocument(getSavedColorTheme(), getSavedNightMode());
   window.addEventListener('vite:preloadError', (event) => {
     event.preventDefault();

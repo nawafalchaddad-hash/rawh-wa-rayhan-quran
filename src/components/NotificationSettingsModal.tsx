@@ -99,6 +99,9 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#0F2E26]/45 dark:bg-black/70 backdrop-blur-sm animate-fade-in select-none">
       <div
         className="relative w-full max-w-lg max-h-[92vh] bg-[#FFFDF8] dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#243B34] rounded-3xl shadow-2xl flex flex-col overflow-hidden text-[#1C1B18] dark:text-[#F6F2E9]"
+        role="dialog"
+        aria-modal="true"
+        aria-label="إعدادات التنبيهات"
         onClick={(e) => e.stopPropagation()}
       >
         {/* رأس النافذة */}
@@ -128,7 +131,7 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
         {/* محتوى الإعدادات */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
           <div className="p-3.5 rounded-2xl bg-[#FAF7F0] dark:bg-[#10201C] border border-[#C59B27]/60 dark:border-[#D4AF47]/50 text-[11px] leading-relaxed text-[#545149] dark:text-[#B8B3A6] flex items-start gap-2">
-            <AlertCircle className="w-4 h-4 mt-0.5 text-[#C59B27] dark:text-[#D4AF47] shrink-0" />
+            <AlertCircle className="w-4 h-4 mt-0.5 text-[#7A5A12] dark:text-[#D4AF47] shrink-0" />
             <span>
               تعمل هذه التذكيرات أثناء فتح التطبيق فقط، ولا تُضمن عند إغلاقه أو إيقاف المتصفح.
               وهي منفصلة في تفعيلها وأوقاتها عن إشعارات الأذان ومواقيت الصلاة؛ إذن الإشعارات نفسه يمنحه المتصفح للتطبيق كله.
@@ -138,17 +141,17 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
           {/* 1. حالة الإذن العام للإشعارات */}
           {!supported ? (
             <div className="p-3 rounded-2xl bg-[#FAF7F0] dark:bg-[#10201C] border border-[#C59B27]/50 dark:border-[#D4AF47]/40 text-xs text-[#1C1B18] dark:text-[#F6F2E9] flex items-center gap-2">
-              <AlertCircle className="w-5 h-5 text-[#C59B27] dark:text-[#D4AF47] shrink-0" />
+              <AlertCircle className="w-5 h-5 text-[#7A5A12] dark:text-[#D4AF47] shrink-0" />
               <span>متصفحك الحالي لا يدعم إشعارات الويب أو تعمل في بيئة مقيدة.</span>
             </div>
           ) : permission !== 'granted' ? (
             <div className="p-3.5 rounded-2xl bg-[#FAF7F0] dark:bg-[#10201C] border border-[#C59B27]/60 dark:border-[#D4AF47]/50 space-y-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-xs font-bold text-[#0F2E26] dark:text-[#F6F2E9]">
-                  <Bell className="w-4 h-4 text-[#C59B27] dark:text-[#D4AF47]" />
+                  <Bell className="w-4 h-4 text-[#7A5A12] dark:text-[#D4AF47]" />
                   <span>تفعيل إذن الإشعارات مطلوب</span>
                 </div>
-                <span className="text-[10px] bg-[#C59B27]/15 text-[#C59B27] dark:text-[#D4AF47] px-2 py-0.5 rounded-full border border-[#C59B27]/40 font-semibold">
+                <span className="text-[10px] bg-[#C59B27]/15 text-[#7A5A12] dark:text-[#D4AF47] px-2 py-0.5 rounded-full border border-[#C59B27]/40 font-semibold">
                   غير مفعّل
                 </span>
               </div>
@@ -157,7 +160,7 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
               </p>
               <button
                 onClick={handleRequestPermission}
-                className="w-full py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm active:scale-95 transition"
+                className="w-full py-2.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm active:scale-95 transition"
               >
                 <ShieldCheck className="w-4 h-4" />
                 <span>السماح بالإشعارات الآن</span>
@@ -190,7 +193,7 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
           <div className="p-3.5 rounded-2xl bg-[#FAF7F0] dark:bg-[#10201C] border border-[#D8D1C0] dark:border-[#243B34] space-y-3">
             <div className="flex items-center justify-between pb-2 border-b border-[#D8D1C0] dark:border-[#243B34]">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-xl bg-[#C59B27]/12 dark:bg-[#D4AF47]/15 text-[#C59B27] dark:text-[#D4AF47] flex items-center justify-center border border-[#C59B27]/35">
+                <div className="w-7 h-7 rounded-xl bg-[#C59B27]/12 dark:bg-[#D4AF47]/15 text-[#7A5A12] dark:text-[#D4AF47] flex items-center justify-center border border-[#C59B27]/35">
                   <Sun className="w-4 h-4" />
                 </div>
                 <div>
@@ -241,7 +244,7 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
                   disabled={!settings.morningEnabled || !settings.enabled}
                   className={`px-2 py-0.5 rounded-lg border text-xs font-mono transition ${
                     settings.morningTime === t
-                      ? 'bg-[#059669] text-white font-bold border-[#059669]'
+                      ? 'bg-[#047857] text-white font-bold border-[#059669]'
                       : 'bg-[#FFFDF8] dark:bg-[#142621] text-[#1C1B18] dark:text-[#F6F2E9] border-[#D8D1C0] dark:border-[#243B34] hover:border-[#C59B27]'
                   }`}
                 >
@@ -252,7 +255,7 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
 
             {/* معاينة نص إشعار الصباح */}
             <div className="p-2.5 rounded-xl bg-[#FFFDF8] dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#243B34] text-[11px] text-[#545149] dark:text-[#B8B3A6] leading-relaxed font-surah-title">
-              <span className="text-[#C59B27] dark:text-[#D4AF47] font-bold">نموذج الإشعار: </span>
+              <span className="text-[#7A5A12] dark:text-[#D4AF47] font-bold">نموذج الإشعار: </span>
               "أصبَحْنا وأصبَحَ المُلْكُ للهِ، والحمدُ للهِ.. حان وقت أذكار الصباح لتحفظك يومك المبارك."
             </div>
           </div>
@@ -312,7 +315,7 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
                   disabled={!settings.eveningEnabled || !settings.enabled}
                   className={`px-2 py-0.5 rounded-lg border text-xs font-mono transition ${
                     settings.eveningTime === t
-                      ? 'bg-[#059669] text-white font-bold border-[#059669]'
+                      ? 'bg-[#047857] text-white font-bold border-[#059669]'
                       : 'bg-[#FFFDF8] dark:bg-[#142621] text-[#1C1B18] dark:text-[#F6F2E9] border-[#D8D1C0] dark:border-[#243B34] hover:border-[#C59B27]'
                   }`}
                 >
@@ -323,7 +326,7 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
 
             {/* معاينة نص إشعار المساء */}
             <div className="p-2.5 rounded-xl bg-[#FFFDF8] dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#243B34] text-[11px] text-[#545149] dark:text-[#B8B3A6] leading-relaxed font-surah-title">
-              <span className="text-[#C59B27] dark:text-[#D4AF47] font-bold">نموذج الإشعار: </span>
+              <span className="text-[#7A5A12] dark:text-[#D4AF47] font-bold">نموذج الإشعار: </span>
               "أمْسَيْنا وأمْسَى المُلْكُ للهِ، والحمدُ للهِ.. حان وقت أذكار المساء لتحصين نفسك وأهلك."
             </div>
           </div>
@@ -378,7 +381,7 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
 
           {testSuccess && (
             <div className="p-2.5 rounded-xl bg-[#059669]/10 dark:bg-[#059669]/20 border border-[#059669]/40 text-xs text-[#0F2E26] dark:text-[#F6F2E9] flex items-center gap-2 animate-fade-in">
-              <Check className="w-4 h-4 text-[#059669] dark:text-[#14B8A6] shrink-0" />
+              <Check className="w-4 h-4 text-[#047857] dark:text-[#14B8A6] shrink-0" />
               <span>تم إرسال الإشعار التجريبي بنجاح! راجع شريط إشعارات جهازك.</span>
             </div>
           )}
@@ -400,7 +403,7 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
 
           <button
             onClick={onClose}
-            className="px-5 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-xs active:scale-95 transition shadow-xs"
+            className="px-5 py-2 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white font-bold text-xs active:scale-95 transition shadow-xs"
           >
             إتمام وإغلاق
           </button>

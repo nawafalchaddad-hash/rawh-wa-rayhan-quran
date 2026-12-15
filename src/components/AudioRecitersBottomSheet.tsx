@@ -175,6 +175,9 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
       className="fixed inset-0 z-[75] flex items-end justify-center bg-black/60 backdrop-blur-sm animate-fade-in"
     >
       <div 
+        role="dialog"
+        aria-modal="true"
+        aria-label="اختيار القارئ"
         onClick={(e) => e.stopPropagation()}
         className="bg-[#fffdf9] dark:bg-[#181316]/95 text-stone-900 dark:text-stone-100 border-t-2 border-x border-amber-400/60 dark:border-amber-500/40 rounded-t-3xl sm:rounded-3xl max-w-xl w-full p-4 sm:p-5 pb-[max(env(safe-area-inset-bottom,0px),18px)] shadow-2xl max-h-[85dvh] flex flex-col space-y-3.5 animate-slide-up backdrop-blur-xl"
       >

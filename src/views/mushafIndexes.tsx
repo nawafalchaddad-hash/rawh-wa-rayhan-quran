@@ -74,6 +74,9 @@ export const SurahIndexModal: React.FC<{
       >
         <div
           onClick={(e) => e.stopPropagation()}
+          role="dialog"
+          aria-modal="true"
+          aria-label="فهرس السور"
           className={`border rounded-3xl max-w-lg w-full p-5 shadow-2xl space-y-4 max-h-[85dvh] flex flex-col ${
             isDark
               ? 'bg-[#181613] border-amber-500/30 text-[#f2ede2]'
@@ -238,6 +241,9 @@ export const JuzHizbIndexModal: React.FC<{
       >
         <div
           onClick={(e) => e.stopPropagation()}
+          role="dialog"
+          aria-modal="true"
+          aria-label="فهرس الأجزاء والأحزاب"
           className={`border rounded-3xl max-w-lg w-full p-5 shadow-2xl space-y-4 max-h-[85dvh] flex flex-col ${
             isDark
               ? 'bg-[#181613] border-amber-500/30 text-[#f2ede2]'

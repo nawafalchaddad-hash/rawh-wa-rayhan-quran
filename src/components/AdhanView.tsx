@@ -338,7 +338,7 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
         </button>
 
         <div className="flex items-center gap-2">
-          <Volume2 className="w-5 h-5" style={{ color: 'var(--theme-primary)' }} />
+          <Volume2 className="w-5 h-5" style={{ color: 'var(--theme-primary-text)' }} />
           <h2
             className="font-surah-title font-bold text-xl sm:text-2xl"
             style={{ color: 'var(--theme-text-heading)' }}
@@ -367,7 +367,7 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
                 ? 'var(--theme-primary-soft)'
                 : 'var(--theme-reading-bg)',
               borderColor: 'var(--theme-border)',
-              color: config.masterEnabled ? 'var(--theme-primary)' : 'var(--theme-text-muted)',
+              color: config.masterEnabled ? 'var(--theme-primary-text)' : 'var(--theme-text-muted)',
             }}
           >
             {config.masterEnabled ? (
@@ -402,7 +402,7 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
               ? 'var(--theme-surface-alt)'
               : 'var(--theme-primary)',
             borderColor: config.masterEnabled ? 'var(--theme-border)' : 'var(--theme-primary)',
-            color: config.masterEnabled ? 'var(--theme-text-heading)' : '#FFFFFF',
+            color: config.masterEnabled ? 'var(--theme-text-heading)' : 'var(--theme-on-primary)',
           }}
         >
           {config.masterEnabled ? (
@@ -496,7 +496,7 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
                     playingVoiceId === selectedVoice.id
                       ? 'var(--theme-accent-strong)'
                       : 'var(--theme-primary)',
-                  color: '#FFFFFF',
+                  color: playingVoiceId === selectedVoice.id ? 'var(--theme-on-accent-strong)' : 'var(--theme-on-primary)',
                 }}
               >
                 {playingVoiceId === selectedVoice.id ? (
@@ -582,7 +582,7 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
                               {isSelected && (
                                 <Check
                                   className="w-4 h-4 shrink-0 mr-auto"
-                                  style={{ color: 'var(--theme-primary)' }}
+                                  style={{ color: 'var(--theme-primary-text)' }}
                                 />
                               )}
                             </button>
@@ -604,7 +604,7 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
                                 borderColor: isPlaying
                                   ? 'var(--theme-accent-strong)'
                                   : 'var(--theme-border)',
-                                color: isPlaying ? '#FFFFFF' : 'var(--theme-primary)',
+                                color: isPlaying ? 'var(--theme-on-accent-strong)' : 'var(--theme-primary-text)',
                               }}
                             >
                               {isPlaying ? (
@@ -670,7 +670,7 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
                 صوت أذان الفجر المخصص
               </span>
             </div>
-            <span className="text-[11px] font-bold" style={{ color: 'var(--theme-primary)' }}>
+            <span className="text-[11px] font-bold" style={{ color: 'var(--theme-primary-text)' }}>
               المعتمد للفجر: {effectiveFajrVoice.name}
             </span>
           </div>
@@ -737,7 +737,7 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
                       borderColor: isPlayingFajr
                         ? 'var(--theme-accent-strong)'
                         : 'var(--theme-border)',
-                      color: isPlayingFajr ? '#FFFFFF' : 'var(--theme-primary)',
+                      color: isPlayingFajr ? 'var(--theme-on-accent-strong)' : 'var(--theme-primary-text)',
                     }}
                   >
                     {isPlayingFajr ? (
@@ -767,7 +767,7 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
           }}
         >
           <label className="flex items-center gap-3">
-            <Volume2 className="w-4 h-4 shrink-0" style={{ color: 'var(--theme-primary)' }} />
+            <Volume2 className="w-4 h-4 shrink-0" style={{ color: 'var(--theme-primary-text)' }} />
             <span className="text-xs font-bold shrink-0" style={{ color: 'var(--theme-text-muted)' }}>
               مستوى الصوت
             </span>
@@ -813,7 +813,7 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
                   style={{
                     backgroundColor: 'var(--theme-primary-soft)',
                     borderColor: 'var(--theme-primary)',
-                    color: 'var(--theme-primary)',
+                    color: 'var(--theme-primary-text)',
                   }}
                 >
                   تفعيل الإشعارات
@@ -828,7 +828,7 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
                 className="flex items-center gap-2 text-[11.5px] font-medium"
                 style={{ color: 'var(--theme-text-muted)' }}
               >
-                <Smartphone className="w-4 h-4 shrink-0" style={{ color: 'var(--theme-primary)' }} />
+                <Smartphone className="w-4 h-4 shrink-0" style={{ color: 'var(--theme-primary-text)' }} />
                 <span>لأفضل أداء للأذان والهاتف مقفل، ثبّت التطبيق على الشاشة الرئيسية وفعّل الإشعارات.</span>
                 <InstallAppButton />
               </div>
@@ -912,7 +912,7 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
                         ? 'var(--theme-primary-soft)'
                         : 'var(--theme-surface)',
                       borderColor: 'var(--theme-border)',
-                      color: isEnabled ? 'var(--theme-primary)' : 'var(--theme-text-muted)',
+                      color: isEnabled ? 'var(--theme-primary-text)' : 'var(--theme-text-muted)',
                     }}
                   >
                     <Icon className="w-4 h-4" />
@@ -949,7 +949,7 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
                   style={{
                     backgroundColor: isEnabled ? 'var(--theme-primary)' : 'var(--theme-surface)',
                     borderColor: isEnabled ? 'var(--theme-primary)' : 'var(--theme-border)',
-                    color: isEnabled ? '#FFFFFF' : 'var(--theme-text-muted)',
+                    color: isEnabled ? 'var(--theme-on-primary)' : 'var(--theme-text-muted)',
                   }}
                 >
                   {isEnabled ? (
@@ -1019,7 +1019,7 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
                       style={{
                         backgroundColor: playingPreviewKey === `prayer-${key}` ? 'var(--theme-accent-strong)' : 'var(--theme-surface)',
                         borderColor: playingPreviewKey === `prayer-${key}` ? 'var(--theme-accent-strong)' : 'var(--theme-border)',
-                        color: playingPreviewKey === `prayer-${key}` ? '#FFFFFF' : 'var(--theme-primary)',
+                        color: playingPreviewKey === `prayer-${key}` ? 'var(--theme-on-primary)' : 'var(--theme-primary-text)',
                       }}
                       title={`معاينة مؤذن ${label}`}
                     >
@@ -1045,7 +1045,7 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-2xl border flex items-center justify-center shrink-0" style={{ backgroundColor: config.vibrationEnabled ? 'var(--theme-primary-soft)' : 'var(--theme-reading-bg)', borderColor: 'var(--theme-border)', color: config.vibrationEnabled ? 'var(--theme-primary)' : 'var(--theme-text-muted)' }}>
+            <div className="w-10 h-10 rounded-2xl border flex items-center justify-center shrink-0" style={{ backgroundColor: config.vibrationEnabled ? 'var(--theme-primary-soft)' : 'var(--theme-reading-bg)', borderColor: 'var(--theme-border)', color: config.vibrationEnabled ? 'var(--theme-primary-text)' : 'var(--theme-text-muted)' }}>
               <Smartphone className="w-4 h-4" />
             </div>
             <div className="min-w-0">
@@ -1063,7 +1063,7 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
               onClick={handleToggleVibration}
               aria-pressed={config.vibrationEnabled}
               className="min-h-[38px] px-3.5 py-1.5 rounded-xl border inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer rwr-focus"
-              style={{ backgroundColor: config.vibrationEnabled ? 'var(--theme-primary)' : 'var(--theme-surface)', borderColor: config.vibrationEnabled ? 'var(--theme-primary)' : 'var(--theme-border)', color: config.vibrationEnabled ? '#FFFFFF' : 'var(--theme-text-muted)' }}
+              style={{ backgroundColor: config.vibrationEnabled ? 'var(--theme-primary)' : 'var(--theme-surface)', borderColor: config.vibrationEnabled ? 'var(--theme-primary)' : 'var(--theme-border)', color: config.vibrationEnabled ? 'var(--theme-on-primary)' : 'var(--theme-text-muted)' }}
             >
               {config.vibrationEnabled ? <><Check className="w-3.5 h-3.5" /><span>مفعّل</span></> : <span>معطّل</span>}
             </button>
@@ -1092,7 +1092,7 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
                 style={{
                   backgroundColor: config.preAdhanReminderMinutes === item.value ? 'var(--theme-primary)' : 'var(--theme-reading-bg)',
                   borderColor: config.preAdhanReminderMinutes === item.value ? 'var(--theme-primary)' : 'var(--theme-border)',
-                  color: config.preAdhanReminderMinutes === item.value ? '#FFFFFF' : 'var(--theme-text-muted)',
+                  color: config.preAdhanReminderMinutes === item.value ? 'var(--theme-on-primary)' : 'var(--theme-text-muted)',
                 }}
               >
                 {item.label}

@@ -54,7 +54,7 @@ export const SwUpdateBanner: React.FC = () => {
     >
       <RefreshCw
         className="h-5 w-5 shrink-0"
-        style={{color: 'var(--theme-primary)'}}
+        style={{color: 'var(--theme-primary-text)'}}
         aria-hidden="true"
       />
       <p className="min-w-0 flex-1 text-xs font-bold leading-relaxed sm:text-sm">

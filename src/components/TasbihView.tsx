@@ -209,7 +209,7 @@ export const TasbihView: React.FC<TasbihViewProps> = ({ onBack }) => {
               style={{
                 backgroundColor: isSelected ? 'var(--theme-primary)' : 'var(--theme-surface)',
                 borderColor: isSelected ? 'var(--theme-primary)' : 'var(--theme-border)',
-                color: isSelected ? '#FFFFFF' : 'var(--theme-text)',
+                color: isSelected ? 'var(--theme-on-primary)' : 'var(--theme-text)',
               }}
             >
               {dhikr.label}
@@ -260,7 +260,7 @@ export const TasbihView: React.FC<TasbihViewProps> = ({ onBack }) => {
                 className="min-w-[66px] min-h-[38px] px-3.5 rounded-xl text-xs sm:text-sm font-extrabold tabular-nums transition-all cursor-pointer rwr-focus"
                 style={{
                   backgroundColor: isSelected ? 'var(--theme-primary)' : 'transparent',
-                  color: isSelected ? '#FFFFFF' : 'var(--theme-text-muted)',
+                  color: isSelected ? 'var(--theme-on-primary)' : 'var(--theme-text-muted)',
                 }}
               >
                 {goal}
@@ -317,7 +317,7 @@ export const TasbihView: React.FC<TasbihViewProps> = ({ onBack }) => {
             </span>
             <span
               className="mt-2 text-xs sm:text-sm font-bold tabular-nums"
-              style={{ color: 'var(--theme-primary)' }}
+              style={{ color: 'var(--theme-primary-text)' }}
             >
               الهدف: {state.target}
             </span>
@@ -337,7 +337,7 @@ export const TasbihView: React.FC<TasbihViewProps> = ({ onBack }) => {
             style={{
               backgroundColor: 'var(--theme-primary-soft)',
               borderColor: 'var(--theme-primary)',
-              color: 'var(--theme-primary)',
+              color: 'var(--theme-primary-text)',
             }}
           >
             <CheckCircle2 className="w-4 h-4 shrink-0" />
@@ -379,7 +379,7 @@ export const TasbihView: React.FC<TasbihViewProps> = ({ onBack }) => {
                 ? 'var(--theme-primary-soft)'
                 : 'var(--theme-surface-alt)',
               borderColor: state.vibrationEnabled ? 'var(--theme-primary)' : 'var(--theme-border)',
-              color: state.vibrationEnabled ? 'var(--theme-primary)' : 'var(--theme-text-muted)',
+              color: state.vibrationEnabled ? 'var(--theme-primary-text)' : 'var(--theme-text-muted)',
             }}
           >
             {state.vibrationEnabled ? (

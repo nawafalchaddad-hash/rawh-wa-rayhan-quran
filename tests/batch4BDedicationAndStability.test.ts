@@ -100,6 +100,7 @@ import {
   TANZIL_SOURCE_URL,
 } from '../src/data/tanzilNotice';
 import { SourcesPage } from '../src/components/SourcesPage';
+import { nextTabIndex } from '../src/utils/accessibility';
 import { sanitizeQuranText } from '../src/utils/arabicTextSanitizer';
 import {
   getLibraryFavorites,
@@ -733,7 +734,7 @@ async function runTests() {
   const badge: any = MushafPageNumberBadge({ page: 42, isDark: false, onClick: () => { badgeClicked = true; } });
   badge.props.onClick({});
   assert.equal(badgeClicked, true, 'Page badge click must fire');
-  assert.equal(badge.props['aria-label'], 'Page 42', 'Page badge western number preserved');
+  assert.equal(badge.props['aria-label'], 'الصفحة 42، الانتقال إلى صفحة', 'Page badge western number preserved');
   assert.equal(badge.props.title, 'اضغط للانتقال إلى صفحة', 'Page badge title preserved');
   const medallion: any = UthmaniAyahMedallion({ ayahNumber: 255 });
   assert.equal(medallion.props['aria-label'], 'آية ٢٥٥', 'Ayah medallion Arabic-Indic number preserved');
@@ -3321,6 +3322,99 @@ async function runTests() {
     'Unified search Muyassar results must carry Tafsir Center attribution'
   );
   console.log('  ✓ Muyassar Tafsir Center replacement verified.');
+
+
+  // الخطوة 7: المعاينة البصرية وإمكانية الوصول (فحص آلي/ساكن؛
+  // لا متصفح حقيقي ولا قارئ شاشة في بيئة الفحص، فلا يُدّعى).
+  const indexHtml = readText('index.html');
+  assert.ok(!indexHtml.includes('user-scalable=no'), 'Zoom must not be disabled');
+  assert.ok(!indexHtml.includes('maximum-scale=1.0'), 'Zoom must not be capped at 1.0');
+  const accessibilityText = readText('src/utils/accessibility.ts');
+  for (const token of [
+    'installAccessibilityLayer',
+    'aria-modal="true"',
+    'MutationObserver',
+    "event.key === 'Escape'",
+    "event.key !== 'Tab'",
+    'returnFocus',
+    'data-dialog-close',
+  ]) {
+    assert.ok(accessibilityText.includes(token), `Accessibility layer must enforce: ${token}`);
+  }
+  assert.ok(
+    readText('src/main.tsx').includes('installAccessibilityLayer()'),
+    'Accessibility layer must be installed at startup'
+  );
+  // أسهم التبويبات في RTL: اليسار تالي واليمين سابق، مع التفاف
+  assert.equal(nextTabIndex('ArrowLeft', 0, 3, true), 1);
+  assert.equal(nextTabIndex('ArrowRight', 0, 3, true), 2);
+  assert.equal(nextTabIndex('ArrowRight', 0, 3, false), 1);
+  assert.equal(nextTabIndex('Home', 2, 3, true), 0);
+  assert.equal(nextTabIndex('End', 0, 3, true), 2);
+  for (const rel of ['src/components/AzkarView.tsx', 'src/components/DuasNamesView.tsx']) {
+    assert.ok(readText(rel).includes('tabIndex={'), `${rel} tabs must use roving tabindex`);
+  }
+  // حوارات كانت بلا دور صارت معلنة لتشملها المصيدة وEscape
+  let ariaModalCount = 0;
+  const walkTsx = (dir: string) => {
+    for (const entry of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {
+      const rel = `${dir}/${entry.name}`;
+      if (entry.isDirectory()) walkTsx(rel);
+      else if (entry.name.endsWith('.tsx')) {
+        ariaModalCount += readText(rel).split('aria-modal="true"').length - 1;
+      }
+    }
+  };
+  walkTsx('src');
+  assert.ok(ariaModalCount >= 27, `Expected at least 27 aria-modal dialogs, got ${ariaModalCount}`);
+  // تباين محسوب من متغيرات السمات العشر (خمس سمات × نهار/ليل)
+  const cssText = readText('src/index.css');
+  const luminance = (hex: string) => {
+    const channels = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+    const linear = channels.map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+  };
+  const contrast = (a: string, b: string) => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+  const themeBlocks = [...cssText.matchAll(/\{([^{}]*--theme-primary:[^{}]*)\}/g)];
+  assert.equal(themeBlocks.length, 10, 'Five themes in day and night must be present');
+  for (const [, body] of themeBlocks) {
+    const vars = new Map(
+      [...body.matchAll(/(--theme-[\w-]+):\s*(#[0-9A-Fa-f]{6})/g)].map((m) => [m[1], m[2]])
+    );
+    for (const [fg, bg] of [
+      ['--theme-on-primary', '--theme-primary'],
+      ['--theme-primary-text', '--theme-surface'],
+      ['--theme-accent', '--theme-surface'],
+      ['--theme-accent-strong', '--theme-surface'],
+      ['--theme-on-accent-strong', '--theme-accent-strong'],
+      ['--theme-text', '--theme-surface'],
+      ['--theme-text-muted', '--theme-surface'],
+    ] as const) {
+      assert.ok(
+        contrast(vars.get(fg)!, vars.get(bg)!) >= 4.5,
+        `${fg} on ${bg} must meet 4.5:1, got ${contrast(vars.get(fg)!, vars.get(bg)!).toFixed(2)}`
+      );
+    }
+  }
+  assert.ok(contrast('#7A5A12', '#F6F2E9') >= 4.5, 'Dark gold on cream must meet 4.5:1');
+  assert.ok(contrast('#C59B27', '#142621') >= 4.5, 'Gold on dark panel must meet 4.5:1');
+  assert.ok(contrast('#F6F2E9', '#047857') >= 4.5, 'Cream on emerald must meet 4.5:1');
+  // أهداف لمس 44 عند المؤشر الخشن بخصوصية تتغلب على فئات الارتفاع الصغيرة
+  assert.ok(cssText.includes('@media (pointer: coarse)'), 'Coarse-pointer touch targets required');
+  assert.ok(cssText.includes('button[class]'), 'Touch rule must outrank small height classes');
+  assert.ok(cssText.includes('min-height: 44px'), 'Touch targets must be at least 44px');
+  assert.ok(
+    readText('src/views/mushafBottomBar.tsx').includes('grid-cols-[1fr_auto_1fr]'),
+    'Mushaf bottom bar must not overlap page number at 320px'
+  );
+  assert.ok(
+    readText('src/views/mushafTopBar.tsx').includes('flex-wrap'),
+    'Mushaf top bar must wrap instead of clipping at 320px'
+  );
+  console.log('  ✓ Step 7 accessibility (zoom, dialogs, tabs, contrast, touch) verified.');
 
   console.log('\n=== ALL BATCH 4B/C & DEDICATION TESTS PASSED SUCCESSFULLY ===');
 }

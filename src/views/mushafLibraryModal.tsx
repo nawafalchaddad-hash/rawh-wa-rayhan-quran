@@ -107,6 +107,9 @@ export const MushafLibraryModal: React.FC<{
           <div
             dir="rtl"
             onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label="مكتبة الآية والتفسير"
             className={`w-full max-w-2xl h-[88dvh] sm:h-[90dvh] max-h-[90dvh] rounded-t-[28px] sm:rounded-[28px] border shadow-2xl flex flex-col overflow-hidden ${
               isDark
                 ? 'bg-[#161512] text-[#f2ede2] border-amber-500/20'

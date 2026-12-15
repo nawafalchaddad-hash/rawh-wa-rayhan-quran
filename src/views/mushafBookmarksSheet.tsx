@@ -72,6 +72,9 @@ export const MushafBookmarksSheet: React.FC<{
         >
           <div
             onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label="الفواصل الملونة"
             className="w-full max-w-lg bg-[#f3f2ed] text-[#1f2421] rounded-t-[26px] sm:rounded-[26px] p-5 shadow-2xl max-h-[88dvh] flex flex-col space-y-4"
           >
             <div className="flex items-center justify-between pb-2.5 border-b border-[#e2e0d8]">

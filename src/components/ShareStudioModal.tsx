@@ -536,7 +536,7 @@ export const ShareStudioModal: React.FC<ShareStudioModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-[#F6F2E9] text-xs font-bold flex items-center gap-1.5 border border-[#C59B27]/55 transition shrink-0 rwr-focus"
+              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] text-xs font-bold flex items-center gap-1.5 border border-[#C59B27]/55 transition shrink-0 rwr-focus"
               title="العودة للرئيسية"
               aria-label="العودة للرئيسية"
             >
@@ -574,7 +574,7 @@ export const ShareStudioModal: React.FC<ShareStudioModalProps> = ({
             className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center justify-between gap-2 ${
               statusNotice.kind === 'error'
                 ? 'bg-[#A82A2A] text-white'
-                : 'bg-[#059669] text-[#F6F2E9]'
+                : 'bg-[#047857] text-[#F6F2E9]'
             }`}
           >
             <span className="flex items-center gap-1.5">
@@ -608,7 +608,7 @@ export const ShareStudioModal: React.FC<ShareStudioModalProps> = ({
                 }}
                 className={`min-h-[44px] px-3 py-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 transition ${
                   isSelected
-                    ? 'bg-[#059669] text-[#F6F2E9] border-[#C59B27] shadow-sm'
+                    ? 'bg-[#047857] text-[#F6F2E9] border-[#C59B27] shadow-sm'
                     : 'bg-[#FAF7F0] dark:bg-[#142621] text-[#1C1B18] dark:text-[#B8B3A6] border-[#D8D1C0] dark:border-[#243B34]'
                 }`}
               >
@@ -695,7 +695,7 @@ export const ShareStudioModal: React.FC<ShareStudioModalProps> = ({
               onClick={() => setSelectedAspect('square')}
               className={`px-3 py-1 rounded-lg text-xs font-bold border transition ${
                 selectedAspect === 'square'
-                  ? 'bg-[#059669] text-[#F6F2E9] border-[#C59B27]'
+                  ? 'bg-[#047857] text-[#F6F2E9] border-[#C59B27]'
                   : 'bg-white/70 dark:bg-[#0F2E26]/50 border-transparent'
               }`}
             >
@@ -706,7 +706,7 @@ export const ShareStudioModal: React.FC<ShareStudioModalProps> = ({
               onClick={() => setSelectedAspect('story')}
               className={`px-3 py-1 rounded-lg text-xs font-bold border transition ${
                 selectedAspect === 'story'
-                  ? 'bg-[#059669] text-[#F6F2E9] border-[#C59B27]'
+                  ? 'bg-[#047857] text-[#F6F2E9] border-[#C59B27]'
                   : 'bg-white/70 dark:bg-[#0F2E26]/50 border-transparent'
               }`}
             >
@@ -758,7 +758,7 @@ export const ShareStudioModal: React.FC<ShareStudioModalProps> = ({
             type="button"
             onClick={handleShareCard}
             disabled={actionsDisabled}
-            className="min-h-[46px] px-4 py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-[#F6F2E9] font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition active:scale-95 disabled:opacity-50"
+            className="min-h-[46px] px-4 py-2.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition active:scale-95 disabled:opacity-50"
           >
             <Share2 className="w-4 h-4 text-[#C59B27]" />
             <span>مشاركة البطاقة الآن</span>

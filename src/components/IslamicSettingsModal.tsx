@@ -373,7 +373,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
       onClick={() => onChange(!checked)}
       className={`relative w-12 h-7 rounded-full border transition-colors duration-200 shrink-0 flex items-center px-0.5 rwr-focus ${
         checked
-          ? 'bg-[#059669] border-[#C59B27]'
+          ? 'bg-[#047857] border-[#C59B27]'
           : 'bg-slate-300 dark:bg-[#061812] border-slate-400 dark:border-[#243B34]'
       }`}
     >
@@ -413,7 +413,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                   onClose();
                 }
               }}
-              className="h-9 px-3 rounded-xl bg-[#059669] hover:bg-[#047857] text-[#F6F2E9] border border-[#C59B27]/55 text-xs font-bold flex items-center gap-1.5 transition active:scale-95 rwr-focus shrink-0 whitespace-nowrap"
+              className="h-9 px-3 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] border border-[#C59B27]/55 text-xs font-bold flex items-center gap-1.5 transition active:scale-95 rwr-focus shrink-0 whitespace-nowrap"
               aria-label={activeSection !== null ? 'العودة لقائمة الإعدادات' : 'العودة للشاشة الرئيسية'}
             >
               <ArrowRight className="w-4 h-4 shrink-0" />
@@ -444,7 +444,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
             <button
               type="button"
               onClick={onToggleNightMode}
-              className="w-9 h-9 rounded-xl bg-[#142621] hover:bg-[#059669]/40 border border-[#C59B27]/55 text-[#C59B27] flex items-center justify-center transition active:scale-95 rwr-focus shrink-0"
+              className="w-9 h-9 rounded-xl bg-[#142621] hover:bg-[#047857]/40 border border-[#C59B27]/55 text-[#C59B27] flex items-center justify-center transition active:scale-95 rwr-focus shrink-0"
               title={isNightMode ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع الليلي'}
               aria-label="تبديل المظهر"
             >
@@ -455,7 +455,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="h-9 px-2.5 rounded-xl bg-[#142621] hover:bg-[#059669]/40 border border-[#C59B27]/55 text-[#B8B3A6] hover:text-white text-xs font-bold flex items-center justify-center transition active:scale-95 rwr-focus shrink-0"
+                className="h-9 px-2.5 rounded-xl bg-[#142621] hover:bg-[#047857]/40 border border-[#C59B27]/55 text-[#B8B3A6] hover:text-white text-xs font-bold flex items-center justify-center transition active:scale-95 rwr-focus shrink-0"
                 title="العودة مباشرة إلى الشاشة الرئيسية"
               >
                 الرئيسية
@@ -489,7 +489,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                 <span className="flex items-center gap-1.5 min-w-0">
                   <Icon
                     className={`w-4 h-4 shrink-0 ${
-                      isCurrent ? 'text-[#0F2E26]' : 'text-[#059669] dark:text-[#D4AF47]'
+                      isCurrent ? 'text-[#0F2E26]' : 'text-[#047857] dark:text-[#D4AF47]'
                     }`}
                   />
                   <span className="truncate">{sec.shortTitle}</span>
@@ -511,7 +511,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
             <div className="p-4 rounded-2xl bg-[#FFFDF8] dark:bg-[#0F2E26]/90 border border-[#D8D1C0] dark:border-[#243B34] flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-xl bg-[#059669]/15 dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#D4AF47]/40 flex items-center justify-center shrink-0">
-                  <Sliders className="w-5 h-5 text-[#059669] dark:text-[#D4AF47]" />
+                  <Sliders className="w-5 h-5 text-[#047857] dark:text-[#D4AF47]" />
                 </div>
                 <div className="min-w-0">
                   <h2 className="font-bold text-sm sm:text-base text-[#0F2E26] dark:text-[#F6F2E9]">
@@ -524,7 +524,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
               </div>
               <div
                 dir="ltr"
-                className="px-3 py-1 rounded-xl bg-[#059669]/15 dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#D4AF47]/40 text-xs font-mono font-bold text-[#059669] dark:text-[#D4AF47] whitespace-nowrap"
+                className="px-3 py-1 rounded-xl bg-[#059669]/15 dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#D4AF47]/40 text-xs font-mono font-bold text-[#047857] dark:text-[#D4AF47] whitespace-nowrap"
               >
                 {storageUsage.usedMB.toFixed(1)} MB
               </div>
@@ -543,9 +543,9 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                   >
                     <div className="flex items-start justify-between gap-3 w-full">
                       <div className="w-10 h-10 rounded-xl bg-[#059669]/15 dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#D4AF47]/40 flex items-center justify-center shrink-0">
-                        <Icon className="w-5 h-5 text-[#059669] dark:text-[#D4AF47]" />
+                        <Icon className="w-5 h-5 text-[#047857] dark:text-[#D4AF47]" />
                       </div>
-                      <span className="px-2.5 py-1 rounded-lg bg-[#059669]/10 dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#243B34] text-[11px] font-bold text-[#059669] dark:text-[#D4AF47] whitespace-nowrap">
+                      <span className="px-2.5 py-1 rounded-lg bg-[#059669]/10 dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#243B34] text-[11px] font-bold text-[#047857] dark:text-[#D4AF47] whitespace-nowrap">
                         {sec.badge}
                       </span>
                     </div>
@@ -553,7 +553,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                     <div className="space-y-1">
                       <h3 className="font-bold text-sm sm:text-base text-[#0F2E26] dark:text-[#F6F2E9] flex items-center justify-between">
                         <span>{sec.title}</span>
-                        <ChevronLeft className="w-4 h-4 text-[#059669] dark:text-[#D4AF47] group-hover:-translate-x-1 transition-transform" />
+                        <ChevronLeft className="w-4 h-4 text-[#047857] dark:text-[#D4AF47] group-hover:-translate-x-1 transition-transform" />
                       </h3>
                       <p className="text-xs text-[#4A5D52] dark:text-[#B8B3A6] leading-relaxed">
                         {sec.subtitle}
@@ -626,8 +626,8 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                     <div
                       className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${
                         isSelected
-                          ? 'bg-[#059669] text-[#F6F2E9]'
-                          : 'bg-[#059669]/10 dark:bg-[#142621] text-[#059669] dark:text-[#D4AF47]'
+                          ? 'bg-[#047857] text-[#F6F2E9]'
+                          : 'bg-[#059669]/10 dark:bg-[#142621] text-[#047857] dark:text-[#D4AF47]'
                       }`}
                     >
                       <Icon className="w-5 h-5" />
@@ -637,7 +637,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                         <span className="font-bold text-sm text-[#0F2E26] dark:text-[#F6F2E9]">
                           {item.title}
                         </span>
-                        <span className="px-2 py-0.5 rounded-md bg-[#059669]/10 dark:bg-[#142621] text-[10px] font-bold text-[#059669] dark:text-[#D4AF47]">
+                        <span className="px-2 py-0.5 rounded-md bg-[#059669]/10 dark:bg-[#142621] text-[10px] font-bold text-[#047857] dark:text-[#D4AF47]">
                           {item.badge}
                         </span>
                       </div>
@@ -650,7 +650,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                   <div
                     className={`w-6 h-6 rounded-full border flex items-center justify-center shrink-0 ${
                       isSelected
-                        ? 'bg-[#059669] border-[#C59B27] text-white'
+                        ? 'bg-[#047857] border-[#C59B27] text-white'
                         : 'border-slate-400 dark:border-[#D4AF47]/40'
                     }`}
                   >
@@ -686,10 +686,10 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
             <div className="p-4 rounded-2xl bg-[#FFFDF8] dark:bg-[#0F2E26]/90 border border-[#D8D1C0] dark:border-[#243B34] space-y-3">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <span className="font-bold text-xs sm:text-sm text-[#0F2E26] dark:text-[#F6F2E9] flex items-center gap-2">
-                  <Download className="w-4 h-4 text-[#059669] dark:text-[#D4AF47] shrink-0" />
+                  <Download className="w-4 h-4 text-[#047857] dark:text-[#D4AF47] shrink-0" />
                   <span>حزم العمل دون إنترنت</span>
                 </span>
-                <span dir="ltr" className="px-2.5 py-0.5 rounded-lg bg-[#059669]/15 dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#D4AF47]/40 font-mono text-xs font-bold text-[#059669] dark:text-[#D4AF47] whitespace-nowrap">
+                <span dir="ltr" className="px-2.5 py-0.5 rounded-lg bg-[#059669]/15 dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#D4AF47]/40 font-mono text-xs font-bold text-[#047857] dark:text-[#D4AF47] whitespace-nowrap">
                   {storageUsage.usedMB.toFixed(1)} MB
                 </span>
               </div>
@@ -729,7 +729,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                             <div className="text-[11px] leading-relaxed text-[#4A5D52] dark:text-[#B8B3A6] mt-1">{status.pack.notice}</div>
                           )}
                         </div>
-                        <span className="text-[11px] font-bold whitespace-nowrap text-[#059669] dark:text-[#D4AF47]">
+                        <span className="text-[11px] font-bold whitespace-nowrap text-[#047857] dark:text-[#D4AF47]">
                           {formatBytes(status.pack.sizeBytes)} · {stateLabel}
                         </span>
                       </div>
@@ -739,19 +739,19 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                         </div>
                       )}
                       {!status.pack.bundled && status.state !== 'complete' && confirmPackId !== status.pack.id && (
-                        <button type="button" disabled={isDownloading || status.state === 'unavailable'} onClick={() => setConfirmPackId(status.pack.id)} className="h-9 px-3 rounded-lg bg-[#059669] hover:bg-[#047857] disabled:opacity-50 text-white text-xs font-bold">
+                        <button type="button" disabled={isDownloading || status.state === 'unavailable'} onClick={() => setConfirmPackId(status.pack.id)} className="h-9 px-3 rounded-lg bg-[#047857] hover:bg-[#065F46] disabled:opacity-50 text-white text-xs font-bold">
                           {isDownloading ? `جارٍ التنزيل ${progress}%` : `تنزيل (${formatBytes(status.pack.sizeBytes)})`}
                         </button>
                       )}
                       {confirmPackId === status.pack.id && (
                         <div className="flex items-center gap-2 flex-wrap text-xs">
                           <span className="font-bold">تأكيد تنزيل {formatBytes(status.pack.sizeBytes)} إلى جهازك؟</span>
-                          <button type="button" onClick={() => void handleDownloadPack(status.pack.id)} className="px-3 py-1.5 rounded-lg bg-[#059669] text-white font-bold">نعم، نزّل</button>
+                          <button type="button" onClick={() => void handleDownloadPack(status.pack.id)} className="px-3 py-1.5 rounded-lg bg-[#047857] text-white font-bold">نعم، نزّل</button>
                           <button type="button" onClick={() => setConfirmPackId(null)} className="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 font-bold">إلغاء</button>
                         </div>
                       )}
                       {status.pack.category === 'hadith-licensed' && status.state === 'complete' && (
-                        <button type="button" onClick={() => setReadingPackId(readingPackId === status.pack.id ? null : status.pack.id)} className="h-9 px-3 rounded-lg bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold">
+                        <button type="button" onClick={() => setReadingPackId(readingPackId === status.pack.id ? null : status.pack.id)} className="h-9 px-3 rounded-lg bg-[#047857] hover:bg-[#065F46] text-white text-xs font-bold">
                           {readingPackId === status.pack.id ? 'إغلاق القراءة' : 'قراءة المتون دون إنترنت'}
                         </button>
                       )}
@@ -780,7 +780,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
             <div className="p-4 rounded-2xl bg-[#FFFDF8] dark:bg-[#0F2E26]/90 border-2 border-[#059669]/45 dark:border-[#D4AF47]/55 space-y-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-[#059669]/15 dark:bg-[#142621] text-[#059669] dark:text-[#D4AF47] flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="w-10 h-10 rounded-xl bg-[#059669]/15 dark:bg-[#142621] text-[#047857] dark:text-[#D4AF47] flex items-center justify-center shrink-0 mt-0.5">
                     <BookOpen className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
@@ -788,7 +788,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                       <h3 className="font-bold text-sm text-[#0F2E26] dark:text-[#F6F2E9]">
                         نمط عرض وتصفح صفحات المصحف الشريف
                       </h3>
-                      <span className="text-[10px] px-2 py-0.5 rounded-md bg-[#059669]/15 dark:bg-[#142621] text-[#059669] dark:text-[#D4AF47] font-bold">
+                      <span className="text-[10px] px-2 py-0.5 rounded-md bg-[#059669]/15 dark:bg-[#142621] text-[#047857] dark:text-[#D4AF47] font-bold">
                         {mushafScrollMode === 'vertical-scroll' ? 'التمرير العمودي المستمر' : 'تقليب الصفحات'}
                       </span>
                     </div>
@@ -805,7 +805,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                   onClick={() => handleChangeMushafScrollMode('page-flip')}
                   className={`p-3 rounded-xl border text-right flex items-center justify-between gap-2.5 transition rwr-focus ${
                     mushafScrollMode === 'page-flip'
-                      ? 'bg-[#059669] text-white border-[#C59B27] shadow-xs font-bold'
+                      ? 'bg-[#047857] text-white border-[#C59B27] shadow-xs font-bold'
                       : 'bg-[#FFFDF8] dark:bg-[#142621] text-[#1C1B18] dark:text-[#B8B3A6] border-[#D8D1C0] dark:border-[#243B34] hover:border-[#C59B27]'
                   }`}
                 >
@@ -831,7 +831,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                   onClick={() => handleChangeMushafScrollMode('vertical-scroll')}
                   className={`p-3 rounded-xl border text-right flex items-center justify-between gap-2.5 transition rwr-focus ${
                     mushafScrollMode === 'vertical-scroll'
-                      ? 'bg-[#059669] text-white border-[#C59B27] shadow-xs font-bold'
+                      ? 'bg-[#047857] text-white border-[#C59B27] shadow-xs font-bold'
                       : 'bg-[#FFFDF8] dark:bg-[#142621] text-[#1C1B18] dark:text-[#B8B3A6] border-[#D8D1C0] dark:border-[#243B34] hover:border-[#C59B27]'
                   }`}
                 >
@@ -857,7 +857,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
             {/* مظهر صفحة المصحف (الخطوة 23): ورق وحبر وإطار ومقياس مع معاينة */}
             <div className="p-4 rounded-2xl bg-[#FFFDF8] dark:bg-[#0F2E26]/90 border border-[#D8D1C0] dark:border-[#243B34] space-y-4">
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#059669]/15 dark:bg-[#142621] text-[#059669] dark:text-[#D4AF47] flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-10 h-10 rounded-xl bg-[#059669]/15 dark:bg-[#142621] text-[#047857] dark:text-[#D4AF47] flex items-center justify-center shrink-0 mt-0.5">
                   <Palette className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
@@ -976,7 +976,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                   <label htmlFor="mushaf-display-scale" className="text-xs font-bold text-[#0F2E26] dark:text-[#F6F2E9]">
                     مقياس عرض الصفحة
                   </label>
-                  <span className="text-xs font-bold text-[#059669] dark:text-[#D4AF47]">
+                  <span className="text-xs font-bold text-[#047857] dark:text-[#D4AF47]">
                     {toArabicDigits(Math.round(mushafAppearance.displayScale * 100))}٪
                   </span>
                 </div>
@@ -996,7 +996,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setMushafAppearance(resetMushafSettings())}
-                    className="text-[11px] font-bold text-[#059669] dark:text-[#D4AF47] inline-flex items-center gap-1 cursor-pointer"
+                    className="text-[11px] font-bold text-[#047857] dark:text-[#D4AF47] inline-flex items-center gap-1 cursor-pointer"
                   >
                     <RotateCcw className="w-3 h-3" /> إعادة المظهر الافتراضي
                   </button>
@@ -1007,7 +1007,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
             {/* 1. القراءة بالوضع الشاشي الكامل (وضع التركيز) */}
             <div className="p-4 rounded-2xl bg-[#FFFDF8] dark:bg-[#0F2E26]/90 border border-[#D8D1C0] dark:border-[#D4AF47]/40 flex items-center justify-between gap-3">
               <div className="flex items-start gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[#059669]/15 dark:bg-[#142621] text-[#059669] dark:text-[#D4AF47] flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-10 h-10 rounded-xl bg-[#059669]/15 dark:bg-[#142621] text-[#047857] dark:text-[#D4AF47] flex items-center justify-center shrink-0 mt-0.5">
                   <Maximize2 className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
@@ -1015,7 +1015,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                     <h3 className="font-bold text-sm text-[#0F2E26] dark:text-[#F6F2E9]">
                       وضع القراءة بتركيز (Focus Mode)
                     </h3>
-                    <span className="text-[10px] px-2 py-0.5 rounded-md bg-[#059669]/15 dark:bg-[#142621] text-[#059669] dark:text-[#D4AF47] font-bold">
+                    <span className="text-[10px] px-2 py-0.5 rounded-md bg-[#059669]/15 dark:bg-[#142621] text-[#047857] dark:text-[#D4AF47] font-bold">
                       Immersive Mode
                     </span>
                   </div>
@@ -1030,7 +1030,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
             {/* 2. تلوين أحكام التجويد */}
             <div className="p-4 rounded-2xl bg-[#FFFDF8] dark:bg-[#0F2E26]/90 border border-[#D8D1C0] dark:border-[#243B34] flex items-center justify-between gap-3">
               <div className="flex items-start gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[#059669]/15 dark:bg-[#142621] text-[#059669] dark:text-[#D4AF47] flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-10 h-10 rounded-xl bg-[#059669]/15 dark:bg-[#142621] text-[#047857] dark:text-[#D4AF47] flex items-center justify-center shrink-0 mt-0.5">
                   <Palette className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
@@ -1048,7 +1048,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
             {/* 3. التلاوة التلقائية للصفحة التالية */}
             <div className="p-4 rounded-2xl bg-[#FFFDF8] dark:bg-[#0F2E26]/90 border border-[#D8D1C0] dark:border-[#243B34] flex items-center justify-between gap-3">
               <div className="flex items-start gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[#059669]/15 dark:bg-[#142621] text-[#059669] dark:text-[#D4AF47] flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-10 h-10 rounded-xl bg-[#059669]/15 dark:bg-[#142621] text-[#047857] dark:text-[#D4AF47] flex items-center justify-center shrink-0 mt-0.5">
                   <Volume2 className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
@@ -1066,7 +1066,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
             {/* 4. مؤشر نسبة الإنجاز الجانبي */}
             <div className="p-4 rounded-2xl bg-[#FFFDF8] dark:bg-[#0F2E26]/90 border border-[#D8D1C0] dark:border-[#243B34] flex items-center justify-between gap-3">
               <div className="flex items-start gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[#059669]/15 dark:bg-[#142621] text-[#059669] dark:text-[#D4AF47] flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-10 h-10 rounded-xl bg-[#059669]/15 dark:bg-[#142621] text-[#047857] dark:text-[#D4AF47] flex items-center justify-center shrink-0 mt-0.5">
                   <BookOpen className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
@@ -1132,7 +1132,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                 </button>
                 <span
                   dir="ltr"
-                  className="w-14 h-9 rounded-xl bg-[#059669]/10 dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#243B34] flex items-center justify-center font-mono font-bold text-sm text-[#059669] dark:text-[#D4AF47]"
+                  className="w-14 h-9 rounded-xl bg-[#059669]/10 dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#243B34] flex items-center justify-center font-mono font-bold text-sm text-[#047857] dark:text-[#D4AF47]"
                 >
                   {hijriOffset > 0 ? `+${hijriOffset}` : hijriOffset}
                 </span>
@@ -1150,7 +1150,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                       setHijriOffset(0);
                       localStorage.setItem('rwr_hijri_offset_days_v1', '0');
                     }}
-                    className="w-9 h-9 rounded-xl bg-[#FFFDF8] dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#D4AF47]/40 flex items-center justify-center text-[#059669] dark:text-[#D4AF47]"
+                    className="w-9 h-9 rounded-xl bg-[#FFFDF8] dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#D4AF47]/40 flex items-center justify-center text-[#047857] dark:text-[#D4AF47]"
                     title="إعادة الضبط إلى الصفر"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
@@ -1192,7 +1192,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                   onClick={() => handleSaveAsrMethod('standard')}
                   className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 ${
                     asrMethod === 'standard'
-                      ? 'bg-[#059669] text-white border-[#C59B27] shadow-2xs'
+                      ? 'bg-[#047857] text-white border-[#C59B27] shadow-2xs'
                       : 'bg-[#FFFDF8] dark:bg-[#142621] border-[#D8D1C0] dark:border-[#243B34] text-[#1C1B18] dark:text-[#B8B3A6]'
                   }`}
                 >
@@ -1204,7 +1204,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                   onClick={() => handleSaveAsrMethod('hanafi')}
                   className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 ${
                     asrMethod === 'hanafi'
-                      ? 'bg-[#059669] text-white border-[#C59B27] shadow-2xs'
+                      ? 'bg-[#047857] text-white border-[#C59B27] shadow-2xs'
                       : 'bg-[#FFFDF8] dark:bg-[#142621] border-[#D8D1C0] dark:border-[#243B34] text-[#1C1B18] dark:text-[#B8B3A6]'
                   }`}
                 >
@@ -1252,7 +1252,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
               <button
                 type="button"
                 onClick={onToggleNightMode}
-                className="h-10 px-4 rounded-xl bg-[#059669] hover:bg-[#047857] border border-[#C59B27]/55 text-[#F6F2E9] text-xs font-bold flex items-center gap-2 transition active:scale-95 shrink-0"
+                className="h-10 px-4 rounded-xl bg-[#047857] hover:bg-[#065F46] border border-[#C59B27]/55 text-[#F6F2E9] text-xs font-bold flex items-center gap-2 transition active:scale-95 shrink-0"
               >
                 {isNightMode ? (
                   <>
@@ -1316,7 +1316,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
               )}
 
               {clearSuccessNotice && (
-                <div className="p-3 rounded-xl bg-[#059669]/20 border border-[#0A9363] text-[#059669] dark:text-emerald-200 text-xs font-bold flex items-center gap-2">
+                <div className="p-3 rounded-xl bg-[#059669]/20 border border-[#0A9363] text-[#047857] dark:text-emerald-200 text-xs font-bold flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#0A9363] shrink-0" />
                   <span>تم حذف حزم التنزيل الاختيارية من الجهاز مع الحفاظ على ختماتك وعلاماتك.</span>
                 </div>

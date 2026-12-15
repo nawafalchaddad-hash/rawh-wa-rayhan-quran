@@ -232,7 +232,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-[#F6F2E9] text-xs font-bold flex items-center gap-1.5 border border-[#C59B27]/55 transition shrink-0 rwr-focus"
+              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] text-xs font-bold flex items-center gap-1.5 border border-[#C59B27]/55 transition shrink-0 rwr-focus"
               title="العودة للرئيسية"
               aria-label="العودة للرئيسية"
             >
@@ -276,7 +276,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
             onClick={() => setActiveTab('schedule')}
             className={`py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1.5 rwr-focus min-h-[40px] ${
               activeTab === 'schedule'
-                ? 'bg-[#059669] text-[#F6F2E9] shadow-xs ring-1 ring-[#C59B27]/50'
+                ? 'bg-[#047857] text-[#F6F2E9] shadow-xs ring-1 ring-[#C59B27]/50'
                 : 'bg-[#F6F2E9] dark:bg-[#0C1815] text-[#1C1B18] dark:text-[#B8B3A6] hover:text-[#0F2E26] dark:hover:text-[#F6F2E9]'
             }`}
           >
@@ -289,7 +289,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
             onClick={() => setActiveTab('qibla')}
             className={`py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1.5 rwr-focus min-h-[40px] ${
               activeTab === 'qibla'
-                ? 'bg-[#059669] text-[#F6F2E9] shadow-xs ring-1 ring-[#C59B27]/50'
+                ? 'bg-[#047857] text-[#F6F2E9] shadow-xs ring-1 ring-[#C59B27]/50'
                 : 'bg-[#F6F2E9] dark:bg-[#0C1815] text-[#1C1B18] dark:text-[#B8B3A6] hover:text-[#0F2E26] dark:hover:text-[#F6F2E9]'
             }`}
           >
@@ -302,7 +302,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
             onClick={() => setActiveTab('settings')}
             className={`py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1.5 rwr-focus min-h-[40px] ${
               activeTab === 'settings'
-                ? 'bg-[#059669] text-[#F6F2E9] shadow-xs ring-1 ring-[#C59B27]/50'
+                ? 'bg-[#047857] text-[#F6F2E9] shadow-xs ring-1 ring-[#C59B27]/50'
                 : 'bg-[#F6F2E9] dark:bg-[#0C1815] text-[#1C1B18] dark:text-[#B8B3A6] hover:text-[#0F2E26] dark:hover:text-[#F6F2E9]'
             }`}
           >
@@ -315,7 +315,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
           <div className="bg-[#FAF7F0] dark:bg-[#0F2E26]/80 border border-[#D8D1C0] dark:border-[#243B34] rounded-2xl p-3 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs text-[#1C1B18] dark:text-[#F6F2E9] font-bold">
-                <MapPin className="w-4 h-4 text-[#059669] dark:text-[#D4AF47] shrink-0" />
+                <MapPin className="w-4 h-4 text-[#047857] dark:text-[#D4AF47] shrink-0" />
                 <span>
                   الموقع الحالي: {isUsingGPS ? 'موقعي الجغرافي (GPS)' : `${selectedCity.name} (${selectedCity.country})`}
                 </span>
@@ -324,9 +324,9 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
               <button
                 type="button"
                 onClick={handleRequestGPS}
-                className="px-3 py-1.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-[#F6F2E9] text-xs font-bold flex items-center gap-1.5 transition active:scale-95 shrink-0 rwr-focus min-h-[36px] cursor-pointer"
+                className="px-3 py-1.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] text-xs font-bold flex items-center gap-1.5 transition active:scale-95 shrink-0 rwr-focus min-h-[36px] cursor-pointer"
               >
-                <Navigation className="w-3.5 h-3.5 text-[#C59B27] shrink-0" />
+                <Navigation className="w-3.5 h-3.5 text-[#7A5A12] dark:text-[#D4AF47] shrink-0" />
                 <span>تحديد الموقع (GPS)</span>
               </button>
             </div>
@@ -387,7 +387,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
             {gpsGuidance && (
               <div className="rounded-xl border border-[#C59B27]/50 bg-[#C59B27]/12 p-3 space-y-2 text-xs text-[#0F2E26] dark:text-[#F6F2E9]">
                 <div className="flex items-start gap-2 font-bold">
-                  <AlertCircle className="w-4 h-4 text-[#C59B27] shrink-0 mt-0.5" />
+                  <AlertCircle className="w-4 h-4 text-[#7A5A12] dark:text-[#D4AF47] shrink-0 mt-0.5" />
                   <div>
                     <p>{gpsGuidance.title}</p>
                     <p className="font-normal opacity-90 mt-0.5">{gpsGuidance.summary}</p>
@@ -402,7 +402,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
                   <button
                     type="button"
                     onClick={handleRequestGPS}
-                    className="px-3 py-1.5 rounded-lg bg-[#059669] text-white text-xs font-bold cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-[#047857] text-white text-xs font-bold cursor-pointer"
                   >
                     إعادة طلب الموقع
                   </button>
@@ -426,9 +426,9 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
                 }`}
               >
                 {gpsStatusMessage.type === 'warning' ? (
-                  <AlertCircle className="w-4 h-4 text-[#C59B27] shrink-0" />
+                  <AlertCircle className="w-4 h-4 text-[#7A5A12] dark:text-[#D4AF47] shrink-0" />
                 ) : (
-                  <CheckCircle2 className="w-4 h-4 text-[#059669] dark:text-[#D4AF47] shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-[#047857] dark:text-[#D4AF47] shrink-0" />
                 )}
                 <span className="leading-relaxed">{gpsStatusMessage.text}</span>
               </div>
@@ -442,7 +442,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
               {/* بطاقة الصلاة القادمة والعد التنازلي البارز */}
               <div className="bg-gradient-to-r from-[#0F2E26] via-[#0F2E26] to-[#0F2E26] border-2 border-[#C59B27]/55 rounded-3xl p-4 sm:p-5 text-center shadow-xl relative overflow-hidden text-[#F6F2E9]">
                 <div className="text-xs text-[#B8B3A6] font-semibold mb-1 flex items-center justify-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-[#C59B27] shrink-0" />
+                  <Clock className="w-3.5 h-3.5 text-[#7A5A12] dark:text-[#D4AF47] shrink-0" />
                   <span>الصلاة القادمة بإذن الله تعالى</span>
                 </div>
                 
@@ -454,7 +454,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
                   <div className="text-[11px] text-[#B8B3A6] mb-0.5 font-medium">
                     الوقت المتبقي لرفع الأذان:
                   </div>
-                  <div className="text-2xl sm:text-4xl font-mono font-bold text-[#C59B27] tracking-wider">
+                  <div className="text-2xl sm:text-4xl font-mono font-bold text-[#7A5A12] dark:text-[#D4AF47] tracking-wider">
                     {formatRemainingTime(remainingSeconds)}
                   </div>
                 </div>
@@ -485,7 +485,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setActiveTab('settings')}
-                    className="text-[11px] text-[#059669] dark:text-[#B8B3A6] hover:underline font-semibold"
+                    className="text-[11px] text-[#047857] dark:text-[#B8B3A6] hover:underline font-semibold"
                   >
                     تعديل طريقة الحساب أو المذهب
                   </button>
@@ -506,7 +506,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
                       >
                         <span
                           className={`text-xs font-bold ${
-                            isNext ? 'text-[#C59B27]' : 'text-[#545149] dark:text-[#B8B3A6]'
+                            isNext ? 'text-[#7A5A12] dark:text-[#D4AF47]' : 'text-[#545149] dark:text-[#B8B3A6]'
                           }`}
                         >
                           {p.nameAr}
@@ -521,7 +521,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
                         <span
                           className={`text-[11px] font-semibold mt-1 ${
                             isNext
-                              ? 'text-[#C59B27]'
+                              ? 'text-[#7A5A12] dark:text-[#D4AF47]'
                               : 'text-[#545149] dark:text-[#B8B3A6]'
                           }`}
                         >
@@ -544,8 +544,8 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
                   className="w-full text-right bg-[#FAF7F0] dark:bg-[#0F2E26]/70 border border-[#D8D1C0] dark:border-[#D4AF47]/40 hover:border-[#059669] dark:hover:border-[#D4AF47] rounded-2xl p-3.5 flex items-center justify-between gap-3 cursor-pointer transition group shadow-xs rwr-focus"
                 >
                   <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <div className="w-10 h-10 rounded-xl bg-[#059669] text-[#F6F2E9] flex items-center justify-center shrink-0">
-                      <Volume2 className="w-5 h-5 text-[#C59B27]" />
+                    <div className="w-10 h-10 rounded-xl bg-[#047857] text-[#F6F2E9] flex items-center justify-center shrink-0">
+                      <Volume2 className="w-5 h-5 text-[#7A5A12] dark:text-[#D4AF47]" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <h4 className="font-bold text-sm text-[#0F2E26] dark:text-[#F6F2E9] truncate">
@@ -556,7 +556,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
                       </p>
                     </div>
                   </div>
-                  <ArrowLeft className="w-4 h-4 text-[#059669] dark:text-[#D4AF47] group-hover:-translate-x-1 transition shrink-0" />
+                  <ArrowLeft className="w-4 h-4 text-[#047857] dark:text-[#D4AF47] group-hover:-translate-x-1 transition shrink-0" />
                 </button>
               )}
 
@@ -578,7 +578,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
 
               {/* قرص البوصلة */}
               <div className="relative w-60 h-60 sm:w-72 sm:h-72 mx-auto rounded-full bg-gradient-to-tr from-[#0F2E26] to-[#059669] border-4 border-[#C59B27] shadow-2xl flex items-center justify-center overflow-hidden">
-                <span className="absolute top-3 font-bold text-[#C59B27] text-xs sm:text-sm">شمال (N)</span>
+                <span className="absolute top-3 font-bold text-[#7A5A12] dark:text-[#D4AF47] text-xs sm:text-sm">شمال (N)</span>
                 <span className="absolute bottom-3 font-bold text-[#B8B3A6] text-xs">جنوب (S)</span>
                 <span className="absolute right-3 font-bold text-[#B8B3A6] text-xs">شرق (E)</span>
                 <span className="absolute left-3 font-bold text-[#B8B3A6] text-xs">غرب (W)</span>
@@ -598,7 +598,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
                 </div>
 
                 <div className="w-10 h-10 rounded-full bg-[#0F2E26] border-2 border-[#C59B27] flex items-center justify-center shadow-md z-10">
-                  <Compass className="w-5 h-5 text-[#C59B27]" />
+                  <Compass className="w-5 h-5 text-[#7A5A12] dark:text-[#D4AF47]" />
                 </div>
               </div>
 
@@ -613,7 +613,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
 
                 <div className="bg-[#FAF7F0] dark:bg-[#0F2E26]/70 border border-[#D8D1C0] dark:border-[#243B34] rounded-2xl p-2.5 min-w-0">
                   <span className="block text-[#545149] dark:text-[#B8B3A6] text-[11px]">الاتجاه العام</span>
-                  <span className="font-bold text-xs sm:text-sm text-[#059669] dark:text-[#F6F2E9] block truncate">
+                  <span className="font-bold text-xs sm:text-sm text-[#047857] dark:text-[#F6F2E9] block truncate">
                     {qiblaInfo.directionLabel}
                   </span>
                 </div>
@@ -662,7 +662,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
                           </div>
                         </div>
                         {isSelected && (
-                          <span className="w-6 h-6 rounded-full bg-[#059669] text-[#F6F2E9] flex items-center justify-center shrink-0">
+                          <span className="w-6 h-6 rounded-full bg-[#047857] text-[#F6F2E9] flex items-center justify-center shrink-0">
                             <Check className="w-3.5 h-3.5" />
                           </span>
                         )}
@@ -691,7 +691,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
                       <span className="text-xs font-bold text-[#0F2E26] dark:text-[#F6F2E9]">
                         الجمهور (الشافعي والمالكي والحنبلي)
                       </span>
-                      {asrMethod === 'standard' && <Check className="w-4 h-4 text-[#059669] dark:text-[#D4AF47] shrink-0" />}
+                      {asrMethod === 'standard' && <Check className="w-4 h-4 text-[#047857] dark:text-[#D4AF47] shrink-0" />}
                     </div>
                     <div className="text-[11px] text-[#545149] dark:text-[#B8B3A6] mt-1">
                       يدخل وقت العصر إذا صار ظل كل شيء مثله (ظل واحد)
@@ -711,7 +711,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
                       <span className="text-xs font-bold text-[#0F2E26] dark:text-[#F6F2E9]">
                         المذهب الحنفي
                       </span>
-                      {asrMethod === 'hanafi' && <Check className="w-4 h-4 text-[#059669] dark:text-[#D4AF47] shrink-0" />}
+                      {asrMethod === 'hanafi' && <Check className="w-4 h-4 text-[#047857] dark:text-[#D4AF47] shrink-0" />}
                     </div>
                     <div className="text-[11px] text-[#545149] dark:text-[#B8B3A6] mt-1">
                       يدخل وقت العصر إذا صار ظل كل شيء مثليه (ظلان)
@@ -734,7 +734,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-[#F6F2E9] font-bold text-xs transition shadow-xs rwr-focus min-h-[38px]"
+            className="px-5 py-2 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] font-bold text-xs transition shadow-xs rwr-focus min-h-[38px]"
           >
             العودة للرئيسية
           </button>

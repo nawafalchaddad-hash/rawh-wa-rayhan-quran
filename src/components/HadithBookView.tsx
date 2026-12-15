@@ -204,7 +204,7 @@ export const HadithBookView: React.FC<HadithBookViewProps> = ({
         </button>
 
         <div className="flex items-center gap-2 min-w-0">
-          <BookOpen className="w-5 h-5 shrink-0" style={{ color: 'var(--theme-primary)' }} />
+          <BookOpen className="w-5 h-5 shrink-0" style={{ color: 'var(--theme-primary-text)' }} />
           <h2
             className="font-surah-title font-bold text-xl sm:text-2xl truncate"
             style={{ color: 'var(--theme-text-heading)' }}
@@ -229,7 +229,7 @@ export const HadithBookView: React.FC<HadithBookViewProps> = ({
               style={{
                 backgroundColor: isActive ? 'var(--theme-primary)' : 'var(--theme-surface)',
                 borderColor: isActive ? 'var(--theme-primary)' : 'var(--theme-border)',
-                color: isActive ? '#FFFFFF' : 'var(--theme-text)',
+                color: isActive ? 'var(--theme-on-primary)' : 'var(--theme-text)',
               }}
             >
               {book.shortNameAr}
@@ -276,7 +276,7 @@ export const HadithBookView: React.FC<HadithBookViewProps> = ({
                   className="text-xs font-bold px-2.5 py-1 rounded-lg tabular-nums"
                   style={{
                     backgroundColor: 'var(--theme-primary-soft)',
-                    color: 'var(--theme-primary)',
+                    color: 'var(--theme-primary-text)',
                   }}
                 >
                   {loadedBook.totalHadiths.toLocaleString('ar-EG')} حديث
@@ -393,7 +393,7 @@ export const HadithBookView: React.FC<HadithBookViewProps> = ({
             borderColor: 'var(--theme-border)',
           }}
         >
-          <Loader2 className="w-8 h-8 animate-spin" style={{ color: 'var(--theme-primary)' }} />
+          <Loader2 className="w-8 h-8 animate-spin" style={{ color: 'var(--theme-primary-text)' }} />
           <p className="text-sm font-extrabold" style={{ color: 'var(--theme-text-heading)' }}>
             جاري تحميل {activeBookMeta.nameAr} وفك ضغطه...
           </p>
@@ -419,7 +419,7 @@ export const HadithBookView: React.FC<HadithBookViewProps> = ({
             className="min-h-[42px] px-4 py-2 rounded-xl inline-flex items-center gap-2 text-xs sm:text-sm font-bold cursor-pointer rwr-focus"
             style={{
               backgroundColor: 'var(--theme-primary)',
-              color: '#FFFFFF',
+              color: 'var(--theme-on-primary)',
             }}
           >
             <RefreshCw className="w-4 h-4" />
@@ -482,7 +482,7 @@ export const HadithBookView: React.FC<HadithBookViewProps> = ({
                         className="text-xs font-extrabold px-2.5 py-1 rounded-lg tabular-nums"
                         style={{
                           backgroundColor: 'var(--theme-primary-soft)',
-                          color: 'var(--theme-primary)',
+                          color: 'var(--theme-primary-text)',
                         }}
                       >
                         حديث {rec.idInBook}
@@ -518,7 +518,7 @@ export const HadithBookView: React.FC<HadithBookViewProps> = ({
                   {companionName && (
                     <p
                       className="text-xs sm:text-[13px] font-bold"
-                      style={{ color: 'var(--theme-primary)' }}
+                      style={{ color: 'var(--theme-primary-text)' }}
                     >
                       الراوي: {companionName}
                     </p>
@@ -599,7 +599,7 @@ export const HadithBookView: React.FC<HadithBookViewProps> = ({
                           <ul className="space-y-1.5">
                             {rec.scholarRulings.map((sr, idx) => (
                               <li key={idx} style={{ color: 'var(--theme-text)' }}>
-                                <strong style={{ color: 'var(--theme-primary)' }}>
+                                <strong style={{ color: 'var(--theme-primary-text)' }}>
                                   {sr.scholar}:
                                 </strong>{' '}
                                 {cleanHadithDisplayText(sr.rulingAr)}
@@ -675,7 +675,7 @@ export const HadithBookView: React.FC<HadithBookViewProps> = ({
                           ? 'var(--theme-primary)'
                           : 'var(--theme-surface-alt)',
                         borderColor: isCopied ? 'var(--theme-primary)' : 'var(--theme-border)',
-                        color: isCopied ? '#FFFFFF' : 'var(--theme-text)',
+                        color: isCopied ? 'var(--theme-on-primary)' : 'var(--theme-text)',
                       }}
                     >
                       {isCopied ? (

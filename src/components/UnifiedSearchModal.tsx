@@ -211,7 +211,7 @@ export const UnifiedSearchModal: React.FC<UnifiedSearchModalProps> = ({
                   onClick={() => setSelectedDomain(tab.id)}
                   className={`flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all min-h-[36px] ${
                     active
-                      ? 'bg-[#059669] text-white shadow-sm border border-[#C59B27]/55'
+                      ? 'bg-[#047857] text-white shadow-sm border border-[#C59B27]/55'
                       : 'bg-[#142621] text-[#B8B3A6] hover:bg-[#142621]/80 border border-[#4F936C]/20'
                   }`}
                 >
@@ -229,7 +229,7 @@ export const UnifiedSearchModal: React.FC<UnifiedSearchModalProps> = ({
                 type="checkbox"
                 checked={allowFlexible}
                 onChange={(e) => setAllowFlexible(e.target.checked)}
-                className="w-4 h-4 rounded text-[#059669] focus:ring-[#C59B27] bg-[#142621] border-[#4F936C]/50"
+                className="w-4 h-4 rounded text-[#047857] focus:ring-[#C59B27] bg-[#142621] border-[#4F936C]/50"
               />
               <span>تفعيل المطابقة المرنة التقريبية (ة ↔ ه، ى ↔ ي)</span>
             </label>
@@ -300,7 +300,7 @@ export const UnifiedSearchModal: React.FC<UnifiedSearchModalProps> = ({
                 <div
                   key={item.id}
                   onClick={() => handleExecuteNavigate(item)}
-                  className="p-3 bg-[#142621] hover:bg-[#059669]/20 border border-[#4F936C]/30 hover:border-[#C59B27]/55 rounded-xl cursor-pointer transition-all flex flex-col space-y-1.5 focus:outline-none focus:ring-2 focus:ring-[#C59B27]"
+                  className="p-3 bg-[#142621] hover:bg-[#047857]/20 border border-[#4F936C]/30 hover:border-[#C59B27]/55 rounded-xl cursor-pointer transition-all flex flex-col space-y-1.5 focus:outline-none focus:ring-2 focus:ring-[#C59B27]"
                   role="button"
                   tabIndex={0}
                   onKeyDown={(e) => {
@@ -338,7 +338,7 @@ export const UnifiedSearchModal: React.FC<UnifiedSearchModalProps> = ({
                 <div
                   key={item.id}
                   onClick={() => handleExecuteNavigate(item)}
-                  className="p-3 bg-[#142621]/80 hover:bg-[#059669]/20 border border-amber-600/30 hover:border-[#C59B27]/55 rounded-xl cursor-pointer transition-all flex flex-col space-y-1.5 focus:outline-none focus:ring-2 focus:ring-[#C59B27]"
+                  className="p-3 bg-[#142621]/80 hover:bg-[#047857]/20 border border-amber-600/30 hover:border-[#C59B27]/55 rounded-xl cursor-pointer transition-all flex flex-col space-y-1.5 focus:outline-none focus:ring-2 focus:ring-[#C59B27]"
                   role="button"
                   tabIndex={0}
                   onKeyDown={(e) => {
@@ -410,7 +410,7 @@ export const UnifiedSearchModal: React.FC<UnifiedSearchModalProps> = ({
                   {history.map((entry) => (
                     <div
                       key={entry.id}
-                      className="flex items-center justify-between p-2.5 bg-[#142621] hover:bg-[#059669]/20 border border-[#4F936C]/20 rounded-xl transition-colors group"
+                      className="flex items-center justify-between p-2.5 bg-[#142621] hover:bg-[#047857]/20 border border-[#4F936C]/20 rounded-xl transition-colors group"
                     >
                       <button
                         onClick={() => handleSelectHistory(entry.query)}
@@ -445,7 +445,7 @@ export const UnifiedSearchModal: React.FC<UnifiedSearchModalProps> = ({
           </span>
           <button
             onClick={onClose}
-            className="px-4 py-1.5 bg-[#0F2E26] hover:bg-[#059669] text-[#F6F2E9] rounded-lg transition-colors font-semibold"
+            className="px-4 py-1.5 bg-[#0F2E26] hover:bg-[#047857] text-[#F6F2E9] rounded-lg transition-colors font-semibold"
           >
             إغلاق
           </button>

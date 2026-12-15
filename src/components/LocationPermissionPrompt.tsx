@@ -120,7 +120,7 @@ export const LocationPermissionPrompt: React.FC<LocationPermissionPromptProps> =
               backgroundColor:
                 step === 'error' ? 'var(--theme-accent-soft)' : 'var(--theme-primary-soft)',
               borderColor: 'var(--theme-border)',
-              color: step === 'error' ? 'var(--theme-accent-strong)' : 'var(--theme-primary)',
+              color: step === 'error' ? 'var(--theme-accent-strong)' : 'var(--theme-primary-text)',
             }}
           >
             {step === 'error' ? (
@@ -179,7 +179,7 @@ export const LocationPermissionPrompt: React.FC<LocationPermissionPromptProps> =
             color: 'var(--theme-text-muted)',
           }}
         >
-          <ShieldCheck className="w-4 h-4 shrink-0" style={{ color: 'var(--theme-primary)' }} />
+          <ShieldCheck className="w-4 h-4 shrink-0" style={{ color: 'var(--theme-primary-text)' }} />
           <span>يُستخدم موقعك محلياً على جهازك فقط ولا يُرسل إلى أي جهة خارجية.</span>
         </div>
 
@@ -193,7 +193,7 @@ export const LocationPermissionPrompt: React.FC<LocationPermissionPromptProps> =
               className="w-full min-h-[46px] px-4 py-2.5 rounded-2xl inline-flex items-center justify-center gap-2 text-sm font-extrabold transition-all active:scale-[0.98] cursor-pointer rwr-focus disabled:opacity-60"
               style={{
                 backgroundColor: 'var(--theme-primary)',
-                color: '#FFFFFF',
+                color: 'var(--theme-on-primary)',
               }}
             >
               {isLoadingGps ? (
@@ -232,7 +232,7 @@ export const LocationPermissionPrompt: React.FC<LocationPermissionPromptProps> =
               className="flex-1 min-h-[44px] px-4 py-2.5 rounded-2xl inline-flex items-center justify-center gap-2 text-sm font-extrabold transition-all active:scale-[0.98] cursor-pointer rwr-focus disabled:opacity-60"
               style={{
                 backgroundColor: 'var(--theme-primary)',
-                color: '#FFFFFF',
+                color: 'var(--theme-on-primary)',
               }}
             >
               {isLoadingGps ? (
@@ -336,7 +336,7 @@ export const LocationPermissionPrompt: React.FC<LocationPermissionPromptProps> =
                 className="flex-1 min-h-[44px] px-4 py-2 rounded-2xl inline-flex items-center justify-center gap-2 text-sm font-extrabold transition-all active:scale-[0.98] cursor-pointer rwr-focus"
                 style={{
                   backgroundColor: 'var(--theme-primary)',
-                  color: '#FFFFFF',
+                  color: 'var(--theme-on-primary)',
                 }}
               >
                 <Check className="w-4 h-4" />

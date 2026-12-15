@@ -39,6 +39,9 @@ export const QiraatTreeModal: React.FC<QiraatTreeModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-md animate-fade-in">
       <div 
+        role="dialog"
+        aria-modal="true"
+        aria-label="القراءات العشر"
         onClick={(e) => e.stopPropagation()}
         className="bg-white/95 dark:bg-[#1a1417]/95 text-stone-900 dark:text-stone-100 border border-stone-200 dark:border-amber-500/30 rounded-t-3xl sm:rounded-3xl max-w-lg w-full p-4 sm:p-5 shadow-2xl max-h-[90vh] flex flex-col space-y-4 animate-slide-up backdrop-blur-xl"
       >

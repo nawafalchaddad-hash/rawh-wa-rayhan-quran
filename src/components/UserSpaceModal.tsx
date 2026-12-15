@@ -314,7 +314,7 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
 
         {/* إشعار التفاعل السريع */}
         {reciterActionNotice && (
-          <div className="mx-4 sm:mx-6 mt-3 px-4 py-2 rounded-xl bg-[#059669] text-[#F6F2E9] text-xs font-semibold flex items-center justify-between shadow-sm animate-fade-in">
+          <div className="mx-4 sm:mx-6 mt-3 px-4 py-2 rounded-xl bg-[#047857] text-[#F6F2E9] text-xs font-semibold flex items-center justify-between shadow-sm animate-fade-in">
             <span className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-[#C59B27] shrink-0" />
               {reciterActionNotice}
@@ -348,7 +348,7 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
 
                 <button
                   onClick={() => handleJumpToPage(data.lastPage)}
-                  className="px-5 py-2.5 rounded-xl bg-[#059669] text-[#F6F2E9] hover:bg-[#047857] font-semibold text-sm transition-all flex items-center gap-2 shadow-sm rwr-focus"
+                  className="px-5 py-2.5 rounded-xl bg-[#047857] text-[#F6F2E9] hover:bg-[#047857] font-semibold text-sm transition-all flex items-center gap-2 shadow-sm rwr-focus"
                 >
                   <span>متابعة التلاوة الآن</span>
                   <ArrowLeft className="w-4 h-4" />
@@ -470,7 +470,7 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
                         <button
                           key={reciter.id}
                           onClick={(e) => handleToggleFavoriteReciter(e, reciter)}
-                          className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#059669] text-[#0F2E26] hover:text-[#F6F2E9] border border-[#D8D1C0] text-xs font-semibold transition-all flex items-center gap-1.5 shadow-xs"
+                          className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#047857] text-[#0F2E26] hover:text-[#F6F2E9] border border-[#D8D1C0] text-xs font-semibold transition-all flex items-center gap-1.5 shadow-xs"
                         >
                           <Plus className="w-3.5 h-3.5 text-[#C59B27]" />
                           <span>{reciter.name}</span>
@@ -497,7 +497,7 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
                                 {reciter.name}
                               </p>
                               {isCurrent && (
-                                <span className="px-1.5 py-0.5 rounded bg-[#059669] text-[#F6F2E9] text-[10px] font-bold shrink-0">
+                                <span className="px-1.5 py-0.5 rounded bg-[#047857] text-[#F6F2E9] text-[10px] font-bold shrink-0">
                                   النشط
                                 </span>
                               )}
@@ -511,7 +511,7 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
                             {!isCurrent && (
                               <button
                                 onClick={() => handleActivateReciter(reciter, false)}
-                                className="px-2.5 py-1.5 rounded-lg border border-[#D8D1C0] text-[#059669] hover:bg-[#059669]/10 text-[11px] font-semibold transition-colors"
+                                className="px-2.5 py-1.5 rounded-lg border border-[#D8D1C0] text-[#059669] hover:bg-[#047857]/10 text-[11px] font-semibold transition-colors"
                                 title="اعتماد كقارئ حالي"
                               >
                                 اعتماد
@@ -519,7 +519,7 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
                             )}
                             <button
                               onClick={() => handleActivateReciter(reciter, true)}
-                              className="px-2.5 py-1.5 rounded-lg bg-[#059669] text-[#F6F2E9] hover:bg-[#047857] text-[11px] font-semibold flex items-center gap-1 transition-colors shadow-xs"
+                              className="px-2.5 py-1.5 rounded-lg bg-[#047857] text-[#F6F2E9] hover:bg-[#047857] text-[11px] font-semibold flex items-center gap-1 transition-colors shadow-xs"
                               title="بدء الاستماع الآن"
                             >
                               <Play className="w-3 h-3 fill-current" />
@@ -605,7 +605,7 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
                       onClose();
                       onOpenRecitersModal();
                     }}
-                    className="px-3.5 py-2 rounded-xl bg-[#0F2E26] text-[#F6F2E9] hover:bg-[#059669] text-xs font-semibold transition-colors flex items-center gap-1.5 self-start sm:self-auto shrink-0"
+                    className="px-3.5 py-2 rounded-xl bg-[#0F2E26] text-[#F6F2E9] hover:bg-[#047857] text-xs font-semibold transition-colors flex items-center gap-1.5 self-start sm:self-auto shrink-0"
                   >
                     <Headphones className="w-3.5 h-3.5 text-[#C59B27]" />
                     <span>مكتبة القراء الكاملة</span>
@@ -655,7 +655,7 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
                                     {reciter.name}
                                   </h5>
                                   {isCurrent && (
-                                    <span className="px-2 py-0.5 rounded-md bg-[#059669] text-[#F6F2E9] text-[10px] font-bold">
+                                    <span className="px-2 py-0.5 rounded-md bg-[#047857] text-[#F6F2E9] text-[10px] font-bold">
                                       القارئ الحالي
                                     </span>
                                   )}
@@ -684,7 +684,7 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
                           <div className="flex items-center gap-2 pt-2 border-t border-[#EDE6D0]">
                             <button
                               onClick={() => handleActivateReciter(reciter, true)}
-                              className="flex-1 py-2 px-3 rounded-lg bg-[#059669] text-[#F6F2E9] hover:bg-[#047857] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors shadow-xs"
+                              className="flex-1 py-2 px-3 rounded-lg bg-[#047857] text-[#F6F2E9] hover:bg-[#047857] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors shadow-xs"
                             >
                               <Play className="w-3.5 h-3.5 fill-current" />
                               <span>تشغيل التلاوة الآن</span>
@@ -696,7 +696,7 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
                               className={`py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 transition-colors ${
                                 isCurrent
                                   ? 'bg-[#FAF7F0] text-[#545149] cursor-default'
-                                  : 'border border-[#059669]/45 text-[#059669] hover:bg-[#059669]/10'
+                                  : 'border border-[#059669]/45 text-[#059669] hover:bg-[#047857]/10'
                               }`}
                             >
                               <Check className="w-3.5 h-3.5" />
@@ -755,7 +755,7 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
 
                         <button
                           onClick={(e) => handleToggleFavoriteReciter(e, reciter)}
-                          className="px-2.5 py-1.5 rounded-lg bg-[#FAF7F0] hover:bg-[#059669] text-[#0F2E26] hover:text-[#F6F2E9] text-xs font-semibold transition-colors flex items-center gap-1 shrink-0"
+                          className="px-2.5 py-1.5 rounded-lg bg-[#FAF7F0] hover:bg-[#047857] text-[#0F2E26] hover:text-[#F6F2E9] text-xs font-semibold transition-colors flex items-center gap-1 shrink-0"
                         >
                           <Plus className="w-3.5 h-3.5" />
                           <span>حفظ في المفضلة</span>
@@ -923,7 +923,7 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
                         {item.pageNumber && (
                           <button
                             onClick={() => handleJumpToPage(item.pageNumber!)}
-                            className="px-2.5 py-1.5 rounded-lg bg-[#059669] text-[#F6F2E9] hover:bg-[#047857] text-xs font-semibold flex items-center gap-1 transition-colors"
+                            className="px-2.5 py-1.5 rounded-lg bg-[#047857] text-[#F6F2E9] hover:bg-[#047857] text-xs font-semibold flex items-center gap-1 transition-colors"
                           >
                             <span>فتح الصفحة</span>
                             <ArrowLeft className="w-3.5 h-3.5" />
@@ -961,7 +961,7 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
                       onClose();
                       onOpenKhatmahModal();
                     }}
-                    className="px-3 py-1.5 rounded-lg bg-[#059669] text-[#F6F2E9] hover:bg-[#047857] text-xs font-semibold transition-colors flex items-center gap-1"
+                    className="px-3 py-1.5 rounded-lg bg-[#047857] text-[#F6F2E9] hover:bg-[#047857] text-xs font-semibold transition-colors flex items-center gap-1"
                   >
                     <span>إدارة الختمات بالتفصيل</span>
                     <ArrowLeft className="w-3.5 h-3.5" />
@@ -1034,7 +1034,7 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
                   </div>
                   <button
                     onClick={() => setActiveTab('reciters')}
-                    className="px-3 py-1.5 rounded-lg bg-[#059669] text-[#F6F2E9] hover:bg-[#047857] text-xs font-semibold transition-colors flex items-center gap-1"
+                    className="px-3 py-1.5 rounded-lg bg-[#047857] text-[#F6F2E9] hover:bg-[#047857] text-xs font-semibold transition-colors flex items-center gap-1"
                   >
                     <span>إدارة وإضافة القراء</span>
                     <ArrowLeft className="w-3.5 h-3.5" />
@@ -1047,7 +1047,7 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
                       <button
                         key={reciter.id}
                         onClick={() => handleActivateReciter(reciter, true)}
-                        className="px-3 py-1.5 rounded-lg bg-[#FAF7F0]/70 hover:bg-[#059669] text-[#0F2E26] hover:text-[#F6F2E9] border border-[#D8D1C0] text-xs font-semibold transition-all flex items-center gap-1.5"
+                        className="px-3 py-1.5 rounded-lg bg-[#FAF7F0]/70 hover:bg-[#047857] text-[#0F2E26] hover:text-[#F6F2E9] border border-[#D8D1C0] text-xs font-semibold transition-all flex items-center gap-1.5"
                       >
                         <Play className="w-3 h-3 fill-current" />
                         <span>{reciter.name}</span>
@@ -1070,7 +1070,7 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
                       onClose();
                       onOpenHadithModal();
                     }}
-                    className="px-3 py-1.5 rounded-lg bg-[#059669] text-[#F6F2E9] hover:bg-[#047857] text-xs font-semibold transition-colors flex items-center gap-1"
+                    className="px-3 py-1.5 rounded-lg bg-[#047857] text-[#F6F2E9] hover:bg-[#047857] text-xs font-semibold transition-colors flex items-center gap-1"
                   >
                     <span>فتح مكتبة الأحاديث</span>
                     <ArrowLeft className="w-3.5 h-3.5" />
@@ -1134,7 +1134,7 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
                       onClose();
                       onOpenDownloadsModal();
                     }}
-                    className="px-3 py-1.5 rounded-lg bg-[#059669] text-[#F6F2E9] hover:bg-[#047857] text-xs font-semibold transition-colors flex items-center gap-1"
+                    className="px-3 py-1.5 rounded-lg bg-[#047857] text-[#F6F2E9] hover:bg-[#047857] text-xs font-semibold transition-colors flex items-center gap-1"
                   >
                     <span>فتح مدير التنزيلات</span>
                     <ArrowLeft className="w-3.5 h-3.5" />
@@ -1200,7 +1200,7 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
           </span>
           <button
             onClick={onClose}
-            className="px-4 py-1.5 rounded-lg bg-[#059669] text-[#F6F2E9] hover:bg-[#047857] text-xs font-semibold transition-colors rwr-focus"
+            className="px-4 py-1.5 rounded-lg bg-[#047857] text-[#F6F2E9] hover:bg-[#047857] text-xs font-semibold transition-colors rwr-focus"
           >
             إغلاق
           </button>

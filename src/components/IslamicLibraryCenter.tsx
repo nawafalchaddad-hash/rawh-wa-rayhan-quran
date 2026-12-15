@@ -386,7 +386,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-[#F6F2E9] text-xs font-bold flex items-center gap-1.5 border border-[#C59B27]/55 transition shrink-0"
+              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] text-xs font-bold flex items-center gap-1.5 border border-[#C59B27]/55 transition shrink-0"
               title="العودة للرئيسية"
               aria-label="العودة للرئيسية"
             >
@@ -413,7 +413,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                 type="button"
                 onClick={() => handleFontChange(0.05)}
                 disabled={fontScale >= 1.4}
-                className="p-1.5 text-[#B8B3A6] hover:text-[#F6F2E9] disabled:opacity-30 rounded-lg hover:bg-[#059669]/30 transition-colors"
+                className="p-1.5 text-[#B8B3A6] hover:text-[#F6F2E9] disabled:opacity-30 rounded-lg hover:bg-[#047857]/30 transition-colors"
                 title="تكبير الخط"
                 aria-label="تكبير الخط"
               >
@@ -431,7 +431,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                 type="button"
                 onClick={() => handleFontChange(-0.05)}
                 disabled={fontScale <= 0.85}
-                className="p-1.5 text-[#B8B3A6] hover:text-[#F6F2E9] disabled:opacity-30 rounded-lg hover:bg-[#059669]/30 transition-colors"
+                className="p-1.5 text-[#B8B3A6] hover:text-[#F6F2E9] disabled:opacity-30 rounded-lg hover:bg-[#047857]/30 transition-colors"
                 title="تصغير الخط"
                 aria-label="تصغير الخط"
               >
@@ -467,7 +467,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all min-h-[40px] ${
                   active
-                    ? 'bg-[#059669] text-white shadow-sm border border-[#C59B27]/55'
+                    ? 'bg-[#047857] text-white shadow-sm border border-[#C59B27]/55'
                     : 'bg-[#142621] text-[#B8B3A6] hover:bg-[#0F2E26] border border-[#4F936C]/20'
                 }`}
               >
@@ -530,11 +530,11 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                         <Heart className={`w-3.5 h-3.5 ${favoriteHadithIds.includes(hadithOfTheDay.id) ? 'fill-current' : ''}`} />المفضلة
                       </button>
                       {onOpenShareStudio && (
-                        <button type="button" onClick={() => onOpenShareStudio(hadithOfTheDay.id)} className="min-h-[34px] px-3 py-1 rounded-xl bg-[#0F2E26] hover:bg-[#059669] text-[#F6F2E9] text-xs font-bold flex items-center gap-1.5 border border-[#C59B27]/55">
+                        <button type="button" onClick={() => onOpenShareStudio(hadithOfTheDay.id)} className="min-h-[34px] px-3 py-1 rounded-xl bg-[#0F2E26] hover:bg-[#047857] text-[#F6F2E9] text-xs font-bold flex items-center gap-1.5 border border-[#C59B27]/55">
                           <span>بطاقة صورة</span>
                         </button>
                       )}
-                      <button type="button" onClick={() => shareHadith(hadithOfTheDay)} className="min-h-[34px] px-3 py-1 rounded-xl bg-[#059669] hover:bg-[#047857] text-[#F6F2E9] text-xs font-bold flex items-center gap-1.5 border border-[#C59B27]/55">
+                      <button type="button" onClick={() => shareHadith(hadithOfTheDay)} className="min-h-[34px] px-3 py-1 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] text-xs font-bold flex items-center gap-1.5 border border-[#C59B27]/55">
                         {sharedId === hadithOfTheDay.id ? <Check className="w-3.5 h-3.5 text-[#C59B27]" /> : <Share2 className="w-3.5 h-3.5 text-[#C59B27]" />}
                         <span>{sharedId === hadithOfTheDay.id ? 'تمت المشاركة' : 'مشاركة الحديث'}</span>
                       </button>
@@ -586,7 +586,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                 <div className="p-8 rounded-2xl bg-[#142621] border border-[#4F936C]/30 text-center space-y-3">
                   <BookOpen className="w-10 h-10 text-[#C59B27] mx-auto" />
                   <p className="text-sm font-bold text-[#F6F2E9]">لم يتم العثور على أحاديث تطابق بحثك</p>
-                  <button type="button" onClick={() => { setHadithSearch(''); setSelectedBookFilter('all'); setSelectedTopic('all'); setShowFavoritesOnly(false); setActiveHadithIndex(0); }} className="px-4 py-2 rounded-xl bg-[#059669] text-[#F6F2E9] text-xs font-bold">إعادة ضبط عوامل التصفية</button>
+                  <button type="button" onClick={() => { setHadithSearch(''); setSelectedBookFilter('all'); setSelectedTopic('all'); setShowFavoritesOnly(false); setActiveHadithIndex(0); }} className="px-4 py-2 rounded-xl bg-[#047857] text-[#F6F2E9] text-xs font-bold">إعادة ضبط عوامل التصفية</button>
                 </div>
               ) : currentHadith && (<>
               {/* بطاقة الحديث النشط */}
@@ -663,7 +663,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                           currentHadith.id
                         )
                       }
-                      className="px-3 py-1.5 bg-[#0F2E26] hover:bg-[#059669] text-[#F6F2E9] rounded-lg text-xs font-semibold flex items-center transition-colors min-h-[36px]"
+                      className="px-3 py-1.5 bg-[#0F2E26] hover:bg-[#047857] text-[#F6F2E9] rounded-lg text-xs font-semibold flex items-center transition-colors min-h-[36px]"
                     >
                       {copiedId === currentHadith.id ? (
                         <>
@@ -692,7 +692,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-colors min-h-[36px] ${
                         favoriteHadithIds.includes(currentHadith.id)
                           ? 'bg-rose-900/60 text-rose-200 border border-rose-500/50'
-                          : 'bg-[#0F2E26] text-[#B8B3A6] hover:bg-[#059669]'
+                          : 'bg-[#0F2E26] text-[#B8B3A6] hover:bg-[#047857]'
                       }`}
                     >
                       <Heart className={`w-3.5 h-3.5 ml-1 ${favoriteHadithIds.includes(currentHadith.id) ? 'fill-current' : ''}`} />
@@ -701,7 +701,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
 
                     <button
                       onClick={() => shareHadith(currentHadith)}
-                      className="px-3 py-1.5 bg-[#0F2E26] hover:bg-[#059669] text-[#F6F2E9] rounded-lg text-xs font-semibold flex items-center transition-colors min-h-[36px]"
+                      className="px-3 py-1.5 bg-[#0F2E26] hover:bg-[#047857] text-[#F6F2E9] rounded-lg text-xs font-semibold flex items-center transition-colors min-h-[36px]"
                     >
                       {sharedId === currentHadith.id ? <Check className="w-3.5 h-3.5 ml-1 text-emerald-400" /> : <Share2 className="w-3.5 h-3.5 ml-1" />}
                       {sharedId === currentHadith.id ? 'تمت المشاركة' : 'مشاركة'}
@@ -709,7 +709,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                     {onOpenShareStudio && (
                       <button
                         onClick={() => onOpenShareStudio(currentHadith.id)}
-                        className="px-3 py-1.5 bg-[#0F2E26] hover:bg-[#059669] text-[#F6F2E9] rounded-lg text-xs font-semibold flex items-center transition-colors min-h-[36px]"
+                        className="px-3 py-1.5 bg-[#0F2E26] hover:bg-[#047857] text-[#F6F2E9] rounded-lg text-xs font-semibold flex items-center transition-colors min-h-[36px]"
                       >
                         بطاقة صورة
                       </button>
@@ -729,7 +729,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                         });
                       }}
                       disabled={activeHadithIndex <= 0}
-                      className="p-2 bg-[#0F2E26] hover:bg-[#059669] disabled:opacity-30 rounded-lg text-[#F6F2E9] transition-colors min-h-[40px] min-w-[40px] flex items-center justify-center"
+                      className="p-2 bg-[#0F2E26] hover:bg-[#047857] disabled:opacity-30 rounded-lg text-[#F6F2E9] transition-colors min-h-[40px] min-w-[40px] flex items-center justify-center"
                       title="الحديث السابق"
                     >
                       <ChevronRight className="w-4 h-4" />
@@ -746,7 +746,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                         });
                       }}
                       disabled={activeHadithIndex >= filteredHadiths.length - 1}
-                      className="p-2 bg-[#0F2E26] hover:bg-[#059669] disabled:opacity-30 rounded-lg text-[#F6F2E9] transition-colors min-h-[40px] min-w-[40px] flex items-center justify-center"
+                      className="p-2 bg-[#0F2E26] hover:bg-[#047857] disabled:opacity-30 rounded-lg text-[#F6F2E9] transition-colors min-h-[40px] min-w-[40px] flex items-center justify-center"
                       title="الحديث التالي"
                     >
                       <ChevronLeft className="w-4 h-4" />
@@ -889,7 +889,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                     onClick={() => setSelectedAzkarCategory(c.id)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap ${
                       selectedAzkarCategory === c.id
-                        ? 'bg-[#059669] text-white border border-[#C59B27]/55'
+                        ? 'bg-[#047857] text-white border border-[#C59B27]/55'
                         : 'bg-[#142621] text-[#B8B3A6] border border-[#4F936C]/20'
                     }`}
                   >
@@ -953,7 +953,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                             disabled={isCompleted}
                             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all min-h-[40px] ${
                               isCompleted
-                                ? 'bg-[#059669] text-white'
+                                ? 'bg-[#047857] text-white'
                                 : 'bg-[#C59B27] hover:bg-[#C59B27]/90 text-[#0F2E26]'
                             }`}
                           >
@@ -1046,7 +1046,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                       }}
                       className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition shrink-0 ${
                         active
-                          ? 'bg-[#059669] text-white border border-[#C59B27]/55 shadow-2xs'
+                          ? 'bg-[#047857] text-white border border-[#C59B27]/55 shadow-2xs'
                           : 'bg-[#0F2E26]/70 text-[#B8B3A6] hover:text-[#F6F2E9] border border-[#4F936C]/20'
                       }`}
                     >
@@ -1142,7 +1142,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                   <button
                     type="button"
                     onClick={handleCopySeerahChapter}
-                    className="px-3.5 py-2 bg-[#059669] hover:bg-[#047857] text-[#F6F2E9] rounded-xl text-xs font-bold flex items-center gap-1.5 transition"
+                    className="px-3.5 py-2 bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] rounded-xl text-xs font-bold flex items-center gap-1.5 transition"
                   >
                     {copiedId === currentSeerahChapter.id ? (
                       <span className="text-emerald-200">تم النسخ ✓</span>
@@ -1192,7 +1192,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                         <button
                           type="button"
                           onClick={() => openLibraryFavorite(favorite)}
-                          className="px-3 py-1.5 rounded-lg bg-[#059669] hover:bg-[#047857] text-[#F6F2E9] text-xs font-bold min-h-[34px]"
+                          className="px-3 py-1.5 rounded-lg bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] text-xs font-bold min-h-[34px]"
                         >
                           فتح العنصر
                         </button>
@@ -1232,7 +1232,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                         <button
                           type="button"
                           onClick={() => openLibraryBookmark(bookmark)}
-                          className="px-3 py-1.5 rounded-lg bg-[#059669] hover:bg-[#047857] text-[#F6F2E9] text-xs font-bold min-h-[34px]"
+                          className="px-3 py-1.5 rounded-lg bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] text-xs font-bold min-h-[34px]"
                         >
                           فتح العلامة
                         </button>
@@ -1267,7 +1267,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-1.5 bg-[#059669] hover:bg-[#047857] text-[#F6F2E9] rounded-xl font-bold transition-colors"
+            className="px-4 py-1.5 bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] rounded-xl font-bold transition-colors"
           >
             العودة للرئيسية
           </button>

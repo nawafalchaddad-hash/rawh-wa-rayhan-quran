@@ -44,7 +44,7 @@ function renderFormattedParagraph(text: string): React.ReactNode {
         <span
           key={index}
           className="font-quran font-bold mx-0.5"
-          style={{ color: 'var(--theme-primary)' }}
+          style={{ color: 'var(--theme-primary-text)' }}
         >
           {part}
         </span>
@@ -196,7 +196,7 @@ export const SeerahView: React.FC<SeerahViewProps> = ({ onBack, initialChapterId
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <BookMarked className="w-5 h-5 shrink-0" style={{ color: 'var(--theme-primary)' }} />
+            <BookMarked className="w-5 h-5 shrink-0" style={{ color: 'var(--theme-primary-text)' }} />
             <p className="text-sm font-semibold" style={{ color: 'var(--theme-text)' }}>
               قرأت {toArabicDigits(completedIds.length)} من {toArabicDigits(SEERAH_DATA.length)} فصول
               ({toArabicDigits(completionPercent)}٪)
@@ -270,7 +270,7 @@ export const SeerahView: React.FC<SeerahViewProps> = ({ onBack, initialChapterId
                     ? {
                         backgroundColor: 'var(--theme-primary)',
                         borderColor: 'var(--theme-primary)',
-                        color: '#FFFFFF',
+                        color: 'var(--theme-on-primary)',
                       }
                     : {
                         backgroundColor: 'var(--theme-surface)',
@@ -329,7 +329,7 @@ export const SeerahView: React.FC<SeerahViewProps> = ({ onBack, initialChapterId
                   style={{
                     backgroundColor: isCompleted ? 'var(--theme-primary)' : 'var(--theme-surface-alt)',
                     borderColor: isCompleted ? 'var(--theme-primary)' : 'var(--theme-border)',
-                    color: isCompleted ? '#FFFFFF' : 'var(--theme-text)',
+                    color: isCompleted ? 'var(--theme-on-primary)' : 'var(--theme-text)',
                   }}
                 >
                   {isCompleted ? <CheckCircle2 className="w-4 h-4" /> : <Check className="w-4 h-4" />}
@@ -384,7 +384,7 @@ export const SeerahView: React.FC<SeerahViewProps> = ({ onBack, initialChapterId
               style={{
                 backgroundColor: isCurrentCompleted ? 'var(--theme-primary)' : 'var(--theme-surface-alt)',
                 borderColor: isCurrentCompleted ? 'var(--theme-primary)' : 'var(--theme-border)',
-                color: isCurrentCompleted ? '#FFFFFF' : 'var(--theme-text)',
+                color: isCurrentCompleted ? 'var(--theme-on-primary)' : 'var(--theme-text)',
               }}
             >
               {isCurrentCompleted ? <CheckCircle2 className="w-4 h-4" /> : <Check className="w-4 h-4" />}
@@ -418,7 +418,7 @@ export const SeerahView: React.FC<SeerahViewProps> = ({ onBack, initialChapterId
             </button>
           </div>
           {copyFeedback && (
-            <p className="text-sm font-medium" style={{ color: 'var(--theme-primary)' }} role="status">
+            <p className="text-sm font-medium" style={{ color: 'var(--theme-primary-text)' }} role="status">
               {copyFeedback}
             </p>
           )}
@@ -478,7 +478,7 @@ export const SeerahView: React.FC<SeerahViewProps> = ({ onBack, initialChapterId
             style={{
               backgroundColor: 'var(--theme-primary)',
               borderColor: 'var(--theme-primary)',
-              color: '#FFFFFF',
+              color: 'var(--theme-on-primary)',
             }}
           >
             <span>الفصل التالي</span>

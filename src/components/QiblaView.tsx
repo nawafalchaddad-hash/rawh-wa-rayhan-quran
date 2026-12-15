@@ -374,7 +374,7 @@ export const QiblaView: React.FC<QiblaViewProps> = ({ onBack, onCitySynced }) =>
         </button>
 
         <div className="flex items-center gap-2">
-          <Compass className="w-5 h-5" style={{ color: 'var(--theme-primary)' }} />
+          <Compass className="w-5 h-5" style={{ color: 'var(--theme-primary-text)' }} />
           <h2
             className="font-surah-title font-bold text-xl sm:text-2xl"
             style={{ color: 'var(--theme-text-heading)' }}
@@ -397,7 +397,7 @@ export const QiblaView: React.FC<QiblaViewProps> = ({ onBack, onCitySynced }) =>
       >
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2">
-            <MapPin className="w-4 h-4 shrink-0" style={{ color: 'var(--theme-primary)' }} />
+            <MapPin className="w-4 h-4 shrink-0" style={{ color: 'var(--theme-primary-text)' }} />
             <span
               className="text-sm font-extrabold"
               style={{ color: 'var(--theme-text-heading)' }}
@@ -416,7 +416,7 @@ export const QiblaView: React.FC<QiblaViewProps> = ({ onBack, onCitySynced }) =>
                 ? 'var(--theme-primary)'
                 : 'var(--theme-primary-soft)',
               borderColor: 'var(--theme-primary)',
-              color: activeCoords.isGps ? '#FFFFFF' : 'var(--theme-primary)',
+              color: activeCoords.isGps ? 'var(--theme-on-primary)' : 'var(--theme-primary-text)',
             }}
           >
             {gpsLoading ? (
@@ -464,7 +464,7 @@ export const QiblaView: React.FC<QiblaViewProps> = ({ onBack, onCitySynced }) =>
                 className="min-h-[36px] px-3.5 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer rwr-focus"
                 style={{
                   backgroundColor: 'var(--theme-primary)',
-                  color: '#FFFFFF',
+                  color: 'var(--theme-on-primary)',
                 }}
               >
                 إعادة طلب الموقع
@@ -581,7 +581,7 @@ export const QiblaView: React.FC<QiblaViewProps> = ({ onBack, onCitySynced }) =>
             style={{
               backgroundColor: syncedMessage ? 'var(--theme-primary)' : 'var(--theme-surface)',
               borderColor: syncedMessage ? 'var(--theme-primary)' : 'var(--theme-border)',
-              color: syncedMessage ? '#FFFFFF' : 'var(--theme-primary)',
+              color: syncedMessage ? 'var(--theme-on-primary)' : 'var(--theme-primary-text)',
             }}
           >
             {syncedMessage && <Check className="w-3.5 h-3.5" />}
@@ -767,7 +767,7 @@ export const QiblaView: React.FC<QiblaViewProps> = ({ onBack, onCitySynced }) =>
             className="px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold"
             style={{
               backgroundColor: 'var(--theme-primary-soft)',
-              color: 'var(--theme-primary)',
+              color: 'var(--theme-primary-text)',
             }}
           >
             أنت الآن متجه نحو القبلة الشريفة بإذن الله
@@ -788,7 +788,7 @@ export const QiblaView: React.FC<QiblaViewProps> = ({ onBack, onCitySynced }) =>
             </p>
             <p
               className="text-2xl sm:text-[26px] font-extrabold tabular-nums"
-              style={{ color: 'var(--theme-primary)' }}
+              style={{ color: 'var(--theme-primary-text)' }}
             >
               {isInMakkah ? '—' : `${qibla.bearingDegrees}°`}
             </p>
@@ -830,7 +830,7 @@ export const QiblaView: React.FC<QiblaViewProps> = ({ onBack, onCitySynced }) =>
                 ? 'var(--theme-primary)'
                 : 'var(--theme-reading-bg)',
               borderColor: liveCompassActive ? 'var(--theme-primary)' : 'var(--theme-border)',
-              color: liveCompassActive ? '#FFFFFF' : 'var(--theme-text-heading)',
+              color: liveCompassActive ? 'var(--theme-on-primary)' : 'var(--theme-text-heading)',
             }}
           >
             <Navigation className="w-4 h-4" />

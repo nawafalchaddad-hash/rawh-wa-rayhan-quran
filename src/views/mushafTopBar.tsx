@@ -66,7 +66,7 @@ export const MushafTopBar: React.FC<{
       >
         <div
           onClick={(e) => e.stopPropagation()}
-          className={`p-2.5 rounded-2xl border backdrop-blur-xl shadow-2xl flex items-center justify-between ${
+          className={`p-2.5 rounded-2xl border backdrop-blur-xl shadow-2xl flex flex-wrap items-center justify-between gap-1.5 ${
             isDark
               ? 'bg-[#1b1916]/95 border-amber-500/25 text-white'
               : 'bg-[#f5efe0]/95 border-[#d5c49e] text-[#2b2317]'
@@ -77,7 +77,8 @@ export const MushafTopBar: React.FC<{
               if (isControlsVisible) toggleControls(false);
               setIsSurahModalOpen(true);
             }}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border transition-all cursor-pointer ${
+            aria-label={`سورة ${currentSurahName} ${currentSurahNumber}، فتح فهرس السور`}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border transition-all cursor-pointer min-w-0 ${
               isDark
                 ? 'bg-white/5 hover:bg-white/10 text-amber-200 border-white/5'
                 : 'bg-white/80 hover:bg-white text-[#5c492b] border-[#dfd1b2]'
@@ -106,6 +107,7 @@ export const MushafTopBar: React.FC<{
                   : 'bg-white/80 hover:bg-white text-[#b42318] border-[#dfd1b2]'
               }`}
               title="الفواصل الملونة"
+              aria-label="الفواصل الملونة"
             >
               <Bookmark className="w-4 h-4 fill-current" />
               <span className="hidden sm:inline">الفواصل</span>
@@ -122,6 +124,7 @@ export const MushafTopBar: React.FC<{
                   : 'bg-white/80 hover:bg-white text-[#1b8a4e] border-[#dfd1b2]'
               }`}
               title="الآيات المفضلة"
+              aria-label="الآيات المفضلة"
             >
               <Heart className="w-4 h-4" />
               <span className="hidden sm:inline">المفضلة</span>
@@ -138,6 +141,7 @@ export const MushafTopBar: React.FC<{
                   : 'bg-[#efe5ce] hover:bg-[#e6d8b8] border-[#cfb98b] text-[#5c492b]'
               }`}
               title="القراء"
+              aria-label="القراء"
             >
               <Volume2 className="w-4 h-4" />
               <span className="hidden sm:inline">القراء</span>
@@ -154,6 +158,7 @@ export const MushafTopBar: React.FC<{
                   : 'bg-white/80 hover:bg-white text-[#3d311f] border-[#dfd1b2]'
               }`}
               title="الانتقال إلى صفحة"
+              aria-label="الانتقال إلى صفحة"
             >
               <Search className={`w-4 h-4 ${isDark ? 'text-amber-300' : 'text-[#8b734b]'}`} />
               <span className="hidden sm:inline">انتقال</span>
@@ -167,6 +172,7 @@ export const MushafTopBar: React.FC<{
                 setJuzModalTab('juz');
                 setIsJuzModalOpen(true);
               }}
+              aria-label={`الجزء ${toArabicDigits(currentJuz)} الحزب ${toEnglishHizbNumber(currentHizbMeta.hizb)}، فتح فهرس الأجزاء والأحزاب`}
               className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-[13px] sm:text-[13.5px] font-bold cursor-pointer ${
                 isDark
                   ? 'bg-white/5 hover:bg-white/10 text-neutral-300 border-white/5'
@@ -190,6 +196,7 @@ export const MushafTopBar: React.FC<{
                     : 'bg-white/80 hover:bg-white text-[#5c492b] hover:text-[#1b8a4e] border-[#dfd1b2]'
                 }`}
                 title="فهرس السور"
+              aria-label="فهرس السور"
               >
                 <List className="w-4 h-4" />
               </button>

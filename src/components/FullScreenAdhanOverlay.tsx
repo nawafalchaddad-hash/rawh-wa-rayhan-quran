@@ -90,7 +90,7 @@ export const FullScreenAdhanOverlay: React.FC<FullScreenAdhanOverlayProps> = ({
           style={{
             backgroundColor: 'var(--theme-surface)',
             borderColor: 'var(--theme-border)',
-            color: 'var(--theme-primary)',
+            color: 'var(--theme-primary-text)',
           }}
         >
           <BellRing className={`w-4 h-4 ${isPlaying ? 'animate-pulse' : ''}`} />
@@ -128,7 +128,7 @@ export const FullScreenAdhanOverlay: React.FC<FullScreenAdhanOverlayProps> = ({
         <h2
           id="fullscreen-adhan-title"
           className="font-surah-title font-bold text-4xl sm:text-5xl leading-[1.5] mb-4"
-          style={{ color: 'var(--theme-primary)' }}
+          style={{ color: 'var(--theme-primary-text)' }}
         >
           صلاة {prayerName}
         </h2>
@@ -159,7 +159,7 @@ export const FullScreenAdhanOverlay: React.FC<FullScreenAdhanOverlayProps> = ({
             style={{ color: 'var(--theme-text-muted)' }}
           >
             <span className="inline-flex items-center gap-1">
-              <MapPin className="w-3.5 h-3.5" style={{ color: 'var(--theme-primary)' }} />
+              <MapPin className="w-3.5 h-3.5" style={{ color: 'var(--theme-primary-text)' }} />
               {cityName}
             </span>
             <span aria-hidden="true">•</span>
@@ -195,7 +195,7 @@ export const FullScreenAdhanOverlay: React.FC<FullScreenAdhanOverlayProps> = ({
             style={{
               backgroundColor: 'var(--theme-surface)',
               borderColor: 'var(--theme-primary)',
-              color: 'var(--theme-primary)',
+              color: 'var(--theme-primary-text)',
             }}
           >
             <Play className="w-5 h-5 fill-current" />
@@ -206,11 +206,12 @@ export const FullScreenAdhanOverlay: React.FC<FullScreenAdhanOverlayProps> = ({
         <button
           type="button"
           data-testid="fullscreen-adhan-stop-btn"
+          data-dialog-close
           onClick={onStop}
           className="w-full min-h-[60px] rounded-2xl font-extrabold text-lg flex items-center justify-center gap-2.5 shadow-md transition-transform active:scale-[0.98] cursor-pointer"
           style={{
             backgroundColor: 'var(--theme-primary)',
-            color: '#FFFFFF',
+            color: 'var(--theme-on-primary)',
           }}
         >
           <Square className="w-5 h-5 fill-current" />

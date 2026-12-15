@@ -763,7 +763,7 @@ export default function App() {
                 >
                   <Palette
                     className="w-4 h-4 shrink-0"
-                    style={{ color: 'var(--theme-primary)' }}
+                    style={{ color: 'var(--theme-primary-text)' }}
                   />
                   <span>السمات</span>
                 </button>

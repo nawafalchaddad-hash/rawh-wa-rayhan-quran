@@ -155,12 +155,13 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onDismiss }) => {
         <button
           type="button"
           autoFocus
+          data-dialog-close
           onClick={dismissNow}
           className="rwr-focus mt-5 min-h-[44px] px-6 py-2.5 rounded-xl border font-bold text-sm cursor-pointer transition active:scale-95"
           style={{
             backgroundColor: 'var(--theme-primary)',
             borderColor: 'var(--theme-accent)',
-            color: 'var(--theme-surface)',
+            color: 'var(--theme-on-primary)',
           }}
         >
           متابعة

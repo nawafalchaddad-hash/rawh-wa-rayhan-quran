@@ -57,6 +57,9 @@ export const MushafShareDialog: React.FC<{
   >
     <div
       onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label="مشاركة الآية"
       className="w-full max-w-[350px] bg-[#f4f3ee] text-[#1f2421] rounded-[24px] p-5 shadow-2xl space-y-4"
     >
       <h3 className="text-center text-[18px] font-bold text-[#1f2421]">مشاركة</h3>

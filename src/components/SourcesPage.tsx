@@ -51,7 +51,7 @@ export const SourcesPage: React.FC<SourcesPageProps> = ({ onBack }) => {
       <div className="mt-6 flex items-center gap-3">
         <BookOpenCheck
           className="w-7 h-7 shrink-0"
-          style={{ color: 'var(--theme-primary)' }}
+          style={{ color: 'var(--theme-primary-text)' }}
           aria-hidden="true"
         />
         <h2
@@ -118,7 +118,7 @@ export const SourcesPage: React.FC<SourcesPageProps> = ({ onBack }) => {
                       target="_blank"
                       rel="noreferrer"
                       className="underline"
-                      style={{ color: 'var(--theme-primary)' }}
+                      style={{ color: 'var(--theme-primary-text)' }}
                     >
                       {section.plannedApprovedSource}
                     </a>
@@ -164,7 +164,7 @@ export const SourcesPage: React.FC<SourcesPageProps> = ({ onBack }) => {
                     target="_blank"
                     rel="noreferrer"
                     className="underline"
-                    style={{ color: 'var(--theme-primary)' }}
+                    style={{ color: 'var(--theme-primary-text)' }}
                   >
                     tanzil.net
                   </a>

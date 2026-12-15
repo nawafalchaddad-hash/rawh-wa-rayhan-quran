@@ -384,7 +384,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             <div className="flex items-center gap-2 min-w-0">
               <ShieldCheck
                 className="w-[18px] h-[18px] shrink-0"
-                style={{ color: 'var(--theme-primary)' }}
+                style={{ color: 'var(--theme-primary-text)' }}
               />
               <span
                 className="text-xs sm:text-sm font-semibold truncate"
@@ -457,7 +457,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 {currentPrayer && (
                   <p
                     className="text-[11.5px] font-bold pt-0.5"
-                    style={{ color: 'var(--theme-primary)' }}
+                    style={{ color: 'var(--theme-primary-text)' }}
                   >
                     الوقت الحالي: {currentPrayer.nameAr} · {prayerSettings.city.name}
                   </p>
@@ -561,7 +561,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   {isCurrent && (
                     <span
                       className="text-[10px] font-extrabold leading-none"
-                      style={{ color: 'var(--theme-primary)' }}
+                      style={{ color: 'var(--theme-primary-text)' }}
                     >
                       الحالية
                     </span>
@@ -721,7 +721,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             className="w-full min-h-[76px] rounded-[24px] px-5 sm:px-6 py-4 flex items-center justify-between gap-4 shadow-[0_12px_28px_-14px_rgba(20,40,28,0.35)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
             style={{
               backgroundColor: 'var(--theme-primary)',
-              color: '#FFFFFF',
+              color: 'var(--theme-on-primary)',
             }}
           >
             <div className="flex items-center gap-3.5 min-w-0">
@@ -770,7 +770,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   style={{
                     backgroundColor: 'var(--theme-primary-soft)',
                     borderColor: 'var(--theme-border)',
-                    color: 'var(--theme-primary)',
+                    color: 'var(--theme-primary-text)',
                   }}
                 >
                   <BookMarked className="w-5 h-5" />
@@ -858,7 +858,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 style={{
                   backgroundColor: 'var(--theme-primary-soft)',
                   borderColor: 'var(--theme-border)',
-                  color: 'var(--theme-primary)',
+                  color: 'var(--theme-primary-text)',
                 }}
               >
                 <Compass className="w-5 h-5" />
@@ -930,7 +930,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 style={{
                   backgroundColor: 'var(--theme-primary-soft)',
                   borderColor: 'var(--theme-border)',
-                  color: 'var(--theme-primary)',
+                  color: 'var(--theme-primary-text)',
                 }}
               >
                 <Volume2 className="w-5 h-5" />
@@ -970,7 +970,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   style={{
                     backgroundColor: 'var(--theme-primary-soft)',
                     borderColor: 'var(--theme-border)',
-                    color: 'var(--theme-primary)',
+                    color: 'var(--theme-primary-text)',
                   }}
                 >
                   <Heart className="w-5 h-5" />
@@ -1098,7 +1098,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 style={{
                   backgroundColor: 'var(--theme-primary-soft)',
                   borderColor: 'var(--theme-border)',
-                  color: 'var(--theme-primary)',
+                  color: 'var(--theme-primary-text)',
                 }}
               >
                 <Download className="w-5 h-5" />
@@ -1151,7 +1151,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             style={{ backgroundColor: 'var(--theme-surface)', borderColor: 'var(--theme-border)' }}
           >
             <div className="flex items-center gap-3.5 min-w-0">
-              <div className="w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--theme-primary-soft)', borderColor: 'var(--theme-border)', color: 'var(--theme-primary)' }}>
+              <div className="w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--theme-primary-soft)', borderColor: 'var(--theme-border)', color: 'var(--theme-primary-text)' }}>
                 <Target className="w-5 h-5" />
               </div>
               <div className="space-y-1 min-w-0">
@@ -1170,7 +1170,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             style={{ backgroundColor: 'var(--theme-surface)', borderColor: 'var(--theme-border)' }}
           >
             <div className="flex items-center gap-3.5 min-w-0">
-              <div className="w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--theme-primary-soft)', borderColor: 'var(--theme-border)', color: 'var(--theme-primary)' }}>
+              <div className="w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--theme-primary-soft)', borderColor: 'var(--theme-border)', color: 'var(--theme-primary-text)' }}>
                 <UserCheck className="w-5 h-5" />
               </div>
               <div className="space-y-1 min-w-0">
@@ -1260,7 +1260,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 style={{
                   backgroundColor: 'var(--theme-surface-alt)',
                   borderColor: 'var(--theme-border)',
-                  color: 'var(--theme-primary)',
+                  color: 'var(--theme-primary-text)',
                 }}
               >
                 <Book className="w-4 h-4" />
@@ -1320,7 +1320,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 className="min-h-[44px] px-4 rounded-2xl text-xs sm:text-sm font-extrabold inline-flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer rwr-focus shrink-0 disabled:opacity-55"
                 style={{
                   backgroundColor: 'var(--theme-primary)',
-                  color: '#FFFFFF',
+                  color: 'var(--theme-on-primary)',
                 }}
               >
                 {isSearchingHadith ? (
@@ -1341,7 +1341,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   color: 'var(--theme-text-muted)',
                 }}
               >
-                <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" style={{ color: 'var(--theme-primary)' }} />
+                <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" style={{ color: 'var(--theme-primary-text)' }} />
                 <span>
                   جاري البحث في فهارس الكتب الثمانية ({searchProgress.loaded}/{searchProgress.total})...
                 </span>
@@ -1386,7 +1386,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   type="button"
                   onClick={handleClearHadithSearch}
                   className="text-xs font-bold underline underline-offset-4 cursor-pointer"
-                  style={{ color: 'var(--theme-primary)' }}
+                  style={{ color: 'var(--theme-primary-text)' }}
                 >
                   إغلاق النتائج
                 </button>
@@ -1411,7 +1411,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                             className="text-[11px] font-extrabold px-2 py-0.5 rounded-lg"
                             style={{
                               backgroundColor: 'var(--theme-primary-soft)',
-                              color: 'var(--theme-primary)',
+                              color: 'var(--theme-primary-text)',
                             }}
                           >
                             {res.shortNameAr}
@@ -1477,7 +1477,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       style={{
                         backgroundColor: 'var(--theme-surface)',
                         borderColor: 'var(--theme-border)',
-                        color: 'var(--theme-primary)',
+                        color: 'var(--theme-primary-text)',
                       }}
                     >
                       عرض المزيد من النتائج ({hadithResults.length - hadithVisibleCount} متبقية)

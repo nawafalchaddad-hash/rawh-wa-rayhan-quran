@@ -104,7 +104,7 @@ export const AudioResumeBanner: React.FC<Props> = ({
                   onNavigateToPage(bookmark.pageNumber, bookmark.ayahNumberInSurah, bookmark.surahNumber);
                   setBookmarkDismissed(true);
                 }}
-                className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#059669] text-white font-bold text-xs cursor-pointer"
+                className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#047857] text-white font-bold text-xs cursor-pointer"
               >
                 انتقال <ArrowLeft className="w-3.5 h-3.5" />
               </button>

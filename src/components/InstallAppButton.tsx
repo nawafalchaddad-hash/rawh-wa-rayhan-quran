@@ -34,7 +34,7 @@ export const InstallAppButton: React.FC<{ variant?: 'card' | 'inline' }> = ({
             style={{
               backgroundColor: 'var(--theme-primary-soft)',
               borderColor: 'var(--theme-border)',
-              color: 'var(--theme-primary)',
+              color: 'var(--theme-primary-text)',
             }}
           >
             <Download className="w-5 h-5" />

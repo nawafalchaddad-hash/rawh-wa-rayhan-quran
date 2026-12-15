@@ -211,7 +211,7 @@ export const DedicationPage: React.FC<DedicationPageProps> = ({
             <button
               type="button"
               onClick={onBackToMain}
-              className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-[#F6F2E9] border border-[#C59B27]/55 text-xs sm:text-sm font-bold flex items-center gap-2 transition active:scale-95 rwr-focus shrink-0 whitespace-nowrap"
+              className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] border border-[#C59B27]/55 text-xs sm:text-sm font-bold flex items-center gap-2 transition active:scale-95 rwr-focus shrink-0 whitespace-nowrap"
               aria-label="العودة إلى الشاشة الرئيسية"
             >
               <ArrowRight className="w-4 h-4 shrink-0" />
@@ -328,7 +328,7 @@ export const DedicationPage: React.FC<DedicationPageProps> = ({
               <button
                 type="button"
                 onClick={handleShareDedicationPage}
-                className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-[#F6F2E9] border border-[#C59B27]/55 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition active:scale-95 rwr-focus whitespace-nowrap"
+                className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] border border-[#C59B27]/55 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition active:scale-95 rwr-focus whitespace-nowrap"
               >
                 <Share2 className="w-4 h-4 text-[#C59B27] shrink-0" />
                 <span>مشاركة الإهداء</span>
@@ -407,7 +407,7 @@ export const DedicationPage: React.FC<DedicationPageProps> = ({
                   onClick={() => setActiveTab(tab.id)}
                   className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap ${
                     activeTab === tab.id
-                      ? 'bg-[#059669] text-[#F6F2E9] shadow-2xs'
+                      ? 'bg-[#047857] text-[#F6F2E9] shadow-2xs'
                       : 'text-[#545149] dark:text-[#B8B3A6] hover:text-[#0F2E26] dark:hover:text-[#F6F2E9]'
                   }`}
                 >
@@ -426,7 +426,7 @@ export const DedicationPage: React.FC<DedicationPageProps> = ({
                 <div className="flex items-start justify-between gap-3">
                   <div className="space-y-1 min-w-0">
                     <h3 className="text-sm sm:text-base font-bold text-[#0F2E26] dark:text-[#F6F2E9] flex items-center gap-2">
-                      <Scroll className="w-4 h-4 text-[#059669] dark:text-[#D4AF47] shrink-0" />
+                      <Scroll className="w-4 h-4 text-[#047857] dark:text-[#D4AF47] shrink-0" />
                       <span className="truncate">{item.title}</span>
                     </h3>
                     <span className="text-xs text-[#545149] dark:text-[#B8B3A6] block font-medium">
@@ -449,7 +449,7 @@ export const DedicationPage: React.FC<DedicationPageProps> = ({
                         </>
                       ) : (
                         <>
-                          <Copy className="w-3.5 h-3.5 text-[#059669] dark:text-[#D4AF47]" />
+                          <Copy className="w-3.5 h-3.5 text-[#047857] dark:text-[#D4AF47]" />
                           <span>نسخ</span>
                         </>
                       )}
@@ -458,7 +458,7 @@ export const DedicationPage: React.FC<DedicationPageProps> = ({
                     <button
                       type="button"
                       onClick={() => handleShareItem(item)}
-                      className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-[#F6F2E9] transition border border-[#C59B27]/55 text-xs font-bold flex items-center gap-1.5 whitespace-nowrap"
+                      className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] transition border border-[#C59B27]/55 text-xs font-bold flex items-center gap-1.5 whitespace-nowrap"
                       title="مشاركة الدعاء"
                       aria-label={`مشاركة ${item.title}`}
                     >
@@ -474,7 +474,7 @@ export const DedicationPage: React.FC<DedicationPageProps> = ({
                     {item.text.includes('رَمَضَان أَحْمَد الشَّدَّاد') ? (
                       <>
                         {item.text.split('رَمَضَان أَحْمَد الشَّدَّاد')[0]}
-                        <span className="inline-block whitespace-nowrap font-bold text-[#059669] dark:text-[#D4AF47] px-1">
+                        <span className="inline-block whitespace-nowrap font-bold text-[#047857] dark:text-[#D4AF47] px-1">
                           رَمَضَان أَحْمَد الشَّدَّاد
                         </span>
                         {item.text.split('رَمَضَان أَحْمَد الشَّدَّاد')[1]}
@@ -487,7 +487,7 @@ export const DedicationPage: React.FC<DedicationPageProps> = ({
 
                 {item.notes && (
                   <p className="text-xs text-[#545149] dark:text-[#B8B3A6] pt-2 border-t border-[#D8D1C0] dark:border-[#243B34] flex items-center gap-1.5">
-                    <ShieldCheck className="w-4 h-4 text-[#059669] dark:text-[#D4AF47] shrink-0" />
+                    <ShieldCheck className="w-4 h-4 text-[#047857] dark:text-[#D4AF47] shrink-0" />
                     <span>{item.notes}</span>
                   </p>
                 )}
@@ -506,7 +506,7 @@ export const DedicationPage: React.FC<DedicationPageProps> = ({
           <button
             type="button"
             onClick={onBackToMain}
-            className="px-4 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-[#F6F2E9] font-bold transition rwr-focus whitespace-nowrap"
+            className="px-4 py-2 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] font-bold transition rwr-focus whitespace-nowrap"
           >
             العودة إلى الشاشة الرئيسية
           </button>
