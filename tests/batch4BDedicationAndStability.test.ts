@@ -64,6 +64,8 @@ import { MushafShareDialog } from '../src/views/mushafShareDialog';
 import { MushafBookmarksSheet } from '../src/views/mushafBookmarksSheet';
 import { MushafNotesModal, MushafFavoritesModal } from '../src/views/mushafNotesFavorites';
 import { MushafLibraryModal } from '../src/views/mushafLibraryModal';
+import { MushafPageFrame } from '../src/views/mushafPageFrame';
+import { MushafPlayerBar } from '../src/views/mushafPlayerBar';
 import { LINGUISTIC_OPTIONS } from '../src/data/quranLinguistics';
 import { normalizeSurahSearchText } from '../src/views/mushafData';
 import {
@@ -294,15 +296,17 @@ async function runTests() {
   const mushafBookmarksSheet = readText('src/views/mushafBookmarksSheet.tsx');
   const mushafNotesFavorites = readText('src/views/mushafNotesFavorites.tsx');
   const mushafLibraryModal = readText('src/views/mushafLibraryModal.tsx');
+  const mushafPageFrameText = readText('src/views/mushafPageFrame.tsx');
+  const mushafPlayerBarText = readText('src/views/mushafPlayerBar.tsx');
   assert.ok(mushafView.includes('pageAyahsPageNum'), 'MushafView must track displayed page ayahs separately');
   // الخطوة 23: فريد شريط الصوت القديم منقول إلى المحرك الموحد وواجهة المشغل، والثلاثة محذوفة
   const audioEngine = readText('src/utils/unifiedAudioEngine.ts');
   for (const token of ['startSleepTimerMinutes', 'startSleepTimerEndOfSurah', 'setPlaybackRate', 'saveAudioResumeState', 'getSavedTrackPosition', 'setRepeatTrack']) {
     assert.ok(audioEngine.includes(token), `Unified audio engine must provide ${token}`);
   }
-  assert.ok(mushafView.includes('AudioResumeBanner'), 'MushafView must wire the unified resume banner');
-  assert.ok(mushafView.includes('التمرير الزمني للتلاوة'), 'Mushaf player must expose a seek slider');
-  assert.ok(mushafView.includes('مؤقت النوم'), 'Mushaf player must expose the sleep timer');
+  assert.ok(mushafPageFrameText.includes('AudioResumeBanner'), 'Mushaf page frame must wire the unified resume banner');
+  assert.ok(mushafPlayerBarText.includes('التمرير الزمني للتلاوة'), 'Mushaf player must expose a seek slider');
+  assert.ok(mushafPlayerBarText.includes('مؤقت النوم'), 'Mushaf player must expose the sleep timer');
   const resumeBanner = readText('src/components/AudioResumeBanner.tsx');
   assert.ok(resumeBanner.includes('getUnifiedBookmarks'), 'Resume banner must use unified bookmarks');
   assert.ok(resumeBanner.includes('RECITERS_LIST.find'), 'Resume banner must validate reciter against the 245 catalog');
@@ -327,9 +331,9 @@ async function runTests() {
   assert.equal(mushafSettings.includes('quran.ksu.edu.sa'), false, 'Undocumented image mirror must not be wired');
   assert.equal(mushafSettings.includes('MUSHAF_FRAME_STYLES'), false, 'Unrendered frame styles must not be offered');
   assert.ok(mushafView.includes('getMushafSettings'), 'MushafView must consume appearance settings');
-  assert.ok(mushafView.includes('inkPreset.nightImageFilter'), 'Mushaf page image must use ink filter at night');
-  assert.ok(mushafView.includes('inkPreset.dayImageFilter'), 'Mushaf page image must use ink filter by day');
-  assert.ok(mushafView.includes('mushaf-page-box'), 'Page box must carry paper, frame, and scale');
+  assert.ok(mushafPageFrameText.includes('inkPreset.nightImageFilter'), 'Mushaf page image must use ink filter at night');
+  assert.ok(mushafPageFrameText.includes('inkPreset.dayImageFilter'), 'Mushaf page image must use ink filter by day');
+  assert.ok(mushafPageFrameText.includes('mushaf-page-box'), 'Page box must carry paper, frame, and scale');
   for (const token of [
     'readMushafDisplayPrefs',
     'vertical-scroll',
@@ -342,7 +346,7 @@ async function runTests() {
     'rwr-side-progress-changed',
     'rwr-default-tafsir-changed',
   ]) {
-    assert.ok(mushafView.includes(token) || islamicSettings.includes(token), `Mushaf display setting must be consumed: ${token}`);
+    assert.ok(mushafView.includes(token) || mushafPageFrameText.includes(token) || islamicSettings.includes(token), `Mushaf display setting must be consumed: ${token}`);
   }
   // الخطوة 23: فريد تذييل المصحف القديم منقول إلى نافذة الانتقال،
   // والتذييل والترويسة محذوفان؛ الشريط مسودة تلتزم عند الإفلات فقط
@@ -622,8 +626,8 @@ async function runTests() {
   assert.equal(readMushafDisplayPrefs().defaultTafsirId, 'saddi', 'Display prefs default tafsir mapping preserved');
   (globalThis as any).fetch = savedFetch;
   (globalThis as any).localStorage = savedLocalStorage;
-  assert.ok(mushafView.includes('تعذّر تحميل بيانات المصحف حالياً'), 'Approved mushaf load failure wording must remain');
-  assert.ok(mushafView.includes('اذكر الله وصلِّ على النبي ﷺ، ثم أعد المحاولة.'), 'Approved dhikr retry wording must remain');
+  assert.ok(mushafPageFrameText.includes('تعذّر تحميل بيانات المصحف حالياً'), 'Approved mushaf load failure wording must remain');
+  assert.ok(mushafPageFrameText.includes('اذكر الله وصلِّ على النبي ﷺ، ثم أعد المحاولة.'), 'Approved dhikr retry wording must remain');
   console.log('  \u2713 Step 24 phase 2 mushaf logic split verified.');
 
   // الخطوة 24 المرحلة الثالثة: المكوّنات الصغيرة العرضية في
@@ -632,7 +636,7 @@ async function runTests() {
   for (const token of ['OrnateSurahInfoCircle', 'MushafPageNumberBadge', 'UthmaniAyahMedallion', 'renderTextWithOrnateMedallions']) {
     assert.ok(mushafOrnaments.includes(token), `mushafOrnaments must carry ${token}`);
   }
-  assert.ok(mushafView.includes("from './mushafOrnaments'"), 'MushafView must import its ornaments module');
+  assert.ok(mushafPageFrameText.includes("from './mushafOrnaments'"), 'Mushaf page frame must import its ornaments module');
   assert.ok(!mushafView.includes('export const OrnateSurahInfoCircle'), 'Ornate circles must leave MushafView');
   assert.ok(!mushafView.includes('export const MushafPageNumberBadge'), 'Page badge must leave MushafView');
   assert.ok(!mushafView.includes('export const UthmaniAyahMedallion'), 'Ayah medallion must leave MushafView');
@@ -1283,6 +1287,235 @@ async function runTests() {
   assert.deepEqual(libCalls.splice(0), [['retry', 1]], 'Retry must bump parent retry nonce');
   console.log('  \u2713 Step 24 phase 5 library modal split verified.');
 
+  // الخطوة 24 المرحلة السادسة: إطار صفحة المصحف في
+  // mushafPageFrame، نقل حرفي والحالة والمراجع ومعالجات
+  // الإيماءات في الأب
+  const mushafPageFrame = readText('src/views/mushafPageFrame.tsx');
+  for (const token of ['MushafPageFrame', 'Floating Feedback Toast', 'Top Mushaf Controls Bar', 'MAIN AUTHENTIC MADINAH MUSHAF VIEWPORT', 'mushaf-side-progress', 'نافذة تفاصيل تقدم السورة', 'TOP HEADER OF EVERY MUSHAF PAGE', 'Hanging Colored Bookmark Ribbons', 'data-testid="mushaf-page-box"', 'Authentic King Fahd Complex Madinah Mushaf Page Image', 'DEDICATED BOTTOM FOOTER ROW', 'onTouchStart={handleTouchStart}', 'onPointerDown={handlePointerDown}', 'onWheel={handleViewportWheel}', 'ref={viewportRef}', 'ref={pageBoxRef}', 'ref={pageImgRef}']) {
+    assert.ok(mushafPageFrame.includes(token), `mushafPageFrame must carry ${token}`);
+  }
+  assert.ok(mushafView.includes("from './mushafPageFrame'"), 'MushafView must import its page frame module');
+  for (const gone of ['Floating Feedback Toast', 'MAIN AUTHENTIC MADINAH MUSHAF VIEWPORT', 'Hanging Colored Bookmark Ribbons', 'DEDICATED BOTTOM FOOTER ROW']) {
+    assert.ok(!mushafView.includes(gone), `${gone} must leave MushafView`);
+  }
+  // المراجع المشتركة تمرر هي نفسها لا نسخاً، ومعالجات
+  // الإيماءات تبقى معرّفة في الأب
+  for (const token of ['viewportRef={viewportRef}', 'pageBoxRef={pageBoxRef}', 'pageImgRef={pageImgRef}', 'lastSwipeTimeRef={lastSwipeTimeRef}', 'lastTouchTapTimeRef={lastTouchTapTimeRef}', 'const handleTouchStart', 'const handlePointerDown', 'const handleViewportWheel', "el.addEventListener('touchmove', onNativeTouchMove, { passive: false })"]) {
+    assert.ok(mushafView.includes(token), `MushafView must keep/pass ${token}`);
+  }
+  const frameCalls: any[] = [];
+  const frameSetter = (name: string) => (v: any) => frameCalls.push([name, typeof v === 'function' ? v(false) : v]);
+  const frameRefs = {
+    viewportRef: { current: null },
+    pageBoxRef: { current: null },
+    pageImgRef: { current: null },
+    lastSwipeTimeRef: { current: 0 },
+    lastTouchTapTimeRef: { current: 0 },
+  };
+  const frameGesture = (name: string) => (e: any) => frameCalls.push(['gesture', name, e && e.type]);
+  const frameProps: any = {
+    toastMessage: 'تنبيه الإطار',
+    currentPage: 42,
+    isPlayingAyahAudio: false,
+    goToPage: (...args: any[]) => frameCalls.push(['go', ...args]),
+    handleResumeAudio: (s: any) => frameCalls.push(['resume', s]),
+    hasAudioTrack: true,
+    isDark: false,
+    audioCurrentTime: 12,
+    setAudioCurrentTime: frameSetter('audioTime'),
+    audioDuration: 120,
+    playbackSpeed: 1,
+    setPlaybackSpeed: frameSetter('speed'),
+    repeatTrack: false,
+    setRepeatTrack: frameSetter('repeat'),
+    isSleepMenuOpen: true,
+    setIsSleepMenuOpen: frameSetter('sleepMenu'),
+    sleepTimer: { mode: null, presetMinutes: null, remainingSeconds: null, targetSurahNumber: null, targetSurahName: null },
+    setSleepTimer: frameSetter('sleepTimer'),
+    customSleepMinutes: '',
+    setCustomSleepMinutes: frameSetter('customSleep'),
+    currentSurahNumber: 2,
+    currentSurahName: 'البقرة',
+    isControlsVisible: true,
+    toggleControls: (v: any) => frameCalls.push(['controls', v]),
+    setIsSurahModalOpen: frameSetter('surahModal'),
+    setIsBookmarksSheetOpen: frameSetter('bookmarksSheet'),
+    setIsFavoritesModalOpen: frameSetter('favoritesModal'),
+    setIsAudioRecitersOpen: frameSetter('reciters'),
+    setIsJumpModalOpen: frameSetter('jumpModal'),
+    setIsJuzModalOpen: frameSetter('juzModal'),
+    currentJuz: 3,
+    currentHizbMeta: { hizb: 5, page: 42, surah: 2, ayah: 253, juz: 3 },
+    setJuzModalTab: frameSetter('juzTab'),
+    onBackToSurahList: () => frameCalls.push(['back']),
+    ...frameRefs,
+    handleTouchStart: frameGesture('touchStart'),
+    handleTouchMove: frameGesture('touchMove'),
+    handleTouchEnd: frameGesture('touchEnd'),
+    handleTouchCancel: frameGesture('touchCancel'),
+    handlePointerDown: frameGesture('pointerDown'),
+    handlePointerMove: frameGesture('pointerMove'),
+    handlePointerUp: frameGesture('pointerUp'),
+    handlePointerCancel: frameGesture('pointerCancel'),
+    handleViewportWheel: frameGesture('wheel'),
+    pagePaperColor: '#E9F1E2',
+    pageInkColor: '#141210',
+    frameColorValue: '#1b8a4e',
+    frameBandValue: '#d9ead3',
+    mushafPrefs: { scrollMode: 'page-flip', focusEnabled: true, tajweedEnabled: false, sideProgressEnabled: true, autoPlayNextPage: true, defaultTafsirId: 'saddi' },
+    sideProgressPercent: 21,
+    surahAudioProgress: { surahNumber: 2, surahName: 'البقرة', startPage: 2, endPage: 49, totalPages: 48, recitedPagesList: [42], unrecitedPagesList: [], recitedPagesCount: 1, percent: 2 },
+    setIsConfirmingProgressReset: frameSetter('confirmReset'),
+    setIsSideProgressDetailsOpen: frameSetter('progressDetails'),
+    isSideProgressDetailsOpen: true,
+    isConfirmingProgressReset: false,
+    currentJuzVerbal: 'الجزء الثالث',
+    openSurahScholarlyModal: (n: number, tab: string) => frameCalls.push(['scholarly', n, tab]),
+    hasRedRibbon: true,
+    hasGreenRibbon: true,
+    hasBlueRibbon: true,
+    isTarteelMode: false,
+    setIsTarteelMode: frameSetter('tarteel'),
+    handlePageTapAtClientCoords: (x: number, y: number) => frameCalls.push(['pageTap', x, y]),
+    mushafAppearance: { paperColor: 'cream', inkColor: 'classic-black', frameColor: 'emerald', showFrame: true, displayScale: 1 },
+    pageAyahs: shareAyahs,
+    pageAyahsPageNum: 42,
+    showTajweedTextLayer: false,
+    pageImageLoaded: true,
+    pageImageError: false,
+    grouped15Lines: new Map([[1, [{ key: '2:253:1', textUthmani: 'ٱللَّهُ' }]]]),
+    isUthmaniFontReady: true,
+    mushafLoadError: false,
+    setMushafLoadError: frameSetter('loadError'),
+    setMushafRetryTick: frameSetter('retryTick'),
+    primaryImageUrl: 'page042.png',
+    fallbackImageUrl: 'page042-fallback.png',
+    setPageImageLoaded: frameSetter('imageLoaded'),
+    setPageImageError: frameSetter('imageError'),
+    inkPreset: { dayImageFilter: 'none', nightImageFilter: 'invert(1)' },
+    pageLineSegments: [{ key: 'seg-255', verseKey: '2:255', surahNumber: 2, ayahNumberInSurah: 255, topPct: 10, heightPct: 6, rightPct: 5, widthPct: 90 }],
+    isHighlightVisible: true,
+    selectedVerseKey: '2:255',
+    ayahHighlights: {},
+    setIsAyahSheetOpen: frameSetter('ayahSheet'),
+    setSelectedAyah: frameSetter('selectedAyah'),
+    selectedAyah: shareAyahs[2],
+    hizbStartOnPage: { hizb: 5, page: 42, surah: 2, ayah: 253, juz: 3, topPct: 14 },
+    currentHizbQuarterDisplay: { hizbNum: 5, englishHizbStr: '5', quarterFraction: '', fullLabel: 'الحزب 5', hizbMeta: { hizb: 5, page: 42, surah: 2, ayah: 253, juz: 3 } },
+    showToast: (msg: string) => frameCalls.push(['toast', msg]),
+  };
+  const frameTree: any = MushafPageFrame(frameProps);
+  const frameEls = walkElements(frameTree);
+  const frameText = JSON.stringify(frameTree);
+  // الترويسة ودائرتا ف وس ومؤشر التقدم وأشرطة الفواصل
+  assert.ok(frameText.includes('سورة البقرة') && frameText.includes('الجزء الثالث'), 'Frame header must show surah and juz');
+  assert.ok(frameText.includes('تنبيه الإطار'), 'Frame toast must render');
+  const frameCircles = frameEls.filter((el) => el.type && el.type.name === 'OrnateSurahInfoCircle');
+  assert.equal(frameCircles.length, 2, 'Frame must render both scholarly circles');
+  frameCircles[0].props.onClick();
+  frameCircles[1].props.onClick();
+  assert.deepEqual(frameCalls.splice(0), [['controls', false], ['scholarly', 2, 'virtue'], ['controls', false], ['scholarly', 2, 'reason']], 'Circles must open virtue then reason through parent');
+  const frameProgress = byTestId(frameTree, 'mushaf-side-progress');
+  assert.ok(frameProgress, 'Side progress indicator must render');
+  assert.equal(frameProgress.props['data-progress-percent'], 21, 'Side progress percent as before');
+  let frameStopped = false;
+  frameProgress.props.onClick({ stopPropagation: () => { frameStopped = true; } });
+  assert.equal(frameStopped, true, 'Side progress click stops propagation');
+  assert.deepEqual(frameCalls.splice(0), [['confirmReset', false], ['progressDetails', true]], 'Side progress must open details through parent');
+  assert.ok(frameText.includes('تفاصيل تقدم سورة البقرة') || frameText.includes('تقدم سورة البقرة'), 'Progress details window must render inside frame');
+  for (const title of ['الفاصل الأحمر محفوظ في هذه الصفحة', 'الفاصل الأخضر محفوظ في هذه الصفحة', 'الفاصل الأزرق محفوظ في هذه الصفحة']) {
+    const ribbon = frameEls.find((el) => el.type === 'button' && el.props.title === title);
+    assert.ok(ribbon, `Ribbon must render: ${title}`);
+    ribbon.props.onClick({ stopPropagation: () => {} });
+  }
+  assert.deepEqual(frameCalls.splice(0), [['controls', false], ['bookmarksSheet', true], ['controls', false], ['bookmarksSheet', true], ['controls', false], ['bookmarksSheet', true]], 'Ribbons must open bookmarks sheet through parent');
+  // صورة الصفحة وطبقة النص ومقاطع التمييز والمراجع نفسها
+  const frameViewport = frameEls.find((el) => el.type === 'div' && el.props.ref === frameRefs.viewportRef);
+  assert.ok(frameViewport, 'Viewport must carry the parent viewport ref itself');
+  for (const [prop, name] of [['onTouchStart', 'touchStart'], ['onTouchMove', 'touchMove'], ['onTouchEnd', 'touchEnd'], ['onTouchCancel', 'touchCancel'], ['onPointerDown', 'pointerDown'], ['onPointerMove', 'pointerMove'], ['onPointerUp', 'pointerUp'], ['onPointerCancel', 'pointerCancel'], ['onWheel', 'wheel']] as const) {
+    frameViewport.props[prop]({ type: name });
+  }
+  assert.deepEqual(frameCalls.splice(0).map((c) => c[1]), ['touchStart', 'touchMove', 'touchEnd', 'touchCancel', 'pointerDown', 'pointerMove', 'pointerUp', 'pointerCancel', 'wheel'], 'Viewport gestures must call parent handlers in order');
+  const framePageBox = byTestId(frameTree, 'mushaf-page-box');
+  assert.equal(framePageBox.props.ref, frameRefs.pageBoxRef, 'Page box must carry the parent page box ref itself');
+  framePageBox.props.onClick({ clientX: 100, clientY: 200 });
+  assert.deepEqual(frameCalls.splice(0), [['pageTap', 100, 200]], 'Page box click must resolve tap through parent');
+  const frameImg = frameEls.find((el) => el.type === 'img');
+  assert.ok(frameImg && frameImg.props.src === 'page042.png', 'Page image must render with primary url');
+  assert.equal(frameImg.props.ref, frameRefs.pageImgRef, 'Page image must carry the parent image ref itself');
+  frameImg.props.onLoad();
+  assert.deepEqual(frameCalls.splice(0), [['imageLoaded', true]], 'Image load must set parent state');
+  const frameFallbackImg: any = { src: 'page042.png' };
+  frameImg.props.onError({ currentTarget: frameFallbackImg });
+  assert.equal(frameFallbackImg.src, 'page042-fallback.png', 'Image error must fall back as before');
+  assert.ok(frameEls.some((el) => el.props && el.props['data-verse-key'] === '2:255'), 'Selected ayah highlight segment must render');
+  // طبقة النص الخمسة عشر سطراً عند غياب الصورة، ورسالة
+  // فشل التحميل بصيغتها المعتمدة مع إعادة المحاولة
+  const frameTextTree: any = MushafPageFrame({ ...frameProps, pageImageLoaded: false, pageImageError: true, mushafLoadError: true, pageAyahs: [] });
+  const frameTextEls = walkElements(frameTextTree);
+  assert.ok(JSON.stringify(frameTextTree).includes('تعذّر تحميل بيانات المصحف حالياً'), 'Load failure wording must render in frame');
+  assert.ok(JSON.stringify(frameTextTree).includes('اذكر الله وصلِّ على النبي ﷺ، ثم أعد المحاولة'), 'Load failure dhikr wording must render in frame');
+  frameTextEls.find((el) => el.type === 'button' && JSON.stringify(el.props.children).includes('إعادة المحاولة')).props.onClick({ stopPropagation: () => {} });
+  assert.deepEqual(frameCalls.splice(0), [['loadError', false], ['retryTick', 1]], 'Retry must clear error and bump parent tick');
+  // أزرار الأسفل وشارة الصفحة وشريط المشغل
+  const frameBack = byTestId(frameTree, 'mushaf-back-home-btn');
+  frameBack.props.onClick({ stopPropagation: () => {} });
+  const frameMic = byTestId(frameTree, 'tarteel-mic-btn');
+  frameMic.props.onClick({ stopPropagation: () => {} });
+  assert.deepEqual(frameCalls.splice(0), [['back'], ['controls', false], ['ayahSheet', false], ['selectedAyah', null], ['tarteel', true]], 'Bottom buttons must call parent handlers as before');
+  const frameBadge = frameEls.find((el) => el.type && el.type.name === 'MushafPageNumberBadge');
+  assert.ok(frameBadge && frameBadge.props.page === 42, 'Page number badge must render for page 42');
+  frameBadge.props.onClick({ stopPropagation: () => {} });
+  assert.deepEqual(frameCalls.splice(0), [['controls', false], ['jumpModal', true]], 'Page badge must open jump modal through parent');
+  const framePlayer = frameEls.find((el) => el.type && el.type.name === 'MushafPlayerBar');
+  assert.ok(framePlayer && framePlayer.props.hasAudioTrack === true, 'Page frame must render the player bar component');
+  console.log('  \\u2713 Step 24 phase 6 page frame split verified.');
+
+  // الخطوة 24 المرحلة السادسة، تفكيك الإطار الخطوة
+  // الأولى: شريط المشغل العائم في mushafPlayerBar، نقل
+  // حرفي والحالة ونداءات المحرك في الأب
+  const mushafPlayerBar = readText('src/views/mushafPlayerBar.tsx');
+  for (const token of ['MushafPlayerBar', 'مشغل المصحف الموحد', 'التمرير الزمني للتلاوة', 'سرعة التشغيل', 'تكرار المقطع', 'مؤقت النوم', 'عند انتهاء السورة', 'إلغاء المؤقت', 'unifiedAudioEngine.seekTo', 'unifiedAudioEngine.setPlaybackRate', 'unifiedAudioEngine.setRepeatTrack', 'unifiedAudioEngine.startSleepTimerMinutes', 'unifiedAudioEngine.startSleepTimerEndOfSurah', 'unifiedAudioEngine.cancelSleepTimer']) {
+    assert.ok(mushafPlayerBar.includes(token), `mushafPlayerBar must carry ${token}`);
+  }
+  assert.ok(mushafPageFrame.includes("from './mushafPlayerBar'"), 'Page frame must import its player bar module');
+  assert.ok(!mushafPageFrame.includes('التمرير الزمني للتلاوة'), 'Player seek slider must leave the page frame');
+  const playerTree: any = MushafPlayerBar(frameProps);
+  const playerEls = walkElements(playerTree);
+  const playerSeek = playerEls.find((el) => el.type === 'input' && el.props['aria-label'] === 'التمرير الزمني للتلاوة');
+  assert.ok(playerSeek, 'Player seek slider must render');
+  playerSeek.props.onChange({ target: { value: '30' } });
+  assert.deepEqual(frameCalls.splice(0), [['audioTime', 30]], 'Seek must set parent audio time');
+  for (const label of ['سرعة التشغيل', 'تكرار المقطع', 'مؤقت النوم']) {
+    assert.ok(playerEls.some((el) => el.type === 'button' && el.props['aria-label'] === label), `Player control must render: ${label}`);
+  }
+  playerEls.find((el) => el.type === 'button' && el.props['aria-label'] === 'سرعة التشغيل').props.onClick();
+  assert.deepEqual(frameCalls.splice(0), [['speed', 1.25]], 'Speed cycle must advance 1 to 1.25 through parent');
+  playerEls.find((el) => el.type === 'button' && el.props['aria-label'] === 'تكرار المقطع').props.onClick();
+  assert.deepEqual(frameCalls.splice(0), [['repeat', true]], 'Repeat toggle must set parent repeat state');
+  const playerPreset = playerEls.find((el) => el.type === 'button' && JSON.stringify(el.props.children).includes('دقيقة'));
+  playerPreset.props.onClick();
+  const presetCalls = frameCalls.splice(0);
+  assert.equal(presetCalls[0][0], 'sleepTimer', 'Sleep preset must set parent sleep timer');
+  assert.equal(presetCalls[0][1].mode, 'minutes', 'Sleep preset must start minutes mode');
+  assert.deepEqual(presetCalls[1], ['sleepMenu', false], 'Sleep preset must close the menu');
+  const playerCustomTree: any = MushafPlayerBar({ ...frameProps, customSleepMinutes: '25' });
+  const playerCustomEls = walkElements(playerCustomTree);
+  playerCustomEls.find((el) => el.type === 'button' && JSON.stringify(el.props.children).includes('تطبيق')).props.onClick();
+  const customCalls = frameCalls.splice(0);
+  assert.equal(customCalls[0][1].presetMinutes, 25, 'Custom sleep minutes must apply as entered');
+  playerCustomEls.find((el) => el.type === 'button' && JSON.stringify(el.props.children).includes('عند انتهاء السورة')).props.onClick();
+  const endCalls = frameCalls.splice(0);
+  assert.equal(endCalls[0][1].mode, 'end_of_surah', 'Sleep at surah end must set its mode');
+  assert.equal(endCalls[0][1].targetSurahNumber, 2, 'Sleep at surah end must target the current surah');
+  const playerCancelTree: any = MushafPlayerBar({ ...frameProps, sleepTimer: { mode: 'minutes', presetMinutes: 10, remainingSeconds: 600, targetSurahNumber: null, targetSurahName: null } });
+  walkElements(playerCancelTree).find((el) => el.type === 'button' && JSON.stringify(el.props.children).includes('إلغاء المؤقت')).props.onClick();
+  const cancelCalls = frameCalls.splice(0);
+  assert.equal(cancelCalls[0][1].mode, null, 'Sleep cancel must clear the timer mode');
+  const playerHiddenTree: any = MushafPlayerBar({ ...frameProps, hasAudioTrack: false });
+  assert.ok(!JSON.stringify(playerHiddenTree).includes('التمرير الزمني'), 'Player bar must hide without an audio track');
+  console.log('  \\u2713 Step 24 phase 6 frame decomposition step 1 player bar verified.');
+
 
   // تصحيح فروق الصفحات الخمس المضمّنة الستة بموافقة نواف
   // الصريحة (2026-12-15): مقابلة الآيات 46 كلها بالمصحف
@@ -1661,9 +1894,9 @@ async function runTests() {
   // الإطار العلوي تفتحان النافذة الموثقة للسورة الحالية
   console.log('Test: Verifying surah virtues/reasons modal entry in Mushaf...');
   const mushafViewText = readText('src/views/MushafView.tsx');
-  assert.ok(mushafViewText.includes('<OrnateSurahInfoCircle'), 'Mushaf header must render the ornate surah info circles');
-  assert.ok(mushafViewText.includes("openSurahScholarlyModal(currentSurahNumber, 'virtue')"), 'Circle (ف) must open virtues for the current surah');
-  assert.ok(mushafViewText.includes("openSurahScholarlyModal(currentSurahNumber, 'reason')"), 'Circle (س) must open reasons for the current surah');
+  assert.ok(mushafPageFrameText.includes('<OrnateSurahInfoCircle'), 'Mushaf header must render the ornate surah info circles');
+  assert.ok(mushafPageFrameText.includes("openSurahScholarlyModal(currentSurahNumber, 'virtue')"), 'Circle (ف) must open virtues for the current surah');
+  assert.ok(mushafPageFrameText.includes("openSurahScholarlyModal(currentSurahNumber, 'reason')"), 'Circle (س) must open reasons for the current surah');
   assert.ok(mushafViewText.includes('<SurahScholarlyModal'), 'Scholarly modal must stay mounted in Mushaf');
   const scholarlyModalText = readText('src/components/SurahScholarlyModal.tsx');
   assert.ok(scholarlyModalText.includes("e.key === 'Escape'"), 'Scholarly modal must close on Escape returning to Mushaf');
