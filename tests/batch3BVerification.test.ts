@@ -94,7 +94,7 @@ assert.strictEqual(localStorage.getItem('rwr_calc_method_v1'), 'egyptian');
 assert.strictEqual(localStorage.getItem('rwr_asr_method_v1'), 'hanafi');
 console.log('✓ نجح: حسابات مواقيت الصلاة والقبلة وحفظ واستعادة إعداداتها تعمل بدقة 100%');
 
-// 3. التحقق من حفظ واستعادة إعدادات الأذان لكل صلاة بصورة مستقلة (AdhanModal)
+// 3. التحقق من حفظ واستعادة إعدادات الأذان لكل صلاة بصورة مستقلة (AdhanView الموصول)
 console.log('--- 3. اختبار تخصيص وحفظ إعدادات الأذان لكل صلاة بصورة مستقلة ---');
 localStorage.clear();
 const defaultAdhan = getAdhanConfig();
@@ -171,7 +171,6 @@ console.log('✓ نجح: حفظ خطة الحفظ واستعادتها مع ال
 console.log('--- 5. التحقق من التزام الواجهات الثلاث بـ Design Tokens والوضعين الفاتح والمظلم ---');
 const filesToCheck = [
   'src/components/PrayerTimesModal.tsx',
-  'src/components/AdhanModal.tsx',
   'src/components/MemorizationModal.tsx'
 ];
 
@@ -187,7 +186,35 @@ for (const relPath of filesToCheck) {
   assert.ok(content.includes('dark:'), `${relPath} يجب أن يدعم الوضعين الفاتح والمظلم`);
   assert.ok(!content.includes('alert('), `${relPath} يجب ألا يستخدم نوافذ alert المعيقة`);
 }
-console.log('✓ نجح: جميع الواجهات الثلاث تلتزم بتوكنز RWR المعتمدة وتدعم الوضعين الفاتح والمظلم');
+
+// عرض الأذان الموصول يستعمل متغيرات السمة (فاتح/مظلم) لا ألواناً ثابتة،
+// ويحمل ضبط كل صلاة المستقل والاهتزاز وتنبيه الاستعداد بعد دمج النافذة المكررة فيه.
+const adhanViewContent = fs.readFileSync(
+  path.resolve(process.cwd(), 'src/components/AdhanView.tsx'),
+  'utf-8'
+);
+for (const token of [
+  'var(--theme-surface)',
+  'var(--theme-text-heading)',
+  'var(--theme-primary)',
+  'var(--theme-accent-strong)',
+  'adhan-prayer-voice-',
+  'adhan-prayer-mode-',
+  'adhan-vibration-toggle',
+  'adhan-pre-reminder-',
+  'handlePrayerVoiceChange',
+  'handlePrayerModeChange',
+  'handleToggleVibration',
+  'handlePreReminderChange'
+]) {
+  assert.ok(adhanViewContent.includes(token), `AdhanView يجب أن يحتوي ${token}`);
+}
+assert.ok(!adhanViewContent.includes('alert('), 'AdhanView يجب ألا يستخدم نوافذ alert المعيقة');
+assert.ok(
+  !fs.existsSync(path.resolve(process.cwd(), 'src/components/AdhanModal.tsx')),
+  'نافذة الأذان المكررة AdhanModal يجب أن تكون محذوفة بعد دمج ضبطها في AdhanView'
+);
+console.log('✓ نجح: جميع الواجهات تلتزم بتوكنز RWR المعتمدة وتدعم الوضعين الفاتح والمظلم، وضبط الأذان المستقل في العرض الموصول');
 
 console.log('====================================================');
 console.log('✓ اكتملت جميع اختبارات Batch 3B بنجاح: (5/5)');
