@@ -235,9 +235,11 @@ const tafsirMemoryCache = new Map<string, string>(
   Object.entries(PREBUNDLED_TAFSIR_CHUNKS).map(([k, v]) => [k, sanitizeIslamicText(v)])
 );
 const inFlightPageRequests = new Map<string, Promise<void>>();
-const inFlightAyahRequests = new Map<string, Promise<string>>();
+const inFlightAyahRequests = new Map<string, Promise<ClassicalTafsirResult>>();
 
-const LOCAL_CACHE_PREFIX = 'nur_tafsir_v4_';
+// v5: أُبطلت مدخلات v4 لأنها قد تحوي بديل الميسر أو نص آية سابقة مخزَّناً
+// تحت مفتاح تفسير/آية أخرى بلا إسناد؛ لا يُقرأ منها شيء بعد الآن.
+const LOCAL_CACHE_PREFIX = 'nur_tafsir_v5_';
 
 function getFromStorageCache(key: string): string | null {
   if (tafsirMemoryCache.has(key)) {
@@ -449,20 +451,24 @@ export async function fetchWordMeanings(
   const syncHit = getCachedWordMeaningsSync(surahNumber, ayahNumberInSurah, ayahText, surahName);
   if (syncHit) return syncHit;
 
-  const muyassarMeaning = await fetchClassicalTafsir(
+  const muyassarResult = await fetchClassicalTafsirResult(
     'muyassar',
     surahNumber,
     ayahNumberInSurah,
     globalAyahNumber,
     pageNumber
   );
+  if (muyassarResult.actualSource !== 'muyassar') {
+    // رسالة التعذر لا تُعرض بوصفها معنى إجمالياً من الميسر
+    return muyassarResult.text;
+  }
 
   return formatWordMeaningsFromMuyassar(
     surahNumber,
     ayahNumberInSurah,
     ayahText,
     surahName,
-    muyassarMeaning
+    muyassarResult.text
   );
 }
 
@@ -489,16 +495,12 @@ export async function preloadPageTafsir(
       if (res.ok) {
         const data = await res.json();
         if (Array.isArray(data?.tafsirs)) {
-          let lastNonEmptyText = '';
           for (const item of data.tafsirs) {
             const vKey: string = item.verse_key || '';
             const cleaned = cleanHtmlText(item.text || '');
-            if (cleaned.length > 5) {
-              lastNonEmptyText = cleaned;
-            }
-            if (vKey && (cleaned.length > 5 || lastNonEmptyText.length > 5)) {
-              const textToSave = cleaned.length > 5 ? cleaned : lastNonEmptyText;
-              saveToStorageCache(`${type}:${vKey}`, textToSave);
+            // لا يُخزَّن نص آية تحت مفتاح آية أخرى أبداً؛ كل نص بمفتاح آيته فقط
+            if (vKey && cleaned.length > 5) {
+              saveToStorageCache(`${type}:${vKey}`, cleaned);
             }
           }
         }
@@ -515,16 +517,69 @@ export async function preloadPageTafsir(
 }
 
 /**
- * Fast On-Demand Classical Tafsir Fetcher with Local Caching, Parallel Racing, and Page-Batching
+ * نتيجة جلب التفسير مع إسناد صريح، على عقد extendedTafsirStorage نفسه:
+ * actualSource هو صاحب النص المعروض فعلاً، وقد يختلف عن requestedSource
+ * عند الاحتياطي. لا يُعرض أي تفسير تحت اسم غير اسمه، ولا يُخزَّن البديل
+ * باسم المصدر المطلوب، ولا يُختلق نص قالب بصيغة تفسير عند التعذر.
  */
-export async function fetchClassicalTafsir(
+export interface ClassicalTafsirResult {
+  text: string;
+  requestedSource: ClassicalTafsirType;
+  actualSource: ClassicalTafsirType | 'unavailable';
+  isFallback: boolean;
+  notice?: string;
+}
+
+function classicalTafsirTitle(type: ClassicalTafsirType): string {
+  return LINGUISTIC_OPTIONS.find((o) => o.id === type)?.title || 'التفسير المطلوب';
+}
+
+/** التفسير الميسر المحلي من tafsir-by-page.json، يُخزَّن تحت مفتاحه هو فقط */
+async function getLocalMuyassarText(
+  surahNumber: number,
+  ayahNumberInSurah: number
+): Promise<string | null> {
+  const cached = getFromStorageCache(`muyassar:${surahNumber}:${ayahNumberInSurah}`);
+  if (cached) return cached;
+  try {
+    const res = await fetch('/data/tafsir-by-page.json');
+    if (res.ok) {
+      const allPages = await res.json();
+      for (const pageItems of Object.values(allPages) as any[]) {
+        const match = pageItems.find(
+          (i: any) => i.surahNumber === surahNumber && i.ayahNumber === ayahNumberInSurah
+        );
+        if (match && match.tafsir) {
+          const cleaned = sanitizeIslamicText(match.tafsir);
+          saveToStorageCache(`muyassar:${surahNumber}:${ayahNumberInSurah}`, cleaned);
+          return cleaned;
+        }
+      }
+    }
+  } catch {
+    // لا نص محلياً
+  }
+  return null;
+}
+
+/**
+ * Fast On-Demand Classical Tafsir Fetcher with Local Caching, Parallel Racing,
+ * and Page-Batching — بنتيجة مهيكلة صحيحة الإسناد
+ */
+export async function fetchClassicalTafsirResult(
   type: ClassicalTafsirType,
   surahNumber: number,
   ayahNumberInSurah: number,
   globalAyahNumber: number,
   pageNumber?: number
-): Promise<string> {
+): Promise<ClassicalTafsirResult> {
   const cacheKey = `${type}:${surahNumber}:${ayahNumberInSurah}`;
+  const own = (text: string): ClassicalTafsirResult => ({
+    text,
+    requestedSource: type,
+    actualSource: type,
+    isFallback: false,
+  });
 
   // 0. السعدي وابن كثير والطبري والبغوي من قاعدة مركز تفسير المخزنة في
   // مستودعنا (CC BY 4.0). القرطبي والميسر ليسا في هذا المسار: القرطبي غير
@@ -542,21 +597,20 @@ export async function fetchClassicalTafsir(
       const centerText = await getTafsirCenterText(centerSource, surahNumber, ayahNumberInSurah);
       if (centerText) {
         saveToStorageCache(cacheKey, centerText);
-        return centerText;
+        return own(centerText);
       }
     } catch {
       // ينتقل للمسار السابق عند تعذر الجلب، والاحتياطي الأخير ميسر باسمه
     }
   }
 
-  // 1. Instant 0ms Cache Hit (RAM or localStorage)
+  // 1. Instant 0ms Cache Hit (RAM or localStorage) — بمفتاح المصدر نفسه فقط
   const cached = getFromStorageCache(cacheKey);
   if (cached) {
-    // Trigger silent page batch preload in background if pageNumber is provided
     if (pageNumber) {
       void preloadPageTafsir(type, pageNumber);
     }
-    return cached;
+    return own(cached);
   }
 
   // 2. Deduplicate concurrent requests for the exact same Ayah & Tafsir
@@ -567,9 +621,8 @@ export async function fetchClassicalTafsir(
   const resourceId = TAFSIR_RESOURCE_IDS[type] || 14;
   const slug = TAFSIR_SLUGS[type] || 'ar-tafseer-al-saddi';
 
-  const fetchPromise = (async (): Promise<string> => {
+  const fetchPromise = (async (): Promise<ClassicalTafsirResult> => {
     try {
-      // Fire page-level batch (20-50ms, caches all ayahs on the page!) AND single-ayah fetch concurrently
       const candidates: Promise<string>[] = [];
 
       if (pageNumber && pageNumber >= 1 && pageNumber <= 604) {
@@ -582,7 +635,6 @@ export async function fetchClassicalTafsir(
         );
       }
 
-      // Direct numeric resource ID by_ayah (fastest on api.quran.com)
       candidates.push(
         fetch(`https://api.quran.com/api/v4/tafsirs/${resourceId}/by_ayah/${surahNumber}:${ayahNumberInSurah}`)
           .then(async (res) => {
@@ -594,7 +646,6 @@ export async function fetchClassicalTafsir(
           })
       );
 
-      // Secondary CDN (jsdelivr spa5k/tafsir_api - especially useful when classical tafsir groups verses)
       candidates.push(
         fetch(`https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/${slug}/${surahNumber}/${ayahNumberInSurah}.json`)
           .then(async (res) => {
@@ -620,45 +671,37 @@ export async function fetchClassicalTafsir(
         );
       }
 
-      // Race all candidates and resolve with the first non-empty Tafsir text (~25-120ms!)
       const fastestResult = await Promise.any(candidates);
       if (fastestResult && fastestResult.length > 5) {
         saveToStorageCache(cacheKey, fastestResult);
-        return fastestResult;
+        return own(fastestResult);
       }
     } catch {
-      // All primary candidates failed or verse was grouped with previous verse
+      // كل المرشحين فشلوا؛ لا نص آية سابقة ولا قالب مختلق، بل احتياطي معلن
     }
 
-    // If classical Tafsir grouped this verse with the immediately preceding verse (e.g. ayah - 1)
-    if (ayahNumberInSurah > 1) {
-      const prevCached = getFromStorageCache(`${type}:${surahNumber}:${ayahNumberInSurah - 1}`);
-      if (prevCached && prevCached.length > 10) {
-        saveToStorageCache(cacheKey, prevCached);
-        return prevCached;
-      }
-      try {
-        const prevRes = await fetch(
-          `https://api.quran.com/api/v4/tafsirs/${resourceId}/by_ayah/${surahNumber}:${ayahNumberInSurah - 1}`
-        );
-        if (prevRes.ok) {
-          const prevData = await prevRes.json();
-          const cleanedPrev = cleanHtmlText(prevData?.tafsir?.text || '');
-          if (cleanedPrev.length > 10) {
-            saveToStorageCache(cacheKey, cleanedPrev);
-            return cleanedPrev;
-          }
-        }
-      } catch {
-        // continue
-      }
+    // احتياطي صريح الإسناد: الميسر المحلي باسمه الحقيقي مع تنبيه أنه بديل،
+    // ولا يُخزَّن تحت مفتاح المطلوب فيُعاد طلب الأصلي عند عودة الشبكة
+    const localMuyassar = await getLocalMuyassarText(surahNumber, ayahNumberInSurah);
+    if (localMuyassar) {
+      if (type === 'muyassar') return own(localMuyassar);
+      return {
+        text: localMuyassar,
+        requestedSource: type,
+        actualSource: 'muyassar',
+        isFallback: true,
+        notice: `تعذّر جلب ${classicalTafsirTitle(type)} حالياً، والمعروض بديل احتياطي من التفسير الميسر.`,
+      };
     }
 
-    // Final fallback to Saddi or Muyassar if still unreachable offline
-    const fallbackMuyassar = getFromStorageCache(`muyassar:${surahNumber}:${ayahNumberInSurah}`);
-    if (fallbackMuyassar) return fallbackMuyassar;
-
-    return `تفسير الآية الكريمة (${ayahNumberInSurah}) من سورة رقم (${surahNumber}): يتناول هذا التفسير المبارك بيان معاني الآية الكريمة وهداياتها الإيمانية والأحكام المستنبطة منها على منهج أهل السنة والجماعة.`;
+    // لا نص متاحاً: رسالة تعذر صريحة، دون نسبة أي نص إلى أي تفسير
+    return {
+      text: `تعذّر جلب ${classicalTafsirTitle(type)} حالياً. تحقق من الاتصال ثم حاول مجدداً.`,
+      requestedSource: type,
+      actualSource: 'unavailable',
+      isFallback: true,
+      notice: `تعذّر جلب ${classicalTafsirTitle(type)} حالياً.`,
+    };
   })();
 
   inFlightAyahRequests.set(cacheKey, fetchPromise);
@@ -667,6 +710,30 @@ export async function fetchClassicalTafsir(
   } finally {
     inFlightAyahRequests.delete(cacheKey);
   }
+}
+
+/**
+ * نص واحد بإسناد صادق داخل النص نفسه عند الاحتياطي، لمن يحتاج سلسلة فقط.
+ * العرض والنسخ بهذا النص لا ينسبان البديل إلى غير صاحبه.
+ */
+export async function fetchClassicalTafsir(
+  type: ClassicalTafsirType,
+  surahNumber: number,
+  ayahNumberInSurah: number,
+  globalAyahNumber: number,
+  pageNumber?: number
+): Promise<string> {
+  const result = await fetchClassicalTafsirResult(
+    type,
+    surahNumber,
+    ayahNumberInSurah,
+    globalAyahNumber,
+    pageNumber
+  );
+  if (result.isFallback && result.actualSource === 'muyassar') {
+    return `[تنبيه: ${result.notice}]\n[التفسير الميسر]: ${result.text}`;
+  }
+  return result.text;
 }
 
 /**

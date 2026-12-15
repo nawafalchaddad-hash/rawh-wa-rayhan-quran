@@ -44,7 +44,8 @@ import {
   LINGUISTIC_OPTIONS,
   LinguisticOption,
   ClassicalTafsirType,
-  fetchClassicalTafsir,
+  fetchClassicalTafsirResult,
+  ClassicalTafsirResult,
   fetchWordMeanings,
   getCachedTafsirSync,
   getCachedWordMeaningsSync,
@@ -1780,6 +1781,9 @@ export const MushafView: React.FC<MushafViewProps> = ({
     () => LINGUISTIC_OPTIONS[0]
   );
   const [libraryContent, setLibraryContent] = useState<string>('');
+  // إسناد التفسير المعروض فعلاً؛ قد يكون بديل الميسر عند تعذر جلب المطلوب
+  const [libraryTafsirResult, setLibraryTafsirResult] =
+    useState<ClassicalTafsirResult | null>(null);
   const [libraryIrabData, setLibraryIrabData] = useState<{
     summary: string;
     wordsAnalysis: string;
@@ -2342,6 +2346,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
   // ============================================================================
   const loadLibraryData = useCallback(
     async (ayah: PageAyah, option: LinguisticOption) => {
+      setLibraryTafsirResult(null);
       // 1. Check Synchronous Local Cache First (0ms — no spinner if already cached!)
       if (option.id === 'asbab') {
         // الخطوة 15: أسباب النزول من مركز تفسير أولاً (CC BY 4.0، 201 آية)،
@@ -2444,6 +2449,12 @@ export const MushafView: React.FC<MushafViewProps> = ({
       if (syncTafsir) {
         setLibraryIrabData(null);
         setLibraryContent(syncTafsir);
+        setLibraryTafsirResult({
+          text: syncTafsir,
+          requestedSource: tafsirType,
+          actualSource: tafsirType,
+          isFallback: false,
+        });
         setIsLoadingLibrary(false);
         // Ensure rest of currentPage is preloaded in background for this Tafsir
         void preloadPageTafsir(tafsirType, currentPage);
@@ -2453,14 +2464,15 @@ export const MushafView: React.FC<MushafViewProps> = ({
       // 2. Not in local cache yet -> fetch on-demand & cache page batch
       setIsLoadingLibrary(true);
       setLibraryIrabData(null);
-      const tafsirText = await fetchClassicalTafsir(
+      const tafsirResult = await fetchClassicalTafsirResult(
         tafsirType,
         ayah.surah.number,
         ayah.numberInSurah,
         ayah.number,
         currentPage
       );
-      setLibraryContent(tafsirText);
+      setLibraryContent(tafsirResult.text);
+      setLibraryTafsirResult(tafsirResult);
       setIsLoadingLibrary(false);
     },
     [currentPage]
@@ -5026,6 +5038,19 @@ export const MushafView: React.FC<MushafViewProps> = ({
                     isDark ? 'bg-[#1e1c18] border-white/10' : 'bg-white border-[#e5dec9]'
                   }`}
                 >
+                  {libraryTafsirResult?.isFallback && libraryTafsirResult.notice && (
+                    <div
+                      role="alert"
+                      className={`p-4 rounded-2xl border text-sm font-bold leading-relaxed ${
+                        isDark
+                          ? 'bg-amber-500/10 border-amber-500/40 text-amber-200'
+                          : 'bg-amber-50 border-amber-300 text-amber-900'
+                      }`}
+                    >
+                      تنبيه: {libraryTafsirResult.notice}
+                    </div>
+                  )}
+
                   {/* Primary Tafsir / Linguistic Text */}
                   {libraryIrabData ? (
                     <div
@@ -5103,23 +5128,70 @@ export const MushafView: React.FC<MushafViewProps> = ({
                           isDark ? 'text-[#f3ead8]' : 'text-[#1f2421]'
                         }`}
                       >
-                        الكتاب: {activeLibraryTab.title}
+                        الكتاب:{' '}
+                        {libraryTafsirResult?.actualSource === 'muyassar' &&
+                        libraryTafsirResult.isFallback
+                          ? 'التفسير الميسر (بديل احتياطي)'
+                          : libraryTafsirResult?.actualSource === 'unavailable'
+                            ? 'غير متاح حالياً'
+                            : activeLibraryTab.title}
                       </div>
                       <div
                         className={`text-xs font-bold ${
                           isDark ? 'text-amber-300/90' : 'text-[#5c492b]'
                         }`}
                       >
-                        المؤلف: {activeLibraryTab.author}
+                        المؤلف:{' '}
+                        {libraryTafsirResult?.isFallback &&
+                        libraryTafsirResult.actualSource === 'muyassar'
+                          ? 'مجمع الملك فهد لطباعة المصحف الشريف'
+                          : libraryTafsirResult?.actualSource === 'unavailable'
+                            ? '—'
+                            : activeLibraryTab.author}
                       </div>
                       <div
                         className={`text-xs leading-relaxed ${
                           isDark ? 'text-neutral-300' : 'text-[#6e6658]'
                         }`}
                       >
-                        المصدر: {activeLibraryTab.sourceBook}
+                        المصدر:{' '}
+                        {libraryTafsirResult?.isFallback &&
+                        libraryTafsirResult.actualSource === 'muyassar'
+                          ? 'التفسير الميسر — إصدار مجمع الملك فهد لطباعة المصحف الشريف بالمدينة المنورة'
+                          : libraryTafsirResult?.actualSource === 'unavailable'
+                            ? 'تعذّر الجلب، فلا نص منسوباً إلى أي تفسير'
+                            : activeLibraryTab.sourceBook}
                       </div>
-                      {activeLibraryTab.description && (
+                      {libraryContent && !libraryIrabData && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const actualTitle =
+                              libraryTafsirResult?.actualSource === 'muyassar' &&
+                              libraryTafsirResult.isFallback
+                                ? 'التفسير الميسر (بديل احتياطي)'
+                                : libraryTafsirResult?.actualSource === 'unavailable'
+                                  ? null
+                                  : activeLibraryTab.title;
+                            const copied = actualTitle
+                              ? `[${actualTitle}]\n${libraryTafsirResult?.notice ? `[تنبيه: ${libraryTafsirResult.notice}]\n` : ''}${libraryContent}`
+                              : libraryContent;
+                            if (navigator.clipboard) {
+                              void navigator.clipboard.writeText(copied);
+                            }
+                            showToast('تم نسخ النص باسم مصدره الفعلي');
+                          }}
+                          className={`mt-2 flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer ${
+                            isDark
+                              ? 'bg-[#1e1c18] hover:bg-[#2a2822] text-[#f2ede2] border-white/10'
+                              : 'bg-white hover:bg-[#efe9d8] text-[#2b261f] border-[#ded6c1]'
+                          }`}
+                        >
+                          <Copy className="w-3.5 h-3.5" />
+                          نسخ باسم المصدر الفعلي
+                        </button>
+                      )}
+                      {activeLibraryTab.description && !libraryTafsirResult?.isFallback && (
                         <div
                           className={`text-[11px] leading-relaxed pt-0.5 ${
                             isDark ? 'text-neutral-400' : 'text-[#7c7365]'
