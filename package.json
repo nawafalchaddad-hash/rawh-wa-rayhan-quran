@@ -1,14 +1,18 @@
 {
-  "name": "react-example",
+  "name": "rawh-wa-rayhan",
+  "version": "0.1.0",
+  "description": "روح وريحان — تطبيق قرآني مجاني صدقة جارية: مصحف وتفسير وحديث وأذكار ومواقيت صلاة، يعمل دون إنترنت للمحتوى المنزّل",
+  "license": "MIT",
   "private": true,
-  "version": "0.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "test": "node scripts/run-tests.mjs",
+    "verify:hashes": "node scripts/verify-hashes.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
