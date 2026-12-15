@@ -292,7 +292,7 @@
     {
       "id": "adhan",
       "name": "الأذان",
-      "currentSource": "14 ملفاً محلياً في public/audio/adhan مع جلب من مستودع المطور",
+      "currentSource": "14 ملفاً في public/audio/adhan بمستودع نواف nawafalchaddad-hash/rawh-wa-rayhan-quran على فرع cleanup/public-release، والجلب منه مباشرة مع احتياطي محلي (الخطوة 6)",
       "plannedApprovedSource": "تسجيلات موثقة الحقوق أو بث من مصدر مرخّص",
       "version": "غير مثبت بعد",
       "url": null,
@@ -355,7 +355,7 @@
           "sha256": "4a09613a39c30352f6d242cd3f428d23b9890635cf98a078db3a57e52e90882f"
         }
       ],
-      "status": "غير مصدّق بعد",
+      "status": "غير موثق بعد — حقوق التسجيلات غير موثقة؛ الخطة: بحث مصدر كل تسجيل وتوثيقه، وما تعذر إثباته يُستبدل من مصدر مرخص دون إلغاء الميزة",
       "approvedAt": null,
       "changesFromSource": null,
       "notes": "الاستقلال والتوثيق في الخطوة 6."

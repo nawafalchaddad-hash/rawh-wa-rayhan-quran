@@ -54,7 +54,7 @@ export interface AdhanConfig {
  * المصدر الرسمي لملفات الأذان من مستودع التطبيق rooh-wa-rayhan فقط
  */
 export const ROOH_ADHAN_BASE_URL =
-  'https://raw.githubusercontent.com/namat4131-lgtm/rooh-wa-rayhan/main/public/audio/adhan';
+  'https://raw.githubusercontent.com/nawafalchaddad-hash/rawh-wa-rayhan-quran/cleanup/public-release/public/audio/adhan';
 
 const ADHAN_AUDIO_CACHE_NAME = 'rooh-adhan-audio-v1';
 const APP_LOGO_ARTWORK = '/brand/logo.png';
