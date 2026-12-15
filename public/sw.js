@@ -6,11 +6,14 @@
  * - ذاكرة موثوقة متزامنة (Single-Flight In-Memory Cache) تمنع تكرار فحص SHA-256 وتحمي من التلاعب اللاحق
  */
 
-const SW_VERSION = '13';
+const SW_VERSION = '14';
 const CACHE_PREFIX = 'ruh-wa-rihan-v';
 const FIRST_INSTALL_MARKER = '/__sw_meta__/first-install';
 const VERIFIED_CACHE_SEAL = '/__sw_meta__/precache-verified';
 const ADHAN_AUDIO_CACHE = 'rooh-adhan-audio-v1';
+const OFFLINE_PACK_CACHE = 'rooh-offline-packs-v1';
+// حزم تنزيل اختيارية (الخطوة 21): تُخدَّم من الكاش أولاً لتعمل دون إنترنت
+const OFFLINE_PACK_PATHS = new Set(['/data/tafsir-by-page.json']);
 const ADHAN_SCHEDULE_CACHE = 'rooh-adhan-schedule-v1';
 const ADHAN_SCHEDULE_KEY = '/__sw_meta__/adhan-schedule.json';
 const ADHAN_FIRED_KEY = '/__sw_meta__/adhan-fired.json';
@@ -579,6 +582,38 @@ const handleFetch = (event) => {
             status: 503,
             headers: { 'Content-Type': 'application/json' }
           });
+        }
+      })()
+    );
+    return;
+  }
+
+  // بيانات مركز تفسير: كاشها تديره خدمة التفسير نفسها، فلا اعتراض ولا نسخ مكرر
+  if (
+    url.hostname === 'raw.githubusercontent.com' &&
+    url.pathname.includes('/data/tafsir/')
+  ) {
+    return;
+  }
+
+  // حزمة التفسير الميسر المنزّلة: الكاش أولاً، والشبكة عند الغياب مع التخزين
+  if (url.origin === self.location.origin && OFFLINE_PACK_PATHS.has(url.pathname)) {
+    event.respondWith(
+      (async () => {
+        const cached = await caches.match(url.pathname);
+        if (cached) return cached;
+        try {
+          const res = await fetch(req);
+          if (res && res.status === 200) {
+            const packCache = await caches.open(OFFLINE_PACK_CACHE);
+            await safeCachePut(packCache, url.pathname, res.clone());
+          }
+          return res;
+        } catch {
+          return new Response(
+            JSON.stringify({ error: 'Offline pack not downloaded' }),
+            { status: 503, headers: { 'Content-Type': 'application/json' } }
+          );
         }
       })()
     );

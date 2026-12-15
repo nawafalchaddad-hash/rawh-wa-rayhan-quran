@@ -1,15 +1,55 @@
 /**
- * نظام إدارة التخزين والتنزيل الموحد للعمل أوفلاين
- * Rooh Wa Rayhan Offline & Download Manager
+ * إدارة حزم العمل دون إنترنت (الخطوة 21).
+ *
+ * لا محاكاة هنا: حالة كل حزمة تُفحص من Cache Storage فعلياً، والتنزيل
+ * يجلب الملفات ويتحقق منها ثم يخزنها في الكاش نفسه الذي تقرأ منه
+ * الخدمات. لا يبدأ أي تنزيل إلا بفعل صريح من المستخدم بعد بيان الحجم.
+ * التلاوات الخارجية غير المرخصة للتخزين تبقى بثاً ولا تدخل أي حزمة.
  */
+import { gunzipSync } from 'fflate';
+import { AZKAR_DATA } from '../data/azkar';
+import duasData from '../../data/duas.json';
+import asmaData from '../../data/asma-allah.json';
 
 export type AppConnectivityMode = 'online' | 'offline' | 'auto';
 export type ConnectivityMode = AppConnectivityMode;
 
+export type OfflinePackCategory = 'quran' | 'tafsir' | 'adhkar' | 'tafsir-center';
+
+export interface OfflinePackAsset {
+  url: string;
+  sha256?: string;
+  kind: 'binary' | 'json' | 'b64-gz-json';
+}
+
+export interface OfflinePack {
+  id: string;
+  title: string;
+  description: string;
+  category: OfflinePackCategory;
+  /** الحجم الدقيق لمجموع ملفات الحزمة كما في المستودع */
+  sizeBytes: number;
+  assets: OfflinePackAsset[];
+  cacheName: string;
+  /** مضمنة في كود التطبيق نفسه، فلا ملف منفصلاً يُنزَّل */
+  bundled?: boolean;
+  /** لا تُحذف: جزء من التثبيت الأساسي أو من كود التطبيق */
+  essential?: boolean;
+}
+
+export interface OfflinePackStatus {
+  pack: OfflinePack;
+  state: 'bundled' | 'complete' | 'partial' | 'missing' | 'unavailable';
+  cachedFiles: number;
+  totalFiles: number;
+  progress: number;
+  downloadDate?: string;
+}
+
 export interface DownloadItem {
   id: string;
   title: string;
-  category: 'quran_audio' | 'quran_pages' | 'hadith_book' | 'adhan_audio' | 'tafsir';
+  category: string;
   sizeBytes: number;
   sizeFormatted: string;
   progress: number;
@@ -18,13 +58,159 @@ export interface DownloadItem {
   url?: string;
 }
 
+export const OFFLINE_PACK_CACHE_NAME = 'rooh-offline-packs-v1';
+export const TAFSIR_CENTER_CACHE_NAME = 'rooh-wa-rayhan-tafsir-center-v2';
+
+const TAFSIR_CENTER_BASE_URL =
+  'https://raw.githubusercontent.com/nawafalchaddad-hash/rawh-wa-rayhan-quran/cleanup/public-release/data/tafsir';
+
 const STORAGE_KEYS = {
   CONNECTIVITY_MODE: 'rwr_connectivity_mode_v1',
-  DOWNLOADED_ITEMS: 'rwr_downloaded_items_v1',
-  OFFLINE_STORAGE_SIZE: 'rwr_storage_size_v1',
+  PACK_STATE: 'rwr_offline_packs_state_v2',
+  LEGACY_DOWNLOADED_ITEMS: 'rwr_downloaded_items_v1',
 };
 
-// جلب وضع التشغيل المختار (Online / Offline / Auto)
+function centerAssets(source: string): OfflinePackAsset[] {
+  if (source === 'asbab') {
+    return [{ url: `${TAFSIR_CENTER_BASE_URL}/asbab/all.json.gz.b64`, kind: 'b64-gz-json' }];
+  }
+  return Array.from({ length: 114 }, (_, i) => ({
+    url: `${TAFSIR_CENTER_BASE_URL}/${source}/${i + 1}.json.gz.b64`,
+    kind: 'b64-gz-json' as const,
+  }));
+}
+
+/**
+ * الأحجام دقيقة من ملفات المستودع بتاريخ 2026-12-15:
+ * quran.json ‏1,648,564 + surahs.json ‏36,970 + الخط 87,760؛
+ * الميسر 4,436,852؛ الأذكار والأدعية والأسماء مضمنة في الكود
+ * (azkar.ts ‏45,950 + duas.json ‏62,167 + asma-allah.json ‏55,926)؛
+ * ملفات مركز تفسير 685 ملفاً مجموعها 31,547,741 بايت.
+ */
+export const OFFLINE_PACKS: OfflinePack[] = [
+  {
+    id: 'quran-font-core',
+    title: 'نص القرآن وفهرس السور وخط المصحف',
+    description: 'يُثبَّت مع التطبيق من أول تشغيل ويُتحقق من بصمته SHA-256',
+    category: 'quran',
+    sizeBytes: 1648564 + 36970 + 87760,
+    cacheName: OFFLINE_PACK_CACHE_NAME,
+    essential: true,
+    assets: [
+      {
+        url: '/data/quran.json',
+        kind: 'json',
+        sha256: 'b14e2a13eee81499f32f6b878d1f12d7c8a49fdec1b0eb864684f1f932fd843a',
+      },
+      {
+        url: '/data/surahs.json',
+        kind: 'json',
+        sha256: '96223975e0df61975110d3d7a95eb2b998da332775448e5ffd61be02a10c8ab2',
+      },
+      {
+        url: '/fonts/UthmanicHafs1Ver18.woff2',
+        kind: 'binary',
+        sha256: '8c00e7a7d5f773bcfb1642fdcfba505dbd81975fef39f14718827a32d075020c',
+      },
+    ],
+  },
+  {
+    id: 'tafsir-muyassar',
+    title: 'التفسير الميسر (604 صفحات)',
+    description: 'ملف محلي واحد يُتحقق من بصمته SHA-256 قبل تخزينه',
+    category: 'tafsir',
+    sizeBytes: 4436852,
+    cacheName: OFFLINE_PACK_CACHE_NAME,
+    assets: [
+      {
+        url: '/data/tafsir-by-page.json',
+        kind: 'json',
+        sha256: '93bc94f82dfa9edbc0cb0ecae0fa4408272153a367e36745ae50f854221f96b8',
+      },
+    ],
+  },
+  {
+    id: 'adhkar-duas-names',
+    title: 'الأذكار والأدعية وأسماء الله الحسنى',
+    description: 'مضمنة في كود التطبيق نفسه (53 ذكراً و97 دعاءً و99 اسماً)، فلا تنزيل منفصلاً لها',
+    category: 'adhkar',
+    sizeBytes: 45950 + 62167 + 55926,
+    cacheName: OFFLINE_PACK_CACHE_NAME,
+    bundled: true,
+    essential: true,
+    assets: [],
+  },
+  {
+    id: 'center-saadi',
+    title: 'تفسير السعدي — مركز تفسير',
+    description: '114 ملفاً، بترخيص CC BY 4.0 مع النسبة لمركز تفسير',
+    category: 'tafsir-center',
+    sizeBytes: 2906144,
+    cacheName: TAFSIR_CENTER_CACHE_NAME,
+    assets: centerAssets('saadi'),
+  },
+  {
+    id: 'center-ibnkathir',
+    title: 'تفسير ابن كثير — مركز تفسير',
+    description: '114 ملفاً، بترخيص CC BY 4.0 مع النسبة لمركز تفسير',
+    category: 'tafsir-center',
+    sizeBytes: 7311638,
+    cacheName: TAFSIR_CENTER_CACHE_NAME,
+    assets: centerAssets('ibnkathir'),
+  },
+  {
+    id: 'center-tabari',
+    title: 'تفسير الطبري — مركز تفسير',
+    description: '114 ملفاً، بترخيص CC BY 4.0 مع النسبة لمركز تفسير',
+    category: 'tafsir-center',
+    sizeBytes: 11819922,
+    cacheName: TAFSIR_CENTER_CACHE_NAME,
+    assets: centerAssets('tabari'),
+  },
+  {
+    id: 'center-baghawi',
+    title: 'تفسير البغوي — مركز تفسير',
+    description: '114 ملفاً، بترخيص CC BY 4.0 مع النسبة لمركز تفسير',
+    category: 'tafsir-center',
+    sizeBytes: 4673204,
+    cacheName: TAFSIR_CENTER_CACHE_NAME,
+    assets: centerAssets('baghawi'),
+  },
+  {
+    id: 'center-irab',
+    title: 'إعراب الآيات — مركز تفسير',
+    description: '114 ملفاً، بترخيص CC BY 4.0 مع النسبة لمركز تفسير',
+    category: 'tafsir-center',
+    sizeBytes: 2542186,
+    cacheName: TAFSIR_CENTER_CACHE_NAME,
+    assets: centerAssets('irab'),
+  },
+  {
+    id: 'center-words',
+    title: 'معاني الكلمات — مركز تفسير',
+    description: '114 ملفاً، بترخيص CC BY 4.0 مع النسبة لمركز تفسير',
+    category: 'tafsir-center',
+    sizeBytes: 2096578,
+    cacheName: TAFSIR_CENTER_CACHE_NAME,
+    assets: centerAssets('words'),
+  },
+  {
+    id: 'center-asbab',
+    title: 'أسباب النزول — مركز تفسير',
+    description: 'ملف واحد (201 آية)، بترخيص CC BY 4.0 مع النسبة لمركز تفسير',
+    category: 'tafsir-center',
+    sizeBytes: 198069,
+    cacheName: TAFSIR_CENTER_CACHE_NAME,
+    assets: centerAssets('asbab'),
+  },
+];
+
+export function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} بايت`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} كيلوبايت`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} ميجابايت`;
+}
+
 export function getConnectivityMode(): AppConnectivityMode {
   if (typeof window === 'undefined') return 'auto';
   try {
@@ -35,7 +221,6 @@ export function getConnectivityMode(): AppConnectivityMode {
   }
 }
 
-// حفظ وضع التشغيل مع بث حدث فوري لمزامنة كافة المكونات الحية
 export function setConnectivityMode(mode: AppConnectivityMode): void {
   if (typeof window === 'undefined') return;
   try {
@@ -44,139 +229,295 @@ export function setConnectivityMode(mode: AppConnectivityMode): void {
   window.dispatchEvent(new CustomEvent('rwr-connectivity-mode-changed', { detail: mode }));
 }
 
-// قائمة التنزيلات المحفوظة
-export function getDownloadedItems(): DownloadItem[] {
-  if (typeof window === 'undefined') return [];
+interface StoredPackState {
+  cachedFiles: number;
+  totalFiles: number;
+  complete: boolean;
+  downloadDate?: string;
+}
+
+function readStoredState(): Record<string, StoredPackState> {
+  if (typeof window === 'undefined') return {};
   try {
-    const raw = localStorage.getItem(STORAGE_KEYS.DOWNLOADED_ITEMS);
-    return raw ? JSON.parse(raw) : getDefaultOfflinePacks();
+    const raw = localStorage.getItem(STORAGE_KEYS.PACK_STATE);
+    return raw ? (JSON.parse(raw) as Record<string, StoredPackState>) : {};
   } catch {
-    return getDefaultOfflinePacks();
+    return {};
   }
 }
 
-// حزم المحتوى الأساسية المتوفرة دون اتصال
-function getDefaultOfflinePacks(): DownloadItem[] {
-  return [
-    {
-      id: 'quran_text_full',
-      title: 'النص القرآني المعتمد كاملاً (مصحف المدينة 604 صفحات)',
-      category: 'quran_pages',
-      sizeBytes: 1650000,
-      sizeFormatted: '1.65 ميجابايت',
-      progress: 100,
-      isCompleted: true,
-      downloadDate: 'مضمن مسبقاً',
-    },
-    {
-      id: 'tafsir_muyassar_pack',
-      title: 'التفسير الميسر لكامل سور القرآن الكريم',
-      category: 'tafsir',
-      sizeBytes: 4400000,
-      sizeFormatted: '4.4 ميجابايت',
-      progress: 100,
-      isCompleted: true,
-      downloadDate: 'مضمن مسبقاً',
-    },
-    {
-      id: 'bukhari_muslim_essentials',
-      title: 'مختارات صحيحي البخاري ومسلم في العقيدة والعبادات والأخلاق',
-      category: 'hadith_book',
-      sizeBytes: 850000,
-      sizeFormatted: '850 كيلوبايت',
-      progress: 100,
-      isCompleted: true,
-      downloadDate: 'مضمن مسبقاً',
-    },
-    {
-      id: 'prayer_calculation_engine',
-      title: 'محرك حساب مواقيت الصلاة الفلكي الدقيق دون إنترنت',
-      category: 'adhan_audio',
-      sizeBytes: 120000,
-      sizeFormatted: '120 كيلوبايت',
-      progress: 100,
-      isCompleted: true,
-      downloadDate: 'مضمن مسبقاً',
-    },
-  ];
-}
-
-// إضافة أو تحديث عنصر تنزيل
-export function saveDownloadItem(item: DownloadItem): void {
-  const items = getDownloadedItems();
-  const idx = items.findIndex((i) => i.id === item.id);
-  if (idx >= 0) {
-    items[idx] = item;
-  } else {
-    items.push(item);
-  }
+function writeStoredState(state: Record<string, StoredPackState>): void {
   try {
-    localStorage.setItem(STORAGE_KEYS.DOWNLOADED_ITEMS, JSON.stringify(items));
+    localStorage.setItem(STORAGE_KEYS.PACK_STATE, JSON.stringify(state));
   } catch {}
 }
 
-// حذف ملف أو حزمة محملة لتوفير مساحة التخزين
-export function removeDownloadedItem(id: string): void {
-  const items = getDownloadedItems().filter((i) => i.id !== id);
-  try {
-    localStorage.setItem(STORAGE_KEYS.DOWNLOADED_ITEMS, JSON.stringify(items));
-  } catch {}
+function bundledCountsOk(): boolean {
+  const duas = (duasData as { duas?: unknown[] }).duas;
+  const names = (asmaData as { names?: unknown[] }).names;
+  return AZKAR_DATA.length === 53 && Array.isArray(duas) && duas.length === 97 &&
+    Array.isArray(names) && names.length === 99;
 }
 
-// حساب المساحة الإجمالية المستهلكة
-export function calculateTotalStorageBytes(): { bytes: number; formatted: string } {
-  const items = getDownloadedItems().filter((i) => i.isCompleted);
-  const bytes = items.reduce((sum, item) => sum + (item.sizeBytes || 0), 0);
-  const mb = (bytes / (1024 * 1024)).toFixed(2);
-  return {
-    bytes,
-    formatted: `${mb} ميجابايت`,
-  };
-}
+/** فحص حالة كل حزمة من الكاش فعلياً، لا من سجل محلي وحده. */
+export async function getOfflinePackStatuses(): Promise<OfflinePackStatus[]> {
+  const stored = readStoredState();
+  const nextStored: Record<string, StoredPackState> = {};
+  const statuses: OfflinePackStatus[] = [];
 
-// محاكاة تنزيل ملف صوتي أو حزمة حديثية
-export async function downloadPackageSimulation(
-  pack: Omit<DownloadItem, 'progress' | 'isCompleted'>,
-  onProgress: (percent: number) => void
-): Promise<DownloadItem> {
-  return new Promise((resolve) => {
-    let p = 15;
-    const interval = setInterval(() => {
-      p += 25;
-      if (p >= 100) {
-        p = 100;
-        clearInterval(interval);
-        const completed: DownloadItem = {
-          ...pack,
-          progress: 100,
-          isCompleted: true,
-          downloadDate: new Date().toLocaleDateString('ar-SA'),
-        };
-        saveDownloadItem(completed);
-        onProgress(100);
-        resolve(completed);
-      } else {
-        onProgress(p);
+  for (const pack of OFFLINE_PACKS) {
+    if (pack.bundled) {
+      const ok = bundledCountsOk();
+      statuses.push({
+        pack,
+        state: ok ? 'bundled' : 'unavailable',
+        cachedFiles: ok ? 1 : 0,
+        totalFiles: 1,
+        progress: ok ? 100 : 0,
+        downloadDate: 'مضمنة في التطبيق',
+      });
+      nextStored[pack.id] = { cachedFiles: ok ? 1 : 0, totalFiles: 1, complete: ok };
+      continue;
+    }
+
+    let cachedFiles = 0;
+    let cacheAvailable = typeof window !== 'undefined' && 'caches' in window;
+    if (cacheAvailable) {
+      try {
+        for (const asset of pack.assets) {
+          // الحزم الأساسية قد تكون في كاش التثبيت، وحزم المركز في كاشها
+          const hit = pack.cacheName === TAFSIR_CENTER_CACHE_NAME
+            ? await (await window.caches.open(pack.cacheName)).match(asset.url)
+            : await window.caches.match(asset.url);
+          if (hit && hit.ok) cachedFiles += 1;
+        }
+      } catch {
+        cacheAvailable = false;
       }
-    }, 250);
+    }
+
+    const totalFiles = pack.assets.length;
+    const complete = cacheAvailable && cachedFiles === totalFiles;
+    statuses.push({
+      pack,
+      state: !cacheAvailable
+        ? 'unavailable'
+        : complete
+          ? 'complete'
+          : cachedFiles > 0
+            ? 'partial'
+            : 'missing',
+      cachedFiles,
+      totalFiles,
+      progress: totalFiles ? Math.round((cachedFiles / totalFiles) * 100) : 0,
+      downloadDate: stored[pack.id]?.downloadDate,
+    });
+    nextStored[pack.id] = {
+      cachedFiles,
+      totalFiles,
+      complete,
+      downloadDate: stored[pack.id]?.downloadDate,
+    };
+  }
+
+  writeStoredState(nextStored);
+  return statuses;
+}
+
+async function sha256Hex(bytes: Uint8Array): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', bytes as BufferSource);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+function validateAsset(asset: OfflinePackAsset, bytes: Uint8Array): void {
+  if (bytes.byteLength === 0) throw new Error(`ملف فارغ: ${asset.url}`);
+  if (asset.kind === 'json') {
+    JSON.parse(new TextDecoder().decode(bytes));
+  } else if (asset.kind === 'b64-gz-json') {
+    const binary = atob(new TextDecoder().decode(bytes).replace(/\s+/g, ''));
+    const gz = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) gz[i] = binary.charCodeAt(i);
+    JSON.parse(new TextDecoder().decode(gunzipSync(gz)));
+  }
+}
+
+/**
+ * تنزيل حزمة حقيقي: جلب كل ملف، التحقق من بصمته إن وجدت ومن سلامة
+ * فكّه، ثم تخزينه في الكاش الذي تقرأ منه الخدمة. التقدم بالبايتات
+ * الفعلية المستلمة مقابل الحجم الدقيق المعلن.
+ */
+export async function downloadOfflinePack(
+  packId: string,
+  onProgress?: (percent: number, doneFiles: number, totalFiles: number) => void,
+  signal?: AbortSignal
+): Promise<OfflinePackStatus> {
+  const pack = OFFLINE_PACKS.find((p) => p.id === packId);
+  if (!pack) throw new Error(`حزمة غير معروفة: ${packId}`);
+  if (pack.bundled) {
+    const statuses = await getOfflinePackStatuses();
+    return statuses.find((s) => s.pack.id === packId)!;
+  }
+  if (typeof window === 'undefined' || !('caches' in window)) {
+    throw new Error('التخزين دون إنترنت غير متاح في هذا المتصفح');
+  }
+
+  const targetPack = pack;
+  const cache = await window.caches.open(targetPack.cacheName);
+  let doneFiles = 0;
+  let receivedBytes = 0;
+  const queue = [...pack.assets];
+  const errors: string[] = [];
+
+  async function worker(): Promise<void> {
+    for (;;) {
+      const asset = queue.shift();
+      if (!asset) return;
+      try {
+        const response = await fetch(asset.url, { cache: 'no-store', signal });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        if (asset.sha256) {
+          const actual = await sha256Hex(bytes);
+          if (actual !== asset.sha256) {
+            throw new Error(`بصمة غير مطابقة لـ ${asset.url}`);
+          }
+        }
+        validateAsset(asset, bytes);
+        await cache.put(
+          asset.url,
+          new Response(bytes as BufferSource, {
+            status: 200,
+            headers: {
+              'Content-Type': asset.url.endsWith('.woff2')
+                ? 'font/woff2'
+                : asset.kind === 'b64-gz-json'
+                  ? 'text/plain; charset=utf-8'
+                  : 'application/json; charset=utf-8',
+            },
+          })
+        );
+        receivedBytes += bytes.byteLength;
+      } catch (err) {
+        if (signal?.aborted) throw err;
+        errors.push(`${asset.url}: ${err instanceof Error ? err.message : String(err)}`);
+      }
+      doneFiles += 1;
+      const percent = doneFiles >= targetPack.assets.length
+        ? 100
+        : Math.min(99, Math.floor((receivedBytes / targetPack.sizeBytes) * 100));
+      onProgress?.(percent, doneFiles, targetPack.assets.length);
+    }
+  }
+
+  const workers = Array.from({ length: Math.min(6, pack.assets.length) }, () => worker());
+  await Promise.all(workers);
+
+  const statuses = await getOfflinePackStatuses();
+  const status = statuses.find((s) => s.pack.id === packId)!;
+  if (errors.length > 0 || status.state !== 'complete') {
+    throw new Error(
+      `لم يكتمل تنزيل «${pack.title}»: ${status.cachedFiles}/${status.totalFiles} ملفاً في الكاش` +
+        (errors.length ? ` — أول خطأ: ${errors[0]}` : '')
+    );
+  }
+
+  const stored = readStoredState();
+  stored[packId] = {
+    cachedFiles: status.cachedFiles,
+    totalFiles: status.totalFiles,
+    complete: true,
+    downloadDate: new Date().toLocaleDateString('ar-SA'),
+  };
+  writeStoredState(stored);
+  onProgress?.(100, status.totalFiles, status.totalFiles);
+  return { ...status, downloadDate: stored[packId].downloadDate };
+}
+
+/** حذف ملفات حزمة من كاشها فعلاً. الأساسية والمضمنة لا تُحذف. */
+export async function removeOfflinePack(packId: string): Promise<OfflinePackStatus> {
+  const pack = OFFLINE_PACKS.find((p) => p.id === packId);
+  if (!pack) throw new Error(`حزمة غير معروفة: ${packId}`);
+  if (pack.essential || pack.bundled) {
+    throw new Error('هذه الحزمة أساسية ولا تُحذف');
+  }
+  if (typeof window !== 'undefined' && 'caches' in window) {
+    const targetPack = pack;
+  const cache = await window.caches.open(targetPack.cacheName);
+    for (const asset of pack.assets) {
+      await cache.delete(asset.url);
+    }
+  }
+  const stored = readStoredState();
+  delete stored[packId];
+  writeStoredState(stored);
+  const statuses = await getOfflinePackStatuses();
+  return statuses.find((s) => s.pack.id === packId)!;
+}
+
+/** قائمة متوافقة مع المستهلكين القدامى، من حالة موثقة لا افتراضية. */
+export function getDownloadedItems(): DownloadItem[] {
+  const stored = readStoredState();
+  return OFFLINE_PACKS.map((pack) => {
+    const s = stored[pack.id];
+    const complete = pack.bundled ? bundledCountsOk() : Boolean(s?.complete);
+    return {
+      id: pack.id,
+      title: pack.title,
+      category: pack.category,
+      sizeBytes: pack.sizeBytes,
+      sizeFormatted: formatBytes(pack.sizeBytes),
+      progress: complete
+        ? 100
+        : s && s.totalFiles
+          ? Math.round((s.cachedFiles / s.totalFiles) * 100)
+          : 0,
+      isCompleted: complete,
+      downloadDate: pack.bundled ? 'مضمنة في التطبيق' : s?.downloadDate,
+    };
   });
+}
+
+export const getDownloadItems = getDownloadedItems;
+
+export function calculateTotalStorageBytes(): { bytes: number; formatted: string } {
+  const bytes = getDownloadedItems()
+    .filter((i) => i.isCompleted)
+    .reduce((sum, item) => sum + item.sizeBytes, 0);
+  return { bytes, formatted: formatBytes(bytes) };
 }
 
 export function calculateStorageUsage(): { usedMB: number; maxMB: number; percent: number } {
   const { bytes } = calculateTotalStorageBytes();
   const usedMB = bytes / (1024 * 1024);
-  const maxMB = 500;
-  const percent = Math.min(100, Math.round((usedMB / maxMB) * 100));
-  return { usedMB, maxMB, percent };
+  // لا سقف مختلق: الحصة الفعلية من navigator.storage.estimate في الواجهة
+  return { usedMB, maxMB: 0, percent: 0 };
 }
 
-export function clearDownloadedData(): void {
+export async function getStorageEstimate(): Promise<{ usage: number; quota: number } | null> {
   try {
-    localStorage.removeItem(STORAGE_KEYS.DOWNLOADED_ITEMS);
-  } catch (err) {
-    console.error('Failed to clear downloaded items', err);
-  }
+    if (typeof navigator !== 'undefined' && navigator.storage?.estimate) {
+      const est = await navigator.storage.estimate();
+      return { usage: est.usage ?? 0, quota: est.quota ?? 0 };
+    }
+  } catch {}
+  return null;
 }
 
-export const getDownloadItems = getDownloadedItems;
-
+/**
+ * تفريغ حقيقي: حذف حزم التنزيل الاختيارية من الكاش (الميسر ومركز
+ * تفسير) دون المساس بالمصحف والخط الأساسيين ولا ببيانات المستخدم.
+ */
+export async function clearDownloadedData(): Promise<void> {
+  if (typeof window !== 'undefined' && 'caches' in window) {
+    await window.caches.delete(TAFSIR_CENTER_CACHE_NAME);
+    const offlineCache = await window.caches.open(OFFLINE_PACK_CACHE_NAME);
+    await offlineCache.delete('/data/tafsir-by-page.json');
+  }
+  try {
+    localStorage.removeItem(STORAGE_KEYS.PACK_STATE);
+    localStorage.removeItem(STORAGE_KEYS.LEGACY_DOWNLOADED_ITEMS);
+  } catch {}
+  await getOfflinePackStatuses();
+}

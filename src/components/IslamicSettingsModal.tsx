@@ -22,10 +22,16 @@ import {
 } from 'lucide-react';
 import {
   ConnectivityMode,
+  OfflinePackStatus,
   getConnectivityMode,
   setConnectivityMode,
   calculateStorageUsage,
-  clearDownloadedData
+  clearDownloadedData,
+  getOfflinePackStatuses,
+  downloadOfflinePack,
+  removeOfflinePack,
+  getStorageEstimate,
+  formatBytes
 } from '../utils/downloadManager';
 import { CALCULATION_METHODS, CalculationMethodId, AsrMethodId } from '../utils/prayerTimes';
 import { toArabicDigits } from '../utils/arabicNumbers';
@@ -95,13 +101,30 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
   });
 
   // Storage & In-app confirmation state (بدون confirm أو alert)
-  const [storageUsage, setStorageUsage] = useState({ usedMB: 48.5, maxMB: 500, percent: 10 });
+  const [storageUsage, setStorageUsage] = useState({ usedMB: 0, maxMB: 0, percent: 0 });
+  const [packStatuses, setPackStatuses] = useState<OfflinePackStatus[]>([]);
+  const [downloadingPackId, setDownloadingPackId] = useState<string | null>(null);
+  const [downloadProgress, setDownloadProgress] = useState<Record<string, number>>({});
+  const [confirmPackId, setConfirmPackId] = useState<string | null>(null);
+  const [packError, setPackError] = useState<string | null>(null);
+  const [storageEstimate, setStorageEstimate] = useState<{ usage: number; quota: number } | null>(null);
   const [showClearConfirm, setShowClearConfirm] = useState<boolean>(false);
   const [clearSuccessNotice, setClearSuccessNotice] = useState<boolean>(false);
 
+  const refreshPackStatuses = async () => {
+    try {
+      const statuses = await getOfflinePackStatuses();
+      setPackStatuses(statuses);
+      setStorageUsage(calculateStorageUsage());
+      setStorageEstimate(await getStorageEstimate());
+    } catch {
+      setPackError('تعذّر فحص حالة الحزم على هذا الجهاز');
+    }
+  };
+
   useEffect(() => {
     if (isOpen) {
-      setStorageUsage(calculateStorageUsage());
+      void refreshPackStatuses();
       setAutoPlayNextPage(localStorage.getItem('rwr_auto_play_next_page_v1') !== 'false');
       setMushafScrollMode(
         localStorage.getItem('rwr_mushaf_scroll_mode_v1') === 'vertical-scroll'
@@ -213,9 +236,37 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
     localStorage.setItem('rwr_hijri_offset_days_v1', String(val));
   };
 
-  const handleConfirmClearCache = () => {
-    clearDownloadedData();
-    setStorageUsage(calculateStorageUsage());
+  const handleDownloadPack = async (packId: string) => {
+    setConfirmPackId(null);
+    setPackError(null);
+    setDownloadingPackId(packId);
+    setDownloadProgress((prev) => ({ ...prev, [packId]: 0 }));
+    try {
+      await downloadOfflinePack(packId, (percent) => {
+        setDownloadProgress((prev) => ({ ...prev, [packId]: percent }));
+      });
+    } catch (err) {
+      setPackError(err instanceof Error ? err.message : 'تعذّر إكمال التنزيل');
+    } finally {
+      setDownloadingPackId(null);
+      await refreshPackStatuses();
+    }
+  };
+
+  const handleRemovePack = async (packId: string) => {
+    setPackError(null);
+    try {
+      await removeOfflinePack(packId);
+    } catch (err) {
+      setPackError(err instanceof Error ? err.message : 'تعذّر حذف الحزمة');
+    } finally {
+      await refreshPackStatuses();
+    }
+  };
+
+  const handleConfirmClearCache = async () => {
+    await clearDownloadedData();
+    await refreshPackStatuses();
     setShowClearConfirm(false);
     setClearSuccessNotice(true);
     setTimeout(() => setClearSuccessNotice(false), 3000);
@@ -433,7 +484,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                 dir="ltr"
                 className="px-3 py-1 rounded-xl bg-[#059669]/15 dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#D4AF47]/40 text-xs font-mono font-bold text-[#059669] dark:text-[#D4AF47] whitespace-nowrap"
               >
-                {storageUsage.usedMB.toFixed(1)} MB / {storageUsage.maxMB} MB
+                {storageUsage.usedMB.toFixed(1)} MB
               </div>
             </div>
 
@@ -567,45 +618,79 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
               );
             })}
 
-            {/* بطاقة القياس التقني لمساحة التخزين المحلي دون انكسار الأسطر */}
+            {/* حزم العمل دون إنترنت الحقيقية (الخطوة 21): حالة من الكاش وحجم قبل التنزيل */}
             <div className="p-4 rounded-2xl bg-[#FFFDF8] dark:bg-[#0F2E26]/90 border border-[#D8D1C0] dark:border-[#243B34] space-y-3">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <span className="font-bold text-xs sm:text-sm text-[#0F2E26] dark:text-[#F6F2E9] flex items-center gap-2">
                   <Download className="w-4 h-4 text-[#059669] dark:text-[#D4AF47] shrink-0" />
-                  <span>مساحة الحزم المحملة للعمل دون إنترنت</span>
+                  <span>حزم العمل دون إنترنت</span>
                 </span>
-                <span
-                  dir="ltr"
-                  className="px-2.5 py-0.5 rounded-lg bg-[#059669]/15 dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#D4AF47]/40 font-mono text-xs font-bold text-[#059669] dark:text-[#D4AF47] whitespace-nowrap"
-                >
-                  {storageUsage.usedMB.toFixed(1)} MB / {storageUsage.maxMB} MB
+                <span dir="ltr" className="px-2.5 py-0.5 rounded-lg bg-[#059669]/15 dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#D4AF47]/40 font-mono text-xs font-bold text-[#059669] dark:text-[#D4AF47] whitespace-nowrap">
+                  {storageUsage.usedMB.toFixed(1)} MB
                 </span>
               </div>
-
-              <div className="w-full h-2.5 bg-slate-200 dark:bg-[#061812] rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-gradient-to-r from-[#087A52] to-[#C5A45E] rounded-full transition-all"
-                  style={{ width: `${Math.min(100, (storageUsage.usedMB / storageUsage.maxMB) * 100)}%` }}
-                />
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-xs">
-                <div className="px-3 py-2 rounded-xl bg-white/80 dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#243B34] flex items-center justify-between sm:flex-col sm:items-start gap-1">
-                  <span className="text-[11px] text-[#4A5D52] dark:text-[#B8B3A6]">المصحف الشريف</span>
-                  <span className="font-bold text-[#059669] dark:text-emerald-300 whitespace-nowrap">٦٠٤ ص (محلي)</span>
-                </div>
-                <div className="px-3 py-2 rounded-xl bg-white/80 dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#243B34] flex items-center justify-between sm:flex-col sm:items-start gap-1">
-                  <span className="text-[11px] text-[#4A5D52] dark:text-[#B8B3A6]">التفاسير الـ ٨</span>
-                  <span className="font-bold text-[#C59B27] dark:text-[#D4AF47] whitespace-nowrap">مفهرسة محلياً</span>
-                </div>
-                <div className="px-3 py-2 rounded-xl bg-white/80 dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#243B34] flex items-center justify-between sm:flex-col sm:items-start gap-1">
-                  <span className="text-[11px] text-[#4A5D52] dark:text-[#B8B3A6]">السنة النبوية</span>
-                  <span className="font-bold text-[#0D9488] dark:text-teal-300 whitespace-nowrap">٧ مصنفات</span>
-                </div>
-                <div className="px-3 py-2 rounded-xl bg-white/80 dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#243B34] flex items-center justify-between sm:flex-col sm:items-start gap-1">
-                  <span className="text-[11px] text-[#4A5D52] dark:text-[#B8B3A6]">أصوات الأذان</span>
-                  <span className="font-bold text-[#059669] dark:text-[#D4AF47] whitespace-nowrap">٦ للحرمين</span>
-                </div>
+              <p className="text-[11px] text-[#4A5D52] dark:text-[#B8B3A6] leading-relaxed">
+                الحالة مفحوصة من ذاكرة الجهاز فعلياً. لا يبدأ أي تنزيل إلا بعد تأكيدك وحجمه ظاهر قبل التنزيل.
+                التلاوات الخارجية تبقى بثاً عبر الإنترنت ولا تُنزَّل.
+                {storageEstimate && storageEstimate.quota > 0
+                  ? ` مساحة المتصفح المستخدمة ${formatBytes(storageEstimate.usage)} من ${formatBytes(storageEstimate.quota)}.`
+                  : ''}
+              </p>
+              {packError && (
+                <p role="alert" className="text-xs font-bold text-rose-700 dark:text-rose-300">{packError}</p>
+              )}
+              <div className="space-y-2">
+                {packStatuses.map((status) => {
+                  const isDownloading = downloadingPackId === status.pack.id;
+                  const progress = isDownloading
+                    ? (downloadProgress[status.pack.id] ?? 0)
+                    : status.progress;
+                  const stateLabel =
+                    status.state === 'bundled'
+                      ? 'مضمنة في التطبيق'
+                      : status.state === 'complete'
+                        ? 'منزّلة كاملة'
+                        : status.state === 'partial'
+                          ? `جزئية ${status.cachedFiles}/${status.totalFiles} ملفاً`
+                          : status.state === 'unavailable'
+                            ? 'غير متاحة على هذا المتصفح'
+                            : 'غير منزّلة';
+                  return (
+                    <div key={status.pack.id} className="p-3 rounded-xl bg-white/80 dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#243B34] space-y-2">
+                      <div className="flex items-start justify-between gap-2 flex-wrap">
+                        <div className="min-w-0">
+                          <div className="text-xs font-bold text-[#0F2E26] dark:text-[#F6F2E9]">{status.pack.title}</div>
+                          <div className="text-[11px] text-[#4A5D52] dark:text-[#B8B3A6] mt-0.5">{status.pack.description}</div>
+                        </div>
+                        <span className="text-[11px] font-bold whitespace-nowrap text-[#059669] dark:text-[#D4AF47]">
+                          {formatBytes(status.pack.sizeBytes)} · {stateLabel}
+                        </span>
+                      </div>
+                      {(isDownloading || status.state === 'partial') && (
+                        <div className="w-full h-2 bg-slate-200 dark:bg-[#061812] rounded-full overflow-hidden" aria-label={`تقدم التنزيل ${progress}%`}>
+                          <div className="h-full bg-gradient-to-r from-[#087A52] to-[#C5A45E] transition-all" style={{ width: `${progress}%` }} />
+                        </div>
+                      )}
+                      {!status.pack.bundled && status.state !== 'complete' && confirmPackId !== status.pack.id && (
+                        <button type="button" disabled={isDownloading || status.state === 'unavailable'} onClick={() => setConfirmPackId(status.pack.id)} className="h-9 px-3 rounded-lg bg-[#059669] hover:bg-[#047857] disabled:opacity-50 text-white text-xs font-bold">
+                          {isDownloading ? `جارٍ التنزيل ${progress}%` : `تنزيل (${formatBytes(status.pack.sizeBytes)})`}
+                        </button>
+                      )}
+                      {confirmPackId === status.pack.id && (
+                        <div className="flex items-center gap-2 flex-wrap text-xs">
+                          <span className="font-bold">تأكيد تنزيل {formatBytes(status.pack.sizeBytes)} إلى جهازك؟</span>
+                          <button type="button" onClick={() => void handleDownloadPack(status.pack.id)} className="px-3 py-1.5 rounded-lg bg-[#059669] text-white font-bold">نعم، نزّل</button>
+                          <button type="button" onClick={() => setConfirmPackId(null)} className="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 font-bold">إلغاء</button>
+                        </div>
+                      )}
+                      {!status.pack.essential && (status.state === 'complete' || status.state === 'partial') && !isDownloading && (
+                        <button type="button" onClick={() => void handleRemovePack(status.pack.id)} className="h-9 px-3 rounded-lg bg-rose-600/15 hover:bg-rose-600/25 border border-rose-500/40 text-rose-700 dark:text-rose-300 text-xs font-bold">
+                          حذف الحزمة من الجهاز
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -966,7 +1051,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                     إدارة وتفريغ الذاكرة المؤقتة (Cache)
                   </h3>
                   <p className="text-xs text-[#4A5D52] dark:text-[#B8B3A6] mt-1">
-                    مسح الملفات الصوتية المخزنة مؤقتاً لتحرير المساحة مع الحفاظ الكامل على ختماتك وعلاماتك المرجعية
+                    حذف حزم التنزيل الاختيارية (التفسير الميسر وبيانات مركز تفسير) من الجهاز، دون المساس بالمصحف والخط وختماتك وعلاماتك
                   </p>
                 </div>
                 {!showClearConfirm && (
@@ -984,12 +1069,12 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
               {showClearConfirm && (
                 <div className="p-3 rounded-xl bg-rose-950/90 border border-rose-500/50 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-xs text-rose-100">
                   <span className="font-bold">
-                    هل تؤكد تفريغ الملفات الصوتية المؤقتة؟ (لن تتأثر علاماتك أو ختمتك)
+                    هل تؤكد حذف حزم التنزيل الاختيارية من الجهاز؟ (لن تتأثر علاماتك أو ختمتك، ويمكن إعادة تنزيلها)
                   </span>
                   <div className="flex items-center gap-2 shrink-0">
                     <button
                       type="button"
-                      onClick={handleConfirmClearCache}
+                      onClick={() => void handleConfirmClearCache()}
                       className="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold"
                     >
                       تأكيد التفريغ
@@ -1008,7 +1093,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
               {clearSuccessNotice && (
                 <div className="p-3 rounded-xl bg-[#059669]/20 border border-[#0A9363] text-[#059669] dark:text-emerald-200 text-xs font-bold flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#0A9363] shrink-0" />
-                  <span>تم تفريغ الذاكرة المؤقتة بنجاح مع الحفاظ على ختماتك وعلاماتك.</span>
+                  <span>تم حذف حزم التنزيل الاختيارية من الجهاز مع الحفاظ على ختماتك وعلاماتك.</span>
                 </div>
               )}
             </div>
