@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { ArrowRight, Check, RotateCcw } from 'lucide-react';
+import { ArrowRight, Check, RotateCcw, Image as ImageIcon } from 'lucide-react';
 import { AZKAR_DATA } from '../data/azkar';
 import { DhikrItem } from '../types/quran';
 
@@ -7,6 +7,8 @@ interface AzkarViewProps {
   onBack: () => void;
   initialCategory?: string | null;
   initialZikrId?: string | null;
+  /** فتح سياقي لاستوديو النشر على هذا الذكر (الخطوة 23) */
+  onOpenShareStudio?: (zikrId: string) => void;
 }
 
 type AzkarCategoryId = DhikrItem['category'];
@@ -52,7 +54,7 @@ function saveTodayProgress(counts: Record<string, number>): void {
   }
 }
 
-export const AzkarView: React.FC<AzkarViewProps> = ({ onBack, initialCategory, initialZikrId }) => {
+export const AzkarView: React.FC<AzkarViewProps> = ({ onBack, initialCategory, initialZikrId, onOpenShareStudio }) => {
   const [activeCategory, setActiveCategory] = useState<AzkarCategoryId>(() =>
     AZKAR_CATEGORIES.some((c) => c.id === initialCategory) ? (initialCategory as AzkarCategoryId) : 'morning'
   );
@@ -293,6 +295,23 @@ export const AzkarView: React.FC<AzkarViewProps> = ({ onBack, initialCategory, i
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                  {onOpenShareStudio && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenShareStudio(item.id)}
+                      className="min-h-[42px] px-3 rounded-xl border flex items-center gap-1.5 text-xs font-bold transition-colors cursor-pointer rwr-focus"
+                      style={{
+                        backgroundColor: 'var(--theme-surface)',
+                        borderColor: 'var(--theme-border)',
+                        color: 'var(--theme-accent-strong)',
+                      }}
+                      title="تصميم بطاقة صورة لهذا الذكر"
+                      aria-label="تصميم بطاقة صورة لهذا الذكر"
+                    >
+                      <ImageIcon className="w-4 h-4" />
+                      <span>بطاقة صورة</span>
+                    </button>
+                  )}
                   {done > 0 && (
                     <button
                       type="button"

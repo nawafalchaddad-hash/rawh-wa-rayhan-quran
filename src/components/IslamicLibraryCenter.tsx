@@ -58,6 +58,8 @@ interface IslamicLibraryCenterProps {
   initialHadithId?: string | null;
   initialLexiconWord?: string | null;
   onNavigateToMushafPage?: (page: number) => void;
+  /** فتح سياقي لاستوديو النشر على حديث محدد (الخطوة 23) */
+  onOpenShareStudio?: (hadithId: string) => void;
 }
 
 export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
@@ -66,7 +68,8 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
   initialTab = 'hadith',
   initialHadithId,
   initialLexiconWord,
-  onNavigateToMushafPage
+  onNavigateToMushafPage,
+  onOpenShareStudio
 }) => {
   const [activeTab, setActiveTab] = useState<LibraryTab>(initialTab);
   const [fontScale, setFontScale] = useState<number>(1.0);
@@ -382,6 +385,11 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                       <button type="button" onClick={() => setFavoriteHadithIds(toggleFavoriteHadith(hadithOfTheDay.id))} className="min-h-[34px] px-3 py-1 rounded-xl bg-[#0F2E26] text-rose-300 text-xs font-bold flex items-center gap-1.5 border border-[#A82A2A]/40">
                         <Heart className={`w-3.5 h-3.5 ${favoriteHadithIds.includes(hadithOfTheDay.id) ? 'fill-current' : ''}`} />المفضلة
                       </button>
+                      {onOpenShareStudio && (
+                        <button type="button" onClick={() => onOpenShareStudio(hadithOfTheDay.id)} className="min-h-[34px] px-3 py-1 rounded-xl bg-[#0F2E26] hover:bg-[#059669] text-[#F6F2E9] text-xs font-bold flex items-center gap-1.5 border border-[#C59B27]/55">
+                          <span>بطاقة صورة</span>
+                        </button>
+                      )}
                       <button type="button" onClick={() => shareHadith(hadithOfTheDay)} className="min-h-[34px] px-3 py-1 rounded-xl bg-[#059669] hover:bg-[#047857] text-[#F6F2E9] text-xs font-bold flex items-center gap-1.5 border border-[#C59B27]/55">
                         {sharedId === hadithOfTheDay.id ? <Check className="w-3.5 h-3.5 text-[#C59B27]" /> : <Share2 className="w-3.5 h-3.5 text-[#C59B27]" />}
                         <span>{sharedId === hadithOfTheDay.id ? 'تمت المشاركة' : 'مشاركة الحديث'}</span>
@@ -554,6 +562,14 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                       {sharedId === currentHadith.id ? <Check className="w-3.5 h-3.5 ml-1 text-emerald-400" /> : <Share2 className="w-3.5 h-3.5 ml-1" />}
                       {sharedId === currentHadith.id ? 'تمت المشاركة' : 'مشاركة'}
                     </button>
+                    {onOpenShareStudio && (
+                      <button
+                        onClick={() => onOpenShareStudio(currentHadith.id)}
+                        className="px-3 py-1.5 bg-[#0F2E26] hover:bg-[#059669] text-[#F6F2E9] rounded-lg text-xs font-semibold flex items-center transition-colors min-h-[36px]"
+                      >
+                        بطاقة صورة
+                      </button>
+                    )}
                   </div>
 
                   <div className="flex items-center space-x-1 space-x-reverse">

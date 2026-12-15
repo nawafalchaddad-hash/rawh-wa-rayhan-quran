@@ -91,13 +91,34 @@ async function runTests() {
   }
   console.log('  ✓ Name components enforce single-line rendering; Dashboard exposes dedication entry.');
 
-  // 5. Verify Publishing Studio (ShareStudioModal)
+  // 5. Verify Publishing Studio (ShareStudioModal) — الخطوة 23: موصول
+  // ببطاقة لوحة وفتح سياقي، ونصوصه من مصادر التطبيق الموثقة حصراً
   console.log('Test 5: Verifying Publishing & Sharing Studio (ShareStudioModal.tsx)...');
   const shareStudio = readText('src/components/ShareStudioModal.tsx');
   assert.ok(shareStudio.includes('استوديو النشر والمشاركة الدعوية'), 'ShareStudioModal must include studio header');
   assert.ok(shareStudio.includes('1080'), 'ShareStudioModal must generate 1080px high-res cards');
   assert.ok(shareStudio.includes('9:16'), 'ShareStudioModal must support 9:16 Story format');
   assert.ok(shareStudio.includes('1:1'), 'ShareStudioModal must support 1:1 Square format');
+  assert.ok(shareStudio.includes('share-studio-selector'), 'ShareStudioModal must expose a real content selector per category');
+  assert.ok(shareStudio.includes('ensureCardFontsReady'), 'ShareStudioModal must wait for card fonts before drawing');
+  assert.ok(shareStudio.includes('UthmanicHafs'), 'ShareStudioModal must draw ayah cards in the Uthmani Mushaf font');
+  assert.ok(!shareStudio.includes('h_muslim_02'), 'ShareStudioModal must not reference the dead hadith id');
+  const shareCards = readText('src/utils/shareStudioCards.ts');
+  assert.ok(shareCards.includes('buildAyahCardItem'), 'Ayah cards must be built from certified quran.json data');
+  assert.ok(shareCards.includes('CANONICAL_HADITHS'), 'Hadith cards must come from the documented selections');
+  assert.ok(shareCards.includes('AZKAR_DATA'), 'Zikr cards must come from documented azkar data');
+  assert.ok(
+    shareCards.includes('إهداء ثواب هذا العمل، بإذن الله تعالى، إلى روح رمضان أحمد الشداد، اللهم ارحمه واغفر له، واجعل قبره روضة من رياض الجنة، واجمعنا به في مستقر رحمتك، وجميع موتى المسلمين'),
+    'Dedication card must carry the approved wording verbatim'
+  );
+  assert.ok(!shareStudio.includes('نواف') && !shareCards.includes('نواف'), 'Share studio must not name Nawaf as giver or recipient');
+  const dashboardForStudio = readText('src/components/Dashboard.tsx');
+  assert.ok(dashboardForStudio.includes('open-share-studio-btn'), 'Dashboard must expose a visible share studio card');
+  const appForStudio = readText('src/App.tsx');
+  assert.ok(appForStudio.includes('<ShareStudioModal'), 'App must mount the share studio');
+  assert.ok(appForStudio.includes("category: 'dedication'"), 'App must open the studio contextually from dedication');
+  assert.ok(appForStudio.includes("category: 'hadith'"), 'App must open the studio contextually from hadith');
+  assert.ok(appForStudio.includes("category: 'zikr'"), 'App must open the studio contextually from azkar');
   console.log('  ✓ ShareStudioModal verified.');
 
   // 6. Verify Batch B & C Stability Fixes (Dark Mode, Lazy Modals, Mushaf Audio/Page Sync, Tajweed & Bookmark Sync)

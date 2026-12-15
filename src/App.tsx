@@ -45,6 +45,7 @@ import { MemorizationModal } from './components/MemorizationModal';
 import { KhatmahModal } from './components/KhatmahModal';
 import { UserSpaceModal } from './components/UserSpaceModal';
 import { NotificationSettingsModal } from './components/NotificationSettingsModal';
+import { ShareStudioModal, ShareCardCategory } from './components/ShareStudioModal';
 import { initNotificationScheduler } from './utils/notificationService';
 import { RECITERS_LIST } from './data/recitersData';
 import { Reciter } from './types';
@@ -163,6 +164,13 @@ export default function App() {
   const [isKhatmahOpen, setIsKhatmahOpen] = useState<boolean>(false);
   const [isUserSpaceOpen, setIsUserSpaceOpen] = useState<boolean>(false);
   const [isNotificationSettingsOpen, setIsNotificationSettingsOpen] = useState<boolean>(false);
+  // استوديو النشر (الخطوة 23): يُركّب عند الفتح فقط، وفتحه سياقي
+  // من اللوحة والحديث والأذكار والإهداء على قسمه ومحتواه المحدد.
+  const [shareStudioTarget, setShareStudioTarget] = useState<{
+    category: ShareCardCategory;
+    hadithId?: string;
+    zikrId?: string;
+  } | null>(null);
   // القارئ المعتمد حالة عامة واحدة: مساحة المستخدم والمصحف معاً
   const [selectedReciterId, setSelectedReciterId] = useState<string | null>(
     () => getSelectedReciterId()
@@ -867,10 +875,11 @@ export default function App() {
               onOpenKhatmah={() => setIsKhatmahOpen(true)}
               onOpenUserSpace={() => setIsUserSpaceOpen(true)}
               onOpenNotificationSettings={() => setIsNotificationSettingsOpen(true)}
+              onOpenShareStudio={() => setShareStudioTarget({ category: 'ayah' })}
             />
           )}
           {currentView === 'azkar' && (
-<AzkarView onBack={() => setCurrentView('dashboard')} initialCategory={searchAzkarTarget?.categoryId} initialZikrId={searchAzkarTarget?.zikrId} />
+<AzkarView onBack={() => setCurrentView('dashboard')} initialCategory={searchAzkarTarget?.categoryId} initialZikrId={searchAzkarTarget?.zikrId} onOpenShareStudio={(zikrId) => setShareStudioTarget({ category: 'zikr', zikrId })} />
           )}
           {currentView === 'seerah' && (
 <SeerahView onBack={() => setCurrentView('dashboard')} initialChapterId={searchSeerahChapterId} />
@@ -910,6 +919,7 @@ export default function App() {
                 setCurrentView('dashboard');
               }}
               onOpenMushaf={() => setCurrentView('mushaf')}
+              onOpenShareStudio={() => setShareStudioTarget({ category: 'dedication' })}
               isNightMode={isNightMode}
               onToggleNightMode={() => setIsNightMode((prev) => !prev)}
             />
@@ -1051,6 +1061,20 @@ export default function App() {
             setCurrentPage(Math.min(604, Math.max(1, page)));
             setCurrentView('mushaf');
           }}
+          onOpenShareStudio={(hadithId) =>
+            setShareStudioTarget({ category: 'hadith', hadithId })
+          }
+        />
+      )}
+
+      {/* استوديو النشر والمشاركة (الخطوة 23) */}
+      {shareStudioTarget && (
+        <ShareStudioModal
+          isOpen={true}
+          onClose={() => setShareStudioTarget(null)}
+          initialCategory={shareStudioTarget.category}
+          initialHadithId={shareStudioTarget.hadithId}
+          initialZikrId={shareStudioTarget.zikrId}
         />
       )}
 
