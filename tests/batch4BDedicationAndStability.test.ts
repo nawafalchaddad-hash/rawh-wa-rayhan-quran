@@ -78,6 +78,7 @@ import { MushafTarteelLayer, MushafLoadErrorLayer } from '../src/views/mushafTar
 import { MushafPageSurface, MushafPageImage } from '../src/views/mushafPageSurface';
 import { MushafPageViewport } from '../src/views/mushafPageViewport';
 import { useMushafAudio } from '../src/views/useMushafAudio';
+import { useMushafNavigationGestures } from '../src/views/useMushafNavigationGestures';
 import { unifiedAudioEngine } from '../src/utils/unifiedAudioEngine';
 import { LINGUISTIC_OPTIONS } from '../src/data/quranLinguistics';
 import { normalizeSurahSearchText } from '../src/views/mushafData';
@@ -313,6 +314,7 @@ async function runTests() {
   const mushafPlayerBarText = readText('src/views/mushafPlayerBar.tsx');
   const mushafSideProgressText = readText('src/views/mushafSideProgress.tsx');
   const mushafPageSurfaceText = readText('src/views/mushafPageSurface.tsx');
+  const mushafNavigationHookText = readText('src/views/useMushafNavigationGestures.ts');
   assert.ok(mushafView.includes('pageAyahsPageNum'), 'MushafView must track displayed page ayahs separately');
   // الخطوة 23: فريد شريط الصوت القديم منقول إلى المحرك الموحد وواجهة المشغل، والثلاثة محذوفة
   const audioEngine = readText('src/utils/unifiedAudioEngine.ts');
@@ -361,7 +363,7 @@ async function runTests() {
     'rwr-side-progress-changed',
     'rwr-default-tafsir-changed',
   ]) {
-    assert.ok(mushafView.includes(token) || mushafPageFrameText.includes(token) || mushafSideProgressText.includes(token) || islamicSettings.includes(token), `Mushaf display setting must be consumed: ${token}`);
+    assert.ok(mushafView.includes(token) || mushafNavigationHookText.includes(token) || mushafPageFrameText.includes(token) || mushafSideProgressText.includes(token) || islamicSettings.includes(token), `Mushaf display setting must be consumed: ${token}`);
   }
   // الخطوة 23: فريد تذييل المصحف القديم منقول إلى نافذة الانتقال،
   // والتذييل والترويسة محذوفان؛ الشريط مسودة تلتزم عند الإفلات فقط
@@ -1314,10 +1316,15 @@ async function runTests() {
   for (const gone of ['Floating Feedback Toast', 'MAIN AUTHENTIC MADINAH MUSHAF VIEWPORT', 'Hanging Colored Bookmark Ribbons', 'DEDICATED BOTTOM FOOTER ROW']) {
     assert.ok(!mushafView.includes(gone), `${gone} must leave MushafView`);
   }
-  // المراجع المشتركة تمرر هي نفسها لا نسخاً، ومعالجات
-  // الإيماءات تبقى معرّفة في الأب
-  for (const token of ['viewportRef={viewportRef}', 'pageBoxRef={pageBoxRef}', 'pageImgRef={pageImgRef}', 'lastSwipeTimeRef={lastSwipeTimeRef}', 'lastTouchTapTimeRef={lastTouchTapTimeRef}', 'const handleTouchStart', 'const handlePointerDown', 'const handleViewportWheel', "el.addEventListener('touchmove', onNativeTouchMove, { passive: false })"]) {
+  // المراجع المشتركة تمرر هي نفسها لا نسخاً من الأب،
+  // ومعالجات الإيماءات ومستمعها الأصلي في خطاف التنقل
+  // والإيماءات وحده (الخطوة 24 المرحلة السابعة)
+  for (const token of ['viewportRef={viewportRef}', 'pageBoxRef={pageBoxRef}', 'pageImgRef={pageImgRef}', 'lastSwipeTimeRef={lastSwipeTimeRef}', 'lastTouchTapTimeRef={lastTouchTapTimeRef}']) {
     assert.ok(mushafView.includes(token), `MushafView must keep/pass ${token}`);
+  }
+  for (const token of ['const handleTouchStart', 'const handlePointerDown', 'const handleViewportWheel', "el.addEventListener('touchmove', onNativeTouchMove, { passive: false })"]) {
+    assert.ok(mushafNavigationHookText.includes(token), `Navigation/gestures hook must keep ${token}`);
+    assert.ok(!mushafView.includes(token), `${token} must leave MushafView`);
   }
   const frameCalls: any[] = [];
   const frameSetter = (name: string) => (v: any) => frameCalls.push([name, typeof v === 'function' ? v(false) : v]);
@@ -2066,9 +2073,9 @@ async function runTests() {
   // قرص لا يقلب وعجلة تقلب بتراكمها في النمط
   // العمودي ونقر مزدوج في التركيز يبدل الأشرطة وفتح
   // نافذة وإغلاقها بلا حالة لمس عالقة: منطقها في
-  // الأب كما كان، والغلاف يربطها فقط
+  // خطاف التنقل والإيماءات كما كان، والغلاف يربطها فقط
   for (const token of ['isPinchGestureRef.current = true', 'if (isPinchGestureRef.current || touchStartX.current === null)', "mushafPrefs.scrollMode !== 'vertical-scroll'", 'wheelAccumRef.current += e.deltaY', 'Math.abs(wheelAccumRef.current) < 60', 'now - lastWheelFlipRef.current < 350', 'nowTap - lastTap.time < 380', 'Math.hypot(clientX - lastTap.x, clientY - lastTap.y) < 56', 'toggleControls(!isControlsVisible)', "el.addEventListener('touchmove', onNativeTouchMove, { passive: false })", 'isLibraryOpen,', 'isBookmarksSheetOpen,', 'isFavoritesModalOpen,', 'isAudioRecitersOpen,', 'isSurahModalOpen,', 'isJuzModalOpen,', 'isJumpModalOpen,', 'isShareDialogOpen,', 'isPlayUntilOpen,', 'isNotesOpen']) {
-    assert.ok(mushafView.includes(token), `MushafView must keep gesture logic ${token}`);
+    assert.ok(mushafNavigationHookText.includes(token), `Navigation/gestures hook must keep gesture logic ${token}`);
   }
   console.log('  \u2713 Step 24 phase 6 viewport wrapper verified.');
 
@@ -2740,6 +2747,131 @@ async function runTests() {
   (globalThis as any).document = savedDocumentForAudioHook;
   (globalThis as any).window = savedWindowForAudioHook;
   console.log('  \u2713 Step 24 phase 7 mushaf audio hook verified.');
+
+  // الخطوة 24 المرحلة السابعة تاليها: خطاف تنقل المصحف
+  // وإيماءاته مستخرج من MushafView، ومراجع المنفذ
+  // والصندوق والصورة ومراجع الإيماءات ومستمع اللمس
+  // الأصلي وتأثير تصفير اللمس فيه وحده لا تكرر
+  console.log('Test: Verifying Step 24 phase 7 mushaf navigation/gestures hook...');
+  for (const token of ['export function useMushafNavigationGestures', 'const goToPage', 'fetchAndCacheMushafPage(currentPage)', 'setMushafLoadError(true)', '[currentPage, mushafRetryTick]', 'const handleStepAyah', 'const viewportRef', 'const pageBoxRef', 'const pageImgRef', 'const touchStartX', 'const isPinchGestureRef', 'const wheelAccumRef', "el.addEventListener('touchmove', onNativeTouchMove, { passive: false })", 'const handleTouchStart', 'const handleTouchEnd', 'const handlePointerDown', 'const handleViewportWheel', 'const navigateFromJumpModal', 'const commitJumpDraftPage', 'getOptimalMushafImageUrl(currentPage)']) {
+    assert.ok(mushafNavigationHookText.includes(token), `useMushafNavigationGestures must carry ${token}`);
+  }
+  const mushafViewAfterNavHook = readText('src/views/MushafView.tsx');
+  assert.ok(mushafViewAfterNavHook.includes("from './useMushafNavigationGestures'"), 'MushafView must import the navigation/gestures hook');
+  for (const gone of ['const viewportRef', 'const pageBoxRef', 'const pageImgRef', 'const touchStartX', 'const isPinchGestureRef', 'const wheelAccumRef', 'const handleTouchStart', 'const handleViewportWheel', "el.addEventListener('touchmove', onNativeTouchMove, { passive: false })", 'fetchAndCacheMushafPage(currentPage)']) {
+    assert.ok(!mushafViewAfterNavHook.includes(gone), `${gone} must leave MushafView`);
+  }
+  // فتح نافذة وإغلاقها يصفّر تتبع اللمس كله: تأثير
+  // التصفير على حالات النوافذ العشر في الخطاف وحده
+  for (const token of ['touchStartX.current = null;', 'touchLastY.current = null;', 'touchMaxDistanceRef.current = 0;', 'isPinchGestureRef.current = false;', 'activePointerIdRef.current = null;', 'isLibraryOpen,', 'isBookmarksSheetOpen,', 'isFavoritesModalOpen,', 'isAudioRecitersOpen,', 'isSurahModalOpen,', 'isJuzModalOpen,', 'isJumpModalOpen,', 'isShareDialogOpen,', 'isPlayUntilOpen,', 'isNotesOpen']) {
+    assert.ok(mushafNavigationHookText.includes(token), `Modal reset effect must carry ${token}`);
+  }
+  // رسالة فشل التحميل بصيغتها المعتمدة حرفياً تبقى في
+  // طبقتها، والخطاف يضبط خطأها ويعيد المحاولة بعدّاده
+  const navHookLoadErrorText = readText('src/views/mushafTarteelLoadErrorLayers.tsx');
+  assert.ok(navHookLoadErrorText.includes('تعذّر تحميل بيانات المصحف حالياً') && navHookLoadErrorText.includes('اذكر الله وصلِّ على النبي ﷺ، ثم أعد المحاولة.'), 'Approved mushaf load failure wording verbatim');
+  // تحقق وظيفي بمسبار يرسم الخطاف: قلب بالسحب
+  // متتابعاً وقرص لا يقلب وعجلة في النمط العمودي
+  // ونقر مزدوج في التركيز يبدل الأشرطة
+  const navHookPages: number[] = [];
+  const navHookToggles: any[] = [];
+  const navHookAyah: any = { number: 262, numberInSurah: 255, surah: { number: 2, name: 'البقرة' }, text: 'آية الكرسي' };
+  let navHookApi: any = null;
+  function MushafNavigationProbe() {
+    navHookApi = useMushafNavigationGestures({
+      initialPage: 42,
+      onPageChange: (page: number) => navHookPages.push(page),
+      currentPage: 42,
+      setCurrentPage: () => {},
+      pageAyahs: [navHookAyah],
+      setPageAyahs: () => {},
+      pageAyahsPageNum: 42,
+      setPageAyahsPageNum: () => {},
+      setPageImageLoaded: () => {},
+      setPageImageError: () => {},
+      setMushafLoadError: () => {},
+      mushafRetryTick: 0,
+      selectedAyah: null,
+      setSelectedAyah: () => {},
+      setIsPlayingAyahAudio: () => {},
+      setIsRangePlaying: () => {},
+      isAyahSheetOpen: false,
+      setIsAyahSheetOpen: () => {},
+      setSheetExpanded: () => {},
+      setSheetDragOffsetY: () => {},
+      isControlsVisible: true,
+      toggleControls: (force?: boolean) => navHookToggles.push(force),
+      mushafPrefs: { ...readMushafDisplayPrefs(), scrollMode: 'vertical-scroll', focusEnabled: true },
+      pageLineSegments: [],
+      pendingAutoPlayPageRef: { current: null },
+      isTarteelMode: false,
+      isLibraryOpen: false,
+      isBookmarksSheetOpen: false,
+      isFavoritesModalOpen: false,
+      isAudioRecitersOpen: false,
+      isSurahModalOpen: false,
+      isJuzModalOpen: false,
+      isJumpModalOpen: false,
+      isShareDialogOpen: false,
+      isPlayUntilOpen: false,
+      isNotesOpen: false,
+      jumpInputValue: '42',
+      setJumpInputValue: () => {},
+      setJumpDraftPage: () => {},
+      jumpDraftPageRef: { current: 42 },
+      jumpSliderActiveRef: { current: false },
+      setIsJumpModalOpen: () => {},
+      showToast: () => {},
+      goToPageRef: { current: () => {} },
+    });
+    return null;
+  }
+  renderToString(React.createElement(MushafNavigationProbe));
+  assert.ok(navHookApi && navHookApi.viewportRef && navHookApi.pageBoxRef && navHookApi.pageImgRef, 'Navigation hook must expose its single refs');
+  assert.ok(String(navHookApi.primaryImageUrl).includes('page042.png'), 'Navigation hook must carry page image urls');
+  const savedDateNowForNavHook = Date.now;
+  let navHookNow = 1000000;
+  Date.now = () => navHookNow;
+  try {
+    // قلب بالسحب العمودي متتابعاً ثلاث صفحات دون انقطاع
+    for (let flip = 0; flip < 3; flip++) {
+      navHookApi.handleTouchStart({ touches: [{ clientX: 200, clientY: 300 }] });
+      navHookApi.handleTouchMove({ touches: [{ clientX: 200, clientY: 200 }] });
+      navHookNow += 100;
+      navHookApi.handleTouchEnd({ changedTouches: [{ clientX: 200, clientY: 200 }], target: null });
+    }
+    assert.deepEqual(navHookPages, [43, 44, 45], 'Sequential swipes must flip page after page');
+    assert.equal(navHookApi.currentPageRef.current, 45, 'Current page ref must track sequential flips');
+    // قرص بإصبعين لا يقلب صفحة
+    navHookApi.handleTouchStart({ touches: [{ clientX: 180, clientY: 300 }, { clientX: 220, clientY: 300 }] });
+    navHookApi.handleTouchMove({ touches: [{ clientX: 160, clientY: 300 }, { clientX: 240, clientY: 300 }] });
+    navHookNow += 100;
+    navHookApi.handleTouchEnd({ changedTouches: [{ clientX: 160, clientY: 300 }], target: null });
+    assert.deepEqual(navHookPages, [43, 44, 45], 'Pinch must not flip a page');
+    // عجلة الفأرة في النمط العمودي: تجميع حتى العتبة
+    // ثم صفحة واحدة، وحارسها يمنع القلب الفوري التالي
+    navHookNow += 400;
+    navHookApi.handleViewportWheel({ deltaY: 30 });
+    assert.deepEqual(navHookPages, [43, 44, 45], 'Wheel below threshold must not flip');
+    navHookApi.handleViewportWheel({ deltaY: 30 });
+    assert.deepEqual(navHookPages, [43, 44, 45, 46], 'Wheel accumulation must flip one page');
+    navHookApi.handleViewportWheel({ deltaY: 100 });
+    assert.deepEqual(navHookPages, [43, 44, 45, 46], 'Wheel guard must block an immediate second flip');
+    navHookNow += 400;
+    navHookApi.handleViewportWheel({ deltaY: 1 });
+    assert.deepEqual(navHookPages, [43, 44, 45, 46, 47], 'Wheel accumulation must resume after its guard');
+    // نقر مزدوج في وضع التركيز يبدل الأشرطة
+    navHookApi.pageBoxRef.current = {
+      getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 600, right: 400, bottom: 600 }),
+    };
+    navHookApi.handlePageTapAtClientCoords(200, 300);
+    navHookNow += 100;
+    navHookApi.handlePageTapAtClientCoords(200, 300);
+    assert.deepEqual(navHookToggles, [false], 'Double tap in focus mode must toggle controls');
+  } finally {
+    Date.now = savedDateNowForNavHook;
+  }
+  console.log('  \\u2713 Step 24 phase 7 mushaf navigation/gestures hook verified.');
 
   console.log('\n=== ALL BATCH 4B/C & DEDICATION TESTS PASSED SUCCESSFULLY ===');
 }
