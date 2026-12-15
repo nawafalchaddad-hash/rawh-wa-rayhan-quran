@@ -39,6 +39,7 @@ import { AdhanView } from './components/AdhanView';
 import { FullScreenAdhanOverlay } from './components/FullScreenAdhanOverlay';
 import { PrayerTimesModal } from './components/PrayerTimesModal';
 import { SourcesPage } from './components/SourcesPage';
+import { DuasNamesView } from './components/DuasNamesView';
 import { MushafView } from './views/MushafView';
 
 type AppView =
@@ -50,6 +51,8 @@ type AppView =
   | 'hadith'
   | 'tasbih'
   | 'adhan'
+  | 'duas'
+  | 'names'
   | 'sources';
 
 const APP_LOGO_SRC = '/brand/logo.png';
@@ -715,6 +718,8 @@ export default function App() {
               onOpenQibla={() => setCurrentView('qibla')}
               onOpenTasbih={() => setCurrentView('tasbih')}
               onOpenAdhan={() => setCurrentView('adhan')}
+              onOpenDuas={() => setCurrentView('duas')}
+              onOpenNames={() => setCurrentView('names')}
               onOpenHadithBook={handleOpenHadithBook}
               onOpenPrayerTimes={() => setIsPrayerTimesOpen(true)}
             />
@@ -744,6 +749,12 @@ export default function App() {
           )}
           {currentView === 'tasbih' && (
             <TasbihView onBack={() => setCurrentView('dashboard')} />
+          )}
+          {(currentView === 'duas' || currentView === 'names') && (
+            <DuasNamesView
+              initialTab={currentView}
+              onBack={() => setCurrentView('dashboard')}
+            />
           )}
           {currentView === 'sources' && (
             <SourcesPage onBack={() => setCurrentView('dashboard')} />

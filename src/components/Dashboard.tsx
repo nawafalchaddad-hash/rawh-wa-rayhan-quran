@@ -13,6 +13,7 @@ import {
   BookText,
   Book,
   Heart,
+  Star,
   Compass,
   Volume2,
   Sunrise,
@@ -52,6 +53,8 @@ interface DashboardProps {
   onOpenQibla: () => void;
   onOpenTasbih: () => void;
   onOpenAdhan: () => void;
+  onOpenDuas: () => void;
+  onOpenNames: () => void;
   onOpenHadithBook: (bookId: HadithBookId, hadithNumber?: number | null) => void;
   onOpenPrayerTimes: () => void;
 }
@@ -127,6 +130,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onOpenQibla,
   onOpenTasbih,
   onOpenAdhan,
+  onOpenDuas,
+  onOpenNames,
   onOpenHadithBook,
   onOpenPrayerTimes,
 }) => {
@@ -917,6 +922,93 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   style={{ color: 'var(--theme-text-muted)' }}
                 >
                   التنبيه والمؤذنون
+                </p>
+              </div>
+            </button>
+          </div>
+
+          {/* بطاقتا الأدعية المأثورة وأسماء الله الحسنى (الخطوة 13) */}
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              data-testid="open-duas-btn"
+              onClick={onOpenDuas}
+              className="rounded-[24px] border p-4 sm:p-5 text-right flex flex-col justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
+              style={{
+                backgroundColor: 'var(--theme-surface)',
+                borderColor: 'var(--theme-border)',
+              }}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div
+                  className="w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0"
+                  style={{
+                    backgroundColor: 'var(--theme-primary-soft)',
+                    borderColor: 'var(--theme-border)',
+                    color: 'var(--theme-primary)',
+                  }}
+                >
+                  <Heart className="w-5 h-5" />
+                </div>
+                <ChevronLeft
+                  className="w-4 h-4 shrink-0 transition-transform group-hover:-translate-x-0.5"
+                  style={{ color: 'var(--theme-text-muted)' }}
+                />
+              </div>
+              <div className="space-y-1">
+                <h2
+                  className="font-surah-title font-bold text-lg sm:text-xl leading-snug"
+                  style={{ color: 'var(--theme-text-heading)' }}
+                >
+                  الأدعية المأثورة
+                </h2>
+                <p
+                  className="text-[11.5px] sm:text-xs leading-relaxed line-clamp-2"
+                  style={{ color: 'var(--theme-text-muted)' }}
+                >
+                  ٩٧ دعاءً بأبوابها ومصادرها
+                </p>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              data-testid="open-names-btn"
+              onClick={onOpenNames}
+              className="rounded-[24px] border p-4 sm:p-5 text-right flex flex-col justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
+              style={{
+                backgroundColor: 'var(--theme-surface)',
+                borderColor: 'var(--theme-border)',
+              }}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div
+                  className="w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0"
+                  style={{
+                    backgroundColor: 'var(--theme-accent-soft)',
+                    borderColor: 'var(--theme-border)',
+                    color: 'var(--theme-accent-strong)',
+                  }}
+                >
+                  <Star className="w-5 h-5" />
+                </div>
+                <ChevronLeft
+                  className="w-4 h-4 shrink-0 transition-transform group-hover:-translate-x-0.5"
+                  style={{ color: 'var(--theme-text-muted)' }}
+                />
+              </div>
+              <div className="space-y-1">
+                <h2
+                  className="font-surah-title font-bold text-lg sm:text-xl leading-snug"
+                  style={{ color: 'var(--theme-text-heading)' }}
+                >
+                  أسماء الله الحسنى
+                </h2>
+                <p
+                  className="text-[11.5px] sm:text-xs leading-relaxed line-clamp-2"
+                  style={{ color: 'var(--theme-text-muted)' }}
+                >
+                  التسعة والتسعون بمعانيها وشواهدها
                 </p>
               </div>
             </button>

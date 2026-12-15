@@ -1,425 +1,425 @@
 {
- "schemaVersion": 1,
- "project": "روح وريحان",
- "repository": "nawafalchaddad-hash/rawh-wa-rayhan-quran",
- "baseCommit": "d62935a",
- "createdAt": "2026-12-14",
- "principle": "لا إلغاء أي ميزة أو فقرة؛ تصديق كل قسم وربطه بمصدره المعتمد وتوثيق مصدره وترخيصه.",
- "statusLegend": {
-  "غير مصدّق بعد": "لم تتم المقابلة مع المصدر المعتمد بعد",
-  "قيد التصديق": "جارٍ العمل عليه في خطوة حالية",
-  "مصدّق": "قوبل بالمصدر المعتمد ووثّق تاريخ الاعتماد"
- },
- "sections": [
-  {
-   "id": "quran",
-   "name": "نص القرآن والمصحف",
-   "currentSource": "public/data/quran.json (قوبل بنص Tanzil العثماني في الخطوة 9، 2026-12-15)، ونسخ جزئية في src/data/quranData.ts",
-   "plannedApprovedSource": "مجمع الملك فهد لطباعة المصحف الشريف (بيانات حفص) أصلاً للرسم والصفحات، ونص Tanzil العثماني للمقابلة والتحقق",
-   "version": "Tanzil Quran Text (Uthmani, Version 1.1)، منشور شباط 2021؛ قوبل بتاريخ 2026-12-15",
-   "url": "https://tanzil.net/download/",
-   "license": "Tanzil: Creative Commons Attribution 3.0 (CC BY 3.0) — نسخ حرفية فقط دون تغيير، مع ذكر المصدر (Tanzil Project) ورابط tanzil.net وإبقاء إشعار الحقوق",
-   "localFiles": [
-    {
-     "path": "public/data/quran.json",
-     "sha256": "b14e2a13eee81499f32f6b878d1f12d7c8a49fdec1b0eb864684f1f932fd843a"
-    },
-    {
-     "path": "public/data/surahs.json",
-     "sha256": "96223975e0df61975110d3d7a95eb2b998da332775448e5ffd61be02a10c8ab2"
-    },
-    {
-     "path": "src/data/quranData.ts",
-     "sha256": "6a7c69a9868bf7c2de6cdde46fca9cb373647e6bb108737de2eb0ecc1f3fc643"
-    },
-    {
-     "path": "src/data/pages-meta.ts",
-     "sha256": "87704fbd4892c2975b1c7be460f813f71a56489611bdb9e7e3ff1f436a984618"
-    }
-   ],
-   "status": "مصدّق",
-   "approvedAt": "2026-12-15",
-   "changesFromSource": "بموافقة صاحب المشروع الصريحة 2026-12-15 صُححت المواضع التسعة فقط لتوافق Tanzil 1.1 ومصحف المدينة: فصل «بَعْدَ مَا» في 2:181 و8:6 و13:37، حذف الألف المقصورة الزائدة في 12:39 و12:41، إضافة التطويل في 17:7 و21:88، فصل البسملة بنيوياً عن الآية الأولى في 95:1 و97:1. لا شيء غيرها.",
-   "notes": "الخطوة 9 (2026-12-15): مقابلة كاملة حرفاً حرفاً للآيات 6236 كلها مع Tanzil العثماني 1.1، ثم تصحيح المواضع التسعة بموافقة صاحب المشروع، فأصبحت المقابلة بعد التصحيح: 5932 آية مطابقة تماماً، و304 مطابقة بعد تطبيع ترميز موثق (الهمزة ء مقابل ـٔ، والياء الصغيرة ۦ مقابل ـۧ)، وفروق متبقية صفر. البنية: 114 سورة، 6236 آية، صفحات 1-604 بلا فجوات. البصمة الجديدة موثقة في localFiles، والبصمة السابقة d07bf7a96e725781b369693c694d976ea54fcae8bb66f2aacbb0bcb1124c87d4 محفوظة في فرع الحفظ والتاريخ. التطابق الطباعي مع مصحف المدينة 15 سطراً غير مثبت من البيانات الحالية ولا يُدَّعى."
+  "schemaVersion": 1,
+  "project": "روح وريحان",
+  "repository": "nawafalchaddad-hash/rawh-wa-rayhan-quran",
+  "baseCommit": "d62935a",
+  "createdAt": "2026-12-14",
+  "principle": "لا إلغاء أي ميزة أو فقرة؛ تصديق كل قسم وربطه بمصدره المعتمد وتوثيق مصدره وترخيصه.",
+  "statusLegend": {
+    "غير مصدّق بعد": "لم تتم المقابلة مع المصدر المعتمد بعد",
+    "قيد التصديق": "جارٍ العمل عليه في خطوة حالية",
+    "مصدّق": "قوبل بالمصدر المعتمد ووثّق تاريخ الاعتماد"
   },
-  {
-   "id": "tafsir-muyassar",
-   "name": "التفسير الميسر",
-   "currentSource": "public/data/tafsir-by-page.json المحلي (أصله غير موثق؛ يرجح أنه من alquran.cloud ar.muyassar)",
-   "plannedApprovedSource": "التفسير الميسر، مجمع الملك فهد، الطبعة الثانية 1430هـ، عبر قاعدة مركز تفسير",
-   "version": "قاعدة مركز تفسير المنشورة على Hugging Face، مراجعة dbbfa77518a7 (2026-05-13)",
-   "url": "https://tafsir.net/",
-   "license": "مركز تفسير CC BY 4.0 مع النسبة؛ إذن المجمع المباشر غير مثبت بعد",
-   "localFiles": [
+  "sections": [
     {
-     "path": "public/data/tafsir-by-page.json",
-     "sha256": "93bc94f82dfa9edbc0cb0ecae0fa4408272153a367e36745ae50f854221f96b8"
+      "id": "quran",
+      "name": "نص القرآن والمصحف",
+      "currentSource": "public/data/quran.json (قوبل بنص Tanzil العثماني في الخطوة 9، 2026-12-15)، ونسخ جزئية في src/data/quranData.ts",
+      "plannedApprovedSource": "مجمع الملك فهد لطباعة المصحف الشريف (بيانات حفص) أصلاً للرسم والصفحات، ونص Tanzil العثماني للمقابلة والتحقق",
+      "version": "Tanzil Quran Text (Uthmani, Version 1.1)، منشور شباط 2021؛ قوبل بتاريخ 2026-12-15",
+      "url": "https://tanzil.net/download/",
+      "license": "Tanzil: Creative Commons Attribution 3.0 (CC BY 3.0) — نسخ حرفية فقط دون تغيير، مع ذكر المصدر (Tanzil Project) ورابط tanzil.net وإبقاء إشعار الحقوق",
+      "localFiles": [
+        {
+          "path": "public/data/quran.json",
+          "sha256": "b14e2a13eee81499f32f6b878d1f12d7c8a49fdec1b0eb864684f1f932fd843a"
+        },
+        {
+          "path": "public/data/surahs.json",
+          "sha256": "96223975e0df61975110d3d7a95eb2b998da332775448e5ffd61be02a10c8ab2"
+        },
+        {
+          "path": "src/data/quranData.ts",
+          "sha256": "6a7c69a9868bf7c2de6cdde46fca9cb373647e6bb108737de2eb0ecc1f3fc643"
+        },
+        {
+          "path": "src/data/pages-meta.ts",
+          "sha256": "87704fbd4892c2975b1c7be460f813f71a56489611bdb9e7e3ff1f436a984618"
+        }
+      ],
+      "status": "مصدّق",
+      "approvedAt": "2026-12-15",
+      "changesFromSource": "بموافقة صاحب المشروع الصريحة 2026-12-15 صُححت المواضع التسعة فقط لتوافق Tanzil 1.1 ومصحف المدينة: فصل «بَعْدَ مَا» في 2:181 و8:6 و13:37، حذف الألف المقصورة الزائدة في 12:39 و12:41، إضافة التطويل في 17:7 و21:88، فصل البسملة بنيوياً عن الآية الأولى في 95:1 و97:1. لا شيء غيرها.",
+      "notes": "الخطوة 9 (2026-12-15): مقابلة كاملة حرفاً حرفاً للآيات 6236 كلها مع Tanzil العثماني 1.1، ثم تصحيح المواضع التسعة بموافقة صاحب المشروع، فأصبحت المقابلة بعد التصحيح: 5932 آية مطابقة تماماً، و304 مطابقة بعد تطبيع ترميز موثق (الهمزة ء مقابل ـٔ، والياء الصغيرة ۦ مقابل ـۧ)، وفروق متبقية صفر. البنية: 114 سورة، 6236 آية، صفحات 1-604 بلا فجوات. البصمة الجديدة موثقة في localFiles، والبصمة السابقة d07bf7a96e725781b369693c694d976ea54fcae8bb66f2aacbb0bcb1124c87d4 محفوظة في فرع الحفظ والتاريخ. التطابق الطباعي مع مصحف المدينة 15 سطراً غير مثبت من البيانات الحالية ولا يُدَّعى."
+    },
+    {
+      "id": "tafsir-muyassar",
+      "name": "التفسير الميسر",
+      "currentSource": "public/data/tafsir-by-page.json المحلي (أصله غير موثق؛ يرجح أنه من alquran.cloud ar.muyassar)",
+      "plannedApprovedSource": "التفسير الميسر، مجمع الملك فهد، الطبعة الثانية 1430هـ، عبر قاعدة مركز تفسير",
+      "version": "قاعدة مركز تفسير المنشورة على Hugging Face، مراجعة dbbfa77518a7 (2026-05-13)",
+      "url": "https://tafsir.net/",
+      "license": "مركز تفسير CC BY 4.0 مع النسبة؛ إذن المجمع المباشر غير مثبت بعد",
+      "localFiles": [
+        {
+          "path": "public/data/tafsir-by-page.json",
+          "sha256": "93bc94f82dfa9edbc0cb0ecae0fa4408272153a367e36745ae50f854221f96b8"
+        }
+      ],
+      "status": "غير مصدّق بعد",
+      "approvedAt": null,
+      "changesFromSource": null,
+      "notes": "الخطوة 11 (2026-12-15): قوبل الملف المحلي بنص الميسر في قاعدة مركز تفسير آية آية: 4680 مطابقة تماماً، و511 تختلف بعلامات الترقيم فقط، و48 إحداهما تحتوي الأخرى (مقدمات سور/اقتباس آية)، و997 تختلف بصياغات صغيرة. لم يُغيَّر النص المحلي؛ القرار لنواف: إبقاؤه موثقاً بالفروق أو استبداله بنص المركز. أزيل احتياطي tafsirStorage الذي كان يعرض نص الآية بوصفه تفسيراً."
+    },
+    {
+      "id": "tafsir-external",
+      "name": "التفاسير الخارجية والإعراب والمعاني",
+      "currentSource": "قاعدة مركز تفسير للدراسات القرآنية مخزنة في مستودعنا data/tafsir بصيغة .json.gz.b64 (نص base64 لبايتات gzip) (السعدي، ابن كثير، الطبري، البغوي، الإعراب، أسباب النزول 201 آية، معاني الكلمات)؛ القرطبي وحده من api.alquran.cloud في مسار extendedTafsirStorage ومن api.quran.com وjsdelivr (spa5k/tafsir_api) في مسار quranLinguistics، لعدم وجوده في قاعدة المركز المنشورة وتعذر قراءة خدمة المركز الحية من المتصفح لغياب CORS",
+      "plannedApprovedSource": "قاعدة مركز تفسير للدراسات القرآنية (الطبري، ابن كثير، البغوي، السعدي، الإعراب، المعاني)",
+      "version": "tafsircenter/tafsir-mcp-data مراجعة dbbfa77518a724a10e72d8d7fd48d2d36a50fa9e، قاعدة quran.db بصمة 10e61f615ab5e6a3440e8ecc8ba1dc2273d12cd9048752760fe53a44d191cc27",
+      "url": "https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data",
+      "license": "CC BY 4.0 مع النسبة: مركز تفسير للدراسات القرآنية (https://tafsir.net)",
+      "localFiles": [
+        {
+          "path": "src/utils/extendedTafsirStorage.ts",
+          "sha256": "f8bc87aa45cafab13281cb0f59b1418c48fecb194422749ed10944b3a65f24c5"
+        },
+        {
+          "path": "src/utils/tafsirStorage.ts",
+          "sha256": "495d2aedca48c74567b7c983bd9a52e23e543c7f2cf395d98da767151c7972c3"
+        },
+        {
+          "path": "src/data/quranLinguistics.ts",
+          "sha256": "42c020851a9d6d3b6becf0b3cf86fbe2a74045299b6bafc42e586ee1cbf4dd73"
+        },
+        {
+          "path": "src/services/tafsirCenterService.ts",
+          "sha256": "916d863cfff8d5380a66d506f5b04d5681a99c370358f26a0b35c759067c8aa4"
+        }
+      ],
+      "status": "مصدّق جزئياً",
+      "approvedAt": "2026-12-15",
+      "changesFromSource": "تطبيع عرضي فقط: وسوم <br> تصبح أسطراً جديدة ووسوم div تحذف عند العرض، دون تغيير أي كلمة من نص المركز.",
+      "notes": "الخطوة 11 (2026-12-15): استخرجت من قاعدة المركز ملفات مضغوطة لكل سورة في data/tafsir: السعدي وابن كثير والطبري والبغوي والإعراب ومعاني الكلمات بتغطية 6236 آية، وأسباب النزول 201 آية في 50 سورة (ما لا سبب موثقاً له يقال صراحة ولا يختلق). القرطبي غير موجود في القاعدة المنشورة فيبقى من alquran.cloud. احتياطي الخطوة 7 باقٍ: الميسر باسمه الحقيقي مع تنبيه صريح عند تعذر الجلب. مسار quranLinguistics الثاني: المركز أولاً للكتب الأربعة ومعاني الكلمات، والمسار السابق احتياطي عند التعذر فقط. حذفت نصوص أسباب النزول والإعراب المولدة محلياً بعد استبدالها ببيانات المركز. القرطبي وخدمة المركز الحية (2026-12-15): تحقق عملي من mcp.tafsir.net/mcp بطلبات JSON-RPC حقيقية: initialize نجح (Tafsir MCP 1.27.1)، وأداة fetch_tafsir بمصدر qurtubi أعادت نص القرطبي مع إسناد «تفسير القرطبي (الجامع لأحكام القرآن)، أبو عبد الله القرطبي (ت. 671هـ)» لآيات 1:1 و2:255 و112:1، مع تقسيم part للنصوص الطويلة. لكن الخدمة لا ترسل أي ترويسة Access-Control-Allow-Origin لأي Origin مختبر، وطلب OPTIONS التمهيدي يعيد 405، فلا يستطيع عميل ويب في المتصفح قراءة الرد، والتطبيق ثابت بلا خادم وسيط في المستودع. لذلك لم يربط حياً وبقي المصدر الحالي، ولا استخراج جملي ولا تخزين لنص القرطبي من الخدمة. مسودة رسالة للمركز (mcp@tafsir.net) تطلب تأكيداً كتابياً أن CC BY 4.0 يشمل القرطبي ويجيز استخراجه وتخزينه وإعادة نشره مع النسبة أو نشر قاعدة محدثة تشمله أو إتاحة CORS، محفوظة في workspace/rooh-audit ولم ترسل بعد. بديل الميسر الاحتياطي من الخطوة 7 باقٍ باسمه الحقيقي مع تنبيه عند تعذر الجلب. صيغة التخزين (2026-12-15): ملفات data/tafsir عددها 685 ملفاً بصيغة .json.gz.b64، أي نص base64 لبايتات gzip نفسها، حتى تكون قابلة للدفع بأدوات نصية فقط؛ عند الجلب يفك base64 ثم يفك ضغط gzip. تحقق عند التحويل أن بصمة المحتوى المفكوك لكل ملف من 685 تطابق أصله قبل حذف .gz الأصلية، دون تغيير أي نص تفسير."
+    },
+    {
+      "id": "hadith",
+      "name": "الأحاديث — الكتب الثمانية",
+      "currentSource": "مستودع نواف nawafalchaddad-hash/rawh-wa-rayhan-quran فرع cleanup/public-release، ملفات data/hadith، والجلب منه مباشرة (الخطوة 5)",
+      "plannedApprovedSource": "متون الكتب الثمانية الكلاسيكية (ملك عام) مقابلة بطبعات الشاملة المرجعية، وOpenITI بترخيص CC BY-NC-SA 4.0 إن قُبل شرطاه؛ الدرجات بأسماء محققيها بانتظار إذن أو مصدر مرخّص",
+      "version": "الترقيم المحلي idInBook ليس ترقيم sunnah.com إلا في أوائل بعض الكتب (مقابلة عينة 32: 9 مطابق، 13 مختلف، 10 غير موجود بنفس الرقم)",
+      "url": "https://sunnah.com/",
+      "license": "المتن الكلاسيكي ملك عام؛ التحقيق والترقيم والدرجات الحديثة غير مرخّصة صراحة لإعادة النشر بعد. sunnah.com يمنع الكشط وإعادة نشر الكتب كاملة، للمقابلة فقط. OpenITI CC BY-NC-SA 4.0 للمتون دون درجات",
+      "localFiles": [
+        {
+          "path": "data/hadith/book-abu-dawud.json.gz",
+          "sha256": "d175f90e582b738b50316a1b6aa2a8d637f728b189e0486d48f157c73b243e5d"
+        },
+        {
+          "path": "data/hadith/book-ahmad.json.gz",
+          "sha256": "0032d17943f04bf55731cd2c6a2ff1d525ca956b1034eb63aa8147f83dd47017"
+        },
+        {
+          "path": "data/hadith/book-bukhari.json.gz",
+          "sha256": "ece474f9554250c12384b41c2e342062a97964efea55c1254314b0ceeacacfea"
+        },
+        {
+          "path": "data/hadith/book-ibn-majah.json.gz",
+          "sha256": "6241b2d4c087aacbb01712ef511f6ce5bade0b66bd16469ba5c990125b167fc0"
+        },
+        {
+          "path": "data/hadith/book-index-abu-dawud.json.gz",
+          "sha256": "60f0695f2d20ae748590be8caf437cd13c9dae27a1df4dd0109f958945c407ea"
+        },
+        {
+          "path": "data/hadith/book-index-ahmad.json.gz",
+          "sha256": "f8ada6636bd048b693a15d813ab51d303c64dfcb0e0a58f951ff8d77b8867f7a"
+        },
+        {
+          "path": "data/hadith/book-index-bukhari.json.gz",
+          "sha256": "56a4588eef10b82e09a6f0810ed47ff74dc8c46fe9fb763ac8765bc6ed9d0175"
+        },
+        {
+          "path": "data/hadith/book-index-ibn-majah.json.gz",
+          "sha256": "345169bab548a6f79cc1a08dc812f626ca0bd4fc55dd245b85ef8c4ee6147678"
+        },
+        {
+          "path": "data/hadith/book-index-malik.json.gz",
+          "sha256": "217cb4e2b03ae7a90dee46406ea20f84ac2c5a0a7f84bbd88518e24edf89b0e3"
+        },
+        {
+          "path": "data/hadith/book-index-muslim.json.gz",
+          "sha256": "12aa1496eeadc56d512bdee842441040d95968310c453283efc26564a22bbf43"
+        },
+        {
+          "path": "data/hadith/book-index-nasai.json.gz",
+          "sha256": "702f458b8b4374ce0254c92761f4fd0621d4244bfc97a4e600cc560335aeec14"
+        },
+        {
+          "path": "data/hadith/book-index-tirmidhi.json.gz",
+          "sha256": "9bd3f0d05633dcf2704a57068b19ee969b39a152094444eeb584b2d8f744db0d"
+        },
+        {
+          "path": "data/hadith/book-malik.json.gz",
+          "sha256": "fe9bdcbf680cae5f272eb1402715386da59b157d34aab02c51b7c6ff474ee495"
+        },
+        {
+          "path": "data/hadith/book-muslim.json.gz",
+          "sha256": "482b5f71deae5905af56918c98b4f2e2cdd7ea008cab47aad49014c4bbebf303"
+        },
+        {
+          "path": "data/hadith/book-nasai.json.gz",
+          "sha256": "c6aa98275838494b942657e23276c70ad54776e84d6bbeb741fcad940b1cd7d5"
+        },
+        {
+          "path": "data/hadith/book-tirmidhi.json.gz",
+          "sha256": "e5acc509b3a98ff328595b776b9573e6de2783675b5c39b66ebeb981b84b286e"
+        }
+      ],
+      "status": "مصدّق جزئياً",
+      "approvedAt": null,
+      "changesFromSource": null,
+      "notes": "الخطوة 12 (2026-12-15): 63,035 حديثاً في ثمانية كتب (بخاري 7277، مسلم 7459، أبو داود 5276، ترمذي 4053، نسائي 5768، ابن ماجه 4345، مالك 1860 برقم أخير 1985 و125 فجوة، أحمد 26997 برقم أخير 27074 و77 فجوة). كل سجل فيه رقم وباب/كتاب ومتن وأسانيد ودرجة وأقوال محققين بمصادرها غالباً. غير المحدد حكمه صراحة: أبو داود 2، ترمذي 63، نسائي 12، ابن ماجه 4، مالك 127، أحمد 3196، والصحيحان صفر. مقابلة عينة منهجية 32 حديثاً مع sunnah.com: 9 مطابق و13 مختلف الرقم و10 غير موجود بنفس الترقيم؛ درجات المطابق: 6 متوافقة و1 قريبة و2 مختلفة. التخريج ظاهر في الواجهة: الكتاب والرقم والباب والحكم، وأقوال المحققين بمصدر كل قول وسبب الحكم. لم يحذف أي حديث. الباقي: جدول تحويل ترقيم أو اعتماد طبعة مرجعية واحدة، وإذن/ترخيص للدرجات."
+    },
+    {
+      "id": "duas",
+      "name": "الأدعية",
+      "currentSource": "data/duas.json مربوط بالواجهة (الخطوة 13)، مصدره المعلن بيانات أذكار مستودع ترجمان القرآن مع إضافات موثقة بالمصدر دون أرقام أحاديث",
+      "plannedApprovedSource": "القرآن والسنة بمصدر لكل دعاء، وحصن المسلم لسعيد بن علي القحطاني مرجعاً جامعاً لأبوابها",
+      "version": "97 دعاءً في 12 باباً (باب «أدعية متنوعة» فارغ حالياً وباقٍ كما هو)، 72 نصاً فريداً، و36 دعاءً بفضل مذكور",
+      "url": null,
+      "license": "نصوص القرآن والسنة ملك عام؛ صياغة الجمع والترتيب من بيانات ترجمان، وترخيصها غير موثق بعد",
+      "localFiles": [
+        {
+          "path": "data/duas.json",
+          "sha256": "53c60a5095a3ce8edce1ad5e0a61589395b28885411125b80e411f8495754c8e"
+        }
+      ],
+      "status": "مصدّق جزئياً",
+      "approvedAt": "2026-12-15",
+      "changesFromSource": null,
+      "notes": "الخطوة 13 (2026-12-15): كل دعاء من 97 له مصدر مذكور في البيانات ويعرض تحته في الواجهة (صحيحان وسنن ومسند ومستدرك وابن حبان والأدب المفرد وعمل اليوم والليلة وأدعية قرآنية بمواضعها). لم يحذف أي دعاء، والتكرار بين الأبواب مقصود لاختلاف الباب (صباح/مساء/حسد/مرض). الباقي: مقابلة كل نص وفضله بمصدره المذكور نصاً وترقيماً، وتوثيق ترخيص صياغة الجمع."
+    },
+    {
+      "id": "asma",
+      "name": "أسماء الله الحسنى",
+      "currentSource": "data/asma-allah.json مربوط بالواجهة (الخطوة 13)، القائمة من جامع الترمذي كتاب الدعوات (3507)، والمعاني مختصرة من بيانات أسماء الله في مستودع ترجمان القرآن",
+      "plannedApprovedSource": "أصل العدد في الصحيحين دون سرد، وقائمة الترمذي مع التنبيه العلمي على ضعف سردها، وشاهد لكل اسم من القرآن أو السنة",
+      "version": "99 اسماً بترتيب قائمة الترمذي، 73 ثابتاً بشاهد و26 لم يثبت اسماً مستقلاً بهذه الصيغة ومنبه عليها",
+      "url": null,
+      "license": "نصوص القرآن والسنة ملك عام؛ صياغة المعاني مختصرة من بيانات ترجمان وترخيصها غير موثق بعد، وكتب شرح الأسماء مرجع مقابلة",
+      "localFiles": [
+        {
+          "path": "data/asma-allah.json",
+          "sha256": "30edc2b6a291ad452e1f1f0bb69554dd26d97f5784714bad9d2719f75832df0b"
+        }
+      ],
+      "status": "مصدّق جزئياً",
+      "approvedAt": "2026-12-15",
+      "changesFromSource": null,
+      "notes": "الخطوة 13 (2026-12-15): أصل «إن لله تسعة وتسعين اسماً من أحصاها دخل الجنة» في الصحيحين دون سرد الأسماء. سرد التسعة والتسعين عند الترمذي (3507) قال عنه الترمذي نفسه: غريب، وضعفه كثير من أهل العلم لعلل منها الاختلاف والاضطراب وتدليس الوليد بن مسلم واحتمال الإدراج، ورواية ابن ماجه ضعيفة أيضاً. لذلك يعرض كل اسم بمعناه وشاهده، و26 لفظاً منبه صراحة في الواجهة أنها لم تثبت اسماً مستقلاً بهذه الصيغة في نص صحيح (منها الواجد والرشيد بلا شاهد، وبقيتها أفعال أو صفات وردت بغير صيغة الاسم). لم يحذف أي اسم. الباقي: مقابلة المعاني بكتب شرح الأسماء وتوثيق ترخيص صياغتها."
+    },
+    {
+      "id": "azkar",
+      "name": "الأذكار",
+      "currentSource": "src/data/azkar.ts مع مصدر جزئي",
+      "plannedApprovedSource": "حصن المسلم للقحطاني مع تخريج كل ذكر",
+      "version": "غير مثبت بعد",
+      "url": null,
+      "license": "غير موثق بعد",
+      "localFiles": [
+        {
+          "path": "src/data/azkar.ts",
+          "sha256": "2dee5952ac9807e06d0a6fa84c4a613cd388e0f07b2ad3d0bce21b17cefcbe53"
+        }
+      ],
+      "status": "غير مصدّق بعد",
+      "approvedAt": null,
+      "changesFromSource": null,
+      "notes": "التخريج في الخطوة 14."
+    },
+    {
+      "id": "virtues-reasons",
+      "name": "فضائل السور وأسباب النزول",
+      "currentSource": "src/data/surahVirtuesAndReasonsDb.ts",
+      "plannedApprovedSource": "أسباب النزول للواحدي/السيوطي وفضائل موثقة الإسناد، وقاعدة مركز تفسير",
+      "version": "غير مثبت بعد",
+      "url": "https://tafsir.net/",
+      "license": "CC BY 4.0 مع النسبة لما يؤخذ من مركز تفسير",
+      "localFiles": [
+        {
+          "path": "src/data/surahVirtuesAndReasonsDb.ts",
+          "sha256": "7046bd29d19fa7c61da353f6208e4320a628c6d22c3bfffac579ed58fb011997"
+        }
+      ],
+      "status": "غير مصدّق بعد",
+      "approvedAt": null,
+      "changesFromSource": null,
+      "notes": "الخطوة 11: أسباب النزول في مسار الآية أصبحت من قاعدة مركز تفسير (201 آية موثقة). فضائل السور وقاعدة surahVirtuesAndReasonsDb تصديقها في الخطوة 15."
+    },
+    {
+      "id": "tajweed",
+      "name": "التجويد والقراءات",
+      "currentSource": "بيانات داخلية ومكون QiraatTreeModal",
+      "plannedApprovedSource": "متن الجزرية/تحفة الأطفال وبيانات مركز تفسير",
+      "version": "غير مثبت بعد",
+      "url": "https://tafsir.net/",
+      "license": "CC BY 4.0 مع النسبة لما يؤخذ من مركز تفسير",
+      "localFiles": [
+        {
+          "path": "src/components/QiraatTreeModal.tsx",
+          "sha256": "eb359f863d299e599aad552e1efe802801f324e7716534c15d3324141d1a3aa0"
+        }
+      ],
+      "status": "غير مصدّق بعد",
+      "approvedAt": null,
+      "changesFromSource": null,
+      "notes": "التصديق في الخطوة 15."
+    },
+    {
+      "id": "recitations",
+      "name": "التلاوات الصوتية",
+      "currentSource": "روابط mp3quran وeveryayah وغيرها في كتالوجات محلية",
+      "plannedApprovedSource": "mp3quran بإذنه المنشور مع نسبة القارئ",
+      "version": "غير مثبت بعد",
+      "url": "https://mp3quran.net/",
+      "license": "mp3quran يسمح بنسخ مواده واستخدام روابطه مع النسبة؛ حقوق كل قارئ توثق في الخطوة 17",
+      "localFiles": [
+        {
+          "path": "src/data/mp3QuranFullCatalog.ts",
+          "sha256": "ab4da70b677c8a228273692ad4bca946caaeecc5895a74cce93767e502f06834"
+        },
+        {
+          "path": "src/data/reciters.ts",
+          "sha256": "892936f3e8953f6f27773e4b3579a2823f8ad7ec9ef48e72f9a9f65b90753db0"
+        },
+        {
+          "path": "src/data/recitersData.ts",
+          "sha256": "f353d652efa37ce87fc62ee650b5b812c5b647961f88ade80766436ddcccf3fe"
+        }
+      ],
+      "status": "غير مصدّق بعد",
+      "approvedAt": null,
+      "changesFromSource": null,
+      "notes": "بث/رابط، لا إعادة استضافة بلا حق موثق."
+    },
+    {
+      "id": "adhan",
+      "name": "الأذان",
+      "currentSource": "14 ملفاً في public/audio/adhan بمستودع نواف nawafalchaddad-hash/rawh-wa-rayhan-quran على فرع cleanup/public-release، والجلب منه مباشرة مع احتياطي محلي (الخطوة 6)",
+      "plannedApprovedSource": "تسجيلات موثقة الحقوق أو بث من مصدر مرخّص",
+      "version": "غير مثبت بعد",
+      "url": null,
+      "license": "غير موثق بعد — حقوق التسجيلات المحلية غير مثبتة",
+      "localFiles": [
+        {
+          "path": "public/audio/adhan/egypt-abdulbasit.mp3",
+          "sha256": "7647b908b03ab1944b1497d8cbbd726f26a288435cf35011f26b1593f7d0202d"
+        },
+        {
+          "path": "public/audio/adhan/egypt-cairo-fajr.mp3",
+          "sha256": "73415aeb4b699991a1c58edb20ff126922bd603952b8ac705ce9c745612c8b5e"
+        },
+        {
+          "path": "public/audio/adhan/gulf-dubai.mp3",
+          "sha256": "d1b368e3562690e46f9ef34f7aef0e53f4b84f1a85ebb147d14c679ebd4c0f30"
+        },
+        {
+          "path": "public/audio/adhan/gulf-kuwait.mp3",
+          "sha256": "5fcd2c06a9f388acd83424a3e6311b8b4220c2f1ae5813d16550bdf077ceebed"
+        },
+        {
+          "path": "public/audio/adhan/gulf-oman.mp3",
+          "sha256": "a458ed3b46d47d167db6cbc4a65e11a9bdb6fbce6e8b191396d67ca8ec5ca686"
+        },
+        {
+          "path": "public/audio/adhan/gulf-qatar.mp3",
+          "sha256": "e56ac9627572b62dbba87821610b55501066492c4c0899614db38a8141b7666f"
+        },
+        {
+          "path": "public/audio/adhan/iraq-arake.mp3",
+          "sha256": "1920a595a3170c0fa610438142d7c55827cb3eaaf3228822f2f114709e7bd0d3"
+        },
+        {
+          "path": "public/audio/adhan/iraq-fajr.mp3",
+          "sha256": "92ba630836528f30da4647cd93d096abdb8ffd46e3afbea2fbf6276aef105c96"
+        },
+        {
+          "path": "public/audio/adhan/jordan-albani.mp3",
+          "sha256": "3980d53ba151f6c8bac485e56bb7c101235a43eb1108390d06c637e04596aceb"
+        },
+        {
+          "path": "public/audio/adhan/saudi-madinah.mp3",
+          "sha256": "619605b98536264f6143d0b9d4d2725cf20ee85a827e4c038dc6e42583272958"
+        },
+        {
+          "path": "public/audio/adhan/saudi-riyadh.mp3",
+          "sha256": "bebc56751e0d66699fee9b58034446174db25261b00a522b5a4750e35ef97183"
+        },
+        {
+          "path": "public/audio/adhan/sham-aqsa.mp3",
+          "sha256": "05b894088dfe7133a2a7c1f1bf52056372cd309a6a0b9b558833cc5e44c86d61"
+        },
+        {
+          "path": "public/audio/adhan/sham-lebanon.mp3",
+          "sha256": "86a4890e5ecfc82ae881905be8d3a411c2253a3500be06905b7f63d9cfeccec4"
+        },
+        {
+          "path": "public/audio/adhan/sham-syria.mp3",
+          "sha256": "4a09613a39c30352f6d242cd3f428d23b9890635cf98a078db3a57e52e90882f"
+        }
+      ],
+      "status": "غير موثق بعد — حقوق التسجيلات غير موثقة؛ الخطة: بحث مصدر كل تسجيل وتوثيقه، وما تعذر إثباته يُستبدل من مصدر مرخص دون إلغاء الميزة",
+      "approvedAt": null,
+      "changesFromSource": null,
+      "notes": "الاستقلال والتوثيق في الخطوة 6."
+    },
+    {
+      "id": "prayer-qibla",
+      "name": "مواقيت الصلاة والقبلة",
+      "currentSource": "حساب محلي في src/utils/prayerTimes.ts",
+      "plannedApprovedSource": "معادلات PrayTimes بطرق معلنة، مقارنة بجداول رسمية محلية",
+      "version": "غير مثبت بعد",
+      "url": null,
+      "license": "حساب محلي؛ الطريقة تعرض للمستخدم",
+      "localFiles": [
+        {
+          "path": "src/utils/prayerTimes.ts",
+          "sha256": "06cd605629180750f1a6802137bdf63e53a12b90965902f672b811d022ef9863"
+        }
+      ],
+      "status": "غير مصدّق بعد",
+      "approvedAt": null,
+      "changesFromSource": null,
+      "notes": "التصديق في الخطوة 18."
+    },
+    {
+      "id": "seerah",
+      "name": "السيرة النبوية",
+      "currentSource": "src/data/seerah.ts نص مؤلف داخلياً",
+      "plannedApprovedSource": "الرحيق المختوم/سيرة ابن هشام مصدراً ومراجعة",
+      "version": "غير مثبت بعد",
+      "url": null,
+      "license": "غير موثق بعد",
+      "localFiles": [
+        {
+          "path": "src/data/seerah.ts",
+          "sha256": "44b61b6af8fbda1961751913010c4e5a9ea9ea721d76d7a0fcaf31444574ae46"
+        }
+      ],
+      "status": "غير مصدّق بعد",
+      "approvedAt": null,
+      "changesFromSource": null,
+      "notes": "المراجعة في الخطوة 16."
+    },
+    {
+      "id": "font",
+      "name": "خط المصحف",
+      "currentSource": "خط KFGQPC HAFS Uthmanic Script من مجمع الملك فهد لطباعة المصحف الشريف، ملف محلي public/fonts/UthmanicHafs1Ver18.woff2 فقط (حُذفت النسخة المكررة في الخطوة 4، وأُزيل الرجوع إلى خادم Quran Foundation في الخطوة 10، وأُضيف الخط إلى precache مع التحقق ببصمته)",
+      "plannedApprovedSource": "خط KFGQPC HAFS Uthmanic Script من مجمع الملك فهد",
+      "version": "الإصدار الداخلي 0.18 (اسم الملف Ver18)",
+      "url": "https://qurancomplex.gov.sa/fonts",
+      "license": "ترخيص مجمع الملك فهد المضمّن داخل ملف الخط: استخدام ونسخ وتوزيع مجاناً بشرط عدم البيع أو التعديل",
+      "localFiles": [
+        {
+          "path": "public/fonts/UthmanicHafs1Ver18.woff2",
+          "sha256": "8c00e7a7d5f773bcfb1642fdcfba505dbd81975fef39f14718827a32d075020c"
+        }
+      ],
+      "status": "غير مصدّق بعد",
+      "approvedAt": null,
+      "changesFromSource": null,
+      "notes": "الخطوة 10 (2026-12-15): هوية الخط وترخيصه مثبتان من بياناته الداخلية (KFGQPC HAFS Uthmanic Script، مجمع الملك فهد، إصدار داخلي 0.18 واسم الملف Ver18). بصمة الملف 8c00e7a7d5f773bcfb1642fdcfba505dbd81975fef39f14718827a32d075020c. مطابقة بايتية لملف رسمي منشور البصمة غير مثبتة ولا تُدَّعى. ملفنا بصيغة WOFF2 (تحويل صيغي للويب من الأصل TTF غالباً) دون تعديل رسوم الخط. أُزيل موضعا الرجوع إلى Quran Foundation وبقي التحميل المحلي وحده، وأُضيف الخط إلى precache في Service Worker مع التحقق ببصمته لضمان عمله دون إنترنت من أول تثبيت، مع العلم أن فشل جلبه يفشل تثبيت Service Worker. مقابلة الرسوم (2026-12-15): نُزّلت خطوط حفص الرسمية من موقع المجمع https://qurancomplex.gov.sa/fonts (hafs-0.13.zip بصمة 0ad17d92bce61c26b90fe830df79cc9071f0002d35c54625b62cce55722ee971، وhafs-2.2.zip بصمة b5cf0666441aabd5ff2be4993934e6f2a57d00b6b89afcdf708cd70288671b23، وhafs-3.0.zip بصمة db6329e457b912e012160ec1eaa5cf15bd2116f47ea0f466a6c8951ea5f95c29). خطنا 1412 رسماً وخريطة Unicode فيها 608 مداخل. مقابل الرسمي 2.2 (1572 رسماً): 607 رموز مشتركة، محيطات 604 منها مطابقة تماماً بعد فك المركّبات، والثلاثة المختلفة U+0600 وU+0601 والتطويل U+0640 مطابقة لصورتها في الرسمي 0.13. رموز نص القرآن عندنا 70 رمزاً: 69 مطابقة للرسمي 2.2 والتطويل مطابق للرسمي 0.13، فكلها موجودة بصورتها في إصدار رسمي. مقابل الرسمي 0.13: 321 رمزاً مشتركاً، 318 مطابقة المحيطات. إصدارنا 0.18 وسيط بينهما وغير معروض حالياً في موقع المجمع، فلا ملف رسمي واحد يطابقه كلياً؛ لذلك بقيت الحالة «غير مصدّق بعد» بمعنى عدم اكتمال المقابلة الكلية بملف رسمي واحد، مع ثبوت أصالة الرسوم من سلالة المجمع الرسمية."
     }
-   ],
-   "status": "غير مصدّق بعد",
-   "approvedAt": null,
-   "changesFromSource": null,
-   "notes": "الخطوة 11 (2026-12-15): قوبل الملف المحلي بنص الميسر في قاعدة مركز تفسير آية آية: 4680 مطابقة تماماً، و511 تختلف بعلامات الترقيم فقط، و48 إحداهما تحتوي الأخرى (مقدمات سور/اقتباس آية)، و997 تختلف بصياغات صغيرة. لم يُغيَّر النص المحلي؛ القرار لنواف: إبقاؤه موثقاً بالفروق أو استبداله بنص المركز. أزيل احتياطي tafsirStorage الذي كان يعرض نص الآية بوصفه تفسيراً."
-  },
-  {
-   "id": "tafsir-external",
-   "name": "التفاسير الخارجية والإعراب والمعاني",
-   "currentSource": "قاعدة مركز تفسير للدراسات القرآنية مخزنة في مستودعنا data/tafsir بصيغة .json.gz.b64 (نص base64 لبايتات gzip) (السعدي، ابن كثير، الطبري، البغوي، الإعراب، أسباب النزول 201 آية، معاني الكلمات)؛ القرطبي وحده من api.alquran.cloud في مسار extendedTafsirStorage ومن api.quran.com وjsdelivr (spa5k/tafsir_api) في مسار quranLinguistics، لعدم وجوده في قاعدة المركز المنشورة وتعذر قراءة خدمة المركز الحية من المتصفح لغياب CORS",
-   "plannedApprovedSource": "قاعدة مركز تفسير للدراسات القرآنية (الطبري، ابن كثير، البغوي، السعدي، الإعراب، المعاني)",
-   "version": "tafsircenter/tafsir-mcp-data مراجعة dbbfa77518a724a10e72d8d7fd48d2d36a50fa9e، قاعدة quran.db بصمة 10e61f615ab5e6a3440e8ecc8ba1dc2273d12cd9048752760fe53a44d191cc27",
-   "url": "https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data",
-   "license": "CC BY 4.0 مع النسبة: مركز تفسير للدراسات القرآنية (https://tafsir.net)",
-   "localFiles": [
-    {
-     "path": "src/utils/extendedTafsirStorage.ts",
-     "sha256": "f8bc87aa45cafab13281cb0f59b1418c48fecb194422749ed10944b3a65f24c5"
-    },
-    {
-     "path": "src/utils/tafsirStorage.ts",
-     "sha256": "495d2aedca48c74567b7c983bd9a52e23e543c7f2cf395d98da767151c7972c3"
-    },
-    {
-     "path": "src/data/quranLinguistics.ts",
-     "sha256": "42c020851a9d6d3b6becf0b3cf86fbe2a74045299b6bafc42e586ee1cbf4dd73"
-    },
-    {
-     "path": "src/services/tafsirCenterService.ts",
-     "sha256": "916d863cfff8d5380a66d506f5b04d5681a99c370358f26a0b35c759067c8aa4"
-    }
-   ],
-   "status": "مصدّق جزئياً",
-   "approvedAt": "2026-12-15",
-   "changesFromSource": "تطبيع عرضي فقط: وسوم <br> تصبح أسطراً جديدة ووسوم div تحذف عند العرض، دون تغيير أي كلمة من نص المركز.",
-   "notes": "الخطوة 11 (2026-12-15): استخرجت من قاعدة المركز ملفات مضغوطة لكل سورة في data/tafsir: السعدي وابن كثير والطبري والبغوي والإعراب ومعاني الكلمات بتغطية 6236 آية، وأسباب النزول 201 آية في 50 سورة (ما لا سبب موثقاً له يقال صراحة ولا يختلق). القرطبي غير موجود في القاعدة المنشورة فيبقى من alquran.cloud. احتياطي الخطوة 7 باقٍ: الميسر باسمه الحقيقي مع تنبيه صريح عند تعذر الجلب. مسار quranLinguistics الثاني: المركز أولاً للكتب الأربعة ومعاني الكلمات، والمسار السابق احتياطي عند التعذر فقط. حذفت نصوص أسباب النزول والإعراب المولدة محلياً بعد استبدالها ببيانات المركز. القرطبي وخدمة المركز الحية (2026-12-15): تحقق عملي من mcp.tafsir.net/mcp بطلبات JSON-RPC حقيقية: initialize نجح (Tafsir MCP 1.27.1)، وأداة fetch_tafsir بمصدر qurtubi أعادت نص القرطبي مع إسناد «تفسير القرطبي (الجامع لأحكام القرآن)، أبو عبد الله القرطبي (ت. 671هـ)» لآيات 1:1 و2:255 و112:1، مع تقسيم part للنصوص الطويلة. لكن الخدمة لا ترسل أي ترويسة Access-Control-Allow-Origin لأي Origin مختبر، وطلب OPTIONS التمهيدي يعيد 405، فلا يستطيع عميل ويب في المتصفح قراءة الرد، والتطبيق ثابت بلا خادم وسيط في المستودع. لذلك لم يربط حياً وبقي المصدر الحالي، ولا استخراج جملي ولا تخزين لنص القرطبي من الخدمة. مسودة رسالة للمركز (mcp@tafsir.net) تطلب تأكيداً كتابياً أن CC BY 4.0 يشمل القرطبي ويجيز استخراجه وتخزينه وإعادة نشره مع النسبة أو نشر قاعدة محدثة تشمله أو إتاحة CORS، محفوظة في workspace/rooh-audit ولم ترسل بعد. بديل الميسر الاحتياطي من الخطوة 7 باقٍ باسمه الحقيقي مع تنبيه عند تعذر الجلب. صيغة التخزين (2026-12-15): ملفات data/tafsir عددها 685 ملفاً بصيغة .json.gz.b64، أي نص base64 لبايتات gzip نفسها، حتى تكون قابلة للدفع بأدوات نصية فقط؛ عند الجلب يفك base64 ثم يفك ضغط gzip. تحقق عند التحويل أن بصمة المحتوى المفكوك لكل ملف من 685 تطابق أصله قبل حذف .gz الأصلية، دون تغيير أي نص تفسير."
-  },
-  {
-   "id": "hadith",
-   "name": "الأحاديث — الكتب الثمانية",
-   "currentSource": "مستودع نواف nawafalchaddad-hash/rawh-wa-rayhan-quran فرع cleanup/public-release، ملفات data/hadith، والجلب منه مباشرة (الخطوة 5)",
-   "plannedApprovedSource": "متون الكتب الثمانية الكلاسيكية (ملك عام) مقابلة بطبعات الشاملة المرجعية، وOpenITI بترخيص CC BY-NC-SA 4.0 إن قُبل شرطاه؛ الدرجات بأسماء محققيها بانتظار إذن أو مصدر مرخّص",
-   "version": "الترقيم المحلي idInBook ليس ترقيم sunnah.com إلا في أوائل بعض الكتب (مقابلة عينة 32: 9 مطابق، 13 مختلف، 10 غير موجود بنفس الرقم)",
-   "url": "https://sunnah.com/",
-   "license": "المتن الكلاسيكي ملك عام؛ التحقيق والترقيم والدرجات الحديثة غير مرخّصة صراحة لإعادة النشر بعد. sunnah.com يمنع الكشط وإعادة نشر الكتب كاملة، للمقابلة فقط. OpenITI CC BY-NC-SA 4.0 للمتون دون درجات",
-   "localFiles": [
-    {
-     "path": "data/hadith/book-abu-dawud.json.gz",
-     "sha256": "d175f90e582b738b50316a1b6aa2a8d637f728b189e0486d48f157c73b243e5d"
-    },
-    {
-     "path": "data/hadith/book-ahmad.json.gz",
-     "sha256": "0032d17943f04bf55731cd2c6a2ff1d525ca956b1034eb63aa8147f83dd47017"
-    },
-    {
-     "path": "data/hadith/book-bukhari.json.gz",
-     "sha256": "ece474f9554250c12384b41c2e342062a97964efea55c1254314b0ceeacacfea"
-    },
-    {
-     "path": "data/hadith/book-ibn-majah.json.gz",
-     "sha256": "6241b2d4c087aacbb01712ef511f6ce5bade0b66bd16469ba5c990125b167fc0"
-    },
-    {
-     "path": "data/hadith/book-index-abu-dawud.json.gz",
-     "sha256": "60f0695f2d20ae748590be8caf437cd13c9dae27a1df4dd0109f958945c407ea"
-    },
-    {
-     "path": "data/hadith/book-index-ahmad.json.gz",
-     "sha256": "f8ada6636bd048b693a15d813ab51d303c64dfcb0e0a58f951ff8d77b8867f7a"
-    },
-    {
-     "path": "data/hadith/book-index-bukhari.json.gz",
-     "sha256": "56a4588eef10b82e09a6f0810ed47ff74dc8c46fe9fb763ac8765bc6ed9d0175"
-    },
-    {
-     "path": "data/hadith/book-index-ibn-majah.json.gz",
-     "sha256": "345169bab548a6f79cc1a08dc812f626ca0bd4fc55dd245b85ef8c4ee6147678"
-    },
-    {
-     "path": "data/hadith/book-index-malik.json.gz",
-     "sha256": "217cb4e2b03ae7a90dee46406ea20f84ac2c5a0a7f84bbd88518e24edf89b0e3"
-    },
-    {
-     "path": "data/hadith/book-index-muslim.json.gz",
-     "sha256": "12aa1496eeadc56d512bdee842441040d95968310c453283efc26564a22bbf43"
-    },
-    {
-     "path": "data/hadith/book-index-nasai.json.gz",
-     "sha256": "702f458b8b4374ce0254c92761f4fd0621d4244bfc97a4e600cc560335aeec14"
-    },
-    {
-     "path": "data/hadith/book-index-tirmidhi.json.gz",
-     "sha256": "9bd3f0d05633dcf2704a57068b19ee969b39a152094444eeb584b2d8f744db0d"
-    },
-    {
-     "path": "data/hadith/book-malik.json.gz",
-     "sha256": "fe9bdcbf680cae5f272eb1402715386da59b157d34aab02c51b7c6ff474ee495"
-    },
-    {
-     "path": "data/hadith/book-muslim.json.gz",
-     "sha256": "482b5f71deae5905af56918c98b4f2e2cdd7ea008cab47aad49014c4bbebf303"
-    },
-    {
-     "path": "data/hadith/book-nasai.json.gz",
-     "sha256": "c6aa98275838494b942657e23276c70ad54776e84d6bbeb741fcad940b1cd7d5"
-    },
-    {
-     "path": "data/hadith/book-tirmidhi.json.gz",
-     "sha256": "e5acc509b3a98ff328595b776b9573e6de2783675b5c39b66ebeb981b84b286e"
-    }
-   ],
-   "status": "مصدّق جزئياً",
-   "approvedAt": null,
-   "changesFromSource": null,
-   "notes": "الخطوة 12 (2026-12-15): 63,035 حديثاً في ثمانية كتب (بخاري 7277، مسلم 7459، أبو داود 5276، ترمذي 4053، نسائي 5768، ابن ماجه 4345، مالك 1860 برقم أخير 1985 و125 فجوة، أحمد 26997 برقم أخير 27074 و77 فجوة). كل سجل فيه رقم وباب/كتاب ومتن وأسانيد ودرجة وأقوال محققين بمصادرها غالباً. غير المحدد حكمه صراحة: أبو داود 2، ترمذي 63، نسائي 12، ابن ماجه 4، مالك 127، أحمد 3196، والصحيحان صفر. مقابلة عينة منهجية 32 حديثاً مع sunnah.com: 9 مطابق و13 مختلف الرقم و10 غير موجود بنفس الترقيم؛ درجات المطابق: 6 متوافقة و1 قريبة و2 مختلفة. التخريج ظاهر في الواجهة: الكتاب والرقم والباب والحكم، وأقوال المحققين بمصدر كل قول وسبب الحكم. لم يحذف أي حديث. الباقي: جدول تحويل ترقيم أو اعتماد طبعة مرجعية واحدة، وإذن/ترخيص للدرجات."
-  },
-  {
-   "id": "duas",
-   "name": "الأدعية",
-   "currentSource": "data/duas.json غير مربوط بالواجهة، مصدره المعلن بيانات ترجمان",
-   "plannedApprovedSource": "القرآن والسنة بمصدر لكل دعاء، وحصن المسلم مرجعاً جامعاً",
-   "version": "غير مثبت بعد",
-   "url": null,
-   "license": "غير موثق بعد",
-   "localFiles": [
-    {
-     "path": "data/duas.json",
-     "sha256": "53c60a5095a3ce8edce1ad5e0a61589395b28885411125b80e411f8495754c8e"
-    }
-   ],
-   "status": "غير مصدّق بعد",
-   "approvedAt": null,
-   "changesFromSource": null,
-   "notes": "97 دعاءً في 12 فئة. الربط في الخطوة 13."
-  },
-  {
-   "id": "asma",
-   "name": "أسماء الله الحسنى",
-   "currentSource": "data/asma-allah.json غير مربوط بالواجهة",
-   "plannedApprovedSource": "قائمة الترمذي مع التنبيه العلمي، ومعانٍ موثقة المصدر",
-   "version": "غير مثبت بعد",
-   "url": null,
-   "license": "غير موثق بعد",
-   "localFiles": [
-    {
-     "path": "data/asma-allah.json",
-     "sha256": "30edc2b6a291ad452e1f1f0bb69554dd26d97f5784714bad9d2719f75832df0b"
-    }
-   ],
-   "status": "غير مصدّق بعد",
-   "approvedAt": null,
-   "changesFromSource": null,
-   "notes": "99 اسماً. الربط في الخطوة 13."
-  },
-  {
-   "id": "azkar",
-   "name": "الأذكار",
-   "currentSource": "src/data/azkar.ts مع مصدر جزئي",
-   "plannedApprovedSource": "حصن المسلم للقحطاني مع تخريج كل ذكر",
-   "version": "غير مثبت بعد",
-   "url": null,
-   "license": "غير موثق بعد",
-   "localFiles": [
-    {
-     "path": "src/data/azkar.ts",
-     "sha256": "2dee5952ac9807e06d0a6fa84c4a613cd388e0f07b2ad3d0bce21b17cefcbe53"
-    }
-   ],
-   "status": "غير مصدّق بعد",
-   "approvedAt": null,
-   "changesFromSource": null,
-   "notes": "التخريج في الخطوة 14."
-  },
-  {
-   "id": "virtues-reasons",
-   "name": "فضائل السور وأسباب النزول",
-   "currentSource": "src/data/surahVirtuesAndReasonsDb.ts",
-   "plannedApprovedSource": "أسباب النزول للواحدي/السيوطي وفضائل موثقة الإسناد، وقاعدة مركز تفسير",
-   "version": "غير مثبت بعد",
-   "url": "https://tafsir.net/",
-   "license": "CC BY 4.0 مع النسبة لما يؤخذ من مركز تفسير",
-   "localFiles": [
-    {
-     "path": "src/data/surahVirtuesAndReasonsDb.ts",
-     "sha256": "7046bd29d19fa7c61da353f6208e4320a628c6d22c3bfffac579ed58fb011997"
-    }
-   ],
-   "status": "غير مصدّق بعد",
-   "approvedAt": null,
-   "changesFromSource": null,
-   "notes": "الخطوة 11: أسباب النزول في مسار الآية أصبحت من قاعدة مركز تفسير (201 آية موثقة). فضائل السور وقاعدة surahVirtuesAndReasonsDb تصديقها في الخطوة 15."
-  },
-  {
-   "id": "tajweed",
-   "name": "التجويد والقراءات",
-   "currentSource": "بيانات داخلية ومكون QiraatTreeModal",
-   "plannedApprovedSource": "متن الجزرية/تحفة الأطفال وبيانات مركز تفسير",
-   "version": "غير مثبت بعد",
-   "url": "https://tafsir.net/",
-   "license": "CC BY 4.0 مع النسبة لما يؤخذ من مركز تفسير",
-   "localFiles": [
-    {
-     "path": "src/components/QiraatTreeModal.tsx",
-     "sha256": "eb359f863d299e599aad552e1efe802801f324e7716534c15d3324141d1a3aa0"
-    }
-   ],
-   "status": "غير مصدّق بعد",
-   "approvedAt": null,
-   "changesFromSource": null,
-   "notes": "التصديق في الخطوة 15."
-  },
-  {
-   "id": "recitations",
-   "name": "التلاوات الصوتية",
-   "currentSource": "روابط mp3quran وeveryayah وغيرها في كتالوجات محلية",
-   "plannedApprovedSource": "mp3quran بإذنه المنشور مع نسبة القارئ",
-   "version": "غير مثبت بعد",
-   "url": "https://mp3quran.net/",
-   "license": "mp3quran يسمح بنسخ مواده واستخدام روابطه مع النسبة؛ حقوق كل قارئ توثق في الخطوة 17",
-   "localFiles": [
-    {
-     "path": "src/data/mp3QuranFullCatalog.ts",
-     "sha256": "ab4da70b677c8a228273692ad4bca946caaeecc5895a74cce93767e502f06834"
-    },
-    {
-     "path": "src/data/reciters.ts",
-     "sha256": "892936f3e8953f6f27773e4b3579a2823f8ad7ec9ef48e72f9a9f65b90753db0"
-    },
-    {
-     "path": "src/data/recitersData.ts",
-     "sha256": "f353d652efa37ce87fc62ee650b5b812c5b647961f88ade80766436ddcccf3fe"
-    }
-   ],
-   "status": "غير مصدّق بعد",
-   "approvedAt": null,
-   "changesFromSource": null,
-   "notes": "بث/رابط، لا إعادة استضافة بلا حق موثق."
-  },
-  {
-   "id": "adhan",
-   "name": "الأذان",
-   "currentSource": "14 ملفاً في public/audio/adhan بمستودع نواف nawafalchaddad-hash/rawh-wa-rayhan-quran على فرع cleanup/public-release، والجلب منه مباشرة مع احتياطي محلي (الخطوة 6)",
-   "plannedApprovedSource": "تسجيلات موثقة الحقوق أو بث من مصدر مرخّص",
-   "version": "غير مثبت بعد",
-   "url": null,
-   "license": "غير موثق بعد — حقوق التسجيلات المحلية غير مثبتة",
-   "localFiles": [
-    {
-     "path": "public/audio/adhan/egypt-abdulbasit.mp3",
-     "sha256": "7647b908b03ab1944b1497d8cbbd726f26a288435cf35011f26b1593f7d0202d"
-    },
-    {
-     "path": "public/audio/adhan/egypt-cairo-fajr.mp3",
-     "sha256": "73415aeb4b699991a1c58edb20ff126922bd603952b8ac705ce9c745612c8b5e"
-    },
-    {
-     "path": "public/audio/adhan/gulf-dubai.mp3",
-     "sha256": "d1b368e3562690e46f9ef34f7aef0e53f4b84f1a85ebb147d14c679ebd4c0f30"
-    },
-    {
-     "path": "public/audio/adhan/gulf-kuwait.mp3",
-     "sha256": "5fcd2c06a9f388acd83424a3e6311b8b4220c2f1ae5813d16550bdf077ceebed"
-    },
-    {
-     "path": "public/audio/adhan/gulf-oman.mp3",
-     "sha256": "a458ed3b46d47d167db6cbc4a65e11a9bdb6fbce6e8b191396d67ca8ec5ca686"
-    },
-    {
-     "path": "public/audio/adhan/gulf-qatar.mp3",
-     "sha256": "e56ac9627572b62dbba87821610b55501066492c4c0899614db38a8141b7666f"
-    },
-    {
-     "path": "public/audio/adhan/iraq-arake.mp3",
-     "sha256": "1920a595a3170c0fa610438142d7c55827cb3eaaf3228822f2f114709e7bd0d3"
-    },
-    {
-     "path": "public/audio/adhan/iraq-fajr.mp3",
-     "sha256": "92ba630836528f30da4647cd93d096abdb8ffd46e3afbea2fbf6276aef105c96"
-    },
-    {
-     "path": "public/audio/adhan/jordan-albani.mp3",
-     "sha256": "3980d53ba151f6c8bac485e56bb7c101235a43eb1108390d06c637e04596aceb"
-    },
-    {
-     "path": "public/audio/adhan/saudi-madinah.mp3",
-     "sha256": "619605b98536264f6143d0b9d4d2725cf20ee85a827e4c038dc6e42583272958"
-    },
-    {
-     "path": "public/audio/adhan/saudi-riyadh.mp3",
-     "sha256": "bebc56751e0d66699fee9b58034446174db25261b00a522b5a4750e35ef97183"
-    },
-    {
-     "path": "public/audio/adhan/sham-aqsa.mp3",
-     "sha256": "05b894088dfe7133a2a7c1f1bf52056372cd309a6a0b9b558833cc5e44c86d61"
-    },
-    {
-     "path": "public/audio/adhan/sham-lebanon.mp3",
-     "sha256": "86a4890e5ecfc82ae881905be8d3a411c2253a3500be06905b7f63d9cfeccec4"
-    },
-    {
-     "path": "public/audio/adhan/sham-syria.mp3",
-     "sha256": "4a09613a39c30352f6d242cd3f428d23b9890635cf98a078db3a57e52e90882f"
-    }
-   ],
-   "status": "غير موثق بعد — حقوق التسجيلات غير موثقة؛ الخطة: بحث مصدر كل تسجيل وتوثيقه، وما تعذر إثباته يُستبدل من مصدر مرخص دون إلغاء الميزة",
-   "approvedAt": null,
-   "changesFromSource": null,
-   "notes": "الاستقلال والتوثيق في الخطوة 6."
-  },
-  {
-   "id": "prayer-qibla",
-   "name": "مواقيت الصلاة والقبلة",
-   "currentSource": "حساب محلي في src/utils/prayerTimes.ts",
-   "plannedApprovedSource": "معادلات PrayTimes بطرق معلنة، مقارنة بجداول رسمية محلية",
-   "version": "غير مثبت بعد",
-   "url": null,
-   "license": "حساب محلي؛ الطريقة تعرض للمستخدم",
-   "localFiles": [
-    {
-     "path": "src/utils/prayerTimes.ts",
-     "sha256": "06cd605629180750f1a6802137bdf63e53a12b90965902f672b811d022ef9863"
-    }
-   ],
-   "status": "غير مصدّق بعد",
-   "approvedAt": null,
-   "changesFromSource": null,
-   "notes": "التصديق في الخطوة 18."
-  },
-  {
-   "id": "seerah",
-   "name": "السيرة النبوية",
-   "currentSource": "src/data/seerah.ts نص مؤلف داخلياً",
-   "plannedApprovedSource": "الرحيق المختوم/سيرة ابن هشام مصدراً ومراجعة",
-   "version": "غير مثبت بعد",
-   "url": null,
-   "license": "غير موثق بعد",
-   "localFiles": [
-    {
-     "path": "src/data/seerah.ts",
-     "sha256": "44b61b6af8fbda1961751913010c4e5a9ea9ea721d76d7a0fcaf31444574ae46"
-    }
-   ],
-   "status": "غير مصدّق بعد",
-   "approvedAt": null,
-   "changesFromSource": null,
-   "notes": "المراجعة في الخطوة 16."
-  },
-  {
-   "id": "font",
-   "name": "خط المصحف",
-   "currentSource": "خط KFGQPC HAFS Uthmanic Script من مجمع الملك فهد لطباعة المصحف الشريف، ملف محلي public/fonts/UthmanicHafs1Ver18.woff2 فقط (حُذفت النسخة المكررة في الخطوة 4، وأُزيل الرجوع إلى خادم Quran Foundation في الخطوة 10، وأُضيف الخط إلى precache مع التحقق ببصمته)",
-   "plannedApprovedSource": "خط KFGQPC HAFS Uthmanic Script من مجمع الملك فهد",
-   "version": "الإصدار الداخلي 0.18 (اسم الملف Ver18)",
-   "url": "https://qurancomplex.gov.sa/fonts",
-   "license": "ترخيص مجمع الملك فهد المضمّن داخل ملف الخط: استخدام ونسخ وتوزيع مجاناً بشرط عدم البيع أو التعديل",
-   "localFiles": [
-    {
-     "path": "public/fonts/UthmanicHafs1Ver18.woff2",
-     "sha256": "8c00e7a7d5f773bcfb1642fdcfba505dbd81975fef39f14718827a32d075020c"
-    }
-   ],
-   "status": "غير مصدّق بعد",
-   "approvedAt": null,
-   "changesFromSource": null,
-   "notes": "الخطوة 10 (2026-12-15): هوية الخط وترخيصه مثبتان من بياناته الداخلية (KFGQPC HAFS Uthmanic Script، مجمع الملك فهد، إصدار داخلي 0.18 واسم الملف Ver18). بصمة الملف 8c00e7a7d5f773bcfb1642fdcfba505dbd81975fef39f14718827a32d075020c. مطابقة بايتية لملف رسمي منشور البصمة غير مثبتة ولا تُدَّعى. ملفنا بصيغة WOFF2 (تحويل صيغي للويب من الأصل TTF غالباً) دون تعديل رسوم الخط. أُزيل موضعا الرجوع إلى Quran Foundation وبقي التحميل المحلي وحده، وأُضيف الخط إلى precache في Service Worker مع التحقق ببصمته لضمان عمله دون إنترنت من أول تثبيت، مع العلم أن فشل جلبه يفشل تثبيت Service Worker. مقابلة الرسوم (2026-12-15): نُزّلت خطوط حفص الرسمية من موقع المجمع https://qurancomplex.gov.sa/fonts (hafs-0.13.zip بصمة 0ad17d92bce61c26b90fe830df79cc9071f0002d35c54625b62cce55722ee971، وhafs-2.2.zip بصمة b5cf0666441aabd5ff2be4993934e6f2a57d00b6b89afcdf708cd70288671b23، وhafs-3.0.zip بصمة db6329e457b912e012160ec1eaa5cf15bd2116f47ea0f466a6c8951ea5f95c29). خطنا 1412 رسماً وخريطة Unicode فيها 608 مداخل. مقابل الرسمي 2.2 (1572 رسماً): 607 رموز مشتركة، محيطات 604 منها مطابقة تماماً بعد فك المركّبات، والثلاثة المختلفة U+0600 وU+0601 والتطويل U+0640 مطابقة لصورتها في الرسمي 0.13. رموز نص القرآن عندنا 70 رمزاً: 69 مطابقة للرسمي 2.2 والتطويل مطابق للرسمي 0.13، فكلها موجودة بصورتها في إصدار رسمي. مقابل الرسمي 0.13: 321 رمزاً مشتركاً، 318 مطابقة المحيطات. إصدارنا 0.18 وسيط بينهما وغير معروض حالياً في موقع المجمع، فلا ملف رسمي واحد يطابقه كلياً؛ لذلك بقيت الحالة «غير مصدّق بعد» بمعنى عدم اكتمال المقابلة الكلية بملف رسمي واحد، مع ثبوت أصالة الرسوم من سلالة المجمع الرسمية."
-  }
- ]
+  ]
 }
