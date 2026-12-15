@@ -884,7 +884,7 @@ export default function App() {
             />
           )}
           {currentView === 'azkar' && (
-<AzkarView onBack={() => setCurrentView('dashboard')} initialCategory={searchAzkarTarget?.categoryId} initialZikrId={searchAzkarTarget?.zikrId} onOpenShareStudio={(zikrId) => setShareStudioTarget({ category: 'zikr', zikrId })} />
+<AzkarView onBack={() => setCurrentView('dashboard')} initialCategory={searchAzkarTarget?.categoryId} initialZikrId={searchAzkarTarget?.zikrId} onOpenShareStudio={(zikrId) => setShareStudioTarget({ category: 'zikr', zikrId })} onOpenNotificationSettings={() => setIsNotificationSettingsOpen(true)} />
           )}
           {currentView === 'seerah' && (
 <SeerahView onBack={() => setCurrentView('dashboard')} initialChapterId={searchSeerahChapterId} />
