@@ -186,13 +186,16 @@ interface MemorizationModalProps {
   currentPage: number;
   onSelectPage: (p: number) => void;
   isOnline: boolean;
+  onOpenMushafPage?: (p: number) => void;
 }
 
 export const MemorizationModal: React.FC<MemorizationModalProps> = ({
   isOpen,
   onClose,
   currentPage,
-  onSelectPage
+  onSelectPage,
+  isOnline,
+  onOpenMushafPage
 }) => {
   const initialPlan = loadMemorizationPlan(currentPage);
 
@@ -220,6 +223,7 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
   const [pageAyahs, setPageAyahs] = useState<PageAyah[]>([]);
   const [quranLoadError, setQuranLoadError] = useState<string | null>(null);
   const [quranRetryTick, setQuranRetryTick] = useState(0);
+  const [audioError, setAudioError] = useState<string | null>(null);
   const [recitedPagesSet, setRecitedPagesSet] = useState<Set<number>>(() => getRecitedPages());
 
   // حالة قائمة السور المختارة وشريط التقدم اليومي في صفحة "خطط الحفظ والمراجعة"
@@ -232,6 +236,39 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const pauseTimerRef = useRef<NodeJS.Timeout | null>(null);
   const pendingCustomRangeRef = useRef<{ start: number; end: number; autoPlay?: boolean } | null>(null);
+  const wasOpenRef = useRef<boolean>(false);
+
+  // إصلاح إعادة الفتح (الخطوة 23): عند كل فتح تُقرأ الخطة والتقدم
+  // من التخزين من جديد فلا تظهر خطة أو صفحة أو تقدم يوم قديم،
+  // وتُصفّر حالة الجلسة. وعند الإغلاق يقف الصوت والمؤقت.
+  useEffect(() => {
+    if (isOpen && !wasOpenRef.current) {
+      const plan = loadMemorizationPlan(currentPage);
+      setSelectedPage(plan.pageNumber || currentPage);
+      setStartAyah(plan.startAyah);
+      setEndAyah(plan.endAyah);
+      setDailyGoalType(plan.dailyGoalType);
+      setRepeatLimit(plan.repeatLimit);
+      setPauseDuration(plan.pauseDuration);
+      setDisplayStyle(plan.displayStyle);
+      setSelectedReciter(RECITERS.find((r) => r.id === plan.reciterId) || RECITERS[0]);
+      setSelectedSurahs(loadSelectedSurahsList(plan.surahNumber));
+      setDailyProgress(loadDailyProgress());
+      setRecitedPagesSet(getRecitedPages());
+      setActiveTab('plans');
+      setCurrentIteration(1);
+      setRevealedAyahs([]);
+      setIsTextHidden(false);
+      setAudioError(null);
+    }
+    if (!isOpen && wasOpenRef.current) {
+      if (audioRef.current) audioRef.current.pause();
+      if (pauseTimerRef.current) clearInterval(pauseTimerRef.current);
+      setIsPlaying(false);
+      setIsPausing(false);
+    }
+    wasOpenRef.current = isOpen;
+  }, [isOpen, currentPage]);
 
   const pageMeta = PAGES_META[selectedPage - 1] || PAGES_META[0];
   const currentSurahMeta =
@@ -335,6 +372,11 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
 
   const startPlayback = () => {
     if (!audioRef.current) return;
+    setAudioError(
+      isOnline
+        ? null
+        : 'أنت دون اتصال الآن؛ تلاوة الصفحة تُبث من مصدرها الخارجي، فقد لا تعمل إلا إن كانت مخزنة على جهازك.'
+    );
     setIsPlaying(true);
     setIsPausing(false);
     audioRef.current.currentTime = 0;
@@ -571,8 +613,24 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
         ref={audioRef}
         src={audioUrl}
         onEnded={handleAudioEnded}
-        onError={() => setIsPlaying(false)}
+        onError={() => {
+          setIsPlaying(false);
+          setAudioError(
+            isOnline
+              ? 'تعذّر تشغيل تلاوة هذه الصفحة من مصدرها الآن؛ جرّب قارئاً آخر أو أعد المحاولة.'
+              : 'أنت دون اتصال الآن؛ تلاوة الصفحة تُبث من مصدرها الخارجي، فقد لا تعمل إلا إن كانت مخزنة على جهازك.'
+          );
+        }}
       />
+
+      {audioError && (
+        <p
+          role="alert"
+          className="mx-auto mt-3 w-[calc(100%-2rem)] max-w-4xl rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-bold text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100"
+        >
+          {audioError}
+        </p>
+      )}
 
       {/* 1. الشريط العلوي الثابت للصفحة المستقلة (Sticky Technical Page Header) */}
       <header className="sticky top-0 z-30 bg-[#0F2E26]/95 dark:bg-[#071D15]/95 backdrop-blur-md border-b border-[#D8D1C0] text-[#F6F2E9] shadow-md shrink-0">
@@ -610,6 +668,27 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
+              <span
+                className="hidden sm:inline-flex px-2 py-1 rounded-lg border border-[#C59B27]/55 text-[10px] font-bold text-[#F6F2E9]"
+                role="status"
+              >
+                {isOnline ? 'متصل' : 'دون اتصال'}
+              </span>
+              {onOpenMushafPage && (
+                <button
+                  type="button"
+                  data-testid="mem-open-mushaf-btn"
+                  onClick={() => {
+                    stopPlayback();
+                    onOpenMushafPage(selectedPage);
+                  }}
+                  className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#142621] hover:bg-[#059669]/40 text-[#F6F2E9] border border-[#C59B27]/55 text-xs font-bold flex items-center gap-1.5 transition active:scale-95 rwr-focus shrink-0"
+                  title="فتح هذه الصفحة في المصحف"
+                >
+                  <BookOpen className="w-4 h-4 shrink-0" />
+                  <span>فتح في المصحف</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setShowSettings(!showSettings)}
@@ -908,6 +987,11 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
                     </option>
                   ))}
                 </select>
+                <p className="mt-1 text-[10px] font-medium text-[#545149] dark:text-[#B8B3A6]">
+                  {selectedReciter.type === 'page'
+                    ? `تلاوة بالصفحة من ${selectedReciter.sourceName || 'مصدرها'}`
+                    : `تلاوة بالسورة كاملة من ${selectedReciter.sourceName || 'مصدرها'}، لا بالصفحة وحدها`}
+                </p>
               </div>
             </div>
           </section>
