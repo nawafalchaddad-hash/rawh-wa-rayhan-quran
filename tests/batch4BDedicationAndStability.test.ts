@@ -79,22 +79,37 @@ async function runTests() {
   assert.ok(dedicationHtml.includes('/src/main.tsx'), 'dedication/index.html must mount the application');
   console.log('  ✓ Standalone /dedication page and SEO entry verified.');
 
-  // 4. Verify Single-Line Mobile Endowment Name across Dashboard, SplashScreen, IslamicSettingsModal, DedicationModal
+  // 4. Verify Single-Line Mobile Endowment Name across SplashScreen, IslamicSettingsModal
+  // الخطوة 23: حُذفت نافذة الإهداء القديمة DedicationModal وحدها بعد
+  // إثبات تكرارها بالمحتوى؛ الأدعية الستة والتبويبات والنسخ والمشاركة
+  // في صفحة الإهداء الموصولة بأرقى منها، والصيغة المعتمدة حرفياً في
+  // الصفحة وشاشة البداية وبطاقة الاستوديو، فلا يضيع نص ولا وجهة.
   console.log('Test 4: Verifying single-line mobile-safe rendering of endowment name across all components...');
   // الخطوة 20: لوحة التحكم لا تحمل اسم المرحوم؛ مدخلها بطاقة الإهداء الظاهرة
   const dashboard = readText('src/components/Dashboard.tsx');
   assert.ok(dashboard.includes('open-dedication-btn'), 'Dashboard must expose a visible dedication entry button');
   assert.ok(dashboard.includes('صفحة الإهداء والصدقة الجارية'), 'Dashboard dedication card must be labelled');
+  assert.ok(dashboard.includes('onClick={onOpenDedication}'), 'Dashboard dedication card must open the dedication page');
   for (const comp of [
     'src/components/SplashScreen.tsx',
     'src/components/IslamicSettingsModal.tsx',
-    'src/components/DedicationModal.tsx',
   ]) {
     const text = readText(comp);
     assert.ok(text.includes('رَمَضَان أَحْمَد الشَّدَّاد'), `${comp} must contain vocalized endowment name`);
     assert.ok(text.includes('whitespace-nowrap'), `${comp} must enforce single-line rendering with whitespace-nowrap`);
   }
-  console.log('  ✓ Name components enforce single-line rendering; Dashboard exposes dedication entry.');
+  assert.equal(
+    fs.existsSync(path.join(ROOT, 'src/components/DedicationModal.tsx')),
+    false,
+    'Old DedicationModal must be deleted after proving content duplication'
+  );
+  // الصيغة المعتمدة حرفياً باقية في مواضعها الموصولة بعد الحذف
+  const approvedWording =
+    'إهداء ثواب هذا العمل، بإذن الله تعالى، إلى روح رمضان أحمد الشداد، اللهم ارحمه واغفر له، واجعل قبره روضة من رياض الجنة، واجمعنا به في مستقر رحمتك، وجميع موتى المسلمين';
+  assert.ok(dedicationPage.includes(approvedWording), 'DedicationPage must carry the approved wording verbatim');
+  assert.ok(dedicationHtml.includes(approvedWording), '/dedication entry must carry the approved wording verbatim');
+  assert.equal(dedicationPage.includes('نواف'), false, 'DedicationPage must not name Nawaf as giver or recipient');
+  console.log('  ✓ Name components enforce single-line rendering; Dashboard exposes dedication entry; old modal deleted.');
 
   // 4ب. شاشة البداية (الخطوة 23): موصولة كل فتح من الجذر العادي
   // فقط، بالصيغة المعتمدة حرفياً وحدها، ثانية ونصف كحد أقصى
