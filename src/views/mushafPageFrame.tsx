@@ -12,6 +12,7 @@ import { MushafBottomBar } from './mushafBottomBar';
 import { MushafTextLayer, MushafAyahHighlightSegments } from './mushafTextHighlightLayers';
 import { MushafTarteelLayer, MushafLoadErrorLayer } from './mushafTarteelLoadErrorLayers';
 import { MushafPageSurface, MushafPageImage } from './mushafPageSurface';
+import { MushafPageViewport } from './mushafPageViewport';
 import { AudioResumeBanner } from '../components/AudioResumeBanner';
 import {
   PageAyah,
@@ -288,39 +289,19 @@ export const MushafPageFrame: React.FC<{
         onBackToSurahList={onBackToSurahList}
       />
 
-      {/* =====================================================================
-          MAIN AUTHENTIC MADINAH MUSHAF VIEWPORT
-          - Continuous, non-freezing Touch & Pointer swipe engine across all 604 pages
-          - Enlarged by one step (+1 step) for optimal eye comfort without clipping any edge or verse
-          - Smoothly coordinates bottom padding when BottomNav is visible vs hidden
-          - Side Hizb indicator (1..60) with start-of-Hizb marker and one-tap jump to start of Hizb
-          - Single outer ornate page-number frame in the exact bottom center of the page
-          - Exact Per-Word / Per-Line Ayah Highlighting (1-line, 2-line, 3-line, & short mid-line ayahs)
-         ===================================================================== */}
-      <div
-        ref={viewportRef}
-        data-no-dom-translate="true"
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
-        onTouchCancel={handleTouchCancel}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerCancel}
-        onWheel={handleViewportWheel}
-        style={{
-          touchAction: 'none',
-          overscrollBehavior: 'none',
-          WebkitUserSelect: 'none',
-          userSelect: 'none',
-          backgroundColor: pagePaperColor
-        }}
-        className={`relative flex-1 min-h-0 w-full h-[100dvh] flex flex-col items-center justify-between overflow-hidden transition-all duration-300 ease-out pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)] ${
-          isControlsVisible
-            ? 'pt-[calc(64px+env(safe-area-inset-top,0px))] pb-[calc(68px+env(safe-area-inset-bottom,0px))]'
-            : 'pt-[calc(env(safe-area-inset-top,0px)+4px)] pb-[calc(env(safe-area-inset-bottom,0px)+6px)]'
-        }`}
+      <MushafPageViewport
+        viewportRef={viewportRef}
+        handleTouchStart={handleTouchStart}
+        handleTouchMove={handleTouchMove}
+        handleTouchEnd={handleTouchEnd}
+        handleTouchCancel={handleTouchCancel}
+        handlePointerDown={handlePointerDown}
+        handlePointerMove={handlePointerMove}
+        handlePointerUp={handlePointerUp}
+        handlePointerCancel={handlePointerCancel}
+        handleViewportWheel={handleViewportWheel}
+        pagePaperColor={pagePaperColor}
+        isControlsVisible={isControlsVisible}
       >
         <MushafSideProgress
           mushafPrefs={mushafPrefs}
@@ -451,7 +432,7 @@ export const MushafPageFrame: React.FC<{
           setIsJuzModalOpen={setIsJuzModalOpen}
           showToast={showToast}
         />
-      </div>
+      </MushafPageViewport>
     </>
   );
 };

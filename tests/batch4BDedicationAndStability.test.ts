@@ -74,6 +74,7 @@ import { MushafBottomBar } from '../src/views/mushafBottomBar';
 import { MushafTextLayer, MushafAyahHighlightSegments } from '../src/views/mushafTextHighlightLayers';
 import { MushafTarteelLayer, MushafLoadErrorLayer } from '../src/views/mushafTarteelLoadErrorLayers';
 import { MushafPageSurface, MushafPageImage } from '../src/views/mushafPageSurface';
+import { MushafPageViewport } from '../src/views/mushafPageViewport';
 import { LINGUISTIC_OPTIONS } from '../src/data/quranLinguistics';
 import { normalizeSurahSearchText } from '../src/views/mushafData';
 import {
@@ -1302,7 +1303,7 @@ async function runTests() {
   // mushafPageFrame، نقل حرفي والحالة والمراجع ومعالجات
   // الإيماءات في الأب
   const mushafPageFrame = readText('src/views/mushafPageFrame.tsx');
-  for (const token of ['MushafPageFrame', 'Floating Feedback Toast', 'MAIN AUTHENTIC MADINAH MUSHAF VIEWPORT', '<MushafPageSurface', '<MushafPageImage', 'onTouchStart={handleTouchStart}', 'onPointerDown={handlePointerDown}', 'onWheel={handleViewportWheel}', 'ref={viewportRef}', 'pageBoxRef={pageBoxRef}', 'pageImgRef={pageImgRef}']) {
+  for (const token of ['MushafPageFrame', 'Floating Feedback Toast', '<MushafPageViewport', '<MushafPageSurface', '<MushafPageImage', 'viewportRef={viewportRef}', 'pageBoxRef={pageBoxRef}', 'pageImgRef={pageImgRef}']) {
     assert.ok(mushafPageFrame.includes(token), `mushafPageFrame must carry ${token}`);
   }
   assert.ok(mushafView.includes("from './mushafPageFrame'"), 'MushafView must import its page frame module');
@@ -1451,7 +1452,9 @@ async function runTests() {
   }
   assert.deepEqual(frameCalls.splice(0), [['controls', false], ['bookmarksSheet', true], ['controls', false], ['bookmarksSheet', true], ['controls', false], ['bookmarksSheet', true]], 'Ribbons must open bookmarks sheet through parent');
   // صورة الصفحة وطبقة النص ومقاطع التمييز والمراجع نفسها
-  const frameViewport = frameEls.find((el) => el.type === 'div' && el.props.ref === frameRefs.viewportRef);
+  const frameViewportComp = frameEls.find((el) => el.type && el.type.name === 'MushafPageViewport');
+  assert.ok(frameViewportComp && frameViewportComp.props.viewportRef === frameRefs.viewportRef, 'Page frame must render the viewport wrapper with the parent viewport ref itself');
+  const frameViewport = walkElements(MushafPageViewport(frameViewportComp.props)).find((el) => el.type === 'div' && el.props.ref === frameRefs.viewportRef);
   assert.ok(frameViewport, 'Viewport must carry the parent viewport ref itself');
   for (const [prop, name] of [['onTouchStart', 'touchStart'], ['onTouchMove', 'touchMove'], ['onTouchEnd', 'touchEnd'], ['onTouchCancel', 'touchCancel'], ['onPointerDown', 'pointerDown'], ['onPointerMove', 'pointerMove'], ['onPointerUp', 'pointerUp'], ['onPointerCancel', 'pointerCancel'], ['onWheel', 'wheel']] as const) {
     frameViewport.props[prop]({ type: name });
@@ -2017,6 +2020,53 @@ async function runTests() {
   assert.equal(loadedPageImagesCache.has(42), true, 'Image load must add the page to the single loaded-images cache');
   assert.deepEqual(frameCalls.splice(0), [['imageLoaded', true]], 'Image load must set parent loaded state');
   console.log('  \u2713 Step 24 phase 6 page surface phase 4 page surface/image verified.');
+
+  // الخطوة 24 المرحلة السادسة، خطوة الغلاف أخيراً:
+  // عنصر منفذ العرض وحده في mushafPageViewport يستقبل
+  // أقسامه أبناءً بترتيبها، ومرجع المنفذ والمعالجات
+  // التسعة ومراجع الإيماءات ومستمع اللمس الأصلي
+  // وتأثير تصفير اللمس في الأب
+  const mushafPageViewport = readText('src/views/mushafPageViewport.tsx');
+  for (const token of ['MushafPageViewport', 'MAIN AUTHENTIC MADINAH MUSHAF VIEWPORT', 'ref={viewportRef}', 'data-no-dom-translate="true"', 'onTouchStart={handleTouchStart}', 'onTouchMove={handleTouchMove}', 'onTouchEnd={handleTouchEnd}', 'onTouchCancel={handleTouchCancel}', 'onPointerDown={handlePointerDown}', 'onPointerMove={handlePointerMove}', 'onPointerUp={handlePointerUp}', 'onPointerCancel={handlePointerCancel}', 'onWheel={handleViewportWheel}', "touchAction: 'none'", "overscrollBehavior: 'none'", 'backgroundColor: pagePaperColor', 'env(safe-area-inset-left,0px)', 'env(safe-area-inset-right,0px)', 'pt-[calc(64px+env(safe-area-inset-top,0px))] pb-[calc(68px+env(safe-area-inset-bottom,0px))]', 'pt-[calc(env(safe-area-inset-top,0px)+4px)] pb-[calc(env(safe-area-inset-bottom,0px)+6px)]', '{children}']) {
+    assert.ok(mushafPageViewport.includes(token), `mushafPageViewport must carry ${token}`);
+  }
+  assert.ok(mushafPageFrame.includes("from './mushafPageViewport'"), 'Page frame must import its viewport wrapper module');
+  for (const gone of ['MAIN AUTHENTIC MADINAH MUSHAF VIEWPORT', 'ref={viewportRef}', 'onTouchStart={handleTouchStart}', 'onWheel={handleViewportWheel}', "touchAction: 'none'"]) {
+    assert.ok(!mushafPageFrame.includes(gone), `${gone} must leave the page frame`);
+  }
+  // الأقسام أبناء بترتيبها الحالي داخل الغلاف
+  const viewportChildren = frameViewportComp.props.children;
+  assert.deepEqual(
+    (Array.isArray(viewportChildren) ? viewportChildren : [viewportChildren]).filter(Boolean).map((el: any) => el.type && el.type.name),
+    ['MushafSideProgress', 'MushafPageHeader', 'MushafPageSurface', 'MushafBottomBar'],
+    'Viewport children must keep their current order'
+  );
+  // الحشوات الآمنة ظاهرة ومخفية الأشرطة كما هي،
+  // ولون الورق ومنع اللمس الأصلي للمتصفح
+  const viewportShown = walkElements(MushafPageViewport({ ...frameProps, isControlsVisible: true, children: null })).find((el) => el.type === 'div');
+  assert.ok(String(viewportShown.props.className).includes('pt-[calc(64px+env(safe-area-inset-top,0px))]') && String(viewportShown.props.className).includes('pb-[calc(68px+env(safe-area-inset-bottom,0px))]'), 'Shown-controls safe-area padding as before');
+  const viewportHidden = walkElements(MushafPageViewport({ ...frameProps, isControlsVisible: false, children: null })).find((el) => el.type === 'div');
+  assert.ok(String(viewportHidden.props.className).includes('pt-[calc(env(safe-area-inset-top,0px)+4px)]') && String(viewportHidden.props.className).includes('pb-[calc(env(safe-area-inset-bottom,0px)+6px)]'), 'Hidden-controls safe-area padding as before');
+  assert.equal(viewportShown.props.style.touchAction, 'none', 'Viewport touch action as before');
+  assert.equal(viewportShown.props.style.overscrollBehavior, 'none', 'Viewport overscroll as before');
+  assert.equal(viewportShown.props.style.backgroundColor, frameProps.pagePaperColor, 'Viewport paper color as before');
+  assert.equal(viewportShown.props.ref, frameRefs.viewportRef, 'Viewport div must carry the parent ref itself');
+  // قلب بالسحب متتابعاً دون انقطاع: ثلاث دورات لمس
+  // كاملة تصل لمعالجات الأب بترتيبها دون فقد
+  for (let flip = 0; flip < 3; flip++) {
+    viewportShown.props.onTouchStart({ type: 'touchStart' });
+    viewportShown.props.onTouchMove({ type: 'touchMove' });
+    viewportShown.props.onTouchEnd({ type: 'touchEnd' });
+  }
+  assert.deepEqual(frameCalls.splice(0).map((c) => c[1]), ['touchStart', 'touchMove', 'touchEnd', 'touchStart', 'touchMove', 'touchEnd', 'touchStart', 'touchMove', 'touchEnd'], 'Sequential swipes must reach parent handlers without interruption');
+  // قرص لا يقلب وعجلة تقلب بتراكمها في النمط
+  // العمودي ونقر مزدوج في التركيز يبدل الأشرطة وفتح
+  // نافذة وإغلاقها بلا حالة لمس عالقة: منطقها في
+  // الأب كما كان، والغلاف يربطها فقط
+  for (const token of ['isPinchGestureRef.current = true', 'if (isPinchGestureRef.current || touchStartX.current === null)', "mushafPrefs.scrollMode !== 'vertical-scroll'", 'wheelAccumRef.current += e.deltaY', 'Math.abs(wheelAccumRef.current) < 60', 'now - lastWheelFlipRef.current < 350', 'nowTap - lastTap.time < 380', 'Math.hypot(clientX - lastTap.x, clientY - lastTap.y) < 56', 'toggleControls(!isControlsVisible)', "el.addEventListener('touchmove', onNativeTouchMove, { passive: false })", 'isLibraryOpen,', 'isBookmarksSheetOpen,', 'isFavoritesModalOpen,', 'isAudioRecitersOpen,', 'isSurahModalOpen,', 'isJuzModalOpen,', 'isJumpModalOpen,', 'isShareDialogOpen,', 'isPlayUntilOpen,', 'isNotesOpen']) {
+    assert.ok(mushafView.includes(token), `MushafView must keep gesture logic ${token}`);
+  }
+  console.log('  \u2713 Step 24 phase 6 viewport wrapper verified.');
 
   // تصحيح فروق الصفحات الخمس المضمّنة الستة بموافقة نواف
   // الصريحة (2026-12-15): مقابلة الآيات 46 كلها بالمصحف
