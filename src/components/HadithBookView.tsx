@@ -163,11 +163,33 @@ export const HadithBookView: React.FC<HadithBookViewProps> = ({
       loadedBook?.bookTitleAr || activeBookMeta.nameAr,
       `حديث رقم ${rec.idInBook}`,
       rec.chapterTitleAr ? cleanHadithDisplayText(rec.chapterTitleAr) : null,
-      rec.primaryGradeLabelAr ? `الحكم: ${cleanHadithDisplayText(rec.primaryGradeLabelAr)}` : null,
+      rec.primaryGradeLabelAr
+        ? `الحكم: ${cleanHadithDisplayText(rec.primaryGradeLabelAr)}`
+        : 'الحكم: لم يتحدد حكمه بعد، ولا يُنسب إليه حكم غير موثّق',
     ]
       .filter(Boolean)
       .join(' · ');
     parts.push(`— ${sourceLine}`);
+    // الخطوة 8: لا ينفصل الحكم عن عزوه وخلافه عند النسخ؛
+    // تنسخ أقوال العلماء بمصادرها وسبب الحكم كما هي في البيانات.
+    if (rec.hasDisagreement) {
+      parts.push(
+        'تنبيه: في حكم هذا الحديث خلاف بين أهل العلم؛ انظر أقوالهم منسوبة إلى أصحابها أدناه.'
+      );
+    }
+    if (rec.scholarRulings && rec.scholarRulings.length > 0) {
+      parts.push('أقوال العلماء في الحكم:');
+      for (const ruling of rec.scholarRulings) {
+        parts.push(
+          `- ${ruling.scholar}: ${cleanHadithDisplayText(ruling.rulingAr)}${
+            ruling.source ? ` (${cleanHadithDisplayText(ruling.source)})` : ''
+          }`
+        );
+      }
+    }
+    if (rec.gradeReasonAr) {
+      parts.push(`بيان الحكم: ${cleanHadithDisplayText(rec.gradeReasonAr)}`);
+    }
 
     try {
       await navigator.clipboard.writeText(parts.join('\n'));
@@ -204,7 +226,7 @@ export const HadithBookView: React.FC<HadithBookViewProps> = ({
         </button>
 
         <div className="flex items-center gap-2 min-w-0">
-          <BookOpen className="w-5 h-5 shrink-0" style={{ color: 'var(--theme-primary)' }} />
+          <BookOpen className="w-5 h-5 shrink-0" style={{ color: 'var(--theme-primary-text)' }} />
           <h2
             className="font-surah-title font-bold text-xl sm:text-2xl truncate"
             style={{ color: 'var(--theme-text-heading)' }}
@@ -229,7 +251,7 @@ export const HadithBookView: React.FC<HadithBookViewProps> = ({
               style={{
                 backgroundColor: isActive ? 'var(--theme-primary)' : 'var(--theme-surface)',
                 borderColor: isActive ? 'var(--theme-primary)' : 'var(--theme-border)',
-                color: isActive ? '#FFFFFF' : 'var(--theme-text)',
+                color: isActive ? 'var(--theme-on-primary)' : 'var(--theme-text)',
               }}
             >
               {book.shortNameAr}
@@ -237,6 +259,22 @@ export const HadithBookView: React.FC<HadithBookViewProps> = ({
           );
         })}
       </div>
+
+      {/* إعلان حزم المتون المرخصة القابلة للتنزيل */}
+      <p
+        className="rounded-2xl border px-4 py-3 text-xs leading-relaxed"
+        style={{
+          backgroundColor: 'var(--theme-surface)',
+          borderColor: 'var(--theme-border)',
+          color: 'var(--theme-text-muted)',
+        }}
+      >
+        كتب التطبيق الحالية باقية كما هي دون حذف. وتوجد في إعدادات الاتصال والتنزيلات حزم متون
+        مرخصة قابلة للتنزيل إلى جهازك والقراءة دون إنترنت: سبعة كتب من Sanadset 650K بترخيص
+        CC BY 4.0 (DOI: 10.17632/5xth87zwb5.5، الإصدار 5) وسنن النسائي الصغرى من
+        Open-Hadith-Data بترخيص ODbL 1.0 + DbCL 1.0. الحزم بترقيم مصدرها بلا أبواب ولا
+        درجات، والدرجات والأبواب بانتظار إذن أصحابها أو مصدر مرخّص وتضاف لاحقاً دون إعادة بناء.
+      </p>
 
       {/* بطاقة تعريف الكتاب + البحث والتصفية داخل الكتاب */}
       <section
@@ -260,7 +298,7 @@ export const HadithBookView: React.FC<HadithBookViewProps> = ({
                   className="text-xs font-bold px-2.5 py-1 rounded-lg tabular-nums"
                   style={{
                     backgroundColor: 'var(--theme-primary-soft)',
-                    color: 'var(--theme-primary)',
+                    color: 'var(--theme-primary-text)',
                   }}
                 >
                   {loadedBook.totalHadiths.toLocaleString('ar-EG')} حديث
@@ -377,7 +415,7 @@ export const HadithBookView: React.FC<HadithBookViewProps> = ({
             borderColor: 'var(--theme-border)',
           }}
         >
-          <Loader2 className="w-8 h-8 animate-spin" style={{ color: 'var(--theme-primary)' }} />
+          <Loader2 className="w-8 h-8 animate-spin" style={{ color: 'var(--theme-primary-text)' }} />
           <p className="text-sm font-extrabold" style={{ color: 'var(--theme-text-heading)' }}>
             جاري تحميل {activeBookMeta.nameAr} وفك ضغطه...
           </p>
@@ -403,7 +441,7 @@ export const HadithBookView: React.FC<HadithBookViewProps> = ({
             className="min-h-[42px] px-4 py-2 rounded-xl inline-flex items-center gap-2 text-xs sm:text-sm font-bold cursor-pointer rwr-focus"
             style={{
               backgroundColor: 'var(--theme-primary)',
-              color: '#FFFFFF',
+              color: 'var(--theme-on-primary)',
             }}
           >
             <RefreshCw className="w-4 h-4" />
@@ -466,7 +504,7 @@ export const HadithBookView: React.FC<HadithBookViewProps> = ({
                         className="text-xs font-extrabold px-2.5 py-1 rounded-lg tabular-nums"
                         style={{
                           backgroundColor: 'var(--theme-primary-soft)',
-                          color: 'var(--theme-primary)',
+                          color: 'var(--theme-primary-text)',
                         }}
                       >
                         حديث {rec.idInBook}
@@ -502,7 +540,7 @@ export const HadithBookView: React.FC<HadithBookViewProps> = ({
                   {companionName && (
                     <p
                       className="text-xs sm:text-[13px] font-bold"
-                      style={{ color: 'var(--theme-primary)' }}
+                      style={{ color: 'var(--theme-primary-text)' }}
                     >
                       الراوي: {companionName}
                     </p>
@@ -524,6 +562,44 @@ export const HadithBookView: React.FC<HadithBookViewProps> = ({
                         {excerpt}
                       </p>
                     </div>
+                  )}
+
+                  {/* التخريج الظاهر دائماً: الكتاب والرقم والباب والحكم كما في المصدر */}
+                  <p
+                    className="text-xs sm:text-[13px] font-bold leading-relaxed"
+                    style={{ color: 'var(--theme-text-muted)' }}
+                  >
+                    التخريج: أخرجه {loadedBook?.bookTitleAr || activeBookMeta.nameAr}، حديث رقم{' '}
+                    {rec.idInBook}
+                    {chapterTitle ? `، ${chapterTitle}` : ''}
+                    {gradeLabel
+                      ? ` — الحكم: ${gradeLabel}`
+                      : ' — لم يتحدد حكمه بعد، ولا يُنسب إليه حكم غير موثّق'}
+                  </p>
+
+                  {/* الخطوة 8: عزو الحكم وخلافه ظاهران مع الحديث نفسه،
+                      لا مخفيان خلف التوسيع وحده؛ التفاصيل الكاملة أدناه. */}
+                  {rec.scholarRulings && rec.scholarRulings.length > 0 && (
+                    <p
+                      className="text-xs sm:text-[13px] leading-relaxed"
+                      style={{ color: 'var(--theme-text-muted)' }}
+                    >
+                      عزو الحكم إلى:{' '}
+                      {[...new Set(rec.scholarRulings.map((ruling) => ruling.scholar))].join('، ')}
+                    </p>
+                  )}
+                  {rec.hasDisagreement && (
+                    <p
+                      className="rounded-lg border px-2.5 py-1.5 text-xs leading-6 font-semibold"
+                      style={{
+                        borderColor: 'var(--theme-border)',
+                        color: 'var(--theme-accent-strong)',
+                      }}
+                      role="note"
+                    >
+                      تنبيه: في حكم هذا الحديث خلاف بين أهل العلم؛ افتح «السند وأقوال العلماء»
+                      لعرض أقوالهم منسوبة إلى أصحابها ومصادرها.
+                    </p>
                   )}
 
                   {/* التفاصيل القابلة للتوسيع: الأسانيد وأقوال العلماء من ملف الكتاب */}
@@ -570,14 +646,32 @@ export const HadithBookView: React.FC<HadithBookViewProps> = ({
                           <ul className="space-y-1.5">
                             {rec.scholarRulings.map((sr, idx) => (
                               <li key={idx} style={{ color: 'var(--theme-text)' }}>
-                                <strong style={{ color: 'var(--theme-primary)' }}>
+                                <strong style={{ color: 'var(--theme-primary-text)' }}>
                                   {sr.scholar}:
                                 </strong>{' '}
                                 {cleanHadithDisplayText(sr.rulingAr)}
+                                {sr.source && (
+                                  <span style={{ color: 'var(--theme-text-muted)' }}>
+                                    {' '}
+                                    ({cleanHadithDisplayText(sr.source)})
+                                  </span>
+                                )}
                               </li>
                             ))}
                           </ul>
                         </div>
+                      )}
+
+                      {rec.gradeReasonAr && (
+                        <p
+                          className="pt-2 border-t leading-relaxed"
+                          style={{
+                            borderColor: 'var(--theme-border)',
+                            color: 'var(--theme-text-muted)',
+                          }}
+                        >
+                          {cleanHadithDisplayText(rec.gradeReasonAr)}
+                        </p>
                       )}
                     </div>
                   )}
@@ -628,7 +722,7 @@ export const HadithBookView: React.FC<HadithBookViewProps> = ({
                           ? 'var(--theme-primary)'
                           : 'var(--theme-surface-alt)',
                         borderColor: isCopied ? 'var(--theme-primary)' : 'var(--theme-border)',
-                        color: isCopied ? '#FFFFFF' : 'var(--theme-text)',
+                        color: isCopied ? 'var(--theme-on-primary)' : 'var(--theme-text)',
                       }}
                     >
                       {isCopied ? (

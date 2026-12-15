@@ -15,6 +15,7 @@ import {
   tokenizeAyahWords,
   evaluateRecitationAgainstAyah,
   saveLastTarteelPage,
+  getLastTarteelPage,
   getTarteelColorMode,
   saveTarteelColorMode,
   TarteelColorMode
@@ -214,6 +215,10 @@ export const TarteelTrainingOverlay: React.FC<TarteelTrainingOverlayProps> = ({
   const [isListening, setIsListening] = useState<boolean>(false);
   const [micStatusMessage, setMicStatusMessage] = useState<string>('');
   const [lastHeardText, setLastHeardText] = useState<string>('');
+  // آخر صفحة دُرّبت قبل هذه الجلسة: تُقرأ عند التركيب قبل
+  // أن يكتب أثر الحفظ صفحة الجلسة الحالية فوقها، فتُعرض
+  // للمستخدم مع زر انتقال إليها إن اختلفت عن الحالية
+  const [previousTarteelPage] = useState<number | null>(() => getLastTarteelPage());
   const [speechSupported] = useState<boolean>(() => Boolean(getSpeechRecognitionCtor()));
 
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
@@ -407,6 +412,11 @@ export const TarteelTrainingOverlay: React.FC<TarteelTrainingOverlayProps> = ({
         shouldKeepListeningRef.current = false;
         setIsListening(false);
         setMicStatusMessage('لم يتم العثور على ميكروفون متاح حالياً.');
+      } else if (event.error === 'network') {
+        // التعرف الصوتي في المتصفح خدمة شبكية غالباً؛ انقطاعها يُعلن ولا يُعاد بصمت
+        shouldKeepListeningRef.current = false;
+        setIsListening(false);
+        setMicStatusMessage('تعذّر الاتصال بخدمة التعرف الصوتي في المتصفح. تحقق من الإنترنت ثم اضغط الميكروفون.');
       } else if (event.error === 'no-speech' || event.error === 'aborted') {
         // Transient silence — auto-restart handled by onend
       }
@@ -436,17 +446,17 @@ export const TarteelTrainingOverlay: React.FC<TarteelTrainingOverlayProps> = ({
     }
   }, [processTranscript]);
 
-  // Start listening automatically when entering Tarteel training mode; clean up on unmount
+  // الخطوة 19 (الخصوصية): لا يبدأ الميكروفون تلقائياً عند دخول
+  // التدريب؛ يبدأ فقط بضغط المستخدم زر الميكروفون بعد بيان
+  // الخصوصية الظاهر أسفل الشريط. التنظيف عند الخروج كما هو.
   useEffect(() => {
-    if (speechSupported) {
-      startRecognition();
-    } else {
+    if (!speechSupported) {
       setMicStatusMessage('المتصفح الحالي لا يدعم التعرف الصوتي (SpeechRecognition).');
     }
     return () => {
       stopRecognition();
     };
-  }, [speechSupported, startRecognition, stopRecognition]);
+  }, [speechSupported, stopRecognition]);
 
   const handleToggleMic = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -745,6 +755,63 @@ export const TarteelTrainingOverlay: React.FC<TarteelTrainingOverlayProps> = ({
         >
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{micStatusMessage}</span>
+        </div>
+      )}
+
+      {/* بيان خصوصية التسميع (الخطوة 19) */}
+      <div
+        data-testid="tarteel-privacy-notice"
+        className={`px-3 py-2 border-b text-[11.5px] leading-relaxed shrink-0 ${
+          isDark
+            ? 'bg-white/[0.04] border-white/10 text-neutral-300'
+            : 'bg-white/60 border-[#dfd1b2] text-[#5c492b]'
+        }`}
+      >
+        خصوصية التسميع: لا يبدأ الميكروفون إلا بضغطك زرّه. التطبيق نفسه
+        لا يسجّل صوتك ولا يخزّنه ولا يرسله إلى خادم له؛ لكن التعرف
+        الصوتي في المتصفح (مثل Chrome) يعالج الصوت غالباً في خدمة
+        الشركة صاحبة المتصفح عبر الإنترنت، فلا يعمل دون اتصال.
+        النص المسموع يبقى في ذاكرة الجلسة فقط، والمحفوظ على جهازك
+        آخر صفحة درّبتها ولون التلاوة فقط.
+      </div>
+
+      {/* آخر ما سُمع وآخر صفحة تسميع (الخطوة 23): حالتان
+          كانتا تُكتبان ولا تُعرضان، فصارتا ظاهرتين بصدق */}
+      {(lastHeardText || previousTarteelPage !== null) && (
+        <div
+          className={`px-3 py-2 border-b text-[11.5px] leading-relaxed shrink-0 flex flex-wrap items-center gap-x-3 gap-y-1 ${
+            isDark
+              ? 'bg-white/[0.04] border-white/10 text-neutral-300'
+              : 'bg-white/60 border-[#dfd1b2] text-[#5c492b]'
+          }`}
+        >
+          {lastHeardText && (
+            <span data-testid="tarteel-last-heard" aria-live="polite">
+              آخر ما سُمع: <strong>{lastHeardText}</strong>
+            </span>
+          )}
+          {previousTarteelPage !== null && (
+            <span data-testid="tarteel-last-page" className="inline-flex items-center gap-1.5">
+              آخر صفحة درّبتها قبل هذه الجلسة: {toArabicDigitsLocal(previousTarteelPage)}
+              {previousTarteelPage !== currentPage && (
+                <button
+                  type="button"
+                  data-testid="tarteel-last-page-go"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onGoToPage(previousTarteelPage);
+                  }}
+                  className={`px-2 py-0.5 rounded-lg text-[11px] font-extrabold border cursor-pointer ${
+                    isDark
+                      ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200'
+                      : 'bg-emerald-50 border-emerald-600 text-emerald-900'
+                  }`}
+                >
+                  الانتقال إليها
+                </button>
+              )}
+            </span>
+          )}
         </div>
       )}
 

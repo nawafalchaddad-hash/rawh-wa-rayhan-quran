@@ -1,3 +1,9 @@
+import {
+  fetchRepoData,
+  matchRepoDataCache,
+  repoDataUrl,
+} from '../services/repoDataSource';
+
 export interface AdhanVoiceItem {
   id: string;
   name: string;
@@ -51,13 +57,14 @@ export interface AdhanConfig {
 }
 
 /**
- * المصدر الرسمي لملفات الأذان من مستودع التطبيق rooh-wa-rayhan فقط
+ * المصدر الرسمي لملفات الأذان من مستودع التطبيق فقط، من التزام
+ * ثابت لا فرع عمل متحرك (src/services/repoDataSource.ts)،
+ * مع احتياطي محلي /audio/adhan عند تعذر الجلب.
  */
-export const ROOH_ADHAN_BASE_URL =
-  'https://raw.githubusercontent.com/namat4131-lgtm/rooh-wa-rayhan/main/public/audio/adhan';
+export const ROOH_ADHAN_BASE_URL = repoDataUrl('public/audio/adhan');
 
 const ADHAN_AUDIO_CACHE_NAME = 'rooh-adhan-audio-v1';
-const APP_LOGO_ARTWORK = '/assets/aistudio/file_0000000017648210b60467c829f100db_a14db709.png';
+const APP_LOGO_ARTWORK = '/brand/logo.png';
 
 function buildVoice(
   id: string,
@@ -126,6 +133,15 @@ export const ADHAN_COUNTRY_GROUPS: AdhanCountryGroup[] = [
 
 export const ADHAN_VOICES_LIST: AdhanVoiceItem[] = ADHAN_COUNTRY_GROUPS.flatMap((g) => g.voices);
 
+/**
+ * الصوت الافتراضي بقرار المالك (2026-12-15): الصوت الشامي
+ * «سوريا» من مجموعة الشام، بدل «الحرم المدني» سابقاً. الأصوات
+ * الأربعة عشر كلها باقية في القائمة، واختيار المستخدم المحفوظ
+ * لا يُطمس؛ الافتراضي لمن لا اختيار محفوظاً له ولتنقية المعرفات
+ * غير المعروضة.
+ */
+export const DEFAULT_ADHAN_VOICE_ID = 'sham-syria';
+
 export const FAJR_DEDICATED_VOICES: AdhanVoiceItem[] = ADHAN_VOICES_LIST.filter(
   (v) => v.isFajrDedicated
 );
@@ -146,20 +162,24 @@ export const MUEZZINS: Muezzin[] = ADHAN_VOICES_LIST.map((v) => ({
 }));
 
 export function getAdhanVoiceById(voiceId?: string): AdhanVoiceItem {
-  return ADHAN_VOICES_LIST.find((v) => v.id === voiceId) || ADHAN_VOICES_LIST[0];
+  return (
+    ADHAN_VOICES_LIST.find((v) => v.id === voiceId) ||
+    ADHAN_VOICES_LIST.find((v) => v.id === DEFAULT_ADHAN_VOICE_ID) ||
+    ADHAN_VOICES_LIST[0]
+  );
 }
 
 const ADHAN_SETTINGS_KEY = 'rwr_adhan_config_v3';
 
 export const DEFAULT_ADHAN_CONFIG: AdhanConfig = {
   masterEnabled: true,
-  selectedVoiceId: 'saudi-madinah',
+  selectedVoiceId: DEFAULT_ADHAN_VOICE_ID,
   fajrVoiceId: 'same',
-  fajr: { voiceId: 'saudi-madinah', mode: 'full', enabled: true },
-  dhuhr: { voiceId: 'saudi-madinah', mode: 'full', enabled: true },
-  asr: { voiceId: 'saudi-madinah', mode: 'full', enabled: true },
-  maghrib: { voiceId: 'saudi-madinah', mode: 'full', enabled: true },
-  isha: { voiceId: 'saudi-madinah', mode: 'full', enabled: true },
+  fajr: { voiceId: DEFAULT_ADHAN_VOICE_ID, mode: 'full', enabled: true },
+  dhuhr: { voiceId: DEFAULT_ADHAN_VOICE_ID, mode: 'full', enabled: true },
+  asr: { voiceId: DEFAULT_ADHAN_VOICE_ID, mode: 'full', enabled: true },
+  maghrib: { voiceId: DEFAULT_ADHAN_VOICE_ID, mode: 'full', enabled: true },
+  isha: { voiceId: DEFAULT_ADHAN_VOICE_ID, mode: 'full', enabled: true },
   volume: 90,
   vibrationEnabled: true,
   preAdhanReminderMinutes: 0,
@@ -199,15 +219,17 @@ export function getAdhanConfig(): AdhanConfig {
       masterEnabled: parsed.masterEnabled !== false,
       selectedVoiceId,
       fajrVoiceId,
+      // إصلاح بقايا 18: صوت كل صلاة ووضعها مستقلان كما اختارهما
+      // المستخدم؛ كان التحميل يطمسهما بالصوت العام فلا يعمل الخيار.
       fajr: {
         ...DEFAULT_ADHAN_CONFIG.fajr,
         ...(parsed.fajr || {}),
-        voiceId: fajrVoiceId === 'same' ? selectedVoiceId : fajrVoiceId,
+        voiceId: sanitizeVoiceId(parsed.fajr?.voiceId || (fajrVoiceId === 'same' ? selectedVoiceId : fajrVoiceId)),
       },
-      dhuhr: { ...DEFAULT_ADHAN_CONFIG.dhuhr, ...(parsed.dhuhr || {}), voiceId: selectedVoiceId },
-      asr: { ...DEFAULT_ADHAN_CONFIG.asr, ...(parsed.asr || {}), voiceId: selectedVoiceId },
-      maghrib: { ...DEFAULT_ADHAN_CONFIG.maghrib, ...(parsed.maghrib || {}), voiceId: selectedVoiceId },
-      isha: { ...DEFAULT_ADHAN_CONFIG.isha, ...(parsed.isha || {}), voiceId: selectedVoiceId },
+      dhuhr: { ...DEFAULT_ADHAN_CONFIG.dhuhr, ...(parsed.dhuhr || {}), voiceId: sanitizeVoiceId(parsed.dhuhr?.voiceId || selectedVoiceId) },
+      asr: { ...DEFAULT_ADHAN_CONFIG.asr, ...(parsed.asr || {}), voiceId: sanitizeVoiceId(parsed.asr?.voiceId || selectedVoiceId) },
+      maghrib: { ...DEFAULT_ADHAN_CONFIG.maghrib, ...(parsed.maghrib || {}), voiceId: sanitizeVoiceId(parsed.maghrib?.voiceId || selectedVoiceId) },
+      isha: { ...DEFAULT_ADHAN_CONFIG.isha, ...(parsed.isha || {}), voiceId: sanitizeVoiceId(parsed.isha?.voiceId || selectedVoiceId) },
     };
   } catch {
     return {
@@ -228,10 +250,13 @@ export function saveAdhanConfig(config: AdhanConfig): void {
     console.error('Failed to save adhan config', err);
   }
   // تخزين ملفات الأذان المختارة مؤقتاً لسرعة التشغيل حتى في وضع السكون
-  void precacheAdhanVoice(config.selectedVoiceId);
-  if (config.fajrVoiceId && config.fajrVoiceId !== 'same') {
-    void precacheAdhanVoice(config.fajrVoiceId);
-  }
+  const voiceIds = new Set<string>([
+    config.selectedVoiceId,
+    config.fajr.voiceId, config.dhuhr.voiceId, config.asr.voiceId,
+    config.maghrib.voiceId, config.isha.voiceId,
+  ]);
+  if (config.fajrVoiceId && config.fajrVoiceId !== 'same') voiceIds.add(config.fajrVoiceId);
+  for (const id of voiceIds) void precacheAdhanVoice(id);
 }
 
 /**
@@ -244,7 +269,8 @@ export function resolveAdhanVoiceForPrayer(
   if (prayerKey === 'fajr' && config.fajrVoiceId && config.fajrVoiceId !== 'same') {
     return getAdhanVoiceById(config.fajrVoiceId);
   }
-  return getAdhanVoiceById(config.selectedVoiceId || config[prayerKey]?.voiceId);
+  // صوت هذه الصلاة المستقل أولاً، والعام احتياط فقط
+  return getAdhanVoiceById(config[prayerKey]?.voiceId || config.selectedVoiceId);
 }
 
 /**
@@ -255,12 +281,20 @@ export async function precacheAdhanVoice(voiceId: string): Promise<void> {
   const voice = getAdhanVoiceById(voiceId);
   try {
     const cache = await window.caches.open(ADHAN_AUDIO_CACHE_NAME);
-    const existing = await cache.match(voice.audioUrl);
+    const existing = await matchRepoDataCache(cache, voice.audioUrl);
     if (existing) return;
-    const res = await fetch(voice.audioUrl, { mode: 'cors' });
-    if (res.ok) {
-      await cache.put(voice.audioUrl, res.clone());
-    }
+    const bytes = await fetchRepoData(
+      voice.audioUrl,
+      (response) => response.arrayBuffer(),
+      { mode: 'cors', label: 'ملف الأذان' }
+    );
+    await cache.put(
+      voice.audioUrl,
+      new Response(bytes, {
+        status: 200,
+        headers: { 'Content-Type': 'audio/mpeg' },
+      })
+    );
   } catch {
     // تجاهل في حال عدم توفر اتصال
   }
@@ -315,7 +349,7 @@ function setAdhanMediaSession(title: string, artist: string, onStop?: () => void
       artist,
       album: 'تطبيق روح وريحان',
       artwork: [
-        { src: APP_LOGO_ARTWORK, sizes: '512x512', type: 'image/png' },
+        { src: APP_LOGO_ARTWORK, sizes: '1191x1191', type: 'image/png' },
         { src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' },
       ],
     });
@@ -391,7 +425,7 @@ export function playAdhanPreview(
     if (typeof window !== 'undefined' && 'caches' in window) {
       try {
         const cache = await window.caches.open(ADHAN_AUDIO_CACHE_NAME);
-        const cached = await cache.match(voice.audioUrl);
+        const cached = await matchRepoDataCache(cache, voice.audioUrl);
         if (cached) {
           const blob = await cached.blob();
           activeBlobUrl = URL.createObjectURL(blob);
@@ -416,6 +450,3 @@ export function playAdhanPreview(
   return audio;
 }
 
-export function isAdhanPlaying(): boolean {
-  return activeAdhanAudio !== null && !activeAdhanAudio.paused;
-}

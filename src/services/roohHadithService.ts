@@ -1,11 +1,17 @@
 import { gunzipSync } from 'fflate';
 import { CANONICAL_BOOKS, HadithBookId, HadithBookMeta } from '../data/canonicalHadiths';
+import {
+  fetchRepoData,
+  matchRepoDataCache,
+  repoDataUrl,
+} from './repoDataSource';
 
 /**
- * المصدر الرسمي الوحيد لبيانات كتب الحديث الثمانية — مستودع تطبيق «روح وريحان» فقط
+ * المصدر الرسمي الوحيد لبيانات كتب الحديث الثمانية — مستودع تطبيق
+ * «روح وريحان» فقط، من التزام ثابت لا فرع عمل متحرك
+ * (src/services/repoDataSource.ts).
  */
-const ROOH_HADITH_BASE_URL =
-  'https://raw.githubusercontent.com/namat4131-lgtm/rooh-wa-rayhan/main/data/hadith';
+const ROOH_HADITH_BASE_URL = repoDataUrl('data/hadith');
 
 const HADITH_CACHE_NAME = 'rooh-wa-rayhan-hadith-v1';
 
@@ -26,17 +32,6 @@ export const BOOK_ID_TO_REPO_SLUG: Record<HadithBookId, HadithRepoSlug> = {
   tirmidhi: 'tirmidhi',
   nasai: 'nasai',
   ibnmajah: 'ibn-majah',
-  malik: 'malik',
-  ahmad: 'ahmad',
-};
-
-export const REPO_SLUG_TO_BOOK_ID: Record<HadithRepoSlug, HadithBookId> = {
-  bukhari: 'bukhari',
-  muslim: 'muslim',
-  'abu-dawud': 'abudawud',
-  tirmidhi: 'tirmidhi',
-  nasai: 'nasai',
-  'ibn-majah': 'ibnmajah',
   malik: 'malik',
   ahmad: 'ahmad',
 };
@@ -196,7 +191,7 @@ async function fetchGzJsonWithBrowserCache<T>(url: string, signal?: AbortSignal)
   if (typeof window !== 'undefined' && 'caches' in window) {
     try {
       cache = await window.caches.open(HADITH_CACHE_NAME);
-      const cachedRes = await cache.match(url);
+      const cachedRes = await matchRepoDataCache(cache, url);
       if (cachedRes && cachedRes.ok) {
         const cachedBytes = new Uint8Array(await cachedRes.arrayBuffer());
         const jsonText = await decompressBytesToText(cachedBytes);
@@ -207,17 +202,11 @@ async function fetchGzJsonWithBrowserCache<T>(url: string, signal?: AbortSignal)
     }
   }
 
-  const response = await fetch(url, {
-    signal,
-    mode: 'cors',
-    cache: 'force-cache',
-  });
-
-  if (!response.ok) {
-    throw new Error(`تعذّر تحميل ملف البيانات (${response.status})`);
-  }
-
-  const rawBuffer = await response.arrayBuffer();
+  const rawBuffer = await fetchRepoData(
+    url,
+    (response) => response.arrayBuffer(),
+    { signal, mode: 'cors', cache: 'force-cache', label: 'ملف كتاب الحديث' }
+  );
   const rawBytes = new Uint8Array(rawBuffer);
 
   // تخزين الملف المضغوط مؤقتاً في المتصفح (Cache Storage) لتفادي إعادة التحميل
@@ -464,6 +453,3 @@ export async function searchAcrossAllHadithBooks(
   };
 }
 
-export function isBookCachedInMemory(bookId: HadithBookId): boolean {
-  return memoryBookCache.has(bookId);
-}

@@ -3,20 +3,25 @@
  * يجمع الوصول لجميع بيانات المستخدم المحفوظة محلياً مع الحفاظ الصارم على المفاتيح الرسمية
  */
 
-import { getLastViewedPage, saveLastViewedPage, getBookmarkedPages, saveBookmark, removeBookmark, isPageBookmarked } from '../utils/quranStorage';
+import { getLastViewedPage, saveLastViewedPage, saveBookmark } from '../utils/quranStorage';
+import {
+  getUnifiedBookmarks,
+  removeUnifiedBookmark,
+  UnifiedBookmark,
+} from '../utils/mushafBookmarks';
 import { getKhatmahs, getActiveKhatmahId, Khatmah, createKhatmah, updateKhatmahProgress, deleteKhatmah } from '../utils/khatmahTracker';
 import { getFavoriteHadithIds, toggleFavoriteHadith, CANONICAL_HADITHS, CanonicalHadith } from '../data/canonicalHadiths';
 import { getListeningHistory, addListeningHistoryItem, clearListeningHistory, removeListeningHistoryItem, ListeningHistoryItem } from './listeningHistoryRepository';
 import { getDownloadedItems, calculateStorageUsage, DownloadItem } from '../utils/downloadManager';
-import { RECITERS } from '../data/reciters';
-import { Bookmark, Reciter } from '../types/quran';
+import { RECITERS_LIST } from '../data/recitersData';
+import { Reciter } from '../types';
 
 export const FAVORITE_RECITERS_STORAGE_KEY = 'rwr_favorite_reciters_v1';
 export const FAVORITE_RECITERS_EVENT = 'rwr-favorite-reciters-changed';
 
 export interface UserSpaceData {
   lastPage: number;
-  bookmarks: Bookmark[];
+  bookmarks: UnifiedBookmark[];
   khatmahs: Khatmah[];
   activeKhatmahId: string;
   favoriteHadiths: CanonicalHadith[];
@@ -35,11 +40,11 @@ export class UserSpaceRepository {
     const favIds = getFavoriteHadithIds();
     const favoriteHadiths = CANONICAL_HADITHS.filter(h => favIds.includes(h.id));
     const favoriteReciterIds = this.getFavoriteReciterIds();
-    const favoriteReciters = RECITERS.filter(r => favoriteReciterIds.includes(r.id));
+    const favoriteReciters = RECITERS_LIST.filter(r => favoriteReciterIds.includes(r.id));
 
     return {
       lastPage: getLastViewedPage(),
-      bookmarks: getBookmarkedPages(),
+      bookmarks: getUnifiedBookmarks(),
       khatmahs: getKhatmahs(),
       activeKhatmahId: getActiveKhatmahId(),
       favoriteHadiths,
@@ -65,7 +70,7 @@ export class UserSpaceRepository {
 
   static getFavoriteReciters(): Reciter[] {
     const ids = this.getFavoriteReciterIds();
-    return RECITERS.filter(r => ids.includes(r.id));
+    return RECITERS_LIST.filter(r => ids.includes(r.id));
   }
 
   static isFavoriteReciter(reciterId: string): boolean {
@@ -79,7 +84,9 @@ export class UserSpaceRepository {
       : [...current, reciterId];
     try {
       localStorage.setItem(FAVORITE_RECITERS_STORAGE_KEY, JSON.stringify(updated));
-      window.dispatchEvent(new CustomEvent(FAVORITE_RECITERS_EVENT, { detail: updated }));
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent(FAVORITE_RECITERS_EVENT, { detail: updated }));
+      }
     } catch {
       // ignore storage errors
     }
@@ -95,20 +102,23 @@ export class UserSpaceRepository {
     saveLastViewedPage(page);
   }
 
-  static getBookmarks(): Bookmark[] {
-    return getBookmarkedPages();
+  /** العلامات الموحدة: ملونة المصحف ومخصصته والصفحية القديمة معاً */
+  static getBookmarks(): UnifiedBookmark[] {
+    return getUnifiedBookmarks();
   }
 
-  static addBookmark(pageNumber: number, surahName: string, juzNumber: number, title?: string): Bookmark[] {
-    return saveBookmark(pageNumber, surahName, juzNumber, title);
+  static addBookmark(pageNumber: number, surahName: string, juzNumber: number, title?: string): UnifiedBookmark[] {
+    saveBookmark(pageNumber, surahName, juzNumber, title);
+    return getUnifiedBookmarks();
   }
 
-  static deleteBookmark(pageNumber: number): Bookmark[] {
-    return removeBookmark(pageNumber);
+  /** حذف بمعرف العلامة الموحدة (colored:/custom:/page:) */
+  static deleteBookmark(bookmarkId: string): UnifiedBookmark[] {
+    return removeUnifiedBookmark(bookmarkId);
   }
 
   static isBookmarked(pageNumber: number): boolean {
-    return isPageBookmarked(pageNumber);
+    return getUnifiedBookmarks().some(b => b.pageNumber === pageNumber);
   }
 
   // عمليات الختمات

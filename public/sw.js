@@ -6,12 +6,28 @@
  * - ذاكرة موثوقة متزامنة (Single-Flight In-Memory Cache) تمنع تكرار فحص SHA-256 وتحمي من التلاعب اللاحق
  */
 
-const SW_VERSION = '13';
+const SW_VERSION = '18';
 const CACHE_PREFIX = 'ruh-wa-rihan-v';
 const FIRST_INSTALL_MARKER = '/__sw_meta__/first-install';
 const VERIFIED_CACHE_SEAL = '/__sw_meta__/precache-verified';
 const ADHAN_AUDIO_CACHE = 'rooh-adhan-audio-v1';
+const OFFLINE_PACK_CACHE = 'rooh-offline-packs-v1';
+// حزم تنزيل اختيارية (الخطوة 21): تُخدَّم من الكاش أولاً لتعمل دون إنترنت
+const OFFLINE_PACK_PATHS = new Set(['/data/tafsir-by-page.json']);
+// بصمة ملف الميسر المستخرج من قاعدة مركز تفسير المرخّصة CC BY 4.0؛
+// أي نسخة منزّلة ببصمة غيرها هي الملف السابق غير الموثق ولا تُخدَّم
+const MUYASSAR_PACK_SHA256 =
+  '02f2691e82d316c0f5725e6d28663d36a2c440f339fa4e67c3fbe29691cedf89';
 const ADHAN_SCHEDULE_CACHE = 'rooh-adhan-schedule-v1';
+const GOOGLE_FONTS_CACHE = 'rooh-google-fonts-v1';
+const CONNECTIVITY_MODE_KEY = '/__sw_meta__/connectivity-mode.json';
+// خطوط Google نفسها المحملة في index.html: تُخزّن مسبقاً بجهد أفضل
+// (فشلها لا يفشل التثبيت) فلا تختفي خطوط الواجهة دون إنترنت
+const GOOGLE_FONTS_CSS_URL =
+  'https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Cairo:wght@400;500;600;700;800;900&family=Scheherazade+New:wght@400;600;700&display=swap';
+// مهلة الشبكة أولاً: بعدها يُخدَّم المخزن المحلي فلا يبدو التطبيق
+// معلقاً على شبكة متعثرة رغم وجود نسخة محلية
+const NETWORK_FIRST_TIMEOUT_MS = 4000;
 const ADHAN_SCHEDULE_KEY = '/__sw_meta__/adhan-schedule.json';
 const ADHAN_FIRED_KEY = '/__sw_meta__/adhan-fired.json';
 
@@ -30,21 +46,32 @@ function isOwnedByAppServiceWorker(cacheName) {
   );
 }
 
+// القائمة الثابتة احتياطاً عند غياب قائمة البناء؛ القائمة الفعلية
+// عند التثبيت هي اتحاد هذه مع /precache-manifest.json المولدة من
+// البناء (تشمل JS وCSS المبصمة بأسمائها الفعلية)
 const STATIC_PRECACHE = [
   '/',
   '/index.html',
+  '/dedication/',
+  '/dedication/index.html',
+  '/listen/',
+  '/listen/index.html',
   '/manifest.webmanifest',
   '/icon.svg',
   '/pwa-192x192.png',
   '/pwa-512x512.png',
   '/apple-touch-icon.png',
+  '/brand/logo-256.png',
+  '/assets/emblems/ruh-emblems-sprite.svg',
   '/data/surahs.json',
-  '/data/quran.json'
+  '/data/quran.json',
+  '/fonts/UthmanicHafs_V22.ttf'
 ];
 
 const TRUSTED_ASSET_SHA256 = {
-  '/data/quran.json': 'd07bf7a96e725781b369693c694d976ea54fcae8bb66f2aacbb0bcb1124c87d4',
-  '/data/surahs.json': '96223975e0df61975110d3d7a95eb2b998da332775448e5ffd61be02a10c8ab2'
+  '/data/quran.json': 'b14e2a13eee81499f32f6b878d1f12d7c8a49fdec1b0eb864684f1f932fd843a',
+  '/data/surahs.json': '96223975e0df61975110d3d7a95eb2b998da332775448e5ffd61be02a10c8ab2',
+  '/fonts/UthmanicHafs_V22.ttf': 'aa68bffce289b4c0ebac68e90502eb69e42356abcd1603cb2b8e99c2c723f145'
 };
 
 let swIdentityPromise = null;
@@ -81,7 +108,8 @@ async function validateAssetResponse(assetPath, response) {
   }
 
   const contentType = (response.headers.get('content-type') || '').toLowerCase();
-  const isHtmlAsset = assetPath === '/' || assetPath === '/index.html';
+  const isHtmlAsset =
+    assetPath === '/' || assetPath.endsWith('/') || assetPath.endsWith('.html');
   if (!isHtmlAsset && contentType.includes('text/html')) {
     throw new Error(`Rejected HTML fallback response for non-HTML asset: ${assetPath}`);
   }
@@ -97,6 +125,10 @@ async function validateAssetResponse(assetPath, response) {
     const expectedHash = TRUSTED_ASSET_SHA256[assetPath];
     if (actualHash !== expectedHash) {
       throw new Error(`SHA-256 mismatch for ${assetPath}: expected ${expectedHash}, got ${actualHash}`);
+    }
+
+    if (assetPath === '/fonts/UthmanicHafs_V22.ttf') {
+      return true;
     }
 
     const data = JSON.parse(new TextDecoder('utf-8').decode(buffer));
@@ -132,10 +164,10 @@ async function validateAssetResponse(assetPath, response) {
     return true;
   }
 
-  if (assetPath === '/icon.svg') {
+  if (assetPath.endsWith('.svg')) {
     const text = new TextDecoder('utf-8').decode(buffer);
     if (!text.includes('<svg')) {
-      throw new Error('Invalid SVG content for /icon.svg');
+      throw new Error(`Invalid SVG content for ${assetPath}`);
     }
     return true;
   }
@@ -165,8 +197,8 @@ async function validateAssetResponse(assetPath, response) {
   return true;
 }
 
-async function verifyPrecacheComplete(cache) {
-  for (const asset of STATIC_PRECACHE) {
+async function verifyPrecacheComplete(cache, assets) {
+  for (const asset of assets || STATIC_PRECACHE) {
     const matched = await cache.match(asset);
     if (!matched) return false;
     try {
@@ -232,7 +264,16 @@ async function verifySealedCacheCandidate(cache, candidateKey, expectedIdentity)
     return false;
   }
 
-  return await verifyPrecacheComplete(cache);
+  // قائمة التخزين المختومة هي ما ثُبّت فعلاً (قائمة البناء متحدة
+  // مع الثابتة)؛ ختم بلا قائمة أو ناقص الثابتة مرفوض
+  const sealedAssets =
+    Array.isArray(seal.assets) && seal.assets.length > 0
+      ? seal.assets
+      : STATIC_PRECACHE;
+  if (!STATIC_PRECACHE.every((asset) => sealedAssets.includes(asset))) {
+    return false;
+  }
+  return await verifyPrecacheComplete(cache, sealedAssets);
 }
 
 async function getSwIdentity() {
@@ -252,7 +293,13 @@ async function getSwIdentity() {
         `trusted=${serveTrustedDataAsset.toString()}`,
         `install=${handleInstall.toString()}`,
         `activate=${handleActivate.toString()}`,
-        `fetch=${handleFetch.toString()}`
+        `fetch=${handleFetch.toString()}`,
+        `onlineFetch=${handleOnlineFetch.toString()}`,
+        `precacheList=${loadPrecacheAssets.toString()}`,
+        `fonts=${precacheGoogleFonts.toString()}`,
+        `timeout=${fetchWithTimeout.toString()}`,
+        `connectivity=${readConnectivityMode.toString()}`,
+        `muyassarPack=${replaceStaleMuyassarPack.toString()}`
       ].join('|');
 
       const fullHex = await computeSha256Hex(identitySource);
@@ -369,6 +416,134 @@ async function serveTrustedDataAsset(request, assetPath, targetCacheName) {
   }
 }
 
+
+/** جلب بمهلة حتى وصول رأس الرد؛ جسم الرد بعدها لا يُقطع. */
+async function fetchWithTimeout(input, init, timeoutMs) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(input, { ...(init || {}), signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * قائمة التخزين المسبق الفعلية: قائمة البناء المولدة
+ * (/precache-manifest.json) متحدة مع القائمة الثابتة، فتشمل
+ * JS وCSS المبصمة لهذا البناء. غيابها أو فسادها يرجع للثابتة
+ * وحدها ولا يفشل التثبيت.
+ */
+async function loadPrecacheAssets() {
+  try {
+    const res = await fetchWithTimeout(
+      '/precache-manifest.json',
+      { cache: 'no-store' },
+      5000
+    );
+    if (!res || res.status !== 200) return STATIC_PRECACHE;
+    const data = await res.json();
+    const fromBuild = Array.isArray(data && data.assets)
+      ? data.assets.filter(
+          (a) => typeof a === 'string' && a.startsWith('/') && !a.includes('..')
+        )
+      : [];
+    return Array.from(new Set([...STATIC_PRECACHE, ...fromBuild]));
+  } catch {
+    return STATIC_PRECACHE;
+  }
+}
+
+/**
+ * تخزين خطوط Google مسبقاً بجهد أفضل: ورقة الأنماط وملفات
+ * الخطوط التي تشير إليها. فشل أي جزء لا يفشل التثبيت؛ خط
+ * المصحف المحلي المبصم هو الأساس وخطوط الواجهة تحسين.
+ */
+async function precacheGoogleFonts() {
+  try {
+    const cache = await caches.open(GOOGLE_FONTS_CACHE);
+    const cssRes = await fetchWithTimeout(GOOGLE_FONTS_CSS_URL, {}, 8000);
+    if (!cssRes || cssRes.status !== 200) return;
+    const cssText = await cssRes.clone().text();
+    await safeCachePut(cache, GOOGLE_FONTS_CSS_URL, cssRes.clone());
+    const fontUrls = Array.from(
+      new Set(
+        Array.from(cssText.matchAll(/url\((https:[^)]+)\)/g)).map((m) => m[1])
+      )
+    );
+    await Promise.all(
+      fontUrls.map(async (fontUrl) => {
+        try {
+          if (await cache.match(fontUrl)) return;
+          const fontRes = await fetchWithTimeout(fontUrl, {}, 8000);
+          if (fontRes && fontRes.status === 200) {
+            await safeCachePut(cache, fontUrl, fontRes.clone());
+          }
+        } catch {
+          // خط واحد متعذر لا يمنع بقية الخطوط
+        }
+      })
+    );
+  } catch {
+    // جهد أفضل فقط
+  }
+}
+
+let connectivityModeMemory = null;
+
+/** وضع الاتصال الذي اختاره المستخدم، محفوظاً ليصمد بعد إعادة تشغيل العامل. */
+async function readConnectivityMode() {
+  if (connectivityModeMemory) return connectivityModeMemory;
+  try {
+    const cache = await caches.open(ADHAN_SCHEDULE_CACHE);
+    const res = await cache.match(CONNECTIVITY_MODE_KEY);
+    if (res) {
+      const data = await res.json();
+      if (data && ['online', 'offline', 'auto'].includes(data.mode)) {
+        connectivityModeMemory = data.mode;
+        return connectivityModeMemory;
+      }
+    }
+  } catch {
+    // الافتراضي تلقائي
+  }
+  connectivityModeMemory = 'auto';
+  return connectivityModeMemory;
+}
+
+async function saveConnectivityMode(mode) {
+  if (!['online', 'offline', 'auto'].includes(mode)) return;
+  connectivityModeMemory = mode;
+  try {
+    const cache = await caches.open(ADHAN_SCHEDULE_CACHE);
+    await safeCachePut(
+      cache,
+      CONNECTIVITY_MODE_KEY,
+      new Response(JSON.stringify({ mode }), {
+        headers: { 'Content-Type': 'application/json' }
+      })
+    );
+  } catch {
+    // الذاكرة الحالية تكفي هذه الجلسة
+  }
+}
+
+/** بحث في كل كاشات التطبيق بمفاتيح الطلب والرابط والمسار. */
+async function matchAnyCache(req, url) {
+  const keys = await caches.keys();
+  for (const key of keys) {
+    const cache = await caches.open(key);
+    const hit =
+      (await cache.match(req)) ||
+      (await cache.match(url.href)) ||
+      (url.origin === self.location.origin
+        ? await cache.match(url.pathname)
+        : undefined);
+    if (hit) return hit;
+  }
+  return undefined;
+}
+
 const handleInstall = (event) => {
   const isFirstInstall = !self.registration.active;
 
@@ -411,10 +586,11 @@ const handleInstall = (event) => {
       }
 
       const cache = await caches.open(installCacheName);
+      const precacheAssets = await loadPrecacheAssets();
 
       try {
         console.log(`[SW v${SW_VERSION}] تثبيت الإصدار في الكاش (${installCacheName})...`);
-        for (const asset of STATIC_PRECACHE) {
+        for (const asset of precacheAssets) {
           if (!createdStrictlyByThisAttempt) {
             const existingMatch = await cache.match(asset);
             if (existingMatch) {
@@ -443,7 +619,8 @@ const handleInstall = (event) => {
           codeHash: identity.codeHash,
           baseCacheName: identity.baseCacheName,
           installCacheName,
-          retryIndex
+          retryIndex,
+          assets: precacheAssets
         });
 
         const sealOk = await safeCachePut(
@@ -471,6 +648,7 @@ const handleInstall = (event) => {
         }
 
         activeCommittedCacheName = installCacheName;
+        await precacheGoogleFonts();
 
         if (isFirstInstall) {
           await safeCachePut(
@@ -494,6 +672,34 @@ const handleInstall = (event) => {
     })()
   );
 };
+
+/**
+ * استبدال حزمة الميسر المنزّلة قبل استبدال مصدره: إن كانت النسخة
+ * المخزنة ببصمة الملف المرخّص بقيت، وإن كانت غيرها جُلب الملف
+ * الجديد وتحقق من بصمته وخُزّن مكانها، فإن تعذر الجلب حُذفت
+ * القديمة حتى لا يُخدَّم نص غير موثق المصدر دون إنترنت.
+ */
+async function replaceStaleMuyassarPack() {
+  const packCache = await caches.open(OFFLINE_PACK_CACHE);
+  const cached = await packCache.match('/data/tafsir-by-page.json');
+  if (!cached) return;
+  try {
+    const cachedHash = await computeSha256Hex(await cached.clone().arrayBuffer());
+    if (cachedHash === MUYASSAR_PACK_SHA256) return;
+  } catch {
+    // نسخة تالفة تعامل كقديمة وتستبدل أو تحذف
+  }
+  try {
+    const res = await fetch('/data/tafsir-by-page.json', { cache: 'no-store' });
+    if (!res || res.status !== 200) throw new Error('Muyassar pack fetch failed');
+    const buffer = await res.clone().arrayBuffer();
+    const hash = await computeSha256Hex(buffer);
+    if (hash !== MUYASSAR_PACK_SHA256) throw new Error('Muyassar pack hash mismatch');
+    await safeCachePut(packCache, '/data/tafsir-by-page.json', res);
+  } catch {
+    await packCache.delete('/data/tafsir-by-page.json');
+  }
+}
 
 const handleActivate = (event) => {
   event.waitUntil(
@@ -523,6 +729,8 @@ const handleActivate = (event) => {
         })
       );
 
+      await replaceStaleMuyassarPack();
+
       const marker = await currentCache.match(FIRST_INSTALL_MARKER);
       if (marker) {
         const markerValue = (await marker.text()).trim();
@@ -551,16 +759,92 @@ const handleFetch = (event) => {
     return;
   }
 
+  // خطوط Google: الكاش أولاً (خُزّنت مسبقاً عند التثبيت)،
+  // والشبكة عند الغياب مع التخزين
+  if (
+    url.hostname === 'fonts.googleapis.com' ||
+    url.hostname === 'fonts.gstatic.com'
+  ) {
+    event.respondWith(
+      (async () => {
+        const fontsCache = await caches.open(GOOGLE_FONTS_CACHE);
+        const cached = await fontsCache.match(req.url);
+        if (cached) return cached;
+        if ((await readConnectivityMode()) === 'offline') {
+          return new Response('Offline', { status: 503 });
+        }
+        try {
+          const res = await fetchWithTimeout(req, {}, NETWORK_FIRST_TIMEOUT_MS);
+          if (res && res.status === 200) {
+            await safeCachePut(fontsCache, req.url, res.clone());
+          }
+          return res;
+        } catch {
+          return new Response('Offline', { status: 503 });
+        }
+      })()
+    );
+    return;
+  }
+
+  // وضع دون إنترنت الذي اختاره المستخدم يُفرض هنا فعلياً: لا جلب
+  // من الشبكة لأي محتوى، والمخزن المحلي والمنزّل وحده يُخدَّم،
+  // وما ليس مخزناً يعلن حاجته إلى اتصال بدل محاولة صامتة
+  event.respondWith(
+    (async () => {
+      if ((await readConnectivityMode()) === 'offline') {
+        const cached = await matchAnyCache(req, url);
+        if (cached) return cached;
+        if (req.mode === 'navigate') {
+          const shell = await matchAnyCache(
+            new Request(new URL('/index.html', self.location.origin).href),
+            new URL('/index.html', self.location.origin)
+          );
+          if (shell) return shell;
+        }
+        return new Response(
+          JSON.stringify({
+            error:
+              'وضع دون إنترنت مفعّل وهذا المحتوى غير منزّل على جهازك؛ يحتاج اتصالاً أو تنزيل حزمته أولاً'
+          }),
+          {
+            status: 503,
+            headers: { 'Content-Type': 'application/json; charset=utf-8' }
+          }
+        );
+      }
+      return null;
+    })().then((offlineResponse) => {
+      if (offlineResponse) return offlineResponse;
+      return handleOnlineFetch(event, req, url);
+    })
+  );
+};
+
+const handleOnlineFetch = (event, req, url) => {
   // ملفات الأذان الرسمية من مستودع التطبيق: تُخزّن محلياً لتعمل فوراً حتى في وضع السكون
   const isAdhanAudioRequest =
     url.pathname.endsWith('.mp3') &&
     (url.pathname.includes('/public/audio/adhan/') || url.pathname.startsWith('/audio/adhan/'));
 
   if (isAdhanAudioRequest) {
-    event.respondWith(
-      (async () => {
+    return (async () => {
         const audioCache = await caches.open(ADHAN_AUDIO_CACHE);
-        const cached = await audioCache.match(req.url);
+        let cached = await audioCache.match(req.url);
+        if (!cached && url.hostname === 'raw.githubusercontent.com') {
+          // ترحيل مفتاح ما قبل تثبيت روابط البيانات على التزام ثابت:
+          // النسخة المنزلة برابط فرع العمل القديم تُقرأ وتُنسخ للمفتاح الجديد
+          const legacyUrl = req.url.replace(
+            /\/rawh-wa-rayhan-quran\/[0-9a-f]{40}\//,
+            '/rawh-wa-rayhan-quran/cleanup/public-release/'
+          );
+          if (legacyUrl !== req.url) {
+            cached = await audioCache.match(legacyUrl);
+            if (cached) {
+              await safeCachePut(audioCache, req.url, cached.clone());
+            }
+          }
+        }
         if (cached) return cached;
         try {
           const netRes = await fetch(req);
@@ -574,9 +858,36 @@ const handleFetch = (event) => {
             headers: { 'Content-Type': 'application/json' }
           });
         }
-      })()
-    );
-    return;
+      })();
+  }
+
+  // بيانات مركز تفسير: كاشها تديره خدمة التفسير نفسها، فلا اعتراض ولا نسخ مكرر
+  if (
+    url.hostname === 'raw.githubusercontent.com' &&
+    url.pathname.includes('/data/tafsir/')
+  ) {
+    return fetch(req);
+  }
+
+  // حزمة التفسير الميسر المنزّلة: الكاش أولاً، والشبكة عند الغياب مع التخزين
+  if (url.origin === self.location.origin && OFFLINE_PACK_PATHS.has(url.pathname)) {
+    return (async () => {
+        const cached = await matchAnyCache(req, url);
+        if (cached) return cached;
+        try {
+          const res = await fetch(req);
+          if (res && res.status === 200) {
+            const packCache = await caches.open(OFFLINE_PACK_CACHE);
+            await safeCachePut(packCache, url.pathname, res.clone());
+          }
+          return res;
+        } catch {
+          return new Response(
+            JSON.stringify({ error: 'Offline pack not downloaded' }),
+            { status: 503, headers: { 'Content-Type': 'application/json' } }
+          );
+        }
+      })();
   }
 
   if (
@@ -585,15 +896,12 @@ const handleFetch = (event) => {
     url.hostname.includes('mp3quran.net') ||
     url.hostname.includes('cdn.mp3quran.net')
   ) {
-    event.respondWith(
-      fetch(req).catch(() => {
-        return new Response(JSON.stringify({ error: 'Audio requires internet' }), {
-          status: 503,
-          headers: { 'Content-Type': 'application/json' }
-        });
-      })
-    );
-    return;
+    return fetch(req).catch(() => {
+      return new Response(JSON.stringify({ error: 'Audio requires internet' }), {
+        status: 503,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    });
   }
 
   if (
@@ -601,20 +909,16 @@ const handleFetch = (event) => {
     url.origin === self.location.origin &&
     url.pathname in TRUSTED_ASSET_SHA256
   ) {
-    event.respondWith(
-      (async () => {
+    return (async () => {
         const identity = await getSwIdentity();
         const targetCacheName =
           (await resolveCommittedCacheName()) || identity.baseCacheName;
         return await serveTrustedDataAsset(req, url.pathname, targetCacheName);
-      })()
-    );
-    return;
+      })();
   }
 
   if (url.hostname.includes('quran.app') || url.hostname.includes('quran.com')) {
-    event.respondWith(
-      (async () => {
+    return (async () => {
         const identity = await getSwIdentity();
         const targetCacheName =
           (await resolveCommittedCacheName()) || identity.baseCacheName;
@@ -622,7 +926,7 @@ const handleFetch = (event) => {
         const cached = await cache.match(req);
         if (cached) return cached;
         try {
-          const res = await fetch(req);
+          const res = await fetchWithTimeout(req, {}, NETWORK_FIRST_TIMEOUT_MS);
           if (res && res.status === 200) {
             const ct = (res.headers.get('content-type') || '').toLowerCase();
             if (!ct.includes('text/html')) {
@@ -633,20 +937,58 @@ const handleFetch = (event) => {
         } catch {
           return cached || new Response('Offline', { status: 503 });
         }
-      })()
-    );
-    return;
+      })();
   }
 
-  event.respondWith(
-    (async () => {
+  // أصول البناء المبصمة (JS وCSS) لا تتغير باسمها أبداً:
+  // الكاش أولاً فلا انتظار شبكة عند كل فتح
+  if (
+    url.origin === self.location.origin &&
+    url.pathname.startsWith('/assets/') &&
+    /\.(?:js|css)$/.test(url.pathname)
+  ) {
+    return (async () => {
+      const identity = await getSwIdentity();
+      const targetCacheName =
+        (await resolveCommittedCacheName()) || identity.baseCacheName;
+      const cache = await caches.open(targetCacheName);
+      const cached = await cache.match(url.pathname);
+      if (cached) return cached;
+      const res = await fetchWithTimeout(req, {}, NETWORK_FIRST_TIMEOUT_MS);
+      if (res && res.status === 200) {
+        await safeCachePut(cache, url.pathname, res.clone());
+      }
+      return res;
+    })();
+  }
+
+  // أصول القشرة الثابتة غير الصفحات (شعار، رمز، أيقونات،
+  // بيان): الكاش أولاً، فهي مخزنة مسبقاً ولا تتغير إلا بإصدار
+  if (
+    url.origin === self.location.origin &&
+    STATIC_PRECACHE.includes(url.pathname) &&
+    !url.pathname.endsWith('.html') &&
+    url.pathname !== '/'
+  ) {
+    return (async () => {
+      const cached = await matchAnyCache(req, url);
+      if (cached) return cached;
+      return fetchWithTimeout(req, {}, NETWORK_FIRST_TIMEOUT_MS);
+    })();
+  }
+
+  return (async () => {
       const identity = await getSwIdentity();
       const targetCacheName =
         (await resolveCommittedCacheName()) || identity.baseCacheName;
       const cache = await caches.open(targetCacheName);
 
       try {
-        const networkRes = await fetch(req);
+        const networkRes = await fetchWithTimeout(
+          req,
+          {},
+          NETWORK_FIRST_TIMEOUT_MS
+        );
         if (networkRes && networkRes.status === 200 && req.method === 'GET') {
           let canCache = true;
           if (
@@ -672,8 +1014,7 @@ const handleFetch = (event) => {
         }
         return new Response('Offline', { status: 503 });
       }
-    })()
-  );
+    })();
 };
 
 self.addEventListener('install', handleInstall);
@@ -759,14 +1100,14 @@ async function showAdhanLockScreenNotification(prayer, cityName) {
 
   const options = {
     body: `وقت الصلاة: ${prayer.time12Ar || ''} · ${cityName || ''}${prayer.voiceName ? ` — ${prayer.voiceName}` : ''}`,
-    icon: '/assets/aistudio/file_0000000017648210b60467c829f100db_a14db709.png',
+    icon: '/brand/logo-256.png',
     badge: '/pwa-192x192.png',
     dir: 'rtl',
     lang: 'ar',
     tag: `rooh-adhan-${prayer.key}`,
     renotify: true,
     requireInteraction: true,
-    silent: false,
+    silent: prayer.mode === 'silent',
     vibrate: [400, 200, 400, 200, 400],
     actions: [
       { action: 'stop-adhan', title: 'إيقاف الأذان' },
@@ -798,6 +1139,22 @@ async function showAdhanLockScreenNotification(prayer, cityName) {
   }
 }
 
+async function showPreAdhanReminder(prayer, cityName) {
+  const fireId = `pre_${prayer.key}_${prayer.timestamp}`;
+  if (await hasPrayerAlreadyFired(fireId)) return;
+  await markPrayerFired(fireId);
+  await self.registration.showNotification(`الاستعداد لصلاة ${prayer.nameAr}`, {
+    body: `بقي ${prayer.preReminderMinutes} دقائق على أذان ${prayer.nameAr} (${prayer.time12Ar || ''}) · ${cityName || ''}`,
+    icon: '/brand/logo-256.png',
+    badge: '/pwa-192x192.png',
+    dir: 'rtl',
+    lang: 'ar',
+    tag: `rooh-adhan-pre-${prayer.key}`,
+    vibrate: [200, 100, 200],
+    data: { url: '/', prayerKey: prayer.key }
+  });
+}
+
 async function evaluateAndScheduleNextAdhan(schedule) {
   if (scheduledAdhanTimer) {
     clearTimeout(scheduledAdhanTimer);
@@ -819,13 +1176,23 @@ async function evaluateAndScheduleNextAdhan(schedule) {
     if (diff >= 0 && diff <= 90 * 1000) {
       await showAdhanLockScreenNotification(prayer, schedule.cityName);
     }
+    // تنبيه الاستعداد المسبق (إصلاح بقايا 18)
+    if (prayer.preReminderMinutes > 0) {
+      const preDiff = now - (prayer.timestamp - prayer.preReminderMinutes * 60000);
+      if (preDiff >= 0 && preDiff <= 90 * 1000) {
+        await showPreAdhanReminder(prayer, schedule.cityName);
+      }
+    }
   }
 
   // جدولة أقرب صلاة قادمة خلال الـ 24 ساعة المقبلة
   const nextPrayer = enabledPrayers.find((p) => p.timestamp > now);
   if (!nextPrayer) return;
 
-  const delayMs = nextPrayer.timestamp - now;
+  const preAt = nextPrayer.preReminderMinutes > 0
+    ? nextPrayer.timestamp - nextPrayer.preReminderMinutes * 60000
+    : Infinity;
+  const delayMs = Math.min(nextPrayer.timestamp, preAt > now ? preAt : Infinity) - now;
   // تجنب تخطي الحد الأقصى الآمن لـ setTimeout
   const safeDelay = Math.min(delayMs, 6 * 60 * 60 * 1000);
   scheduledAdhanTimer = setTimeout(() => {
@@ -847,6 +1214,11 @@ self.addEventListener('message', (event) => {
         await evaluateAndScheduleNextAdhan(data.payload);
       })()
     );
+  } else if (data.type === 'SKIP_WAITING') {
+    // إشعار التحديث في الواجهة: المستخدم وحده يقرر التفعيل الآن
+    event.waitUntil(self.skipWaiting());
+  } else if (data.type === 'SET_CONNECTIVITY_MODE') {
+    event.waitUntil(saveConnectivityMode(data.mode));
   } else if (data.type === 'CLEAR_ADHAN_NOTIFICATIONS') {
     event.waitUntil(
       self.registration.getNotifications().then((notifications) => {
@@ -888,7 +1260,7 @@ self.addEventListener('push', (event) => {
 
   const options = {
     body: data.body,
-    icon: '/assets/aistudio/file_0000000017648210b60467c829f100db_a14db709.png',
+    icon: '/brand/logo-256.png',
     badge: '/pwa-192x192.png',
     dir: 'rtl',
     lang: 'ar',

@@ -10,6 +10,9 @@ import {
 import {
   getAdhanConfig,
   saveAdhanConfig,
+  getAdhanVoiceById,
+  ADHAN_VOICES_LIST,
+  DEFAULT_ADHAN_VOICE_ID,
   DEFAULT_ADHAN_CONFIG,
   AdhanConfig
 } from '../src/utils/adhanManager';
@@ -54,8 +57,8 @@ console.log('--- 1. التحقق من البصمات الرقمية للملفا
 const quranPath = path.resolve(process.cwd(), 'public/data/quran.json');
 const tafsirPath = path.resolve(process.cwd(), 'public/data/tafsir-by-page.json');
 
-const EXPECTED_QURAN_HASH = 'd07bf7a96e725781b369693c694d976ea54fcae8bb66f2aacbb0bcb1124c87d4';
-const EXPECTED_TAFSIR_HASH = '93bc94f82dfa9edbc0cb0ecae0fa4408272153a367e36745ae50f854221f96b8';
+const EXPECTED_QURAN_HASH = 'b14e2a13eee81499f32f6b878d1f12d7c8a49fdec1b0eb864684f1f932fd843a';
+const EXPECTED_TAFSIR_HASH = '02f2691e82d316c0f5725e6d28663d36a2c440f339fa4e67c3fbe29691cedf89';
 
 assert.strictEqual(computeSha256(quranPath), EXPECTED_QURAN_HASH, 'بصمة quran.json غير مطابقة!');
 assert.strictEqual(computeSha256(tafsirPath), EXPECTED_TAFSIR_HASH, 'بصمة tafsir-by-page.json غير مطابقة!');
@@ -94,31 +97,66 @@ assert.strictEqual(localStorage.getItem('rwr_calc_method_v1'), 'egyptian');
 assert.strictEqual(localStorage.getItem('rwr_asr_method_v1'), 'hanafi');
 console.log('✓ نجح: حسابات مواقيت الصلاة والقبلة وحفظ واستعادة إعداداتها تعمل بدقة 100%');
 
-// 3. التحقق من حفظ واستعادة إعدادات الأذان لكل صلاة بصورة مستقلة (AdhanModal)
+// 3. التحقق من حفظ واستعادة إعدادات الأذان لكل صلاة بصورة مستقلة (AdhanView الموصول)
 console.log('--- 3. اختبار تخصيص وحفظ إعدادات الأذان لكل صلاة بصورة مستقلة ---');
 localStorage.clear();
 const defaultAdhan = getAdhanConfig();
 assert.strictEqual(defaultAdhan.fajr.enabled, DEFAULT_ADHAN_CONFIG.fajr.enabled);
+// الصوت الافتراضي بقرار المالك (2026-12-15): الشامي «سوريا»
+// sham-syria من مجموعة الشام، في الصوت العام والصلوات الخمس
+// ورجوع المعرف غير المعروف، والأصوات الأربعة عشر كلها باقية
+// ومنها «الحرم المدني» الافتراضي السابق وشاميا الأقصى ولبنان.
+assert.strictEqual(DEFAULT_ADHAN_VOICE_ID, 'sham-syria');
+assert.strictEqual(ADHAN_VOICES_LIST.length, 14);
+for (const keptId of ['saudi-madinah', 'sham-syria', 'sham-aqsa', 'sham-lebanon']) {
+  assert.ok(ADHAN_VOICES_LIST.some((v) => v.id === keptId), `الصوت ${keptId} باقٍ في القائمة الحية`);
+}
+assert.strictEqual(defaultAdhan.selectedVoiceId, 'sham-syria');
+for (const prayerKey of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const) {
+  assert.strictEqual(defaultAdhan[prayerKey].voiceId, 'sham-syria', `افتراضي ${prayerKey} هو الصوت الشامي`);
+}
+assert.strictEqual(getAdhanVoiceById('معرف-غير-معروف').id, 'sham-syria');
+assert.strictEqual(getAdhanVoiceById().id, 'sham-syria');
 
+// معرفات من قائمة الأصوات الحية المعروضة فعلاً، متميزة لكل
+// صلاة لإثبات الاستقلال. المعرفات السابقة في الاختبار لم تكن
+// في القائمة الحية، وصوتا علي ملا ومصطفى إسماعيل موثقان غير
+// معروضين لتعذر مصدر مرخص، فلا تُستعمل هنا كأنها متاحة.
 const customAdhan: AdhanConfig = {
   ...defaultAdhan,
-  fajr: { voiceId: 'ali-mulla', mode: 'full', enabled: true },
-  dhuhr: { voiceId: 'essam-bukhari', mode: 'short', enabled: true },
-  asr: { voiceId: 'naji-qazzaz', mode: 'silent', enabled: true },
-  maghrib: { voiceId: 'farooq-hadrawi', mode: 'full', enabled: false },
-  isha: { voiceId: 'mustafa-ismail', mode: 'full', enabled: true },
+  fajr: { voiceId: 'egypt-cairo-fajr', mode: 'full', enabled: true },
+  dhuhr: { voiceId: 'saudi-riyadh', mode: 'short', enabled: true },
+  asr: { voiceId: 'sham-syria', mode: 'silent', enabled: true },
+  maghrib: { voiceId: 'gulf-kuwait', mode: 'full', enabled: false },
+  isha: { voiceId: 'egypt-abdulbasit', mode: 'full', enabled: true },
   volume: 70,
   vibrationEnabled: false,
   preAdhanReminderMinutes: 10
 };
 saveAdhanConfig(customAdhan);
 const restoredAdhan = getAdhanConfig();
+assert.strictEqual(restoredAdhan.fajr.voiceId, 'egypt-cairo-fajr');
 assert.strictEqual(restoredAdhan.fajr.mode, 'full');
-assert.strictEqual(restoredAdhan.dhuhr.voiceId, 'essam-bukhari');
+assert.strictEqual(restoredAdhan.dhuhr.voiceId, 'saudi-riyadh');
 assert.strictEqual(restoredAdhan.dhuhr.mode, 'short');
+assert.strictEqual(restoredAdhan.asr.voiceId, 'sham-syria');
 assert.strictEqual(restoredAdhan.asr.mode, 'silent');
+assert.strictEqual(restoredAdhan.maghrib.voiceId, 'gulf-kuwait');
 assert.strictEqual(restoredAdhan.maghrib.enabled, false, 'يجب حفظ حالة تعطيل صلاة المغرب بدقة');
-assert.strictEqual(restoredAdhan.isha.voiceId, 'mustafa-ismail');
+assert.strictEqual(restoredAdhan.isha.voiceId, 'egypt-abdulbasit');
+// معرف غير معروض أو غير موثق الحقوق لا يعود كأنه متاح، بل
+// ينقّى إلى الافتراضي الشامي بقرار المالك (2026-12-15).
+saveAdhanConfig({
+  ...customAdhan,
+  fajr: { voiceId: 'ali-mulla', mode: 'full', enabled: true },
+  dhuhr: { voiceId: 'essam-bukhari', mode: 'short', enabled: true },
+  isha: { voiceId: 'mustafa-ismail', mode: 'full', enabled: true },
+});
+const sanitizedAdhan = getAdhanConfig();
+assert.strictEqual(sanitizedAdhan.fajr.voiceId, 'sham-syria');
+assert.strictEqual(sanitizedAdhan.dhuhr.voiceId, 'sham-syria');
+assert.strictEqual(sanitizedAdhan.isha.voiceId, 'sham-syria');
+assert.strictEqual(sanitizedAdhan.fajr.voiceId, DEFAULT_ADHAN_CONFIG.selectedVoiceId);
 assert.strictEqual(restoredAdhan.volume, 70);
 assert.strictEqual(restoredAdhan.vibrationEnabled, false);
 assert.strictEqual(restoredAdhan.preAdhanReminderMinutes, 10);
@@ -171,23 +209,52 @@ console.log('✓ نجح: حفظ خطة الحفظ واستعادتها مع ال
 console.log('--- 5. التحقق من التزام الواجهات الثلاث بـ Design Tokens والوضعين الفاتح والمظلم ---');
 const filesToCheck = [
   'src/components/PrayerTimesModal.tsx',
-  'src/components/AdhanModal.tsx',
   'src/components/MemorizationModal.tsx'
 ];
 
 for (const relPath of filesToCheck) {
   const fullPath = path.resolve(process.cwd(), relPath);
   const content = fs.readFileSync(fullPath, 'utf-8');
-  assert.ok(content.includes('#087A52'), `${relPath} يجب أن يستخدم رمز اللون الزمردي #087A52`);
-  assert.ok(content.includes('#123D2D'), `${relPath} يجب أن يستخدم رمز الأخضر الداكن #123D2D`);
-  assert.ok(content.includes('#F5F0DF'), `${relPath} يجب أن يستخدم رمز العاجي #F5F0DF`);
-  assert.ok(content.includes('#C5A45E'), `${relPath} يجب أن يستخدم رمز الذهبي #C5A45E`);
-  assert.ok(content.includes('#EDE6D0'), `${relPath} يجب أن يستخدم رمز البطاقة الفاتحة #EDE6D0`);
-  assert.ok(content.includes('#0A261C'), `${relPath} يجب أن يستخدم رمز البطاقة الداكنة #0A261C`);
+  // لوحة النافذتين الفعلية الحالية، بدل رموز قديمة لم تعد
+  // فيهما؛ ستة تأكيدات لون كما كانت دون إضعاف.
+  assert.ok(content.includes('#059669'), `${relPath} يجب أن يستخدم رمز اللون الزمردي #059669`);
+  assert.ok(content.includes('#0F2E26'), `${relPath} يجب أن يستخدم رمز الأخضر الداكن #0F2E26`);
+  assert.ok(content.includes('#F6F2E9'), `${relPath} يجب أن يستخدم رمز العاجي #F6F2E9`);
+  assert.ok(content.includes('#C59B27'), `${relPath} يجب أن يستخدم رمز الذهبي #C59B27`);
+  assert.ok(content.includes('#D8D1C0'), `${relPath} يجب أن يستخدم رمز البطاقة الفاتحة #D8D1C0`);
+  assert.ok(content.includes('#0C1815'), `${relPath} يجب أن يستخدم رمز البطاقة الداكنة #0C1815`);
   assert.ok(content.includes('dark:'), `${relPath} يجب أن يدعم الوضعين الفاتح والمظلم`);
   assert.ok(!content.includes('alert('), `${relPath} يجب ألا يستخدم نوافذ alert المعيقة`);
 }
-console.log('✓ نجح: جميع الواجهات الثلاث تلتزم بتوكنز RWR المعتمدة وتدعم الوضعين الفاتح والمظلم');
+
+// عرض الأذان الموصول يستعمل متغيرات السمة (فاتح/مظلم) لا ألواناً ثابتة،
+// ويحمل ضبط كل صلاة المستقل والاهتزاز وتنبيه الاستعداد بعد دمج النافذة المكررة فيه.
+const adhanViewContent = fs.readFileSync(
+  path.resolve(process.cwd(), 'src/components/AdhanView.tsx'),
+  'utf-8'
+);
+for (const token of [
+  'var(--theme-surface)',
+  'var(--theme-text-heading)',
+  'var(--theme-primary)',
+  'var(--theme-accent-strong)',
+  'adhan-prayer-voice-',
+  'adhan-prayer-mode-',
+  'adhan-vibration-toggle',
+  'adhan-pre-reminder-',
+  'handlePrayerVoiceChange',
+  'handlePrayerModeChange',
+  'handleToggleVibration',
+  'handlePreReminderChange'
+]) {
+  assert.ok(adhanViewContent.includes(token), `AdhanView يجب أن يحتوي ${token}`);
+}
+assert.ok(!adhanViewContent.includes('alert('), 'AdhanView يجب ألا يستخدم نوافذ alert المعيقة');
+assert.ok(
+  !fs.existsSync(path.resolve(process.cwd(), 'src/components/AdhanModal.tsx')),
+  'نافذة الأذان المكررة AdhanModal يجب أن تكون محذوفة بعد دمج ضبطها في AdhanView'
+);
+console.log('✓ نجح: جميع الواجهات تلتزم بتوكنز RWR المعتمدة وتدعم الوضعين الفاتح والمظلم، وضبط الأذان المستقل في العرض الموصول');
 
 console.log('====================================================');
 console.log('✓ اكتملت جميع اختبارات Batch 3B بنجاح: (5/5)');

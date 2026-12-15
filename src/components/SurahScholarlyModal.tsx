@@ -36,6 +36,16 @@ export const SurahScholarlyModal: React.FC<SurahScholarlyModalProps> = ({
     setRecords(getApprovedSurahScholarlyRecords(surahNumber, activeTab));
   }, [isOpen, surahNumber, activeTab]);
 
+  // الإغلاق بـEscape يعيد للمصحف كما هو دون تغيير صفحة أو موضع
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const surahMeta =
@@ -55,6 +65,9 @@ export const SurahScholarlyModal: React.FC<SurahScholarlyModalProps> = ({
       dir="rtl"
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={activeTab === 'virtue' ? 'فضل السورة' : 'سبب نزول السورة'}
         onClick={(e) => e.stopPropagation()}
         className={`w-full max-w-xl max-h-[86dvh] rounded-3xl border shadow-2xl flex flex-col overflow-hidden transition-colors ${
           isDark
@@ -362,6 +375,12 @@ const ScholarlyRecordCard: React.FC<{
           </span>
           <span className="font-semibold">{record.gradingScholarAndRef}</span>
         </div>
+
+        {record.note && (
+          <div className="rounded-lg border border-amber-500/50 bg-amber-500/10 p-2.5 font-semibold leading-relaxed">
+            {record.note}
+          </div>
+        )}
 
         <div className="pt-1 border-t border-black/10 dark:border-white/10 flex items-center gap-1.5 text-[11px] opacity-85">
           <BookOpen className="w-3.5 h-3.5 text-amber-500 shrink-0" />

@@ -13,6 +13,7 @@ import {
   BookText,
   Book,
   Heart,
+  Star,
   Compass,
   Volume2,
   Sunrise,
@@ -25,13 +26,20 @@ import {
   X,
   Loader2,
   AlertCircle,
+  Download,
+  Target,
+  UserCheck,
+  BellRing,
+  Share2,
 } from 'lucide-react';
+import { InstallAppButton } from './InstallAppButton';
 import {
   POPULAR_CITIES,
   LocationCity,
   CalculationMethodId,
   AsrMethodId,
   calculatePrayerTimes,
+  resolveCityTimeZone,
   calculateNightTimes,
   formatTime12HourAr,
   formatRemainingArabic,
@@ -52,8 +60,18 @@ interface DashboardProps {
   onOpenQibla: () => void;
   onOpenTasbih: () => void;
   onOpenAdhan: () => void;
+  onOpenDuas: () => void;
+  onOpenNames: () => void;
+  onOpenDedication: () => void;
   onOpenHadithBook: (bookId: HadithBookId, hadithNumber?: number | null) => void;
   onOpenPrayerTimes: () => void;
+  onOpenDownloads: () => void;
+  onOpenUnifiedSearch: () => void;
+  onOpenMemorization: () => void;
+  onOpenKhatmah: () => void;
+  onOpenUserSpace: () => void;
+  onOpenNotificationSettings: () => void;
+  onOpenShareStudio: () => void;
 }
 
 const TasbihBeadsIcon: React.FC<{ className?: string }> = ({ className = 'w-5 h-5' }) => (
@@ -127,8 +145,18 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onOpenQibla,
   onOpenTasbih,
   onOpenAdhan,
+  onOpenDuas,
+  onOpenNames,
+  onOpenDedication,
   onOpenHadithBook,
   onOpenPrayerTimes,
+  onOpenDownloads,
+  onOpenUnifiedSearch,
+  onOpenMemorization,
+  onOpenKhatmah,
+  onOpenUserSpace,
+  onOpenNotificationSettings,
+  onOpenShareStudio,
 }) => {
   const [now, setNow] = useState<Date>(() => new Date());
   const [isNightExpanded, setIsNightExpanded] = useState<boolean>(false);
@@ -223,7 +251,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   );
 
   const dateInfo = useMemo(() => {
-    const formatted = formatArabicDates(now);
+    const formatted = formatArabicDates(now, Number(localStorage.getItem('rwr_hijri_offset_days_v1') || 0));
     return {
       shortDay: formatted.dayName.replace(/^يوم\s+/, ''),
       hijriDate: formatted.hijriDate.replace(/هـ$/, ' هـ'),
@@ -236,6 +264,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       calculatePrayerTimes(prayerSettings.city.lat, prayerSettings.city.lng, now, {
         methodId: prayerSettings.methodId,
         asrMethodId: prayerSettings.asrMethodId,
+        timeZone: resolveCityTimeZone(prayerSettings.city),
       }),
     [prayerSettings, now]
   );
@@ -243,7 +272,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   // تحديد الصلاة الحالية (آخر وقت دخل بالفعل، أو العشاء بعد منتصف الليل قبل الفجر)
   const currentPrayer = useMemo(() => {
     const lastPastIndex = prayerSummary.prayers.reduce(
-      (acc, prayer, idx) => (prayer.isPast ? idx : acc),
+      (acc, prayer, idx) => (prayer.isPast && prayer.id !== 'sunrise' ? idx : acc),
       -1
     );
     if (lastPastIndex >= 0) {
@@ -257,6 +286,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       calculateNightTimes(prayerSettings.city.lat, prayerSettings.city.lng, now, {
         methodId: prayerSettings.methodId,
         asrMethodId: prayerSettings.asrMethodId,
+        timeZone: resolveCityTimeZone(prayerSettings.city),
       }),
     [prayerSettings, now.getFullYear(), now.getMonth(), now.getDate()]
   );
@@ -354,7 +384,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             <div className="flex items-center gap-2 min-w-0">
               <ShieldCheck
                 className="w-[18px] h-[18px] shrink-0"
-                style={{ color: 'var(--theme-primary)' }}
+                style={{ color: 'var(--theme-primary-text)' }}
               />
               <span
                 className="text-xs sm:text-sm font-semibold truncate"
@@ -427,7 +457,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 {currentPrayer && (
                   <p
                     className="text-[11.5px] font-bold pt-0.5"
-                    style={{ color: 'var(--theme-primary)' }}
+                    style={{ color: 'var(--theme-primary-text)' }}
                   >
                     الوقت الحالي: {currentPrayer.nameAr} · {prayerSettings.city.name}
                   </p>
@@ -531,7 +561,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   {isCurrent && (
                     <span
                       className="text-[10px] font-extrabold leading-none"
-                      style={{ color: 'var(--theme-primary)' }}
+                      style={{ color: 'var(--theme-primary-text)' }}
                     >
                       الحالية
                     </span>
@@ -691,7 +721,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             className="w-full min-h-[76px] rounded-[24px] px-5 sm:px-6 py-4 flex items-center justify-between gap-4 shadow-[0_12px_28px_-14px_rgba(20,40,28,0.35)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
             style={{
               backgroundColor: 'var(--theme-primary)',
-              color: '#FFFFFF',
+              color: 'var(--theme-on-primary)',
             }}
           >
             <div className="flex items-center gap-3.5 min-w-0">
@@ -740,7 +770,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   style={{
                     backgroundColor: 'var(--theme-primary-soft)',
                     borderColor: 'var(--theme-border)',
-                    color: 'var(--theme-primary)',
+                    color: 'var(--theme-primary-text)',
                   }}
                 >
                   <BookMarked className="w-5 h-5" />
@@ -828,7 +858,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 style={{
                   backgroundColor: 'var(--theme-primary-soft)',
                   borderColor: 'var(--theme-border)',
-                  color: 'var(--theme-primary)',
+                  color: 'var(--theme-primary-text)',
                 }}
               >
                 <Compass className="w-5 h-5" />
@@ -900,7 +930,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 style={{
                   backgroundColor: 'var(--theme-primary-soft)',
                   borderColor: 'var(--theme-border)',
-                  color: 'var(--theme-primary)',
+                  color: 'var(--theme-primary-text)',
                 }}
               >
                 <Volume2 className="w-5 h-5" />
@@ -921,7 +951,296 @@ export const Dashboard: React.FC<DashboardProps> = ({
               </div>
             </button>
           </div>
+
+          {/* بطاقتا الأدعية المأثورة وأسماء الله الحسنى (الخطوة 13) */}
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              data-testid="open-duas-btn"
+              onClick={onOpenDuas}
+              className="rounded-[24px] border p-4 sm:p-5 text-right flex flex-col justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
+              style={{
+                backgroundColor: 'var(--theme-surface)',
+                borderColor: 'var(--theme-border)',
+              }}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div
+                  className="w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0"
+                  style={{
+                    backgroundColor: 'var(--theme-primary-soft)',
+                    borderColor: 'var(--theme-border)',
+                    color: 'var(--theme-primary-text)',
+                  }}
+                >
+                  <Heart className="w-5 h-5" />
+                </div>
+                <ChevronLeft
+                  className="w-4 h-4 shrink-0 transition-transform group-hover:-translate-x-0.5"
+                  style={{ color: 'var(--theme-text-muted)' }}
+                />
+              </div>
+              <div className="space-y-1">
+                <h2
+                  className="font-surah-title font-bold text-lg sm:text-xl leading-snug"
+                  style={{ color: 'var(--theme-text-heading)' }}
+                >
+                  الأدعية المأثورة
+                </h2>
+                <p
+                  className="text-[11.5px] sm:text-xs leading-relaxed line-clamp-2"
+                  style={{ color: 'var(--theme-text-muted)' }}
+                >
+                  ٩٧ دعاءً بأبوابها ومصادرها
+                </p>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              data-testid="open-names-btn"
+              onClick={onOpenNames}
+              className="rounded-[24px] border p-4 sm:p-5 text-right flex flex-col justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
+              style={{
+                backgroundColor: 'var(--theme-surface)',
+                borderColor: 'var(--theme-border)',
+              }}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div
+                  className="w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0"
+                  style={{
+                    backgroundColor: 'var(--theme-accent-soft)',
+                    borderColor: 'var(--theme-border)',
+                    color: 'var(--theme-accent-strong)',
+                  }}
+                >
+                  <Star className="w-5 h-5" />
+                </div>
+                <ChevronLeft
+                  className="w-4 h-4 shrink-0 transition-transform group-hover:-translate-x-0.5"
+                  style={{ color: 'var(--theme-text-muted)' }}
+                />
+              </div>
+              <div className="space-y-1">
+                <h2
+                  className="font-surah-title font-bold text-lg sm:text-xl leading-snug"
+                  style={{ color: 'var(--theme-text-heading)' }}
+                >
+                  أسماء الله الحسنى
+                </h2>
+                <p
+                  className="text-[11.5px] sm:text-xs leading-relaxed line-clamp-2"
+                  style={{ color: 'var(--theme-text-muted)' }}
+                >
+                  التسعة والتسعون بمعانيها وشواهدها
+                </p>
+              </div>
+            </button>
+          </div>
+        
+          {/* بطاقة صفحة الإهداء والصدقة الجارية (الخطوة 20) */}
+          <button
+            type="button"
+            data-testid="open-dedication-btn"
+            onClick={onOpenDedication}
+            className="w-full rounded-[24px] border p-4 sm:p-5 text-right flex items-center justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
+            style={{
+              backgroundColor: 'var(--theme-surface)',
+              borderColor: 'var(--theme-border)',
+            }}
+          >
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div
+                className="w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0"
+                style={{
+                  backgroundColor: 'var(--theme-accent-soft)',
+                  borderColor: 'var(--theme-border)',
+                  color: 'var(--theme-accent-strong)',
+                }}
+              >
+                <Heart className="w-5 h-5" />
+              </div>
+              <div className="space-y-1 min-w-0">
+                <h2
+                  className="font-surah-title font-bold text-lg sm:text-xl leading-snug"
+                  style={{ color: 'var(--theme-text-heading)' }}
+                >
+                  صفحة الإهداء والصدقة الجارية
+                </h2>
+                <p
+                  className="text-[11.5px] sm:text-xs leading-relaxed"
+                  style={{ color: 'var(--theme-text-muted)' }}
+                >
+                  إهداء الثواب والدعاء للمرحوم بإذن الله
+                </p>
+              </div>
+            </div>
+            <ChevronLeft
+              className="w-4 h-4 shrink-0 transition-transform group-hover:-translate-x-0.5"
+              style={{ color: 'var(--theme-text-muted)' }}
+            />
+          </button>
+          {/* بطاقة التنزيلات وحزم الحديث المرخصة (الخطوة 23) */}
+          <button
+            type="button"
+            data-testid="open-downloads-btn"
+            onClick={onOpenDownloads}
+            className="w-full rounded-[24px] border p-4 sm:p-5 text-right flex items-center justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
+            style={{
+              backgroundColor: 'var(--theme-surface)',
+              borderColor: 'var(--theme-border)',
+            }}
+          >
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div
+                className="w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0"
+                style={{
+                  backgroundColor: 'var(--theme-primary-soft)',
+                  borderColor: 'var(--theme-border)',
+                  color: 'var(--theme-primary-text)',
+                }}
+              >
+                <Download className="w-5 h-5" />
+              </div>
+              <div className="space-y-1 min-w-0">
+                <h2
+                  className="font-surah-title font-bold text-lg sm:text-xl leading-snug"
+                  style={{ color: 'var(--theme-text-heading)' }}
+                >
+                  التنزيلات دون إنترنت
+                </h2>
+                <p
+                  className="text-[11.5px] sm:text-xs leading-relaxed"
+                  style={{ color: 'var(--theme-text-muted)' }}
+                >
+                  حزم المحتوى المرخص وحزم متون الحديث وقارئها على الجهاز
+                </p>
+              </div>
+            </div>
+            <ChevronLeft
+              className="w-4 h-4 shrink-0 transition-transform group-hover:-translate-x-0.5"
+              style={{ color: 'var(--theme-text-muted)' }}
+            />
+          </button>
+          {/* بطاقة البحث الموحد (الخطوة 23) */}
+          <button
+            type="button"
+            data-testid="open-unified-search-btn"
+            onClick={onOpenUnifiedSearch}
+            className="w-full rounded-[24px] border p-4 sm:p-5 text-right flex items-center justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
+            style={{ backgroundColor: 'var(--theme-surface)', borderColor: 'var(--theme-border)' }}
+          >
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--theme-accent-soft)', borderColor: 'var(--theme-border)', color: 'var(--theme-accent-strong)' }}>
+                <Search className="w-5 h-5" />
+              </div>
+              <div className="space-y-1 min-w-0">
+                <h2 className="font-surah-title font-bold text-lg sm:text-xl leading-snug" style={{ color: 'var(--theme-text-heading)' }}>البحث الموحد</h2>
+                <p className="text-[11.5px] sm:text-xs leading-relaxed" style={{ color: 'var(--theme-text-muted)' }}>بحث واحد في القرآن والتفسير والحديث والأذكار والمعجم والسيرة</p>
+              </div>
+            </div>
+            <ChevronLeft className="w-4 h-4 shrink-0 transition-transform group-hover:-translate-x-0.5" style={{ color: 'var(--theme-text-muted)' }} />
+          </button>
+          {/* بطاقة خطة الحفظ والمراجعة (الخطوة 23) */}
+          <button
+            type="button"
+            data-testid="open-memorization-btn"
+            onClick={onOpenMemorization}
+            className="w-full rounded-[24px] border p-4 sm:p-5 text-right flex items-center justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
+            style={{ backgroundColor: 'var(--theme-surface)', borderColor: 'var(--theme-border)' }}
+          >
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--theme-primary-soft)', borderColor: 'var(--theme-border)', color: 'var(--theme-primary-text)' }}>
+                <Target className="w-5 h-5" />
+              </div>
+              <div className="space-y-1 min-w-0">
+                <h2 className="font-surah-title font-bold text-lg sm:text-xl leading-snug" style={{ color: 'var(--theme-text-heading)' }}>خطة الحفظ والمراجعة</h2>
+                <p className="text-[11.5px] sm:text-xs leading-relaxed" style={{ color: 'var(--theme-text-muted)' }}>هدف يومي وجلسة حفظ وتسميع بالتكرار من صفحتك الحالية</p>
+              </div>
+            </div>
+            <ChevronLeft className="w-4 h-4 shrink-0 transition-transform group-hover:-translate-x-0.5" style={{ color: 'var(--theme-text-muted)' }} />
+          </button>
+          {/* بطاقة مساحة المستخدم (الخطوة 23) */}
+          <button
+            type="button"
+            data-testid="open-user-space-btn"
+            onClick={onOpenUserSpace}
+            className="w-full rounded-[24px] border p-4 sm:p-5 text-right flex items-center justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
+            style={{ backgroundColor: 'var(--theme-surface)', borderColor: 'var(--theme-border)' }}
+          >
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--theme-primary-soft)', borderColor: 'var(--theme-border)', color: 'var(--theme-primary-text)' }}>
+                <UserCheck className="w-5 h-5" />
+              </div>
+              <div className="space-y-1 min-w-0">
+                <h2 className="font-surah-title font-bold text-lg sm:text-xl leading-snug" style={{ color: 'var(--theme-text-heading)' }}>مساحتي</h2>
+                <p className="text-[11.5px] sm:text-xs leading-relaxed" style={{ color: 'var(--theme-text-muted)' }}>قراؤك المفضلون وعلامات المصحف وختماتك وسجل استماعك وتنزيلاتك</p>
+              </div>
+            </div>
+            <ChevronLeft className="w-4 h-4 shrink-0 transition-transform group-hover:-translate-x-0.5" style={{ color: 'var(--theme-text-muted)' }} />
+          </button>
+          {/* بطاقة الختمة والورد القرآني (الخطوة 23) */}
+          <button
+            type="button"
+            data-testid="open-khatmah-btn"
+            onClick={onOpenKhatmah}
+            className="w-full rounded-[24px] border p-4 sm:p-5 text-right flex items-center justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
+            style={{ backgroundColor: 'var(--theme-surface)', borderColor: 'var(--theme-border)' }}
+          >
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--theme-accent-soft)', borderColor: 'var(--theme-border)', color: 'var(--theme-accent-strong)' }}>
+                <BookMarked className="w-5 h-5" />
+              </div>
+              <div className="space-y-1 min-w-0">
+                <h2 className="font-surah-title font-bold text-lg sm:text-xl leading-snug" style={{ color: 'var(--theme-text-heading)' }}>الختمة والورد القرآني</h2>
+                <p className="text-[11.5px] sm:text-xs leading-relaxed" style={{ color: 'var(--theme-text-muted)' }}>متابعة تقدم الختمة من صفحة ١ إلى ٦٠٤ ووردك اليومي وموعد إتمامها</p>
+              </div>
+            </div>
+            <ChevronLeft className="w-4 h-4 shrink-0 transition-transform group-hover:-translate-x-0.5" style={{ color: 'var(--theme-text-muted)' }} />
+          </button>
+          {/* بطاقة إعدادات تذكيرات الأذكار (الخطوة 23) */}
+          <button
+            type="button"
+            data-testid="open-notification-settings-btn"
+            onClick={onOpenNotificationSettings}
+            className="w-full rounded-[24px] border p-4 sm:p-5 text-right flex items-center justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
+            style={{ backgroundColor: 'var(--theme-surface)', borderColor: 'var(--theme-border)' }}
+          >
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--theme-accent-soft)', borderColor: 'var(--theme-border)', color: 'var(--theme-accent-strong)' }}>
+                <BellRing className="w-5 h-5" />
+              </div>
+              <div className="space-y-1 min-w-0">
+                <h2 className="font-surah-title font-bold text-lg sm:text-xl leading-snug" style={{ color: 'var(--theme-text-heading)' }}>تنبيهات الأذكار</h2>
+                <p className="text-[11.5px] sm:text-xs leading-relaxed" style={{ color: 'var(--theme-text-muted)' }}>تذكيرا أذكار الصباح والمساء أثناء فتح التطبيق، منفصلان عن إشعارات الأذان</p>
+              </div>
+            </div>
+            <ChevronLeft className="w-4 h-4 shrink-0 transition-transform group-hover:-translate-x-0.5" style={{ color: 'var(--theme-text-muted)' }} />
+          </button>
+          {/* بطاقة استوديو النشر والمشاركة (الخطوة 23) */}
+          <button
+            type="button"
+            data-testid="open-share-studio-btn"
+            onClick={onOpenShareStudio}
+            className="w-full rounded-[24px] border p-4 sm:p-5 text-right flex items-center justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
+            style={{ backgroundColor: 'var(--theme-surface)', borderColor: 'var(--theme-border)' }}
+          >
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--theme-accent-soft)', borderColor: 'var(--theme-border)', color: 'var(--theme-accent-strong)' }}>
+                <Share2 className="w-5 h-5" />
+              </div>
+              <div className="space-y-1 min-w-0">
+                <h2 className="font-surah-title font-bold text-lg sm:text-xl leading-snug" style={{ color: 'var(--theme-text-heading)' }}>استوديو النشر والمشاركة</h2>
+                <p className="text-[11.5px] sm:text-xs leading-relaxed" style={{ color: 'var(--theme-text-muted)' }}>بطاقات صورة للآيات والأحاديث والأذكار والإهداء بمقاسين وثلاث سمات، من مصادرها الموثقة</p>
+              </div>
+            </div>
+            <ChevronLeft className="w-4 h-4 shrink-0 transition-transform group-hover:-translate-x-0.5" style={{ color: 'var(--theme-text-muted)' }} />
+          </button>
+          {/* بطاقة تثبيت التطبيق (الخطوة 23): تختفي مستقلاً وبعد التثبيت وأثناء التهدئة */}
+          <InstallAppButton variant="card" />
         </section>
+
 
         {/* ============================================================
             ٥. كتب الحديث الصحيحة (محرك بحث في الكتب الثمانية + 8 أيقونات مستقلة)
@@ -941,7 +1260,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 style={{
                   backgroundColor: 'var(--theme-surface-alt)',
                   borderColor: 'var(--theme-border)',
-                  color: 'var(--theme-primary)',
+                  color: 'var(--theme-primary-text)',
                 }}
               >
                 <Book className="w-4 h-4" />
@@ -1001,7 +1320,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 className="min-h-[44px] px-4 rounded-2xl text-xs sm:text-sm font-extrabold inline-flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer rwr-focus shrink-0 disabled:opacity-55"
                 style={{
                   backgroundColor: 'var(--theme-primary)',
-                  color: '#FFFFFF',
+                  color: 'var(--theme-on-primary)',
                 }}
               >
                 {isSearchingHadith ? (
@@ -1022,7 +1341,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   color: 'var(--theme-text-muted)',
                 }}
               >
-                <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" style={{ color: 'var(--theme-primary)' }} />
+                <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" style={{ color: 'var(--theme-primary-text)' }} />
                 <span>
                   جاري البحث في فهارس الكتب الثمانية ({searchProgress.loaded}/{searchProgress.total})...
                 </span>
@@ -1067,7 +1386,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   type="button"
                   onClick={handleClearHadithSearch}
                   className="text-xs font-bold underline underline-offset-4 cursor-pointer"
-                  style={{ color: 'var(--theme-primary)' }}
+                  style={{ color: 'var(--theme-primary-text)' }}
                 >
                   إغلاق النتائج
                 </button>
@@ -1092,7 +1411,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                             className="text-[11px] font-extrabold px-2 py-0.5 rounded-lg"
                             style={{
                               backgroundColor: 'var(--theme-primary-soft)',
-                              color: 'var(--theme-primary)',
+                              color: 'var(--theme-primary-text)',
                             }}
                           >
                             {res.shortNameAr}
@@ -1158,7 +1477,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       style={{
                         backgroundColor: 'var(--theme-surface)',
                         borderColor: 'var(--theme-border)',
-                        color: 'var(--theme-primary)',
+                        color: 'var(--theme-primary-text)',
                       }}
                     >
                       عرض المزيد من النتائج ({hadithResults.length - hadithVisibleCount} متبقية)

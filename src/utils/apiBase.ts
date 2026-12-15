@@ -74,12 +74,3 @@ export function apiUrl(pathOrUrl: string, win?: Window): string {
   return origin ? `${origin}${normalizedPath}` : normalizedPath;
 }
 
-/**
- * Formats integer counts with Western digits and comma thousands separators (e.g. `200,715`)
- * for clean, non-truncated LTR rendering across all WebViews and browsers.
- */
-export function formatCountLtr(value: number | null | undefined): string {
-  const num = Number(value);
-  if (!Number.isFinite(num)) return '0';
-  return Math.round(num).toLocaleString('en-US');
-}

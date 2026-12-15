@@ -1,4 +1,6 @@
-import { TafsirSource } from './extendedTafsirStorage';
+// مظهر صفحة المصحف (الخطوة 23): ورق وحبر ولون إطار وإظهاره ومقياس عرض فقط.
+// لا أساليب إطار وصفية غير مرسومة، ولا مرايا صور غير موثقة؛ صورة الصفحة
+// تبقى من مزودها الموصول الحالي في MushafView حتى يوثق مصدرها وترخيصها.
 
 export type MushafPaperColorId =
   | 'cream'
@@ -21,48 +23,23 @@ export type MushafFrameColorId =
   | 'bronze'
   | 'slate';
 
-export type MushafFrameStyleId =
-  | 'ornate'
-  | 'classic-double'
-  | 'andalusi'
-  | 'minimal';
-
-export type MushafNavigationMode =
-  | 'swipe-flip'
-  | 'tap-buttons'
-  | 'vertical-scroll';
-
-export type MushafOrientation = 'portrait' | 'landscape';
-
-export type MushafRenderMode = 'image' | 'text';
-
 export interface MushafSettings {
   paperColor: MushafPaperColorId;
   inkColor: MushafInkColorId;
   frameColor: MushafFrameColorId;
-  frameStyle: MushafFrameStyleId;
   showFrame: boolean;
   displayScale: number; // 0.80 .. 1.60
-  navigationMode: MushafNavigationMode;
-  orientation: MushafOrientation;
-  showInlineTafsir: boolean;
-  inlineTafsirSource: TafsirSource;
-  renderMode: MushafRenderMode;
 }
 
 export const DEFAULT_MUSHAF_SETTINGS: MushafSettings = {
   paperColor: 'cream',
   inkColor: 'classic-black',
   frameColor: 'emerald',
-  frameStyle: 'ornate',
   showFrame: true,
   displayScale: 1.0,
-  navigationMode: 'swipe-flip',
-  orientation: 'portrait',
-  showInlineTafsir: false,
-  inlineTafsirSource: 'muyassar',
-  renderMode: 'image',
 };
+
+export const MUSHAF_SETTINGS_CHANGED_EVENT = 'rwr-mushaf-settings-changed';
 
 const MUSHAF_SETTINGS_STORAGE_KEY = 'rwr_mushaf_settings_v2';
 
@@ -229,53 +206,42 @@ export const MUSHAF_FRAME_COLORS: MushafFrameColorPreset[] = [
   },
 ];
 
-export const MUSHAF_FRAME_STYLES: Array<{
-  id: MushafFrameStyleId;
-  nameAr: string;
-  descAr: string;
-}> = [
-  { id: 'ornate', nameAr: 'زخرفة المدينة', descAr: 'إطار مزخرف بالورود والأغصان على طراز مجمع الملك فهد' },
-  { id: 'classic-double', nameAr: 'مزدوج كلاسيكي', descAr: 'خطوط مزدوجة أنيقة بأركان هندسية هادئة' },
-  { id: 'andalusi', nameAr: 'أندلسي هندسي', descAr: 'نقش هندسي ثماني مستوحى من المصاحف الأندلسية' },
-  { id: 'minimal', nameAr: 'إطار خطي هادئ', descAr: 'حدود رفيعة بسيطة لأكبر مساحة عرض ممكنة' },
-];
+function sanitizeMushafSettings(input: Partial<MushafSettings> | null | undefined): MushafSettings {
+  const raw = input || {};
+  return {
+    paperColor: MUSHAF_PAPER_PRESETS.some((p) => p.id === raw.paperColor)
+      ? (raw.paperColor as MushafPaperColorId)
+      : DEFAULT_MUSHAF_SETTINGS.paperColor,
+    inkColor: MUSHAF_INK_PRESETS.some((p) => p.id === raw.inkColor)
+      ? (raw.inkColor as MushafInkColorId)
+      : DEFAULT_MUSHAF_SETTINGS.inkColor,
+    frameColor: MUSHAF_FRAME_COLORS.some((p) => p.id === raw.frameColor)
+      ? (raw.frameColor as MushafFrameColorId)
+      : DEFAULT_MUSHAF_SETTINGS.frameColor,
+    showFrame: typeof raw.showFrame === 'boolean' ? raw.showFrame : DEFAULT_MUSHAF_SETTINGS.showFrame,
+    displayScale:
+      typeof raw.displayScale === 'number' && Number.isFinite(raw.displayScale)
+        ? Math.round(Math.max(0.8, Math.min(1.6, raw.displayScale)) * 100) / 100
+        : DEFAULT_MUSHAF_SETTINGS.displayScale,
+  };
+}
 
 export function getMushafSettings(): MushafSettings {
   try {
     const raw = localStorage.getItem(MUSHAF_SETTINGS_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<MushafSettings>;
-      return {
-        ...DEFAULT_MUSHAF_SETTINGS,
-        ...parsed,
-        displayScale:
-          typeof parsed.displayScale === 'number' &&
-          parsed.displayScale >= 0.75 &&
-          parsed.displayScale <= 1.65
-            ? parsed.displayScale
-            : DEFAULT_MUSHAF_SETTINGS.displayScale,
-      };
-    }
+    if (raw) return sanitizeMushafSettings(JSON.parse(raw) as Partial<MushafSettings>);
   } catch {}
   return { ...DEFAULT_MUSHAF_SETTINGS };
 }
 
 export function saveMushafSettings(settings: MushafSettings): MushafSettings {
-  const sanitized: MushafSettings = {
-    ...DEFAULT_MUSHAF_SETTINGS,
-    ...settings,
-    displayScale: Math.round(Math.max(0.8, Math.min(1.6, settings.displayScale)) * 100) / 100,
-  };
+  const sanitized = sanitizeMushafSettings(settings);
   try {
     localStorage.setItem(MUSHAF_SETTINGS_STORAGE_KEY, JSON.stringify(sanitized));
-    localStorage.setItem(
-      'rwr_mushaf_scroll_mode_v1',
-      sanitized.navigationMode === 'vertical-scroll' ? 'vertical-scroll' : 'page-flip'
-    );
   } catch {}
   if (typeof window !== 'undefined') {
     window.dispatchEvent(
-      new CustomEvent<MushafSettings>('rwr-mushaf-settings-changed', { detail: sanitized })
+      new CustomEvent<MushafSettings>(MUSHAF_SETTINGS_CHANGED_EVENT, { detail: sanitized })
     );
   }
   return sanitized;
@@ -297,98 +263,3 @@ export function getFrameColorPreset(id: MushafFrameColorId): MushafFrameColorPre
   return MUSHAF_FRAME_COLORS.find((p) => p.id === id) || MUSHAF_FRAME_COLORS[0];
 }
 
-/* ===================================================================== */
-/* محرك تحميل صفحات مصحف المدينة النبوية عالية الدقة (مجمع الملك فهد)     */
-/* ===================================================================== */
-export const MUSHAF_PAGE_IMAGE_CDNS: Array<(page: number, pad: string) => string> = [
-  (_page, pad) => `https://files.quran.app/hafs/madani/width_1024/page${pad}.png`,
-  (_page, pad) => `https://cdn.jsdelivr.net/gh/GovarJabbar/Quran-PNG@master/${pad}.png`,
-  (page) => `https://quran.ksu.edu.sa/png_big/${page}.png`,
-];
-
-let activeCdnIdx = 0;
-const resolvedUrlCache = new Map<number, string>();
-const decodedImgCache = new Map<number, HTMLImageElement>();
-const inflightPreloads = new Map<number, Promise<string | null>>();
-
-export function getMushafPageImageUrl(page: number, cdnOffset: number = 0): string {
-  const clamped = Math.max(1, Math.min(604, page));
-  if (cdnOffset === 0) {
-    const cached = resolvedUrlCache.get(clamped);
-    if (cached) return cached;
-  }
-  const pad = String(clamped).padStart(3, '0');
-  const idx = (activeCdnIdx + cdnOffset) % MUSHAF_PAGE_IMAGE_CDNS.length;
-  return MUSHAF_PAGE_IMAGE_CDNS[idx](clamped, pad);
-}
-
-export function markMushafPageUrlResolved(page: number, url: string, cdnIdxUsed?: number): void {
-  resolvedUrlCache.set(page, url);
-  if (typeof cdnIdxUsed === 'number') {
-    activeCdnIdx = cdnIdxUsed % MUSHAF_PAGE_IMAGE_CDNS.length;
-  }
-}
-
-export function preloadMushafPageImage(page: number): Promise<string | null> {
-  if (page < 1 || page > 604 || typeof window === 'undefined') {
-    return Promise.resolve(null);
-  }
-  const existing = resolvedUrlCache.get(page);
-  if (existing) return Promise.resolve(existing);
-
-  const running = inflightPreloads.get(page);
-  if (running) return running;
-
-  const task = new Promise<string | null>((resolve) => {
-    let attempt = 0;
-    const tryProvider = (providerIdx: number) => {
-      const pad = String(page).padStart(3, '0');
-      const url = MUSHAF_PAGE_IMAGE_CDNS[providerIdx % MUSHAF_PAGE_IMAGE_CDNS.length](page, pad);
-      const img = new Image();
-      img.decoding = 'async';
-      img.referrerPolicy = 'no-referrer';
-      img.onload = () => {
-        activeCdnIdx = providerIdx % MUSHAF_PAGE_IMAGE_CDNS.length;
-        resolvedUrlCache.set(page, url);
-        decodedImgCache.set(page, img);
-        if (decodedImgCache.size > 30) {
-          const oldest = decodedImgCache.keys().next().value;
-          if (oldest !== undefined) decodedImgCache.delete(oldest);
-        }
-        if (typeof img.decode === 'function') {
-          img.decode().catch(() => {}).finally(() => {
-            inflightPreloads.delete(page);
-            resolve(url);
-          });
-        } else {
-          inflightPreloads.delete(page);
-          resolve(url);
-        }
-      };
-      img.onerror = () => {
-        attempt += 1;
-        if (attempt < MUSHAF_PAGE_IMAGE_CDNS.length) {
-          tryProvider(providerIdx + 1);
-        } else {
-          inflightPreloads.delete(page);
-          resolve(null);
-        }
-      };
-      img.src = url;
-    };
-    tryProvider(activeCdnIdx);
-  });
-
-  inflightPreloads.set(page, task);
-  return task;
-}
-
-export function preloadSurroundingMushafPages(centerPage: number): void {
-  const offsets = [0, 1, -1, 2, -2, 3];
-  for (const offset of offsets) {
-    const p = centerPage + offset;
-    if (p >= 1 && p <= 604) {
-      preloadMushafPageImage(p);
-    }
-  }
-}

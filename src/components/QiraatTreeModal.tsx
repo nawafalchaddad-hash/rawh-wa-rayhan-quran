@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { X, ChevronDown, ChevronUp, Check, Layers, BookOpen, Volume2 } from 'lucide-react';
-import { IslamicOrnament, IslamicArch, IslamicFrame } from './IslamicIcons';
+import { X, ChevronDown, ChevronUp, Check, Layers } from 'lucide-react';
+import { IslamicOrnament, IslamicArch } from './IslamicIcons';
 import { QIRAAT_TREE } from '../data/recitersData';
 import { RiwayahItem } from '../types';
 
@@ -39,6 +39,9 @@ export const QiraatTreeModal: React.FC<QiraatTreeModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-md animate-fade-in">
       <div 
+        role="dialog"
+        aria-modal="true"
+        aria-label="القراءات العشر"
         onClick={(e) => e.stopPropagation()}
         className="bg-white/95 dark:bg-[#1a1417]/95 text-stone-900 dark:text-stone-100 border border-stone-200 dark:border-amber-500/30 rounded-t-3xl sm:rounded-3xl max-w-lg w-full p-4 sm:p-5 shadow-2xl max-h-[90vh] flex flex-col space-y-4 animate-slide-up backdrop-blur-xl"
       >
@@ -53,7 +56,7 @@ export const QiraatTreeModal: React.FC<QiraatTreeModalProps> = ({
                 قائمة القراءات والروايات القرآنية
               </h3>
               <p className="text-[11px] text-stone-500 dark:text-stone-400">
-                شجرة الروايات المتواترة عن أئمة القراء السبعة
+                شجرة الروايات المتواترة عن أئمة القراء العشرة، لكل قارئ راويان
               </p>
             </div>
           </div>
@@ -192,7 +195,7 @@ export const QiraatTreeModal: React.FC<QiraatTreeModalProps> = ({
         {/* Footer */}
         <div className="pt-2 border-t border-stone-200 dark:border-white/10 flex items-center justify-between">
           <span className="text-[11px] text-stone-500 font-mono">
-            القراءات السبع المتواترة · طريق الشاطبية
+            القراءات العشر المتواترة · الشاطبية والدرة، والنشر لابن الجزري مرجعاً
           </span>
           <button
             onClick={onClose}

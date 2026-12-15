@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Sun, Moon, Palette, Check } from 'lucide-react';
 import { getLastViewedPage, saveLastViewedPage } from './utils/quranStorage';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
@@ -18,6 +18,7 @@ import {
   AsrMethodId,
   calculatePrayerTimes,
   formatTime12HourAr,
+  resolveCityTimeZone,
 } from './utils/prayerTimes';
 import {
   PrayerKey,
@@ -38,7 +39,30 @@ import { TasbihView } from './components/TasbihView';
 import { AdhanView } from './components/AdhanView';
 import { FullScreenAdhanOverlay } from './components/FullScreenAdhanOverlay';
 import { PrayerTimesModal } from './components/PrayerTimesModal';
+import { IslamicSettingsModal } from './components/IslamicSettingsModal';
+import { UnifiedSearchModal } from './components/UnifiedSearchModal';
+import { MemorizationModal } from './components/MemorizationModal';
+import { KhatmahModal } from './components/KhatmahModal';
+import { UserSpaceModal } from './components/UserSpaceModal';
+import { NotificationSettingsModal } from './components/NotificationSettingsModal';
+import { ShareStudioModal, ShareCardCategory } from './components/ShareStudioModal';
+import { initNotificationScheduler } from './utils/notificationService';
+import { RECITERS_LIST } from './data/recitersData';
+import { Reciter } from './types';
+import {
+  getSelectedReciterId,
+  saveSelectedReciterId,
+} from './utils/selectedReciter';
+import { IslamicLibraryCenter } from './components/IslamicLibraryCenter';
+import { SearchNavigationPayload } from './types/searchNavigation';
+import { SourcesPage } from './components/SourcesPage';
+import { DuasNamesView } from './components/DuasNamesView';
+import { DedicationPage } from './components/DedicationPage';
 import { MushafView } from './views/MushafView';
+import { AudioSharePage } from './components/AudioSharePage';
+import { isAudioSharePathname } from './utils/audioShareCard';
+import { SplashScreen, shouldShowSplashOnLaunch } from './components/SplashScreen';
+import { SwUpdateBanner } from './components/SwUpdateBanner';
 
 type AppView =
   | 'dashboard'
@@ -48,9 +72,21 @@ type AppView =
   | 'qibla'
   | 'hadith'
   | 'tasbih'
-  | 'adhan';
+  | 'adhan'
+  | 'duas'
+  | 'names'
+  | 'sources'
+  | 'dedication'
+  | 'listen';
 
-const APP_LOGO_SRC = '/assets/aistudio/file_0000000017648210b60467c829f100db_a14db709.png';
+// نسخة العرض الصغيرة للواجهة والإشعارات؛ الأصل الكبير 1191
+// باقٍ للأيقونة والهوية وبطاقات المشاركة
+const APP_LOGO_SRC = '/brand/logo-256.png';
+
+// الخطوة 20: مسار صفحة الإهداء المستقلة /dedication يعرض الصفحة نفسها
+export function isDedicationPathname(pathname: string): boolean {
+  return pathname === '/dedication' || pathname === '/dedication/';
+}
 
 const ADHAN_PRAYER_KEYS: PrayerKey[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 
@@ -101,23 +137,22 @@ function readCurrentPrayerSettings(): {
   return { city, methodId, asrMethodId };
 }
 
-function buildPrayerDate(baseDate: Date, timeStr: string): number {
-  const [hStr, mStr] = timeStr.split(':');
-  const d = new Date(
-    baseDate.getFullYear(),
-    baseDate.getMonth(),
-    baseDate.getDate(),
-    Number(hStr) || 0,
-    Number(mStr) || 0,
-    0,
-    0
-  );
-  return d.getTime();
-}
-
 export default function App() {
   const isOnline = useOnlineStatus();
-  const [currentView, setCurrentView] = useState<AppView>('dashboard');
+  const [currentView, setCurrentView] = useState<AppView>(() =>
+    typeof window !== 'undefined' && isAudioSharePathname(window.location.pathname)
+      ? 'listen'
+      : typeof window !== 'undefined' && isDedicationPathname(window.location.pathname)
+        ? 'dedication'
+        : 'dashboard'
+  );
+  // شاشة البداية (الخطوة 23): لحظة إهداء عند كل فتح من الجذر
+  // العادي فقط، لا في /dedication ولا /listen ولا رابط إشعار
+  // الأذان. طبقة فوق التطبيق المهيأ خلفها فلا تحجب تهيئته.
+  const [isSplashVisible, setIsSplashVisible] = useState<boolean>(() =>
+    typeof window !== 'undefined' &&
+    shouldShowSplashOnLaunch(window.location.pathname, window.location.search)
+  );
   const [selectedHadithBookId, setSelectedHadithBookId] = useState<HadithBookId>('bukhari');
   const [selectedHadithNumber, setSelectedHadithNumber] = useState<number | null>(null);
   const [currentPage, setCurrentPage] = useState<number>(() => getLastViewedPage());
@@ -125,6 +160,40 @@ export default function App() {
   const [colorTheme, setColorTheme] = useState<ColorThemeId>(() => getSavedColorTheme());
   const [isThemeMenuOpen, setIsThemeMenuOpen] = useState<boolean>(false);
   const [isPrayerTimesOpen, setIsPrayerTimesOpen] = useState<boolean>(false);
+  const [isDownloadsOpen, setIsDownloadsOpen] = useState<boolean>(false);
+  const [isUnifiedSearchOpen, setIsUnifiedSearchOpen] = useState<boolean>(false);
+  const [isMemorizationOpen, setIsMemorizationOpen] = useState<boolean>(false);
+  const [isKhatmahOpen, setIsKhatmahOpen] = useState<boolean>(false);
+  const [isUserSpaceOpen, setIsUserSpaceOpen] = useState<boolean>(false);
+  const [isNotificationSettingsOpen, setIsNotificationSettingsOpen] = useState<boolean>(false);
+  // استوديو النشر (الخطوة 23): يُركّب عند الفتح فقط، وفتحه سياقي
+  // من اللوحة والحديث والأذكار والإهداء على قسمه ومحتواه المحدد.
+  const [shareStudioTarget, setShareStudioTarget] = useState<{
+    category: ShareCardCategory;
+    hadithId?: string;
+    zikrId?: string;
+  } | null>(null);
+  // القارئ المعتمد حالة عامة واحدة: مساحة المستخدم والمصحف معاً
+  const [selectedReciterId, setSelectedReciterId] = useState<string | null>(
+    () => getSelectedReciterId()
+  );
+  const selectedReciter: Reciter =
+    RECITERS_LIST.find((r) => r.id === selectedReciterId) || RECITERS_LIST[0];
+  // إشارات لفتح مكتبة القراء أو بدء التلاوة داخل المصحف من مساحة المستخدم
+  const [mushafRecitersSignal, setMushafRecitersSignal] = useState<number>(0);
+  const [mushafPlaySignal, setMushafPlaySignal] = useState<number>(0);
+
+  const handleSelectReciter = useCallback((reciter: Reciter) => {
+    setSelectedReciterId(reciter.id);
+    saveSelectedReciterId(reciter.id);
+  }, []);
+  const [searchAzkarTarget, setSearchAzkarTarget] = useState<{ categoryId: string; zikrId: string } | null>(null);
+  const [searchSeerahChapterId, setSearchSeerahChapterId] = useState<string | null>(null);
+  const [libraryTarget, setLibraryTarget] = useState<
+    | { tab: 'hadith'; hadithId: string }
+    | { tab: 'lexicon'; word: string }
+    | null
+  >(null);
   const [prayerSettingsVersion, setPrayerSettingsVersion] = useState<number>(0);
   const [adhanConfigVersion, setAdhanConfigVersion] = useState<number>(0);
 
@@ -139,6 +208,17 @@ export default function App() {
   useEffect(() => {
     saveLastViewedPage(currentPage);
   }, [currentPage]);
+
+  // إن دخل وقت الأذان أثناء شاشة البداية اختفت نهائياً، فلا
+  // تبقى حاجز تفاعل خلف طبقة الأذان الكاملة ولا تعود بعدها.
+  useEffect(() => {
+    if (activeAdhanAlert) setIsSplashVisible(false);
+  }, [activeAdhanAlert]);
+
+  // مجدول تذكيرات أذكار الصباح والمساء (الخطوة 23): يعمل أثناء فتح
+  // التطبيق فقط، وهو مستقل في إعداداته وأوقاته عن إشعارات الأذان.
+  // دالة التنظيف توقف الفحص الدوري عند إلغاء تركيب التطبيق.
+  useEffect(() => initNotificationScheduler(), []);
 
   // تطبيق السمة المختارة والوضع الليلي/النهاري وحفظهما
   useEffect(() => {
@@ -182,6 +262,7 @@ export default function App() {
       const summary = calculatePrayerTimes(city.lat, city.lng, now, {
         methodId,
         asrMethodId,
+        timeZone: resolveCityTimeZone(city),
       });
       const matchedPrayer = summary.prayers.find((p) => p.id === prayerKey);
       const prayerName = matchedPrayer?.nameAr || PRAYER_NAMES_AR[prayerKey];
@@ -204,23 +285,35 @@ export default function App() {
       });
 
       setIsAutoplayBlocked(false);
-      setIsAlertAudioPlaying(true);
-
-      playAdhanPreview(
+      // إصلاح بقايا 18: وضع الصوت لكل صلاة منفذ فعلاً؛ الصامت لا
+      // يشغّل صوتاً (إشعار واهتزاز فقط)، والمختصر يقف بعد التكبيرتين.
+      const prayerMode = config[prayerKey]?.mode || 'full';
+      if (prayerMode === 'silent') {
+        setIsAlertAudioPlaying(false);
+      } else {
+        setIsAlertAudioPlaying(true);
+        if (prayerMode === 'short') {
+          window.setTimeout(() => {
+            stopAdhanPreview();
+            setIsAlertAudioPlaying(false);
+          }, 15000);
+        }
+        playAdhanPreview(
         voice.id,
         prayerKey === 'fajr',
         volume,
         () => {
           setIsAlertAudioPlaying(false);
         },
-        {
-          mediaTitle: `أذان ${prayerName} — ${prayerTimeAr}`,
-          onError: () => {
-            setIsAlertAudioPlaying(false);
-            setIsAutoplayBlocked(true);
-          },
-        }
-      );
+          {
+            mediaTitle: `أذان ${prayerName} — ${prayerTimeAr}`,
+            onError: () => {
+              setIsAlertAudioPlaying(false);
+              setIsAutoplayBlocked(true);
+            },
+          }
+        );
+      }
 
       // اهتزاز تنبيهي إن كان مفعّلاً ومدعوماً
       if (config.vibrationEnabled && typeof navigator !== 'undefined' && 'vibrate' in navigator) {
@@ -252,7 +345,7 @@ export default function App() {
                 lang: 'ar',
                 tag: `rooh-adhan-${prayerKey}`,
                 requireInteraction: true,
-                silent: false,
+                silent: prayerMode === 'silent',
                 actions: [
                   { action: 'stop-adhan', title: 'إيقاف الأذان' },
                   { action: 'open-adhan', title: 'فتح شاشة الأذان' },
@@ -334,13 +427,14 @@ export default function App() {
     const today = new Date();
     const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
 
-    const todaySummary = calculatePrayerTimes(city.lat, city.lng, today, { methodId, asrMethodId });
+    const todaySummary = calculatePrayerTimes(city.lat, city.lng, today, { methodId, asrMethodId, timeZone: resolveCityTimeZone(city) });
     const tomorrowSummary = calculatePrayerTimes(city.lat, city.lng, tomorrow, {
       methodId,
       asrMethodId,
+      timeZone: resolveCityTimeZone(city),
     });
 
-    const mapDayPrayers = (dayDate: Date, summary: ReturnType<typeof calculatePrayerTimes>) =>
+    const mapDayPrayers = (summary: ReturnType<typeof calculatePrayerTimes>) =>
       ADHAN_PRAYER_KEYS.map((key) => {
         const prayer = summary.prayers.find((p) => p.id === key);
         const voice = resolveAdhanVoiceForPrayer(config, key);
@@ -348,7 +442,9 @@ export default function App() {
           key,
           nameAr: prayer?.nameAr || PRAYER_NAMES_AR[key],
           time12Ar: prayer ? formatTime12HourAr(prayer.timeStr) : '',
-          timestamp: prayer ? buildPrayerDate(dayDate, prayer.timeStr) : 0,
+          timestamp: prayer ? prayer.timestamp : 0,
+          mode: config[key]?.mode || 'full',
+          preReminderMinutes: config.preAdhanReminderMinutes || 0,
           enabled: Boolean(config.masterEnabled && config[key]?.enabled),
           voiceName: voice.name,
         };
@@ -358,8 +454,8 @@ export default function App() {
       masterEnabled: config.masterEnabled,
       cityName: city.name,
       prayers: [
-        ...mapDayPrayers(today, todaySummary),
-        ...mapDayPrayers(tomorrow, tomorrowSummary),
+        ...mapDayPrayers(todaySummary),
+        ...mapDayPrayers(tomorrowSummary),
       ],
     };
 
@@ -447,6 +543,7 @@ export default function App() {
         const summary = calculatePrayerTimes(city.lat, city.lng, now, {
           methodId,
           asrMethodId,
+          timeZone: resolveCityTimeZone(city),
         });
 
         const dateKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
@@ -457,7 +554,30 @@ export default function App() {
           const prayer = summary.prayers.find((p) => p.id === key);
           if (!prayer) continue;
 
-          const prayerMs = buildPrayerDate(now, prayer.timeStr);
+          const prayerMs = prayer.timestamp;
+          // تنبيه الاستعداد المسبق منفذ فعلاً (إصلاح بقايا 18)
+          const preMinutes = config.preAdhanReminderMinutes || 0;
+          if (preMinutes > 0) {
+            const preDiff = nowMs - (prayerMs - preMinutes * 60000);
+            if (preDiff >= 0 && preDiff <= 75 * 1000) {
+              const preKey = `rwr_adhan_pre_${dateKey}_${key}`;
+              if (!localStorage.getItem(preKey)) {
+                localStorage.setItem(preKey, '1');
+                if (config.vibrationEnabled && 'vibrate' in navigator) {
+                  try { navigator.vibrate([200, 100, 200]); } catch { /* ignore */ }
+                }
+                if ('Notification' in window && Notification.permission === 'granted') {
+                  try {
+                    new Notification(`الاستعداد لصلاة ${PRAYER_NAMES_AR[key]}`, {
+                      body: `بقي ${preMinutes} دقائق على أذان ${PRAYER_NAMES_AR[key]} (${formatTime12HourAr(prayer.timeStr)})`,
+                      icon: APP_LOGO_SRC,
+                      tag: `rooh-adhan-pre-${key}`,
+                    });
+                  } catch { /* ignore */ }
+                }
+              }
+            }
+          }
           const diffMs = nowMs - prayerMs;
           // نافذة 75 ثانية لضمان إطلاق الأذان حتى لو استيقظ الهاتف بعد ثوانٍ من دخول الوقت
           if (diffMs < 0 || diffMs > 75 * 1000) continue;
@@ -509,6 +629,39 @@ export default function App() {
     setPrayerSettingsVersion((v) => v + 1);
   };
 
+  const handleNavigateToSearchResult = (payload: SearchNavigationPayload) => {
+    switch (payload.domain) {
+      case 'quran':
+      case 'tafsir':
+        // يفتح المصحف على صفحة الآية؛ تمييز الآية وفتح تفسيرها
+        // مباشرة غير متاحين من خارج المصحف بعد، وهو معلن في النتيجة.
+        setCurrentPage(Math.min(604, Math.max(1, payload.pageNumber)));
+        setCurrentView('mushaf');
+        break;
+      case 'hadith': {
+        const parts = payload.compoundId.split(':');
+        const hadithId = parts.slice(2).join(':');
+        if (/^\d+$/.test(hadithId)) {
+          handleOpenHadithBook(parts[1] as HadithBookId, Number(hadithId));
+        } else {
+          setLibraryTarget({ tab: 'hadith', hadithId });
+        }
+        break;
+      }
+      case 'lexicon':
+        setLibraryTarget({ tab: 'lexicon', word: payload.word });
+        break;
+      case 'azkar':
+        setSearchAzkarTarget({ categoryId: payload.categoryId, zikrId: payload.zikrId });
+        setCurrentView('azkar');
+        break;
+      case 'seerah':
+        setSearchSeerahChapterId(payload.chapterId);
+        setCurrentView('seerah');
+        break;
+    }
+  };
+
   const handleOpenHadithBook = (bookId: HadithBookId, hadithNumber?: number | null) => {
     setSelectedHadithBookId(bookId);
     setSelectedHadithNumber(typeof hadithNumber === 'number' ? hadithNumber : null);
@@ -525,7 +678,7 @@ export default function App() {
       }}
     >
       {/* الشريط العلوي: الشعار واسم «روح وريحان» + زر الوضع الليلي/النهاري + زر السمات الخمس فقط */}
-      {currentView !== 'mushaf' && (
+      {currentView !== 'mushaf' && currentView !== 'dedication' && currentView !== 'listen' && (
         <header
           className="sticky top-0 z-30 w-full backdrop-blur-md border-b px-4 sm:px-6 py-2.5 transition-colors duration-200"
           style={{
@@ -542,20 +695,13 @@ export default function App() {
               className="flex items-center gap-2.5 min-w-0 cursor-pointer focus:outline-none"
               aria-label="روح وريحان — الواجهة الرئيسية"
             >
-              <div
-                className="w-11 h-11 rounded-full overflow-hidden border shrink-0 shadow-sm"
-                style={{
-                  borderColor: 'var(--theme-accent)',
-                  backgroundColor: 'var(--theme-surface)',
-                }}
-              >
-                <img
-                  src={APP_LOGO_SRC}
-                  alt="شعار روح وريحان"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover scale-[1.06]"
-                />
-              </div>
+              {/* الشعار دائرته في رسمه وما حولها شفاف، فلا إطار دائري مكرر حوله */}
+              <img
+                src={APP_LOGO_SRC}
+                alt="شعار روح وريحان"
+                referrerPolicy="no-referrer"
+                className="w-11 h-11 object-contain shrink-0"
+              />
               <h1
                 className="font-surah-title font-bold text-lg sm:text-xl tracking-wide whitespace-nowrap leading-[1.6]"
                 style={{ color: 'var(--theme-header-text)' }}
@@ -564,8 +710,22 @@ export default function App() {
               </h1>
             </button>
 
-            {/* زرا الوضع الليلي/النهاري والسمات فقط */}
+            {/* أزرار المصادر والوضع الليلي/النهاري والسمات */}
             <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                data-testid="sources-btn"
+                onClick={() => setCurrentView('sources')}
+                className="min-h-[42px] px-3 sm:px-3.5 rounded-xl border flex items-center justify-center text-xs sm:text-sm font-semibold transition-colors active:scale-95 cursor-pointer rwr-focus whitespace-nowrap shrink-0"
+                style={{
+                  backgroundColor: 'var(--theme-surface)',
+                  borderColor: 'var(--theme-border)',
+                  color: 'var(--theme-text)',
+                }}
+                aria-label="المصادر والتراخيص"
+              >
+                <span>المصادر</span>
+              </button>
               <button
                 type="button"
                 data-testid="night-mode-toggle"
@@ -603,7 +763,7 @@ export default function App() {
                 >
                   <Palette
                     className="w-4 h-4 shrink-0"
-                    style={{ color: 'var(--theme-primary)' }}
+                    style={{ color: 'var(--theme-primary-text)' }}
                   />
                   <span>السمات</span>
                 </button>
@@ -685,6 +845,12 @@ export default function App() {
             onPageChange={handlePageChange}
             onBackToSurahList={() => setCurrentView('dashboard')}
             theme={isNightMode ? 'dark' : 'light'}
+            selectedReciterId={selectedReciter.id}
+            onReciterChange={handleSelectReciter}
+            openRecitersSignal={mushafRecitersSignal}
+            onOpenRecitersSignalHandled={() => setMushafRecitersSignal(0)}
+            playSignal={mushafPlaySignal}
+            onPlaySignalHandled={() => setMushafPlaySignal(0)}
           />
         </div>
       ) : (
@@ -699,15 +865,25 @@ export default function App() {
               onOpenQibla={() => setCurrentView('qibla')}
               onOpenTasbih={() => setCurrentView('tasbih')}
               onOpenAdhan={() => setCurrentView('adhan')}
+              onOpenDuas={() => setCurrentView('duas')}
+              onOpenNames={() => setCurrentView('names')}
+              onOpenDedication={() => setCurrentView('dedication')}
               onOpenHadithBook={handleOpenHadithBook}
               onOpenPrayerTimes={() => setIsPrayerTimesOpen(true)}
+              onOpenDownloads={() => setIsDownloadsOpen(true)}
+              onOpenUnifiedSearch={() => setIsUnifiedSearchOpen(true)}
+              onOpenMemorization={() => setIsMemorizationOpen(true)}
+              onOpenKhatmah={() => setIsKhatmahOpen(true)}
+              onOpenUserSpace={() => setIsUserSpaceOpen(true)}
+              onOpenNotificationSettings={() => setIsNotificationSettingsOpen(true)}
+              onOpenShareStudio={() => setShareStudioTarget({ category: 'ayah' })}
             />
           )}
           {currentView === 'azkar' && (
-            <AzkarView onBack={() => setCurrentView('dashboard')} />
+<AzkarView onBack={() => setCurrentView('dashboard')} initialCategory={searchAzkarTarget?.categoryId} initialZikrId={searchAzkarTarget?.zikrId} onOpenShareStudio={(zikrId) => setShareStudioTarget({ category: 'zikr', zikrId })} onOpenNotificationSettings={() => setIsNotificationSettingsOpen(true)} />
           )}
           {currentView === 'seerah' && (
-            <SeerahView onBack={() => setCurrentView('dashboard')} />
+<SeerahView onBack={() => setCurrentView('dashboard')} initialChapterId={searchSeerahChapterId} />
           )}
           {currentView === 'qibla' && (
             <QiblaView
@@ -729,6 +905,39 @@ export default function App() {
           {currentView === 'tasbih' && (
             <TasbihView onBack={() => setCurrentView('dashboard')} />
           )}
+          {(currentView === 'duas' || currentView === 'names') && (
+            <DuasNamesView
+              initialTab={currentView}
+              onBack={() => setCurrentView('dashboard')}
+            />
+          )}
+          {currentView === 'dedication' && (
+            <DedicationPage
+              onBackToMain={() => {
+                if (isDedicationPathname(window.location.pathname)) {
+                  window.history.replaceState(null, '', '/');
+                }
+                setCurrentView('dashboard');
+              }}
+              onOpenMushaf={() => setCurrentView('mushaf')}
+              onOpenShareStudio={() => setShareStudioTarget({ category: 'dedication' })}
+              isNightMode={isNightMode}
+              onToggleNightMode={() => setIsNightMode((prev) => !prev)}
+            />
+          )}
+          {currentView === 'listen' && (
+            <AudioSharePage
+              onOpenApp={() => {
+                if (isAudioSharePathname(window.location.pathname)) {
+                  window.history.replaceState(null, '', '/');
+                }
+                setCurrentView('dashboard');
+              }}
+            />
+          )}
+          {currentView === 'sources' && (
+            <SourcesPage onBack={() => setCurrentView('dashboard')} />
+          )}
           {currentView === 'adhan' && (
             <AdhanView
               onBack={() => setCurrentView('dashboard')}
@@ -742,6 +951,144 @@ export default function App() {
         </main>
       )}
 
+      {/* التنزيلات وحزم الحديث المرخصة (الخطوة 23): تفتح مباشرة على قسم الاتصال والتنزيلات */}
+      {isDownloadsOpen && (
+        <IslamicSettingsModal
+          isOpen={isDownloadsOpen}
+          onClose={() => setIsDownloadsOpen(false)}
+          isNightMode={isNightMode}
+          onToggleNightMode={() => setIsNightMode((prev) => !prev)}
+          initialSection="connectivity"
+          onOpenAdhanStudio={() => {
+            setIsDownloadsOpen(false);
+            setCurrentView('adhan');
+          }}
+        />
+      )}
+
+{isUnifiedSearchOpen && (
+        <UnifiedSearchModal
+          isOpen={isUnifiedSearchOpen}
+          onClose={() => setIsUnifiedSearchOpen(false)}
+          onNavigateToResult={handleNavigateToSearchResult}
+        />
+      )}
+
+      {/* خطة الحفظ والمراجعة (الخطوة 23): تُركّب عند الفتح فقط فتقرأ
+          الخطة والتقدم من جديد، واختيار الصفحة يزامن صفحة المصحف،
+          وزر الفتح في المصحف يفتحها عليها فعلاً. */}
+      {isMemorizationOpen && (
+        <MemorizationModal
+          isOpen={isMemorizationOpen}
+          onClose={() => setIsMemorizationOpen(false)}
+          currentPage={currentPage}
+          onSelectPage={handlePageChange}
+          isOnline={isOnline}
+          onOpenMushafPage={(page) => {
+            setIsMemorizationOpen(false);
+            setCurrentPage(Math.min(604, Math.max(1, page)));
+            setCurrentView('mushaf');
+          }}
+        />
+      )}
+
+      {/* الختمة والورد القرآني (الخطوة 23): تُركّب عند الفتح فقط فتقرأ
+          الختمات والتقدم من جديد، وتمرَّر صفحة المصحف الحالية للمزامنة،
+          والتنقل يفتح المصحف على صفحة الورد فعلاً. */}
+      {isKhatmahOpen && (
+        <KhatmahModal
+          isOpen={isKhatmahOpen}
+          onClose={() => setIsKhatmahOpen(false)}
+          currentMushafPage={currentPage}
+          onNavigateToPage={(page) => {
+            setIsKhatmahOpen(false);
+            setCurrentPage(Math.min(604, Math.max(1, page)));
+            setCurrentView('mushaf');
+          }}
+        />
+      )}
+
+      {/* مساحة المستخدم (الخطوة 23): تُركّب عند الفتح فقط فتقرأ
+          العلامات الموحدة والسجل والتنزيلات من جديد، وروابطها تفتح
+          المواضع الموصولة: المصحف والختمة والحفظ والتنزيلات والحديث. */}
+      {isUserSpaceOpen && (
+        <UserSpaceModal
+          isOpen={isUserSpaceOpen}
+          onClose={() => setIsUserSpaceOpen(false)}
+          onNavigateToPage={(page) => {
+            setIsUserSpaceOpen(false);
+            setCurrentPage(Math.min(604, Math.max(1, page)));
+            setCurrentView('mushaf');
+          }}
+          selectedReciter={selectedReciter}
+          onSelectReciter={(reciter, startPlayback) => {
+            handleSelectReciter(reciter);
+            if (startPlayback) {
+              setMushafPlaySignal((v) => v + 1);
+            }
+          }}
+          onOpenRecitersModal={() => {
+            setIsUserSpaceOpen(false);
+            setMushafRecitersSignal((v) => v + 1);
+            setCurrentView('mushaf');
+          }}
+          onOpenKhatmahModal={() => {
+            setIsUserSpaceOpen(false);
+            setIsKhatmahOpen(true);
+          }}
+          onOpenMemorizationModal={() => {
+            setIsUserSpaceOpen(false);
+            setIsMemorizationOpen(true);
+          }}
+          onOpenDownloadsModal={() => {
+            setIsUserSpaceOpen(false);
+            setIsDownloadsOpen(true);
+          }}
+          onOpenHadithModal={() => {
+            setIsUserSpaceOpen(false);
+            handleOpenHadithBook(selectedHadithBookId, null);
+          }}
+        />
+      )}
+
+      {/* إعدادات تذكيرات الأذكار (الخطوة 23): تُركّب عند الفتح فقط
+          فتقرأ الإذن والإعدادات من جديد، وهي منفصلة عن الأذان. */}
+      {isNotificationSettingsOpen && (
+        <NotificationSettingsModal
+          isOpen={isNotificationSettingsOpen}
+          onClose={() => setIsNotificationSettingsOpen(false)}
+        />
+      )}
+
+      {libraryTarget && (
+        <IslamicLibraryCenter
+          isOpen={true}
+          onClose={() => setLibraryTarget(null)}
+          initialTab={libraryTarget.tab}
+          initialHadithId={libraryTarget.tab === 'hadith' ? libraryTarget.hadithId : null}
+          initialLexiconWord={libraryTarget.tab === 'lexicon' ? libraryTarget.word : null}
+          onNavigateToMushafPage={(page) => {
+            setLibraryTarget(null);
+            setCurrentPage(Math.min(604, Math.max(1, page)));
+            setCurrentView('mushaf');
+          }}
+          onOpenShareStudio={(hadithId) =>
+            setShareStudioTarget({ category: 'hadith', hadithId })
+          }
+        />
+      )}
+
+      {/* استوديو النشر والمشاركة (الخطوة 23) */}
+      {shareStudioTarget && (
+        <ShareStudioModal
+          isOpen={true}
+          onClose={() => setShareStudioTarget(null)}
+          initialCategory={shareStudioTarget.category}
+          initialHadithId={shareStudioTarget.hadithId}
+          initialZikrId={shareStudioTarget.zikrId}
+        />
+      )}
+
       {/* نافذة تفاصيل مواقيت الصلاة والمدن */}
       {isPrayerTimesOpen && (
         <PrayerTimesModal
@@ -750,6 +1097,13 @@ export default function App() {
           isOnline={isOnline}
         />
       )}
+
+      {/* شاشة البداية (الخطوة 23): طبقة إهداء افتتاحية فوق
+          التطبيق المهيأ خلفها، ثانية ونصف كحد أقصى أو نقرة */}
+      {isSplashVisible && (
+        <SplashScreen onDismiss={() => setIsSplashVisible(false)} />
+      )}
+      <SwUpdateBanner />
     </div>
   );
 }

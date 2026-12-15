@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   X,
   BookOpen,
@@ -39,6 +39,18 @@ export const KhatmahModal: React.FC<KhatmahModalProps> = ({
   const [newTitle, setNewTitle] = useState('');
   const [newDays, setNewDays] = useState(30);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+
+  // عند كل فتح تُقرأ الختمات والتقدم والختمة النشطة من التخزين من جديد
+  // وتُصفّر حالة الجلسة، فلا يظهر تقدم قديم إن بقيت النافذة مركبة مغلقة.
+  useEffect(() => {
+    if (!isOpen) return;
+    setKhatmahs(getKhatmahs());
+    setActiveId(getActiveKhatmahId());
+    setShowNewForm(false);
+    setNewTitle('');
+    setNewDays(30);
+    setPendingDeleteId(null);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -99,7 +111,7 @@ export const KhatmahModal: React.FC<KhatmahModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-[#F6F2E9] text-xs font-bold flex items-center gap-1.5 border border-[#C59B27]/55 transition shrink-0 rwr-focus"
+              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] text-xs font-bold flex items-center gap-1.5 border border-[#C59B27]/55 transition shrink-0 rwr-focus"
               title="العودة للرئيسية"
               aria-label="العودة للرئيسية"
             >
@@ -141,7 +153,7 @@ export const KhatmahModal: React.FC<KhatmahModalProps> = ({
           <section className="rounded-3xl border-2 border-[#C59B27]/65 bg-gradient-to-br from-[#0F2E26] via-[#0E3124] to-[#0A261C] text-[#F6F2E9] p-5 sm:p-6 shadow-lg space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <span className="inline-block text-[11px] font-bold text-[#C59B27] bg-[#C59B27]/15 border border-[#D8D1C0] px-3 py-0.5 rounded-full">
+                <span className="inline-block text-[11px] font-bold text-[#7A5A12] dark:text-[#D4AF47] bg-[#C59B27]/15 border border-[#D8D1C0] px-3 py-0.5 rounded-full">
                   الختمة الحالية النشطة
                 </span>
                 <h3 className="text-xl sm:text-2xl font-bold font-surah-title text-[#F6F2E9] mt-1">
@@ -234,10 +246,10 @@ export const KhatmahModal: React.FC<KhatmahModalProps> = ({
               <button
                 type="button"
                 onClick={() => handleSyncWithMushaf(activeKhatmah.id)}
-                className="min-h-[34px] px-3 py-1 rounded-xl bg-[#059669] hover:bg-[#047857] text-[#F6F2E9] border border-[#D8D1C0] font-bold text-xs flex items-center gap-1.5 transition"
+                className="min-h-[34px] px-3 py-1 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] border border-[#D8D1C0] font-bold text-xs flex items-center gap-1.5 transition"
                 title="مزامنة مع الصفحة المفتوحة حالياً في المصحف"
               >
-                <TrendingUp className="w-3.5 h-3.5 text-[#C59B27]" />
+                <TrendingUp className="w-3.5 h-3.5 text-[#7A5A12] dark:text-[#D4AF47]" />
                 <span>مزامنة مع صفحة المصحف الحالية ({toArabicDigits(currentMushafPage)})</span>
               </button>
             </div>
@@ -252,7 +264,7 @@ export const KhatmahModal: React.FC<KhatmahModalProps> = ({
           >
             <div className="flex items-center justify-between">
               <h4 className="font-bold text-sm sm:text-base text-[#0F2E26] dark:text-[#D4AF47] flex items-center gap-1.5">
-                <Plus className="w-4 h-4 text-[#059669] dark:text-[#D4AF47]" />
+                <Plus className="w-4 h-4 text-[#047857] dark:text-[#D4AF47]" />
                 <span>إنشاء ختمة قرآنية جديدة</span>
               </h4>
               <button
@@ -295,7 +307,7 @@ export const KhatmahModal: React.FC<KhatmahModalProps> = ({
                     onClick={() => setNewDays(item.days)}
                     className={`p-2.5 rounded-xl text-center text-xs border-2 font-bold transition ${
                       newDays === item.days
-                        ? 'bg-[#059669] text-[#F6F2E9] border-[#C59B27]'
+                        ? 'bg-[#047857] text-[#F6F2E9] border-[#C59B27]'
                         : 'bg-[#F6F2E9] dark:bg-[#0C1815] border-[#D8D1C0] dark:border-[#243B34] text-[#1C1B18] dark:text-[#B8B3A6]'
                     }`}
                   >
@@ -308,7 +320,7 @@ export const KhatmahModal: React.FC<KhatmahModalProps> = ({
             <div className="pt-1 flex justify-end">
               <button
                 type="submit"
-                className="min-h-[40px] px-5 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-[#F6F2E9] font-bold text-xs shadow-sm active:scale-95 transition"
+                className="min-h-[40px] px-5 py-2 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] font-bold text-xs shadow-sm active:scale-95 transition"
               >
                 حفظ وبدء الختمة
               </button>
@@ -322,7 +334,7 @@ export const KhatmahModal: React.FC<KhatmahModalProps> = ({
             <button
               type="button"
               onClick={() => setShowNewForm(true)}
-              className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#059669] hover:bg-[#047857] border border-[#C59B27]/55 text-[#F6F2E9] text-xs font-bold flex items-center gap-1.5 active:scale-95 transition"
+              className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#047857] hover:bg-[#065F46] border border-[#C59B27]/55 text-[#F6F2E9] text-xs font-bold flex items-center gap-1.5 active:scale-95 transition"
             >
               <Plus className="w-4 h-4 text-[#C59B27]" />
               <span>إضافة ختمة جديدة</span>
@@ -353,12 +365,12 @@ export const KhatmahModal: React.FC<KhatmahModalProps> = ({
                       {k.title}
                     </span>
                     {isSelected && (
-                      <span className="text-[10px] bg-[#059669] text-[#F6F2E9] px-2 py-0.5 rounded-md font-bold">
+                      <span className="text-[10px] bg-[#047857] text-[#F6F2E9] px-2 py-0.5 rounded-md font-bold">
                         النشطة
                       </span>
                     )}
                     {k.isCompleted && (
-                      <span className="text-[10px] bg-[#059669]/20 text-[#059669] dark:text-[#D4AF47] px-2 py-0.5 rounded-md font-bold flex items-center gap-1">
+                      <span className="text-[10px] bg-[#059669]/20 text-[#047857] dark:text-[#D4AF47] px-2 py-0.5 rounded-md font-bold flex items-center gap-1">
                         <CheckCircle2 className="w-3 h-3" />
                         تمت الختمة
                       </span>
@@ -375,7 +387,7 @@ export const KhatmahModal: React.FC<KhatmahModalProps> = ({
                     <span>•</span>
                     <span>الهدف: {toArabicDigits(k.targetDays)} يوماً</span>
                     <span>•</span>
-                    <span className="text-[#059669] dark:text-[#D4AF47] font-mono font-bold">
+                    <span className="text-[#047857] dark:text-[#D4AF47] font-mono font-bold">
                       {toArabicDigits(pct)}٪
                     </span>
                   </div>
@@ -388,7 +400,7 @@ export const KhatmahModal: React.FC<KhatmahModalProps> = ({
                       onNavigateToPage(k.currentPage);
                       onClose();
                     }}
-                    className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-[#F6F2E9] text-xs font-bold transition"
+                    className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] text-xs font-bold transition"
                   >
                     فتح المصحف
                   </button>
@@ -438,7 +450,7 @@ export const KhatmahModal: React.FC<KhatmahModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[38px] px-5 py-1.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-[#F6F2E9] font-bold transition"
+            className="min-h-[38px] px-5 py-1.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] font-bold transition"
           >
             العودة للرئيسية
           </button>

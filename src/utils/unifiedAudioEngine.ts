@@ -8,6 +8,9 @@
  * 5. الرقية الشرعية بجميع أقسامها وقرائها
  */
 
+import { recordRecentReciter } from './recentReciters';
+import { getSurahPageRange, markPagesAsRecited } from './surahProgress';
+
 export type AudioSectionId =
   | 'global-quran'
   | 'mushaf-ayah'
@@ -23,6 +26,18 @@ export interface AudioTrackMetadata {
   riwayahName?: string;
   surahOrDhikrName?: string;
   trackNumber?: number;
+  /** معرف القارئ في كتالوج 245؛ لا تُستعمل معرفات القائمة القديمة */
+  reciterId?: string;
+  surahNumber?: number;
+  ayahNumber?: number;
+  pageNumber?: number;
+  trackKind?: 'ayah' | 'surah' | 'other';
+  /**
+   * عدد آيات الصفحة الحالية كلها (لملفات الآية المفردة): لا تُسجَّل
+   * الصفحة مستمعة إلا بعد اكتمال آياتها كلها فعلياً في الجلسة
+   */
+  ayahsOnPageCount?: number;
+  startAtSeconds?: number;
   primaryUrl: string;
   fallbackUrls?: string[];
   durationSeconds?: number;
@@ -39,7 +54,50 @@ export interface UnifiedAudioCallbacks {
   onNext?: () => void;
   onPrev?: () => void;
   onSectionPreempted?: () => void;
+  onSleepTimerExpired?: (mode: SleepTimerMode) => void;
+  onSleepTimerChange?: (state: SleepTimerState) => void;
 }
+
+export type SleepTimerMode = 'minutes' | 'end_of_surah' | null;
+export interface SleepTimerState {
+  mode: SleepTimerMode;
+  presetMinutes: number | null;
+  remainingSeconds: number | null;
+  targetSurahNumber: number | null;
+  targetSurahName: string | null;
+}
+export interface AudioResumeState {
+  reciterId: string; reciterName: string; pageNumber: number;
+  surahNumber: number; surahName: string; ayahNumber?: number;
+  trackKind?: 'ayah' | 'surah' | 'other'; audioUrl: string;
+  currentTime: number; duration: number; playbackSpeed: number; updatedAt: number;
+}
+export interface SavedTrackPosition {
+  currentTime: number; duration: number; pageNumber: number;
+  surahNumber: number; surahName: string; ayahNumber?: number;
+  trackKind?: 'ayah' | 'surah' | 'other'; updatedAt: number;
+}
+export const AUDIO_RESUME_STORAGE_KEY = 'rwr_audio_resume_v1';
+export const AUDIO_TRACK_POSITIONS_KEY = 'rwr_audio_track_positions_v1';
+export const AUDIO_RESUME_CHANGED_EVENT = 'rwr-audio-resume-changed';
+export const SLEEP_TIMER_CHANGED_EVENT = 'rwr-sleep-timer-changed';
+export const SLEEP_TIMER_EXPIRED_EVENT = 'rwr-sleep-timer-expired';
+const PLAYBACK_SPEED_KEY = 'rwr_audio_playback_speed_v1';
+export const PLAYBACK_SPEEDS = [1, 1.25, 1.5] as const;
+const MAX_SAVED_TRACKS = 40;
+const MIN_MEANINGFUL_SECONDS = 0.5;
+const COMPLETION_THRESHOLD_SECONDS = 0.75;
+const roundTimestamp = (n:number)=>!Number.isFinite(n)||n<0?0:Math.round(n*100)/100;
+const dispatchResumeChanged=()=>{if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent(AUDIO_RESUME_CHANGED_EVENT));};
+export function getAudioTrackKey(reciterId:string,audioUrl:string){return `${reciterId}::${audioUrl}`;}
+function readTrackPositionsMap():Record<string,SavedTrackPosition>{try{if(typeof localStorage==='undefined')return{};const p=JSON.parse(localStorage.getItem(AUDIO_TRACK_POSITIONS_KEY)||'{}');return p&&typeof p==='object'&&!Array.isArray(p)?p:{};}catch{return{};}}
+function writeTrackPositionsMap(map:Record<string,SavedTrackPosition>){try{if(typeof localStorage==='undefined')return;const e=Object.entries(map).filter(([,v])=>v&&v.currentTime>=MIN_MEANINGFUL_SECONDS).sort((a,b)=>(b[1].updatedAt||0)-(a[1].updatedAt||0)).slice(0,MAX_SAVED_TRACKS);localStorage.setItem(AUDIO_TRACK_POSITIONS_KEY,JSON.stringify(Object.fromEntries(e)));}catch{}}
+export function saveAudioResumeState(state:Omit<AudioResumeState,'updatedAt'>&{updatedAt?:number}):void{try{if(typeof localStorage==='undefined')return;const t=roundTimestamp(state.currentTime),d=roundTimestamp(state.duration);if(d>0&&t>=d-COMPLETION_THRESHOLD_SECONDS){clearTrackPosition(state.reciterId,state.audioUrl);return;}if(t<MIN_MEANINGFUL_SECONDS)return;const updatedAt=state.updatedAt||Date.now();const payload:AudioResumeState={...state,currentTime:t,duration:d,playbackSpeed:PLAYBACK_SPEEDS.includes(state.playbackSpeed as typeof PLAYBACK_SPEEDS[number])?state.playbackSpeed:1,updatedAt};localStorage.setItem(AUDIO_RESUME_STORAGE_KEY,JSON.stringify(payload));const map=readTrackPositionsMap();map[getAudioTrackKey(state.reciterId,state.audioUrl)]={currentTime:t,duration:d,pageNumber:state.pageNumber,surahNumber:state.surahNumber,surahName:state.surahName,ayahNumber:state.ayahNumber,trackKind:state.trackKind,updatedAt};writeTrackPositionsMap(map);dispatchResumeChanged();}catch{}}
+export function getLastAudioResumeState():AudioResumeState|null{try{if(typeof localStorage==='undefined')return null;const p=JSON.parse(localStorage.getItem(AUDIO_RESUME_STORAGE_KEY)||'null');if(!p||typeof p.reciterId!=='string'||typeof p.audioUrl!=='string'||typeof p.currentTime!=='number'||p.currentTime<MIN_MEANINGFUL_SECONDS)return null;return{reciterId:p.reciterId,reciterName:typeof p.reciterName==='string'?p.reciterName:'',pageNumber:p.pageNumber>=1&&p.pageNumber<=604?p.pageNumber:1,surahNumber:typeof p.surahNumber==='number'?p.surahNumber:1,surahName:typeof p.surahName==='string'?p.surahName:'الفاتحة',ayahNumber:typeof p.ayahNumber==='number'?p.ayahNumber:undefined,trackKind:p.trackKind,audioUrl:p.audioUrl,currentTime:roundTimestamp(p.currentTime),duration:roundTimestamp(p.duration||0),playbackSpeed:PLAYBACK_SPEEDS.includes(p.playbackSpeed)?p.playbackSpeed:1,updatedAt:typeof p.updatedAt==='number'?p.updatedAt:Date.now()};}catch{return null;}}
+export function getSavedTrackPosition(reciterId:string,audioUrl:string):SavedTrackPosition|null{const e=readTrackPositionsMap()[getAudioTrackKey(reciterId,audioUrl)];if(e&&e.currentTime>=MIN_MEANINGFUL_SECONDS)return{...e,currentTime:roundTimestamp(e.currentTime),duration:roundTimestamp(e.duration||0)};const last=getLastAudioResumeState();return last&&last.reciterId===reciterId&&last.audioUrl===audioUrl?{currentTime:last.currentTime,duration:last.duration,pageNumber:last.pageNumber,surahNumber:last.surahNumber,surahName:last.surahName,ayahNumber:last.ayahNumber,trackKind:last.trackKind,updatedAt:last.updatedAt}:null;}
+export function clearTrackPosition(reciterId:string,audioUrl:string):void{try{const map=readTrackPositionsMap();delete map[getAudioTrackKey(reciterId,audioUrl)];writeTrackPositionsMap(map);const last=getLastAudioResumeState();if(last&&last.reciterId===reciterId&&last.audioUrl===audioUrl&&typeof localStorage!=='undefined')localStorage.removeItem(AUDIO_RESUME_STORAGE_KEY);dispatchResumeChanged();}catch{}}
+export function formatAudioTimestamp(seconds:number):string{if(!Number.isFinite(seconds)||seconds<=0)return'00:00';const t=Math.floor(seconds),h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=t%60;return h>0?`${h}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`:`${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;}
+
 
 export interface AudioPerformanceMetrics {
   lastStartupLatencyMs: number;
@@ -215,6 +273,14 @@ class UnifiedAudioEngine {
   private wasInterruptedByOffline: boolean = false;
   private resumeTimeOnReconnect: number = 0;
   private wakeLockRef: { release: () => Promise<void> } | null = null;
+  private playbackRate: number = 1;
+  private sleepTimer: SleepTimerState = { mode: null, presetMinutes: null, remainingSeconds: null, targetSurahNumber: null, targetSurahName: null };
+  private sleepDeadlineMs: number | null = null;
+  private sleepInterval: ReturnType<typeof setInterval> | null = null;
+  private lastResumeSaveMs: number = 0;
+  private repeatTrack: boolean = false;
+  /** آيات اكتملت فعلياً في الجلسة لكل صفحة، لتسجيل الصفحة عند اكتمالها */
+  private completedAyahsByPage: Map<number, Set<string>> = new Map();
 
   private latencySamples: number[] = [];
   private totalStreamsStarted: number = 0;
@@ -222,6 +288,10 @@ class UnifiedAudioEngine {
   private autoReconnectsTriggered: number = 0;
 
   constructor() {
+    try {
+      const saved = Number(localStorage.getItem(PLAYBACK_SPEED_KEY));
+      if (PLAYBACK_SPEEDS.includes(saved as typeof PLAYBACK_SPEEDS[number])) this.playbackRate = saved;
+    } catch {}
     if (typeof window !== 'undefined') {
       // إعادة الاتصال التلقائي فور عودة الإنترنت إذا انقطع البث مؤقتاً
       window.addEventListener('online', () => {
@@ -261,6 +331,8 @@ class UnifiedAudioEngine {
       el.setAttribute('playsinline', 'true');
       el.setAttribute('webkit-playsinline', 'true');
       el.style.display = 'none';
+      el.playbackRate = this.playbackRate;
+      el.volume = 1;
       if (typeof document !== 'undefined' && document.body && !el.parentElement) {
         document.body.appendChild(el);
       }
@@ -294,6 +366,121 @@ class UnifiedAudioEngine {
       this.wakeLockRef.release().catch(() => {});
       this.wakeLockRef = null;
     }
+  }
+
+  private emitSleepTimerChange() {
+    const state = this.getSleepTimerState();
+    this.activeCallbacks?.onSleepTimerChange?.(state);
+    if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(SLEEP_TIMER_CHANGED_EVENT, { detail: state }));
+  }
+  private clearSleepInterval() { if (this.sleepInterval) { clearInterval(this.sleepInterval); this.sleepInterval = null; } }
+  public getSleepTimerState(): SleepTimerState { return { ...this.sleepTimer }; }
+  public getPlaybackRate(): number { return this.playbackRate; }
+  public getRepeatTrack(): boolean { return this.repeatTrack; }
+  public setRepeatTrack(repeat: boolean): boolean { this.repeatTrack = repeat; return repeat; }
+  public setPlaybackRate(rate: number): number {
+    if (!PLAYBACK_SPEEDS.includes(rate as typeof PLAYBACK_SPEEDS[number])) return this.playbackRate;
+    this.playbackRate = rate;
+    try { localStorage.setItem(PLAYBACK_SPEED_KEY, String(rate)); } catch {}
+    if (this.primaryAudio) this.primaryAudio.playbackRate = rate;
+    this.persistResumePosition(true);
+    return rate;
+  }
+  public startSleepTimerMinutes(minutes: number): SleepTimerState {
+    const clean = Math.max(1, Math.min(180, Math.round(minutes)));
+    this.clearSleepInterval();
+    if (this.primaryAudio) this.primaryAudio.volume = 1;
+    this.sleepDeadlineMs = Date.now() + clean * 60_000;
+    this.sleepTimer = { mode: 'minutes', presetMinutes: clean, remainingSeconds: clean * 60, targetSurahNumber: null, targetSurahName: null };
+    this.sleepInterval = setInterval(() => {
+      if (!this.sleepDeadlineMs) return;
+      const remaining = Math.max(0, Math.ceil((this.sleepDeadlineMs - Date.now()) / 1000));
+      this.sleepTimer = { ...this.sleepTimer, remainingSeconds: remaining };
+      if (this.primaryAudio) this.primaryAudio.volume = remaining <= 4 ? Math.max(0.15, remaining * 0.22) : 1;
+      this.emitSleepTimerChange();
+      if (remaining <= 0) this.expireSleepTimer();
+    }, 250);
+    this.emitSleepTimerChange();
+    return this.getSleepTimerState();
+  }
+  public startSleepTimerEndOfSurah(surahNumber: number, surahName: string): SleepTimerState {
+    this.clearSleepInterval(); this.sleepDeadlineMs = null;
+    if (this.primaryAudio) this.primaryAudio.volume = 1;
+    this.sleepTimer = { mode: 'end_of_surah', presetMinutes: null, remainingSeconds: null, targetSurahNumber: surahNumber, targetSurahName: surahName };
+    this.emitSleepTimerChange(); return this.getSleepTimerState();
+  }
+  public cancelSleepTimer(): SleepTimerState {
+    this.clearSleepInterval(); this.sleepDeadlineMs = null;
+    if (this.primaryAudio) this.primaryAudio.volume = 1;
+    this.sleepTimer = { mode: null, presetMinutes: null, remainingSeconds: null, targetSurahNumber: null, targetSurahName: null };
+    this.emitSleepTimerChange(); return this.getSleepTimerState();
+  }
+  public expireSleepTimer(): boolean {
+    if (!this.sleepTimer.mode) return false;
+    const mode = this.sleepTimer.mode;
+    this.persistResumePosition(true);
+    this.clearSleepInterval(); this.sleepDeadlineMs = null;
+    this.sleepTimer = { mode: null, presetMinutes: null, remainingSeconds: null, targetSurahNumber: null, targetSurahName: null };
+    if (this.primaryAudio) { this.primaryAudio.pause(); this.primaryAudio.volume = 1; }
+    if (typeof navigator !== 'undefined' && 'mediaSession' in navigator) { try { navigator.mediaSession.playbackState = 'paused'; } catch {} }
+    this.activeCallbacks?.onPause?.();
+    this.activeCallbacks?.onSleepTimerExpired?.(mode);
+    if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(SLEEP_TIMER_EXPIRED_EVENT, { detail: { mode } }));
+    this.emitSleepTimerChange();
+    return true;
+  }
+  /**
+   * كتابة سجل الاستماع من التشغيل الفعلي عند الاكتمال فقط:
+   * سورة كاملة اكتملت تُسجَّل صفحاتها كلها (بمداها شاملاً الصفحات
+   * المشتركة)، وآية مفردة لا تُسجِّل صفحتها إلا بعد اكتمال آيات
+   * الصفحة كلها في الجلسة، فلا يُدّعى اكتمال صفحة بآية واحدة.
+   */
+  private recordPlaybackCompletion(track: AudioTrackMetadata | null) {
+    if (!track) return;
+    try {
+      if (track.trackKind === 'surah' && track.surahNumber) {
+        const range = getSurahPageRange(track.surahNumber);
+        const pages: number[] = [];
+        for (let p = range.startPage; p <= range.endPage; p++) pages.push(p);
+        markPagesAsRecited(pages);
+        return;
+      }
+      if (
+        track.trackKind === 'ayah' &&
+        track.pageNumber &&
+        track.surahNumber &&
+        track.ayahNumber &&
+        track.ayahsOnPageCount &&
+        track.ayahsOnPageCount > 0
+      ) {
+        const key = `${track.surahNumber}:${track.ayahNumber}`;
+        const done = this.completedAyahsByPage.get(track.pageNumber) || new Set<string>();
+        done.add(key);
+        this.completedAyahsByPage.set(track.pageNumber, done);
+        if (done.size >= track.ayahsOnPageCount) {
+          markPagesAsRecited([track.pageNumber]);
+        }
+      }
+    } catch {
+      // فشل التسجيل لا يعطّل التشغيل
+    }
+  }
+
+  private persistResumePosition(force = false) {
+    const track = this.activeTrack; const player = this.primaryAudio;
+    if (!track?.reciterId || !track.surahNumber || !player) return;
+    const now = Date.now();
+    if (!force && now - this.lastResumeSaveMs < 2000) return;
+    this.lastResumeSaveMs = now;
+    saveAudioResumeState({
+      reciterId: track.reciterId, reciterName: track.reciterName,
+      pageNumber: track.pageNumber || 1, surahNumber: track.surahNumber,
+      surahName: track.surahOrDhikrName || '', ayahNumber: track.ayahNumber,
+      trackKind: track.trackKind, audioUrl: track.primaryUrl,
+      currentTime: player.currentTime || 0,
+      duration: Number.isFinite(player.duration) ? player.duration : 0,
+      playbackSpeed: this.playbackRate
+    });
   }
 
   /**
@@ -365,7 +552,7 @@ class UnifiedAudioEngine {
       };
 
       const artworkUrl =
-        '/assets/aistudio/file_0000000017648210b60467c829f100db_a14db709.png';
+        '/brand/logo.png';
 
       navigator.mediaSession.metadata = new MediaMetadata({
         title: track.title,
@@ -374,7 +561,7 @@ class UnifiedAudioEngine {
           ? `${track.riwayahName} · ${sectionLabels[track.section]}`
           : sectionLabels[track.section],
         artwork: [
-          { src: artworkUrl, sizes: '512x512', type: 'image/png' },
+          { src: artworkUrl, sizes: '1191x1191', type: 'image/png' },
           { src: '/pwa-512x512.png', sizes: '512x512', type: 'image/png' },
           { src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }
         ]
@@ -481,9 +668,12 @@ class UnifiedAudioEngine {
       return;
     }
 
+    if (this.primaryAudio) { this.primaryAudio.volume = 1; this.primaryAudio.playbackRate = this.playbackRate; }
     this.acquireWakeLock();
     this.updateMediaSession(track);
-    this.attemptStreamUrl(0, 0);
+    const saved = track.trackKind === 'surah' && track.reciterId
+      ? getSavedTrackPosition(track.reciterId, track.primaryUrl) : null;
+    this.attemptStreamUrl(0, track.startAtSeconds ?? saved?.currentTime ?? 0);
   }
 
   private attemptStreamUrl(candidateIdx: number, seekOffsetSeconds: number = 0): void {
@@ -501,6 +691,7 @@ class UnifiedAudioEngine {
 
     this.currentCandidateIndex = candidateIdx;
     const targetUrl = this.candidateUrls[candidateIdx];
+    player.playbackRate = this.playbackRate;
 
     this.activeCallbacks?.onLoadingChange?.(true);
     this.playStartTimestamp = performance.now();
@@ -557,6 +748,7 @@ class UnifiedAudioEngine {
         Number.isFinite(player.duration) ? player.duration : 0
       );
       this.activeCallbacks?.onLoadingChange?.(false);
+      recordRecentReciter(this.activeTrack?.reciterId);
       this.activeCallbacks?.onPlay?.();
       this.cacheShortClipIfEligible(targetUrl);
     };
@@ -567,12 +759,26 @@ class UnifiedAudioEngine {
       const dur = Number.isFinite(player.duration) ? player.duration : 0;
       this.resumeTimeOnReconnect = cur;
       this.updateMediaPositionState(cur, dur);
+      this.persistResumePosition();
       this.activeCallbacks?.onTimeUpdate?.(cur, dur);
     };
 
     player.onended = () => {
       if (this.sessionToken !== currentToken) return;
       this.clearConnectionTimer();
+      // اكتمال فعلي للمقطع: يُكتب سجل الاستماع قبل التكرار أو انتهاء مؤقت النوم
+      this.recordPlaybackCompletion(this.activeTrack);
+      if (this.repeatTrack && !(this.sleepTimer.mode === 'end_of_surah' && this.activeTrack?.trackKind === 'surah' && this.activeTrack.surahNumber === this.sleepTimer.targetSurahNumber)) {
+        try { player.currentTime = 0; } catch {}
+        void player.play().catch(() => {});
+        return;
+      }
+      if (this.activeTrack?.reciterId) clearTrackPosition(this.activeTrack.reciterId, this.activeTrack.primaryUrl);
+      if (
+        this.sleepTimer.mode === 'end_of_surah' &&
+        this.activeTrack?.trackKind === 'surah' &&
+        this.activeTrack.surahNumber === this.sleepTimer.targetSurahNumber
+      ) { this.expireSleepTimer(); return; }
       this.activeCallbacks?.onEnded?.();
     };
 
@@ -627,6 +833,7 @@ class UnifiedAudioEngine {
   }
 
   public pause(): void {
+    this.persistResumePosition(true);
     this.clearConnectionTimer();
     if (this.primaryAudio && !this.primaryAudio.paused) {
       this.primaryAudio.pause();
@@ -643,6 +850,7 @@ class UnifiedAudioEngine {
 
   public resume(): void {
     if (!this.primaryAudio || !this.activeTrack) return;
+    this.primaryAudio.playbackRate = this.playbackRate;
     this.primaryAudio
       .play()
       .then(() => {
@@ -653,6 +861,7 @@ class UnifiedAudioEngine {
             // ignore
           }
         }
+        recordRecentReciter(this.activeTrack?.reciterId);
         this.activeCallbacks?.onPlay?.();
       })
       .catch(() => {
@@ -671,6 +880,7 @@ class UnifiedAudioEngine {
     const clamped = dur > 0 ? Math.max(0, Math.min(dur, seconds)) : Math.max(0, seconds);
     try {
       this.primaryAudio.currentTime = clamped;
+      this.persistResumePosition(true);
       this.activeCallbacks?.onTimeUpdate?.(clamped, dur);
     } catch {
       // ignore
@@ -683,6 +893,7 @@ class UnifiedAudioEngine {
   }
 
   public stopAll(): void {
+    this.persistResumePosition(true);
     this.sessionToken += 1;
     this.clearConnectionTimer();
     this.wasInterruptedByOffline = false;
@@ -724,6 +935,9 @@ class UnifiedAudioEngine {
   public getActiveTrack(): AudioTrackMetadata | null {
     return this.activeTrack;
   }
+  public getCurrentTime(): number { return this.primaryAudio?.currentTime || 0; }
+  public getDuration(): number { return this.primaryAudio && Number.isFinite(this.primaryAudio.duration) ? this.primaryAudio.duration : 0; }
+  public isPlaying(): boolean { return Boolean(this.primaryAudio && !this.primaryAudio.paused); }
 
   public getPerformanceMetrics(): AudioPerformanceMetrics {
     const last =

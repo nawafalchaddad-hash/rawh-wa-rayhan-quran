@@ -30,6 +30,7 @@ export interface FullReciterItem {
   maxSurahCount: number;
   totalRecordingsCount: number;
   statusLabel: string;
+  riwayahUnconfirmed?: boolean;
 }
 
 export interface LibraryAuditReport {
@@ -447,64 +448,153 @@ export function buildFullRecitersCatalog(rawEntries: RawReciterCatalogEntry[]): 
 const INITIAL_CATALOG = buildFullRecitersCatalog(MP3QURAN_RAW_CATALOG);
 
 export const FULL_RECITERS_CATALOG: FullReciterItem[] = INITIAL_CATALOG.reciters;
-export const LIBRARY_AUDIT_REPORT: LibraryAuditReport = INITIAL_CATALOG.report;
-
 /**
- * مزامنة حية مع واجهة البيانات الرسمية لموقع Mp3Quran.net
- * لجلب أي قراء أو روايات جديدة وتطبيق خوارزمية منع التكرارات عليها
+ * مزامنة حية مضبوطة مع واجهة البيانات الرسمية لموقع
+ * Mp3Quran.net — الخطوة 23: زر تحديث ظاهر في ورقة
+ * القراء يجلب القراء الجدد وحدهم ويدمجهم في الكتالوج
+ * الحي نفسه. رواية الجديد غير مؤكدة بعد: لا تُنسب
+ * لحفص افتراضياً كما كانت الدالة القديمة تفعل، وبلده
+ * «غير محدد» بصدق، وقائمة سوره من المصدر نفسه فيعمل
+ * حارس توفر السورة له فلا يلعب صوت قارئ آخر صامتاً.
+ * فشل الجلب أو فساد الرد يرفع خطأ صريحاً ولا يمس
+ * الكتالوج القائم.
  */
-export async function syncRecitersFromMp3QuranApi(): Promise<{
-  reciters: FullReciterItem[];
-  report: LibraryAuditReport;
-}> {
+export const RECITERS_CATALOG_EVENT = 'rwr-reciters-catalog-updated';
+const SYNCED_RECITERS_STORAGE_KEY = 'rwr_synced_reciters_v1';
+export const UNCONFIRMED_RIWAYAH_LABEL = 'رواية غير مؤكدة بعد';
+
+export interface RecitersSyncResult {
+  added: Reciter[];
+  addedCount: number;
+  totalCount: number;
+}
+
+interface Mp3QuranApiMushaf {
+  id?: number;
+  name?: string;
+  server?: string;
+  surah_list?: string;
+}
+interface Mp3QuranApiReciter {
+  id?: number;
+  name?: string;
+  letter?: string;
+  moshaf?: Mp3QuranApiMushaf[];
+}
+
+function isTrustedMp3QuranServer(server: string): boolean {
   try {
-    const response = await fetch('https://www.mp3quran.net/api/v3/reciters?language=ar');
-    if (!response.ok) {
-      return INITIAL_CATALOG;
-    }
-    const data = await response.json();
-    if (!data || !Array.isArray(data.reciters)) {
-      return INITIAL_CATALOG;
-    }
-
-    const existingMap = new Map<number, RawReciterCatalogEntry>();
-    MP3QURAN_RAW_CATALOG.forEach(item => existingMap.set(item.apiId, item));
-
-    for (const apiRec of data.reciters) {
-      if (!existingMap.has(apiRec.id)) {
-        const rawMushafs = (apiRec.moshaf || []).map((m: { id: number; name: string; server: string; surah_list: string }) => {
-          const sList = (m.surah_list || '')
-            .split(',')
-            .map((x: string) => parseInt(x.trim(), 10))
-            .filter((n: number) => !isNaN(n) && n >= 1 && n <= 114);
-          return {
-            id: `m_${apiRec.id}_${m.id}`,
-            name: (m.name || 'حفص عن عاصم - مرتل').trim(),
-            shortRiwayah: (m.name || 'حفص عن عاصم').trim(),
-            schoolId: 'asim',
-            rawiId: 'hafs',
-            style: m.name?.includes('المعلم') ? ('معلم' as const) : m.name?.includes('المجود') ? ('مجود' as const) : ('مرتل' as const),
-            server: m.server.endsWith('/') ? m.server : `${m.server}/`,
-            surahTotal: sList.length,
-            surahList: sList.length === 114 ? ('ALL_114' as const) : sList
-          };
-        });
-
-        existingMap.set(apiRec.id, {
-          id: `mp3q_${apiRec.id}`,
-          apiId: apiRec.id,
-          name: (apiRec.name || '').trim(),
-          letter: apiRec.letter || 'أ',
-          country: 'غير محدد',
-          mushafs: rawMushafs
-        });
-      }
-    }
-
-    return buildFullRecitersCatalog(Array.from(existingMap.values()));
+    const url = new URL(server);
+    return url.protocol === 'https:' && (url.hostname === 'mp3quran.net' || url.hostname.endsWith('.mp3quran.net'));
   } catch {
-    return INITIAL_CATALOG;
+    return false;
   }
+}
+
+function parseApiSurahList(raw: string | undefined): number[] {
+  return Array.from(new Set(
+    (raw || '')
+      .split(',')
+      .map((x) => parseInt(x.trim(), 10))
+      .filter((n) => !isNaN(n) && n >= 1 && n <= 114)
+  )).sort((a, b) => a - b);
+}
+
+function toSyncedReciter(apiRec: Mp3QuranApiReciter): Reciter | null {
+  const name = (apiRec.name || '').replace(/\s+/g, ' ').trim();
+  if (!apiRec.id || !name || !Array.isArray(apiRec.moshaf)) return null;
+  // أول مصحف صالح: خادم موثوق وقائمة سور غير فارغة من المصدر
+  for (const m of apiRec.moshaf) {
+    const server = (m.server || '').trim();
+    const surahNumbers = parseApiSurahList(m.surah_list);
+    if (!isTrustedMp3QuranServer(server) || surahNumbers.length === 0) continue;
+    return {
+      id: `mp3q_${apiRec.id}`,
+      name,
+      style: m.name?.includes('المعلم') ? 'معلم' : m.name?.includes('المجود') ? 'مجود' : 'مرتل',
+      server: server.endsWith('/') ? server : `${server}/`,
+      country: 'غير محدد',
+      riwayahId: 'unconfirmed',
+      riwayahName: UNCONFIRMED_RIWAYAH_LABEL,
+      riwayahUnconfirmed: true,
+      surahNumbers,
+      sourceName: 'MP3Quran.net (مزامنة حية)'
+    };
+  }
+  return null;
+}
+
+function persistSyncedReciters(): void {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    const synced = RECITERS_LIST.filter((r) => r.riwayahUnconfirmed);
+    localStorage.setItem(SYNCED_RECITERS_STORAGE_KEY, JSON.stringify(synced));
+  } catch {
+    // التخزين غير متاح؛ الدمج يبقى عاملاً في الجلسة الحالية
+  }
+}
+
+function loadPersistedSyncedReciters(): Reciter[] {
+  try {
+    if (typeof localStorage === 'undefined') return [];
+    const raw = localStorage.getItem(SYNCED_RECITERS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (r): r is Reciter =>
+        Boolean(r) && typeof r.id === 'string' && typeof r.name === 'string' &&
+        typeof r.server === 'string' && isTrustedMp3QuranServer(r.server) &&
+        Array.isArray(r.surahNumbers) && r.surahNumbers.length > 0
+    ).map((r) => ({ ...r, riwayahId: 'unconfirmed', riwayahName: UNCONFIRMED_RIWAYAH_LABEL, riwayahUnconfirmed: true, country: r.country || 'غير محدد' }));
+  } catch {
+    return [];
+  }
+}
+
+export async function syncRecitersFromMp3QuranApi(
+  fetchFn: typeof fetch = fetch
+): Promise<RecitersSyncResult> {
+  let response: Response;
+  try {
+    response = await fetchFn('https://www.mp3quran.net/api/v3/reciters?language=ar');
+  } catch {
+    throw new Error('تعذّر الاتصال بـMP3Quran.net لتحديث القراء؛ لم يتغير الكتالوج الحالي.');
+  }
+  if (!response.ok) {
+    throw new Error(`تعذّر تحديث القراء من MP3Quran.net (رمز ${response.status})؛ لم يتغير الكتالوج الحالي.`);
+  }
+  let data: { reciters?: Mp3QuranApiReciter[] };
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error('رد MP3Quran.net غير صالح لتحديث القراء؛ لم يتغير الكتالوج الحالي.');
+  }
+  if (!data || !Array.isArray(data.reciters)) {
+    throw new Error('رد MP3Quran.net بلا قائمة قراء؛ لم يتغير الكتالوج الحالي.');
+  }
+
+  const existingIds = new Set(RECITERS_LIST.map((r) => r.id));
+  const existingNames = new Set(RECITERS_LIST.map((r) => normalizeArabicReciterName(r.name)));
+  const added: Reciter[] = [];
+  for (const apiRec of data.reciters) {
+    const reciter = toSyncedReciter(apiRec);
+    if (!reciter) continue;
+    if (existingIds.has(reciter.id) || existingNames.has(normalizeArabicReciterName(reciter.name))) continue;
+    existingIds.add(reciter.id);
+    existingNames.add(normalizeArabicReciterName(reciter.name));
+    added.push(reciter);
+  }
+
+  if (added.length > 0) {
+    // الدمج في الكتالوج الحي نفسه الذي تقرأه كل المواضع
+    RECITERS_LIST.push(...added);
+    persistSyncedReciters();
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent(RECITERS_CATALOG_EVENT, { detail: { addedCount: added.length } }));
+    }
+  }
+  return { added, addedCount: added.length, totalCount: RECITERS_LIST.length };
 }
 
 /**
@@ -521,9 +611,19 @@ export const RECITERS_LIST: Reciter[] = FULL_RECITERS_CATALOG.map(rec => {
     everyAyahFolder: rec.everyAyahFolder,
     country: rec.country,
     riwayahId: defaultMushaf?.rawiId || 'hafs',
-    riwayahName: defaultMushaf?.name || 'حفص عن عاصم - مرتل'
+    riwayahName: defaultMushaf?.name || 'حفص عن عاصم - مرتل',
+    surahNumbers: defaultMushaf?.surahNumbers,
+    sourceName: rec.everyAyahFolder ? 'MP3Quran.net (سورة) · EveryAyah (آية)' : 'MP3Quran.net'
   };
-});
+} );
+
+// قراء المزامنة الحية المحفوظون من جلسات سابقة يعودون
+// للكتالوج بروايتهم غير المؤكدة وحارس سورهم كما هم
+for (const persisted of loadPersistedSyncedReciters()) {
+  if (!RECITERS_LIST.some((r) => r.id === persisted.id)) {
+    RECITERS_LIST.push(persisted);
+  }
+}
 
 export function getSurahAudioUrl(serverUrl: string, surahNumber: number): string {
   const padded = String(surahNumber).padStart(3, '0');

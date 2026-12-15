@@ -13,6 +13,8 @@ export const RECITERS: Reciter[] = [
     subname: 'تلاوة عطرة برواية حفص عن عاصم',
     category: 'popular',
     moshafType: 'تلاوة بالصفحات والآيات',
+    riwayahName: 'حفص عن عاصم',
+    sourceName: 'EveryAyah',
     type: 'page',
     getPageAudioUrl: (page: number) => {
       const pad = String(page).padStart(3, '0');
@@ -28,6 +30,8 @@ export const RECITERS: Reciter[] = [
     subname: 'المصحف المرتل برواية حفص عن عاصم',
     category: 'classic',
     moshafType: 'المصحف المرتل',
+    riwayahName: 'حفص عن عاصم',
+    sourceName: 'EveryAyah',
     type: 'page',
     getPageAudioUrl: (page: number) => {
       const pad = String(page).padStart(3, '0');
@@ -43,6 +47,8 @@ export const RECITERS: Reciter[] = [
     subname: 'المصحف المجود الفريد بخشوع وإتقان المقامات',
     category: 'mujawwad',
     moshafType: 'المصحف المجود',
+    riwayahName: 'حفص عن عاصم',
+    sourceName: 'EveryAyah',
     type: 'page',
     getPageAudioUrl: (page: number) => {
       const pad = String(page).padStart(3, '0');
@@ -58,6 +64,8 @@ export const RECITERS: Reciter[] = [
     subname: 'المصحف المرتل بخشوع وأداء ملائكي',
     category: 'classic',
     moshafType: 'المصحف المرتل',
+    riwayahName: 'حفص عن عاصم',
+    sourceName: 'EveryAyah',
     type: 'page',
     getPageAudioUrl: (page: number) => {
       const pad = String(page).padStart(3, '0');
@@ -73,6 +81,8 @@ export const RECITERS: Reciter[] = [
     subname: 'المصحف المجود الباكي أسطورة التلاوة المصرية',
     category: 'mujawwad',
     moshafType: 'المصحف المجود',
+    riwayahName: 'حفص عن عاصم',
+    sourceName: 'EveryAyah',
     type: 'page',
     getPageAudioUrl: (page: number) => {
       const pad = String(page).padStart(3, '0');
@@ -88,6 +98,8 @@ export const RECITERS: Reciter[] = [
     subname: 'إمام وخطيب المسجد الحرام بمكة المكرمة',
     category: 'haramain',
     moshafType: 'تلاوة بالصفحات والآيات',
+    riwayahName: 'حفص عن عاصم',
+    sourceName: 'EveryAyah',
     type: 'page',
     getPageAudioUrl: (page: number) => {
       const pad = String(page).padStart(3, '0');
@@ -103,6 +115,9 @@ export const RECITERS: Reciter[] = [
     subname: 'تلاوة خاشعة شجية • جامع الملك عبد الله بالرياض',
     category: 'popular',
     moshafType: 'تلاوة بالسورة',
+    riwayahName: 'حفص عن عاصم',
+    sourceName: 'MP3Quran.net (سورة) · EveryAyah (آية)',
+    ayahAudioNote: 'تلاوة الآية المفردة بصوت الشيخ مشاري راشد العفاسي، إذ لا تتوفر آيات مفردة لهذا القارئ في المصدر',
     type: 'surah',
     getPageAudioUrl: (_page: number, surahNumber = 1) => {
       const padSurah = String(surahNumber).padStart(3, '0');
@@ -118,6 +133,8 @@ export const RECITERS: Reciter[] = [
     subname: 'تلاوة عذبة مؤثرة برواية حفص عن عاصم',
     category: 'popular',
     moshafType: 'تلاوة بالآيات والسور',
+    riwayahName: 'حفص عن عاصم',
+    sourceName: 'MP3Quran.net (سورة) · EveryAyah (آية)',
     type: 'surah',
     getPageAudioUrl: (_page: number, surahNumber = 1) => {
       const padSurah = String(surahNumber).padStart(3, '0');
@@ -133,6 +150,8 @@ export const RECITERS: Reciter[] = [
     subname: 'إمام وخطيب المسجد الحرام بمكة المكرمة',
     category: 'haramain',
     moshafType: 'تلاوة بالآيات والسور',
+    riwayahName: 'حفص عن عاصم',
+    sourceName: 'MP3Quran.net (سورة) · EveryAyah (آية)',
     type: 'surah',
     getPageAudioUrl: (_page: number, surahNumber = 1) => {
       const padSurah = String(surahNumber).padStart(3, '0');
@@ -148,6 +167,8 @@ export const RECITERS: Reciter[] = [
     subname: 'تلاوة هادئة ووقورة برواية حفص',
     category: 'popular',
     moshafType: 'تلاوة بالصفحات والآيات',
+    riwayahName: 'حفص عن عاصم',
+    sourceName: 'EveryAyah',
     type: 'page',
     getPageAudioUrl: (page: number) => {
       const pad = String(page).padStart(3, '0');
@@ -163,6 +184,8 @@ export const RECITERS: Reciter[] = [
     subname: 'إمام الحرم المكي الشريف سابقاً تلاوة محبرة',
     category: 'haramain',
     moshafType: 'تلاوة بالآيات والسور',
+    riwayahName: 'حفص عن عاصم',
+    sourceName: 'MP3Quran.net (سورة) · EveryAyah (آية)',
     type: 'surah',
     getPageAudioUrl: (_page: number, surahNumber = 1) => {
       const padSurah = String(surahNumber).padStart(3, '0');
@@ -178,6 +201,8 @@ export const RECITERS: Reciter[] = [
     subname: 'إمام وخطيب المسجد الحرام ورئيس شؤون الحرمين',
     category: 'haramain',
     moshafType: 'تلاوة بالآيات والسور',
+    riwayahName: 'حفص عن عاصم',
+    sourceName: 'MP3Quran.net (سورة) · EveryAyah (آية)',
     type: 'surah',
     getPageAudioUrl: (_page: number, surahNumber = 1) => {
       const padSurah = String(surahNumber).padStart(3, '0');
@@ -193,6 +218,8 @@ export const RECITERS: Reciter[] = [
     subname: 'شيخ عموم المقارئ المصرية وأستاذ أحكام التجويد',
     category: 'classic',
     moshafType: 'تلاوة بالصفحات والآيات',
+    riwayahName: 'حفص عن عاصم',
+    sourceName: 'EveryAyah',
     type: 'page',
     getPageAudioUrl: (page: number) => {
       const pad = String(page).padStart(3, '0');
@@ -208,13 +235,15 @@ export const RECITERS: Reciter[] = [
     subname: 'أمير المقرئين وصاحب الصوت العبقري الخالد',
     category: 'classic',
     moshafType: 'تلاوة بالآيات والسور',
+    riwayahName: 'حفص عن عاصم',
+    sourceName: 'MP3Quran.net (سورة) · EveryAyah (آية)',
     type: 'surah',
     getPageAudioUrl: (_page: number, surahNumber = 1) => {
       const padSurah = String(surahNumber).padStart(3, '0');
       return `https://cdn.mp3quran.net/audio/mustafa-ismail/r2/${padSurah}.mp3`;
     },
     getAyahAudioUrl: (surah: number, ayah: number) => {
-      return formatAyahTrack('Mustafa_Ismail_128kbps', surah, ayah);
+      return formatAyahTrack('Mustafa_Ismail_48kbps', surah, ayah);
     }
   },
   {
@@ -223,6 +252,8 @@ export const RECITERS: Reciter[] = [
     subname: 'إمام وخطيب المسجد النبوي الشريف بالمدينة المنورة',
     category: 'haramain',
     moshafType: 'تلاوة بالصفحات والآيات',
+    riwayahName: 'حفص عن عاصم',
+    sourceName: 'EveryAyah',
     type: 'page',
     getPageAudioUrl: (page: number) => {
       const pad = String(page).padStart(3, '0');
@@ -238,6 +269,8 @@ export const RECITERS: Reciter[] = [
     subname: 'تلاوة هادئة خاشعة برواية حفص عن عاصم',
     category: 'popular',
     moshafType: 'تلاوة بالصفحات والآيات',
+    riwayahName: 'حفص عن عاصم',
+    sourceName: 'EveryAyah',
     type: 'page',
     getPageAudioUrl: (page: number) => {
       const pad = String(page).padStart(3, '0');

@@ -5,14 +5,52 @@ export interface ColorThemeOption {
   label: string;
   swatchLight: string;
   swatchDark: string;
+  /** لون شريط المتصفح، مطابق لخلفية السمة --theme-bg في index.css */
+  metaThemeColorLight: string;
+  metaThemeColorDark: string;
 }
 
 export const COLOR_THEMES: ColorThemeOption[] = [
-  { id: 'rose', label: 'وردي', swatchLight: '#A8566E', swatchDark: '#CF7E96' },
-  { id: 'blue', label: 'أزرق', swatchLight: '#2E628E', swatchDark: '#5A94C4' },
-  { id: 'green', label: 'أخضر', swatchLight: '#2D6A4F', swatchDark: '#479973' },
-  { id: 'purple', label: 'بنفسجي', swatchLight: '#684F94', swatchDark: '#967CC6' },
-  { id: 'gold', label: 'ذهبي', swatchLight: '#946F2D', swatchDark: '#C9A255' },
+  {
+    id: 'rose',
+    label: 'وردي',
+    swatchLight: '#A8566E',
+    swatchDark: '#CF7E96',
+    metaThemeColorLight: '#F6EEF0',
+    metaThemeColorDark: '#171013',
+  },
+  {
+    id: 'blue',
+    label: 'أزرق',
+    swatchLight: '#2E628E',
+    swatchDark: '#5A94C4',
+    metaThemeColorLight: '#ECF2F7',
+    metaThemeColorDark: '#0E151C',
+  },
+  {
+    id: 'green',
+    label: 'أخضر',
+    swatchLight: '#2D6A4F',
+    swatchDark: '#479973',
+    metaThemeColorLight: '#E9F1E2',
+    metaThemeColorDark: '#0E1612',
+  },
+  {
+    id: 'purple',
+    label: 'بنفسجي',
+    swatchLight: '#684F94',
+    swatchDark: '#967CC6',
+    metaThemeColorLight: '#F2EFF8',
+    metaThemeColorDark: '#14101C',
+  },
+  {
+    id: 'gold',
+    label: 'ذهبي',
+    swatchLight: '#946F2D',
+    swatchDark: '#C9A255',
+    metaThemeColorLight: '#F4EFE2',
+    metaThemeColorDark: '#16130E',
+  },
 ];
 
 const COLOR_THEME_STORAGE_KEY = 'ruh_color_theme_v1';
@@ -61,4 +99,16 @@ export function applyThemeToDocument(colorTheme: ColorThemeId, isNight: boolean)
   const root = document.documentElement;
   root.setAttribute('data-color-theme', colorTheme);
   root.classList.toggle('dark', isNight);
+
+  const theme = COLOR_THEMES.find((option) => option.id === colorTheme) ?? COLOR_THEMES[2];
+  let metaThemeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (!metaThemeColor) {
+    metaThemeColor = document.createElement('meta');
+    metaThemeColor.setAttribute('name', 'theme-color');
+    document.head.appendChild(metaThemeColor);
+  }
+  metaThemeColor.setAttribute(
+    'content',
+    isNight ? theme.metaThemeColorDark : theme.metaThemeColorLight
+  );
 }

@@ -7,6 +7,10 @@
  */
 
 import { sanitizeIslamicText, sanitizeQuranText } from '../utils/arabicTextSanitizer';
+import {
+  getTafsirCenterText,
+  getTafsirCenterWordMeanings,
+} from '../services/tafsirCenterService';
 
 export type LinguisticOptionId =
   | 'maani'
@@ -37,6 +41,10 @@ export interface LinguisticOption {
   buttonLabel: 'عرض' | 'قراءة';
 }
 
+/** نسبة نص الميسر المعروض والمنسوخ كما تشترط رخصة مصدره الرقمي. */
+export const MUYASSAR_ATTRIBUTION =
+  'التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف؛ النص من مركز تفسير للدراسات القرآنية (https://tafsir.net) بترخيص CC BY 4.0';
+
 export const LINGUISTIC_OPTIONS: LinguisticOption[] = [
   {
     id: 'maani',
@@ -52,7 +60,7 @@ export const LINGUISTIC_OPTIONS: LinguisticOption[] = [
     title: 'التفسير الميسر',
     category: 'tafsir',
     author: 'مجمع الملك فهد لطباعة المصحف الشريف',
-    sourceBook: 'المصدر: التفسير الميسر — إصدار مجمع الملك فهد لطباعة المصحف الشريف بالمدينة المنورة',
+    sourceBook: 'المصدر: التفسير الميسر — إصدار مجمع الملك فهد لطباعة المصحف الشريف بالمدينة المنورة؛ النص من قاعدة مركز تفسير للدراسات القرآنية (https://tafsir.net) بترخيص CC BY 4.0',
     description: 'عبارات موجزة سهلة توضح المعنى الإجمالي للآية بلغة واضحة على منهج السلف',
     buttonLabel: 'قراءة'
   },
@@ -165,17 +173,17 @@ const TAFSIR_SLUGS: Record<ClassicalTafsirType, string> = {
 const PREBUNDLED_TAFSIR_CHUNKS: Record<string, string> = {
   // === Page 504: Surah Al-Ahqaf (15 - 20) ===
   'muyassar:46:15':
-    'ووصينا الإنسان بوالديه حسناً أي برّاً بهما وعطفاً عليهما، حملته أمه مشقة وتعباً، ووضعته مشقة وتعباً، ومدة حمله وفطامه ثلاثون شهراً، حتى إذا بلغ نهاية قوته البدنية والعقلية وبلغ أربعين سنة دعا ربه قائلاً: ربِّ ألهمني أن أشكر نعمتك التي أنعمت عليَّ وعلى والديَّ، وأن أعمل عملاً صالحاً ترضاه، وأصلح لي في ذريتي، إني تبت إليك وإني من الخاضعين لك بالطاعة.',
+    "ووصينا الإنسان أن يحسن في صحبته لوالديه بِرًّا بهما في حياتهما وبعد مماتهما، فقد حملته أمه جنينًا في بطنها على مشقة وتعب، وولدته على مشقة وتعب أيضًا، ومدة حمله وفطامه ثلاثون شهرًا. وفي ذكر هذه المشاق التي تتحملها الأم دون الأب، دليل على أن حقها على ولدها أعظم من حق الأب. حتى إذا بلغ هذا الإنسان نهاية قوته البدنية والعقلية، وبلغ أربعين سنة دعا ربه قائلا: ربي ألهمني أن أشكر نعمتك التي أنعمتها عليَّ وعلى والديَّ، واجعلني أعمل صالحًا ترضاه، وأصلح لي في ذريتي، إني تبت إليك من ذنوبي، وإني من الخاضعين لك بالطاعة والمستسلمين لأمرك ونهيك، المنقادين لحكمك.",
   'muyassar:46:16':
-    'أولئك المؤمنون التائبون هم الذين نتقبل عنهم أحسن ما عملوا من الصالحات،ونصفح عن سيئاتهم فلا نؤاخذهم بها، في جملة أصحاب الجنة، وعدهم الله ذلك وعداً صادقاً لا خلف فيه كما وُعدوا على ألسنة الرسل.',
+    "أولئك الذين نتقبل منهم أحسن ما عملوا من صالحات الأعمال، ونصفح عن سيئاتهم، في جملة أصحاب الجنة، هذا الوعد الذي وعدناهم به هو وعد الصدق الحق الذي لا شك فيه.",
   'muyassar:46:17':
-    'والذي قال لوالديه إذ دعواه إلى الإيمان بالله والإقرار بالبعث: قبحاً لكما! أتعدانني أن أُخرج من قبري حياً وقد مضت القرون من الأمم قبلي فهلكوا ولم يُبعث منهم أحد؟ ووالداه يسألان الله هدايته قائلين له: هلاكٌ لك! آمن وصدّق، إن وعد الله بالبعث حق لا شك فيه، فيقول لهما: ما هذا الذي تقولانه إلا ما سطّره الأولون من الأباطيل.',
+    "والذي قال لوالديه إذ دعواه إلى الإيمان بالله والإقرار بالبعث: قبحًا لكما أتعِدانني أن أُخْرج من قبري حيًا، وقد مضت القرون من الأمم من قبلي، فهلكوا فلم يُبعث منهم أحد؟ ووالداه يسألان الله هدايته قائلَين له: ويلك، آمن وصدِّق واعمل صالحًا، إن وعد الله بالبعث حق لا شك فيه، فيقول لهما: ما هذا الذي تقولانه إلا ما سطَّره الأولون من الأباطيل، منقول من كتبهم.",
   'muyassar:46:18':
-    'أولئك الذينهم على هذه الصفة وجبت عليهم كلمة العذاب وحلّت بهم نقمة الله في جملة أمم قد مضت من قبلهم من الجن والإنس على الكفر والتكذيب، إنهم كانوا خاسرين لأنفسهم وأعمالهم يوم القيامة.',
+    "أولئك الذين هذه صفتهم وجب عليهم عذاب الله، وحلَّت بهم عقوبته وسخطه في جملة أمم مضت مِن قبلهم مِنَ الجن والإنس على الكفر والتكذيب، إنهم كانوا خاسرين ببيعهم الهدى بالضلال، والنعيم بالعذاب.",
   'muyassar:46:19':
-    'ولكل فريق من أهل الطاعة وأهل المعصية مراتب ومنازل يوم القيامة بسبب أعمالهم التي عملوها في الدنيا؛ وليوفّيهم الله جزاء أعمالهم كاملاً وهم لا يُظلمون بزيادة في سيئاتهم ولا بنقص من حسناتهم.',
+    "ولكل فريق من أهل الخير وأهل الشر منازل عند الله يوم القيمة; بأعمالهم التي عملوها في الدنيا، كل على وَفْق مرتبته؛ وليوفيهم الله جزاء أعمالهم، وهم لا يُظلمون بزيادة في سيئاتهم، ولا بنقص من حسناتهم.",
   'muyassar:46:20':
-    'ويوم يُعرض الذين كفروا على النار للتعذيب يقال لهم توبيخاً: أذهبتم طيباتكم في حياتكم الدنيا واستمتعتم بها، فاليوم تجزون عذاب الهوان والخزي والذل؛ بسبب ما كنتم تستكبرون في الأرض بغير الحق عن طاعة الله وبما كنتم تخرجون عن طاعته.',
+    "ويوم يعرض الذين كفروا على النار للعذاب، فيقال لهم توبيخًا: لقد أذهبتم طيباتكم في حياتكم الدنيا واستمتعتم بها، فاليوم -أيها الكفار- تُجْزَون عذاب الخزي والهوان في النار؛ بما كنتم تتكبرون في الأرض بغير الحق، وبما كنتم تخرجون عن طاعة الله.",
 
   'ibnkathir:46:15':
     'لما ذكر تعالى في الآيات السابقة التوحيد وإخلاص العبادة له والاستقامة، عطف بالوصية بالوالدين كما قرن بينهما في غير موضع من القرآن الكريم كقوله: ﴿وَقَضَىٰ رَبُّكَ أَلَّا تَعْبُدُوا إِلَّا إِيَّاهُ وَبِالْوَالِدَيْنِ إِحْسَانًا﴾. وقوله: ﴿حَمَلَتْهُ أُمُّهُ كُرْهًا وَوَضَعَتْهُ كُرْهًا﴾ أي قاست بسبب حمله مشقة وتعباً من الوحم والغثيان والثقل والطلق، ثم وضعته بمشقة شديدة. وقوله: ﴿وَحَمْلُهُ وَفِصَالُهُ ثَلَاثُونَ شَهْرًا﴾ استدل به علي بن أبي طالب رضي الله عنه بحضرة عثمان والصحابة على أن أقل مدة الحمل ستة أشهر إذا ضُمت إلى قوله تعالى: ﴿وَالْوَالِدَاتُ يُرْضِعْنَ أَوْلَادَهُنَّ حَوْلَيْنِ كَامِلَيْنِ﴾. وقوله: ﴿حَتَّىٰ إِذَا بَلَغَ أَشُدَّهُ وَبَلَغَ أَرْبَعِينَ سَنَةً﴾ أي تكامل عقله وفهمه وحلمه، وفيه إرشاد لمن بلغ الأربعين أن يجدد التوبة والإنابة إلى الله عز وجل، وقد نزلت هذه الآية في أبي بكر الصديق رضي الله عنه فاستجاب الله دعاءه فأسلم أبواه وأولاده كلهم.',
@@ -211,16 +219,16 @@ const PREBUNDLED_TAFSIR_CHUNKS: Record<string, string> = {
     'قال الإمام البغوي رحمه الله في معالم التنزيل: قوله عز وجل: ﴿وَالَّذِي قَالَ لِوَالِدَيْهِ أُفٍّ لَّكُمَا﴾ الآية في جنس العاقّ الكافر الذي يدعوه أبواه المؤمنان إلى الإيمان بالله والتصديق بالبعث فيأبى عليهما ويتأفف منهما وينكر البعث بعد الموت.',
 
   // === Page 1: Surah Al-Fatihah ===
-  'muyassar:1:1': 'سورة الفاتحة سُميت بذلك لأنه يُفتتح بها القرآن العظيم، وفي البسملة أبتدئ قراءتي مستعيناً بالله المتصف بالرحمة الواسعة والرحمة الواصلة لعباده المؤمنين.',
-  'muyassar:1:2': 'الثناء الكامل وجميع المحامد لله وحده رب كل شيء ومالكه ومدبره، العالمين جمع عالَم وهم كل ما سوى الله تعالى.',
-  'muyassar:1:3': 'الرحمن الذي وسعت رحمته جميع الخلق، الرحيم بالمؤمنين.',
-  'muyassar:1:4': 'المالك المتصرف وحده في يوم القيامة وهو يوم الجزاء على الأعمال.',
-  'muyassar:1:5': 'نخصك وحدك بالعبادة والخضوع، ونستعين بك وحدك في جميع أمورنا.',
-  'muyassar:1:6': 'دلّنا وأرشدنا وثبتنا على الطريق الواضح المستقيم الذي لا اعوجاج فيه وهو الإسلام.',
-  'muyassar:1:7': 'طريق الذين أنعمت عليهم من النبيين والصديقين والشهداء والصالحين، غير طريق المغضوب عليهم الذين عرفوا الحق وتركوه كاليهود، وغير الضالين الذين عبدوا الله على جهل وضلال كالنصارى.',
+  'muyassar:1:1': "أبتدئ قراءة القرآن باسم الله مستعينا به، (اللهِ) علم على الرب -تبارك وتعالى- المعبود بحق دون سواه، وهو أخص أسماء الله تعالى، ولا يسمى به غيره سبحانه. (الرَّحْمَنِ) ذي الرحمة العامة الذي وسعت رحمته جميع الخلق، (الرَّحِيمِ) بالمؤمنين، وهما اسمان من أسمائه تعالى، يتضمنان إثبات صفة الرحمة لله تعالى كما يليق بجلاله.",
+  'muyassar:1:2': "الثناء على الله بصفاته التي كلُّها أوصاف كمال، وبنعمه الظاهرة والباطنة، الدينية والدنيوية، وفي ضمنه أَمْرٌ لعباده أن يحمدوه، فهو المستحق له وحده، وهو سبحانه المنشئ للخلق، القائم بأمورهم، المربي لجميع خلقه بنعمه، ولأوليائه بالإيمان والعمل الصالح.",
+  'muyassar:1:3': "(الرَّحْمَنِ) ذي الرحمة العامة الذي وسعت رحمته جميع الخلق، (الرَّحِيمِ) ، بالمؤمنين، وهما اسمان من أسماء الله تعالى.",
+  'muyassar:1:4': "وهو سبحانه وحده مالك يوم القيامة، وهو يوم الجزاء على الأعمال. وفي قراءة المسلم لهذه الآية في كل ركعة من صلواته تذكير له باليوم الآخر، وحثٌّ له على الاستعداد بالعمل الصالح، والكف عن المعاصي والسيئات.",
+  'muyassar:1:5': "إنا نخصك وحدك بالعبادة، ونستعين بك وحدك في جميع أمورنا، فالأمر كله بيدك، لا يملك منه أحد مثقال ذرة. وفي هذه الآية دليل على أن العبد لا يجوز له أن يصرف شيئًا من أنواع العبادة كالدعاء والاستغاثة والذبح والطواف إلا لله وحده، وفيها شفاء القلوب من داء التعلق بغير الله، ومن أمراض الرياء والعجب، والكبرياء.",
+  'muyassar:1:6': "دُلَّنا، وأرشدنا، ووفقنا إلى الطريق المستقيم، وثبتنا عليه حتى نلقاك، وهو الإسلام، الذي هو الطريق الواضح الموصل إلى رضوان الله وإلى جنته، الذي دلّ عليه خاتم رسله وأنبيائه محمد صلى الله عليه وسلم، فلا سبيل إلى سعادة العبد إلا بالاستقامة عليه.",
+  'muyassar:1:7': "طريق الذين أنعمت عليهم من النبيين والصدِّيقين والشهداء والصالحين، فهم أهل الهداية والاستقامة، ولا تجعلنا ممن سلك طريق المغضوب عليهم، الذين عرفوا الحق ولم يعملوا به، وهم اليهود، ومن كان على شاكلتهم، والضالين، وهم الذين لم يهتدوا عن جهل منهم، فضلوا الطريق، وهم النصارى، ومن اتبع سنتهم. وفي هذا الدعاء شفاء لقلب المسلم من مرض الجحود والجهل والضلال، ودلالة على أن أعظم نعمة على الإطلاق هي نعمة الإسلام، فمن كان أعرف للحق وأتبع له، كان أولى بالصراط المستقيم، ولا ريب أن أصحاب رسول الله صلى الله عليه وسلم هم أولى الناس بذلك بعد الأنبياء عليهم السلام، فدلت الآية على فضلهم، وعظيم منزلتهم، رضي الله عنهم.",
 
   // === Page 24: Surah Al-Baqarah 154 ===
-  'muyassar:2:154': 'ولا تقولوا أيها المؤمنون لمن يُقتل في سبيل الله وهم الشهداء: هم أموات، بل هم أحياء حياةً برزخية خاصة بهم عند ربهم يرزقون، ولكن لا تدركونها بمشاعركم.',
+  'muyassar:2:154': "ولا تقولوا -أيها المؤمنون- فيمن يُقتلون مجاهدين في سبيل الله: هم أموات، بل هم أحياء حياة خاصة بهم في قبورهم، لا يعلم كيفيتها إلا الله -تعالى-، ولكنكم لا تُحسُّون بها. وفي هذا دليل على نعيم القبر.",
   'ibnkathir:2:154': 'يخبر تعالى أن الشهداء في برزخهم أحياء يرزقون من ثمار الجنة ونعيمها كما ثبت في الصحيح أن أرواح الشهداء في حواصل طير خضر تسرح في الجنة حيث شاءت ثم تأوي إلى قناديل معلقة بالعرش، فنهى الله أن يقال عنهم أموات كغيرهم ممن فُقدت حياته بالكلية.'
 };
 
@@ -228,12 +236,52 @@ const PREBUNDLED_TAFSIR_CHUNKS: Record<string, string> = {
  * In-Memory Cache & Persistent localStorage Cache Manager
  */
 const tafsirMemoryCache = new Map<string, string>(
-  Object.entries(PREBUNDLED_TAFSIR_CHUNKS).map(([k, v]) => [k, sanitizeIslamicText(v)])
+  Object.entries(PREBUNDLED_TAFSIR_CHUNKS)
+    // نص القرطبي المضمّن لا يُقدَّم للعرض ما دام التعليق الحقوقي قائماً
+    .filter(([k]) => !k.startsWith('qurtubi:'))
+    .map(([k, v]) => [k, sanitizeIslamicText(v)])
 );
 const inFlightPageRequests = new Map<string, Promise<void>>();
-const inFlightAyahRequests = new Map<string, Promise<string>>();
+const inFlightAyahRequests = new Map<string, Promise<ClassicalTafsirResult>>();
 
-const LOCAL_CACHE_PREFIX = 'nur_tafsir_v4_';
+// v6: أُبطلت مدخلات v5 لأن ميسرها قد يكون من الملف المحلي السابق
+// غير الموثق أو من مصادر خارجية؛ لا يُقرأ منها شيء بعد استبدال
+// الميسر بنص مركز تفسير المرخّص CC BY 4.0.
+const LOCAL_CACHE_PREFIX = 'nur_tafsir_v6_';
+
+/**
+ * الخطوة 6 من إصلاح موانع الدمج (2026-12-15) — تعليق حقوقي للقرطبي:
+ * تفسير القرطبي غير موجود في قاعدة مركز تفسير المنشورة المرخصة
+ * CC BY 4.0، وخدمة المركز الحية لا تُقرأ من المتصفح (لا CORS)،
+ * وشروط المصادر الخارجية الحالية (api.quran.com ومرآة jsdelivr)
+ * لا تثبت إذن عرض أو تخزين أو توزيع لنصه عندنا، وخطاب تأكيد
+ * الترخيص إلى مركز تفسير أُرسل وردّه معلّق. لذلك لا يُعرض نص
+ * القرطبي ولا يُجلب ولا يُخزَّن حتى يثبت إذن مكتوب؛ تبويبه وبنيته
+ * باقيان، والمعروض عند طلبه بديل الميسر باسمه الحقيقي مع تنبيه
+ * صريح، أو رسالة تعذر لا تنسب أي نص إليه. رفع التعليق قرار
+ * موثق بعد وصول الإذن، لا تغيير صامت.
+ */
+export const QURTUBI_RIGHTS_HOLD = true;
+
+export const QURTUBI_RIGHTS_NOTICE =
+  'تفسير القرطبي معلّق مؤقتاً حتى يثبت إذن مصدره؛ لا يُعرض نصه ولا يُخزَّن حالياً.';
+
+/** مسح أي نص قرطبي مخزَّن من إصدارات سابقة، ذاكرةً وتخزيناً دائماً. */
+function purgeQurtubiCache(): void {
+  for (const key of [...tafsirMemoryCache.keys()]) {
+    if (key.startsWith('qurtubi:')) tafsirMemoryCache.delete(key);
+  }
+  try {
+    const doomed: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(LOCAL_CACHE_PREFIX + 'qurtubi:')) doomed.push(k);
+    }
+    doomed.forEach((k) => localStorage.removeItem(k));
+  } catch {
+    // تجاهل أخطاء التخزين
+  }
+}
 
 function getFromStorageCache(key: string): string | null {
   if (tafsirMemoryCache.has(key)) {
@@ -252,10 +300,18 @@ function getFromStorageCache(key: string): string | null {
   return null;
 }
 
-function saveToStorageCache(key: string, value: string): void {
+/**
+ * التخزين الدائم (localStorage) للنصوص المرخصة أو المحلية فقط:
+ * بيانات مركز تفسير CC BY 4.0 ومنها الميسر المستخرج من قاعدتها. ما يُجلب من مصادر
+ * خارجية (api.quran.com ومرآة jsdelivr وalquran.cloud) يبقى في
+ * ذاكرة الجلسة وحدها وينتهي بانتهائها، فلا نخزّن نصاً خارجياً
+ * تخزيناً دائماً بلا شرط مصدر مثبت يجيز مدته.
+ */
+function saveToStorageCache(key: string, value: string, persist = true): void {
   const cleaned = sanitizeIslamicText(value);
   if (!cleaned || cleaned.length < 5) return;
   tafsirMemoryCache.set(key, cleaned);
+  if (!persist) return;
   try {
     localStorage.setItem(LOCAL_CACHE_PREFIX + key, cleaned);
   } catch {
@@ -286,6 +342,10 @@ export function getCachedTafsirSync(
   surahNumber: number,
   ayahNumberInSurah: number
 ): string | null {
+  if (type === 'qurtubi' && QURTUBI_RIGHTS_HOLD) {
+    purgeQurtubiCache();
+    return null;
+  }
   return getFromStorageCache(`${type}:${surahNumber}:${ayahNumberInSurah}`);
 }
 
@@ -338,7 +398,6 @@ const QURAN_WORD_LEXICON: Record<string, string> = {
 };
 
 function formatWordMeaningsFromMuyassar(
-  surahNumber: number,
   ayahNumberInSurah: number,
   ayahText: string,
   surahName: string,
@@ -396,7 +455,9 @@ function formatWordMeaningsFromMuyassar(
       matchedEntries.join('\n'),
       '',
       '【المعنى الإجمالي الميسر للآية】',
-      cleanMuyassar
+      cleanMuyassar,
+      '',
+      `【المصدر: ${MUYASSAR_ATTRIBUTION}】`
     ].join('\n')
   );
 }
@@ -413,7 +474,6 @@ export function getCachedWordMeaningsSync(
   const cachedMuyassar = getCachedTafsirSync('muyassar', surahNumber, ayahNumberInSurah);
   if (!cachedMuyassar) return null;
   return formatWordMeaningsFromMuyassar(
-    surahNumber,
     ayahNumberInSurah,
     ayahText,
     surahName,
@@ -432,35 +492,78 @@ export async function fetchWordMeanings(
   surahName: string,
   pageNumber?: number
 ): Promise<string> {
+  // معاني الكلمات من قاعدة مركز تفسير للدراسات القرآنية (CC BY 4.0) أولاً
+  try {
+    const meanings = await getTafsirCenterWordMeanings(surahNumber, ayahNumberInSurah);
+    if (meanings && meanings.length > 0) {
+      return meanings.map(([word, meaning]) => `• ${word}: ${meaning}`).join('\n');
+    }
+  } catch {
+    // ينتقل للمسار السابق عند تعذر الجلب
+  }
+
   const syncHit = getCachedWordMeaningsSync(surahNumber, ayahNumberInSurah, ayahText, surahName);
   if (syncHit) return syncHit;
 
-  const muyassarMeaning = await fetchClassicalTafsir(
+  const muyassarResult = await fetchClassicalTafsirResult(
     'muyassar',
     surahNumber,
     ayahNumberInSurah,
     globalAyahNumber,
     pageNumber
   );
+  if (muyassarResult.actualSource !== 'muyassar') {
+    // رسالة التعذر لا تُعرض بوصفها معنى إجمالياً من الميسر
+    return muyassarResult.text;
+  }
 
   return formatWordMeaningsFromMuyassar(
-    surahNumber,
     ayahNumberInSurah,
     ayahText,
     surahName,
-    muyassarMeaning
+    muyassarResult.text
   );
 }
 
+interface MuyassarPageItem {
+  surahNumber: number;
+  surahName: string;
+  ayahNumber: number;
+  ayahText: string;
+  tafsir: string;
+}
+
+let muyassarPagesPromise: Promise<Record<string, MuyassarPageItem[]>> | null = null;
+
 /**
- * Batch-preload a Tafsir for all verses on a Mushaf page in a single ~30ms request!
- * Uses api.quran.com/api/v4/tafsirs/{resourceId}/by_page/{pageNumber}
+ * ملف الميسر بالصفحات مستخرج من جدول tafsir_moyassar في قاعدة مركز
+ * تفسير المنشورة المرخّصة CC BY 4.0؛ يُقرأ مرة واحدة ويبقى في الذاكرة،
+ * ويخدمه عامل الخدمة من كاش الحزمة المنزّلة دون إنترنت.
+ */
+function loadMuyassarPages(): Promise<Record<string, MuyassarPageItem[]>> {
+  if (!muyassarPagesPromise) {
+    muyassarPagesPromise = fetch('/data/tafsir-by-page.json').then(async (res) => {
+      if (!res.ok) throw new Error('Muyassar page file unavailable');
+      return (await res.json()) as Record<string, MuyassarPageItem[]>;
+    });
+    // فشل مؤقت لا يُحبس: المحاولة التالية تعيد الجلب
+    muyassarPagesPromise.catch(() => {
+      muyassarPagesPromise = null;
+    });
+  }
+  return muyassarPagesPromise;
+}
+
+/**
+ * Batch-preload a Tafsir for all verses on a Mushaf page.
+ * الميسر من ملفه المرخّص المحلي وحده، وبقية التفاسير من مسارها القائم.
  */
 export async function preloadPageTafsir(
   type: ClassicalTafsirType,
   pageNumber: number
 ): Promise<void> {
   if (!pageNumber || pageNumber < 1 || pageNumber > 604) return;
+  if (type === 'qurtubi' && QURTUBI_RIGHTS_HOLD) return;
   const pageBatchKey = `${type}:page:${pageNumber}`;
   if (inFlightPageRequests.has(pageBatchKey)) {
     return inFlightPageRequests.get(pageBatchKey)!;
@@ -469,22 +572,30 @@ export async function preloadPageTafsir(
   const resourceId = TAFSIR_RESOURCE_IDS[type] || 14;
   const promise = (async () => {
     try {
+      if (type === 'muyassar') {
+        const allPages = await loadMuyassarPages();
+        for (const item of allPages[String(pageNumber)] || []) {
+          if (item.tafsir) {
+            saveToStorageCache(
+              `muyassar:${item.surahNumber}:${item.ayahNumber}`,
+              item.tafsir
+            );
+          }
+        }
+        return;
+      }
       const res = await fetch(
         `https://api.quran.com/api/v4/tafsirs/${resourceId}/by_page/${pageNumber}`
       );
       if (res.ok) {
         const data = await res.json();
         if (Array.isArray(data?.tafsirs)) {
-          let lastNonEmptyText = '';
           for (const item of data.tafsirs) {
             const vKey: string = item.verse_key || '';
             const cleaned = cleanHtmlText(item.text || '');
-            if (cleaned.length > 5) {
-              lastNonEmptyText = cleaned;
-            }
-            if (vKey && (cleaned.length > 5 || lastNonEmptyText.length > 5)) {
-              const textToSave = cleaned.length > 5 ? cleaned : lastNonEmptyText;
-              saveToStorageCache(`${type}:${vKey}`, textToSave);
+            // لا يُخزَّن نص آية تحت مفتاح آية أخرى أبداً؛ كل نص بمفتاح آيته فقط
+            if (vKey && cleaned.length > 5) {
+              saveToStorageCache(`${type}:${vKey}`, cleaned, false);
             }
           }
         }
@@ -501,25 +612,131 @@ export async function preloadPageTafsir(
 }
 
 /**
- * Fast On-Demand Classical Tafsir Fetcher with Local Caching, Parallel Racing, and Page-Batching
+ * نتيجة جلب التفسير مع إسناد صريح، بعقد إسناد صريح:
+ * actualSource هو صاحب النص المعروض فعلاً، وقد يختلف عن requestedSource
+ * عند الاحتياطي. لا يُعرض أي تفسير تحت اسم غير اسمه، ولا يُخزَّن البديل
+ * باسم المصدر المطلوب، ولا يُختلق نص قالب بصيغة تفسير عند التعذر.
  */
-export async function fetchClassicalTafsir(
+export interface ClassicalTafsirResult {
+  text: string;
+  requestedSource: ClassicalTafsirType;
+  actualSource: ClassicalTafsirType | 'unavailable';
+  isFallback: boolean;
+  notice?: string;
+}
+
+function classicalTafsirTitle(type: ClassicalTafsirType): string {
+  return LINGUISTIC_OPTIONS.find((o) => o.id === type)?.title || 'التفسير المطلوب';
+}
+
+/** الميسر من tafsir-by-page.json المستخرج من مركز تفسير CC BY 4.0، يُخزَّن تحت مفتاحه هو فقط */
+async function getLocalMuyassarText(
+  surahNumber: number,
+  ayahNumberInSurah: number
+): Promise<string | null> {
+  const cached = getFromStorageCache(`muyassar:${surahNumber}:${ayahNumberInSurah}`);
+  if (cached) return cached;
+  try {
+    const allPages = await loadMuyassarPages();
+    for (const pageItems of Object.values(allPages)) {
+      const match = pageItems.find(
+        (i) => i.surahNumber === surahNumber && i.ayahNumber === ayahNumberInSurah
+      );
+      if (match && match.tafsir) {
+        const cleaned = sanitizeIslamicText(match.tafsir);
+        saveToStorageCache(`muyassar:${surahNumber}:${ayahNumberInSurah}`, cleaned);
+        return cleaned;
+      }
+    }
+  } catch {
+    // لا نص محلياً
+  }
+  return null;
+}
+
+/**
+ * Fast On-Demand Classical Tafsir Fetcher with Local Caching, Parallel Racing,
+ * and Page-Batching — بنتيجة مهيكلة صحيحة الإسناد
+ */
+export async function fetchClassicalTafsirResult(
   type: ClassicalTafsirType,
   surahNumber: number,
   ayahNumberInSurah: number,
-  globalAyahNumber: number,
+  _globalAyahNumber: number,
   pageNumber?: number
-): Promise<string> {
+): Promise<ClassicalTafsirResult> {
   const cacheKey = `${type}:${surahNumber}:${ayahNumberInSurah}`;
+  if (type === 'qurtubi' && QURTUBI_RIGHTS_HOLD) {
+    purgeQurtubiCache();
+    const localMuyassar = await getLocalMuyassarText(surahNumber, ayahNumberInSurah);
+    if (localMuyassar) {
+      return {
+        text: localMuyassar,
+        requestedSource: type,
+        actualSource: 'muyassar',
+        isFallback: true,
+        notice: `${QURTUBI_RIGHTS_NOTICE} والمعروض بديل احتياطي من التفسير الميسر باسمه الحقيقي.`,
+      };
+    }
+    return {
+      text: QURTUBI_RIGHTS_NOTICE,
+      requestedSource: type,
+      actualSource: 'unavailable',
+      isFallback: true,
+      notice: QURTUBI_RIGHTS_NOTICE,
+    };
+  }
+  const own = (text: string): ClassicalTafsirResult => ({
+    text,
+    requestedSource: type,
+    actualSource: type,
+    isFallback: false,
+  });
 
-  // 1. Instant 0ms Cache Hit (RAM or localStorage)
+  // الميسر من ملف الصفحات المستخرج من قاعدة مركز تفسير المرخّصة
+  // CC BY 4.0 وحده؛ لا جلب خارجياً لنصه بعد الآن، فلا يعود نص
+  // غير موثق المصدر تحت اسمه، ويعمل من الحزمة المنزّلة دون إنترنت.
+  if (type === 'muyassar') {
+    const localMuyassar = await getLocalMuyassarText(surahNumber, ayahNumberInSurah);
+    if (localMuyassar) return own(localMuyassar);
+    return {
+      text: 'تعذّر تحميل التفسير الميسر حالياً. تحقق من الاتصال أو نزّل حزمته ثم حاول مجدداً.',
+      requestedSource: type,
+      actualSource: 'unavailable',
+      isFallback: true,
+      notice: 'تعذّر تحميل التفسير الميسر حالياً.',
+    };
+  }
+
+  // 0. السعدي وابن كثير والطبري والبغوي من قاعدة مركز تفسير المخزنة في
+  // مستودعنا (CC BY 4.0). القرطبي وحده ليس في هذا المسار لأنه غير
+  // موجود في قاعدة المركز المنشورة ومعلّق حقوقياً أعلاه.
+  const centerMap: Partial<Record<ClassicalTafsirType, 'saadi' | 'ibnkathir' | 'tabari' | 'baghawi'>> = {
+    saddi: 'saadi',
+    ibnkathir: 'ibnkathir',
+    tabari: 'tabari',
+    baghawi: 'baghawi',
+  };
+  const centerSource = centerMap[type];
+  if (centerSource) {
+    try {
+      const centerText = await getTafsirCenterText(centerSource, surahNumber, ayahNumberInSurah);
+      if (centerText) {
+        saveToStorageCache(cacheKey, centerText);
+        return own(centerText);
+      }
+    } catch {
+      // ينتقل للمسار السابق عند تعذر الجلب، والاحتياطي الأخير ميسر باسمه
+    }
+  }
+
+  // 1. Instant 0ms Cache Hit (RAM or localStorage) — بمفتاح المصدر نفسه فقط
   const cached = getFromStorageCache(cacheKey);
   if (cached) {
-    // Trigger silent page batch preload in background if pageNumber is provided
     if (pageNumber) {
       void preloadPageTafsir(type, pageNumber);
     }
-    return cached;
+    return own(cached);
   }
 
   // 2. Deduplicate concurrent requests for the exact same Ayah & Tafsir
@@ -530,9 +747,8 @@ export async function fetchClassicalTafsir(
   const resourceId = TAFSIR_RESOURCE_IDS[type] || 14;
   const slug = TAFSIR_SLUGS[type] || 'ar-tafseer-al-saddi';
 
-  const fetchPromise = (async (): Promise<string> => {
+  const fetchPromise = (async (): Promise<ClassicalTafsirResult> => {
     try {
-      // Fire page-level batch (20-50ms, caches all ayahs on the page!) AND single-ayah fetch concurrently
       const candidates: Promise<string>[] = [];
 
       if (pageNumber && pageNumber >= 1 && pageNumber <= 604) {
@@ -545,7 +761,6 @@ export async function fetchClassicalTafsir(
         );
       }
 
-      // Direct numeric resource ID by_ayah (fastest on api.quran.com)
       candidates.push(
         fetch(`https://api.quran.com/api/v4/tafsirs/${resourceId}/by_ayah/${surahNumber}:${ayahNumberInSurah}`)
           .then(async (res) => {
@@ -557,7 +772,6 @@ export async function fetchClassicalTafsir(
           })
       );
 
-      // Secondary CDN (jsdelivr spa5k/tafsir_api - especially useful when classical tafsir groups verses)
       candidates.push(
         fetch(`https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/${slug}/${surahNumber}/${ayahNumberInSurah}.json`)
           .then(async (res) => {
@@ -569,59 +783,36 @@ export async function fetchClassicalTafsir(
           })
       );
 
-      if (type === 'muyassar' && globalAyahNumber) {
-        candidates.push(
-          fetch(`https://api.alquran.cloud/v1/ayah/${globalAyahNumber}/ar.muyassar`).then(
-            async (res) => {
-              if (!res.ok) throw new Error('status ' + res.status);
-              const data = await res.json();
-              const cleaned = cleanHtmlText(data?.data?.text || '');
-              if (cleaned.length > 5) return cleaned;
-              throw new Error('empty');
-            }
-          )
-        );
-      }
-
-      // Race all candidates and resolve with the first non-empty Tafsir text (~25-120ms!)
       const fastestResult = await Promise.any(candidates);
       if (fastestResult && fastestResult.length > 5) {
-        saveToStorageCache(cacheKey, fastestResult);
-        return fastestResult;
+        saveToStorageCache(cacheKey, fastestResult, false);
+        return own(fastestResult);
       }
     } catch {
-      // All primary candidates failed or verse was grouped with previous verse
+      // كل المرشحين فشلوا؛ لا نص آية سابقة ولا قالب مختلق، بل احتياطي معلن
     }
 
-    // If classical Tafsir grouped this verse with the immediately preceding verse (e.g. ayah - 1)
-    if (ayahNumberInSurah > 1) {
-      const prevCached = getFromStorageCache(`${type}:${surahNumber}:${ayahNumberInSurah - 1}`);
-      if (prevCached && prevCached.length > 10) {
-        saveToStorageCache(cacheKey, prevCached);
-        return prevCached;
-      }
-      try {
-        const prevRes = await fetch(
-          `https://api.quran.com/api/v4/tafsirs/${resourceId}/by_ayah/${surahNumber}:${ayahNumberInSurah - 1}`
-        );
-        if (prevRes.ok) {
-          const prevData = await prevRes.json();
-          const cleanedPrev = cleanHtmlText(prevData?.tafsir?.text || '');
-          if (cleanedPrev.length > 10) {
-            saveToStorageCache(cacheKey, cleanedPrev);
-            return cleanedPrev;
-          }
-        }
-      } catch {
-        // continue
-      }
+    // احتياطي صريح الإسناد: الميسر المرخّص باسمه الحقيقي مع تنبيه أنه بديل،
+    // ولا يُخزَّن تحت مفتاح المطلوب فيُعاد طلب الأصلي عند عودة الشبكة
+    const localMuyassar = await getLocalMuyassarText(surahNumber, ayahNumberInSurah);
+    if (localMuyassar) {
+      return {
+        text: localMuyassar,
+        requestedSource: type,
+        actualSource: 'muyassar',
+        isFallback: true,
+        notice: `تعذّر جلب ${classicalTafsirTitle(type)} حالياً، والمعروض بديل احتياطي من التفسير الميسر.`,
+      };
     }
 
-    // Final fallback to Saddi or Muyassar if still unreachable offline
-    const fallbackMuyassar = getFromStorageCache(`muyassar:${surahNumber}:${ayahNumberInSurah}`);
-    if (fallbackMuyassar) return fallbackMuyassar;
-
-    return `تفسير الآية الكريمة (${ayahNumberInSurah}) من سورة رقم (${surahNumber}): يتناول هذا التفسير المبارك بيان معاني الآية الكريمة وهداياتها الإيمانية والأحكام المستنبطة منها على منهج أهل السنة والجماعة.`;
+    // لا نص متاحاً: رسالة تعذر صريحة، دون نسبة أي نص إلى أي تفسير
+    return {
+      text: `تعذّر جلب ${classicalTafsirTitle(type)} حالياً. تحقق من الاتصال ثم حاول مجدداً.`,
+      requestedSource: type,
+      actualSource: 'unavailable',
+      isFallback: true,
+      notice: `تعذّر جلب ${classicalTafsirTitle(type)} حالياً.`,
+    };
   })();
 
   inFlightAyahRequests.set(cacheKey, fetchPromise);
@@ -670,13 +861,41 @@ const ASBAB_DATABASE: Record<string, string> = {
   '114:1': 'نزلت مع سورة الفلق للاستعاذة برب الناس وملكهم وإلههم من وسواس الخناس الذي يوسوس في صدور الناس من الجنة والناس.'
 };
 
+
+/**
+ * الخطوة 15: مصدر ودرجة كل سبب نزول محلي، يظهر للمستخدم مع النص.
+ * الضعيف يُنبَّه عليه صراحة ولا يُحذف ولا يُدّعى ثبوته.
+ */
+const ASBAB_SOURCE_NOTES: Record<string, string> = {
+  '1:1': 'المصدر والدرجة: قصة ورقة والمنادي رواية مرسلة ضعيفة لا تثبت سبباً لنزول الفاتحة؛ والثابت أن الفاتحة مكية وأنها السبع المثاني (البخاري 4474). أبقينا النص مع هذا التنبيه.',
+  '2:142': 'المصدر والدرجة: تحويل القبلة ثابت في الصحيحين (البخاري 4486، مسلم 525)، والنص هنا تلخيص للواقعة لا لفظ حديث بعينه.',
+  '2:154': 'المصدر والدرجة: رواية الواقدي، وهو متروك عند المحدثين، فلا تثبت سبباً بهذا السند؛ وحياة الشهداء ثابتة بنص الآية وحديث مسلم 1887. أبقينا النص مع التنبيه.',
+  '2:185': 'المصدر والدرجة: بيان لفضل رمضان لا رواية سبب نزول مسندة؛ فلا يُقدَّم على أنه سبب ثابت.',
+  '2:214': 'المصدر والدرجة: نزولها في الخندق قول في التفسير (الطبري) بلا سند صحيح صريح؛ يُذكر على أنه قول لا سبب ثابت.',
+  '2:219': 'المصدر والدرجة: سؤال عمر ومعاذ رواه الترمذي 3049 وحسّنه الألباني؛ وهو من مراحل تحريم الخمر.',
+  '2:255': 'المصدر والدرجة: هذا فضل آية الكرسي لا سبب نزولها، وحديث أبيّ في مسلم 810 صحيح.',
+  '2:256': 'المصدر والدرجة: رواه أبو داود 2682 والنسائي في الكبرى، وحسّنه الألباني؛ سبب حسن الإسناد.',
+  '2:285': 'المصدر والدرجة: ثابت في مسلم 125 من حديث ابن عباس.',
+  '3:144': 'المصدر والدرجة: نزولها يوم أحد ثابت المعنى في البخاري 1241 ومسلم 2351 في وفاة النبي ﷺ وخطبة أبي بكر، والنص هنا تلخيص.',
+  '4:58': 'المصدر والدرجة: قصة مفتاح الكعبة بهذا اللفظ رواية ضعيفة الإسناد عند ابن مردويه وغيره؛ والثابت رد المفتاح لعثمان بن طلحة في السيرة. أبقينا النص مع التنبيه.',
+  '5:3': 'المصدر والدرجة: ثابت في البخاري 45 ومسلم 3017 من حديث عمر.',
+  '46:15': 'المصدر والدرجة: نزولها في أبي بكر قول مروي عن ابن عباس وغيره، إسناده مختلف فيه؛ يُذكر على أنه قول في التفسير لا سبب قطعي.',
+  '46:17': 'المصدر والدرجة: عامة في كل عاق مكذب كما قرره الطبري وابن كثير، لا سبب خاص ثابت بسند صحيح.',
+  '112:1': 'المصدر والدرجة: رواه الترمذي 3364 وأحمد، وفي إسناده ضعف عند كثير من المحدثين؛ والمعنى ثابت بنص السورة. أبقينا النص مع التنبيه.',
+  '113:1': 'المصدر والدرجة: سحر لبيد ثابت في البخاري 5763 ومسلم 2189؛ أما إحدى عشرة عقدة وانحلال عقدة بكل آية فتفصيل ضعيف لا يثبت.',
+  '114:1': 'المصدر والدرجة: كالفلق: أصل القصة ثابت في الصحيحين، وتفصيل العقد ضعيف.',
+};
+
 /**
  * Retrieve scholarly Asbab al-Nuzul
  */
 export function getAsbabAlNuzul(surahNumber: number, ayahNumberInSurah: number, surahName: string): string {
   const key = `${surahNumber}:${ayahNumberInSurah}`;
   if (ASBAB_DATABASE[key]) {
-    return sanitizeIslamicText(ASBAB_DATABASE[key]);
+    const note = ASBAB_SOURCE_NOTES[key];
+    return sanitizeIslamicText(
+      note ? `${ASBAB_DATABASE[key]}\n\n【${note}】` : ASBAB_DATABASE[key]
+    );
   }
 
   return sanitizeIslamicText(

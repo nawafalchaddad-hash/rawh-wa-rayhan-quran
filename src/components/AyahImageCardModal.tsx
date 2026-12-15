@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { X, Download, Share2, Copy, Check } from 'lucide-react';
-import { toArabicDigits } from '../views/MushafView';
+import { toArabicDigits } from '../utils/arabicNumbers';
 
 export interface SharedAyahItem {
   numberInSurah: number;
@@ -29,7 +29,7 @@ async function ensureUthmaniMushafFontLoaded(): Promise<void> {
       try {
         const font = new FontFace(
           'UthmanicHafs',
-          'url(/fonts/UthmanicHafs1Ver18.woff2) format("woff2")'
+          'url(/fonts/UthmanicHafs_V22.ttf) format("truetype")'
         );
         const loaded = await font.load();
         document.fonts.add(loaded);
@@ -372,6 +372,9 @@ export const AyahImageCardModal: React.FC<AyahImageCardModalProps> = ({
       className="fixed inset-0 z-[70] flex items-center justify-center p-2 sm:p-4 bg-black/75 backdrop-blur-md animate-fade-in"
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="بطاقة صورة الآية"
         onClick={(e) => e.stopPropagation()}
         className="bg-[#fffdf9] dark:bg-[#181316] text-stone-900 dark:text-stone-100 border border-amber-400/60 dark:border-amber-500/30 rounded-3xl max-w-2xl w-full p-4 sm:p-5 shadow-2xl space-y-4 max-h-[95vh] flex flex-col animate-slide-up"
       >

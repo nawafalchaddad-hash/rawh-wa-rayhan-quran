@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Volume2, Square, Play, MapPin, Clock, BellRing } from 'lucide-react';
 
-const APP_LOGO_SRC = '/assets/aistudio/file_0000000017648210b60467c829f100db_a14db709.png';
+const APP_LOGO_SRC = '/brand/logo.png';
 
 export interface FullScreenAdhanOverlayProps {
   prayerName: string;
@@ -90,7 +90,7 @@ export const FullScreenAdhanOverlay: React.FC<FullScreenAdhanOverlayProps> = ({
           style={{
             backgroundColor: 'var(--theme-surface)',
             borderColor: 'var(--theme-border)',
-            color: 'var(--theme-primary)',
+            color: 'var(--theme-primary-text)',
           }}
         >
           <BellRing className={`w-4 h-4 ${isPlaying ? 'animate-pulse' : ''}`} />
@@ -109,20 +109,13 @@ export const FullScreenAdhanOverlay: React.FC<FullScreenAdhanOverlayProps> = ({
               aria-hidden="true"
             />
           )}
-          <div
-            className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden border-2 shadow-lg"
-            style={{
-              borderColor: 'var(--theme-accent)',
-              backgroundColor: 'var(--theme-surface)',
-            }}
-          >
-            <img
-              src={APP_LOGO_SRC}
-              alt="شعار روح وريحان"
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover scale-[1.06]"
-            />
-          </div>
+          {/* الشعار دائرته في رسمه وما حولها شفاف، فلا إطار دائري مكرر حوله */}
+          <img
+            src={APP_LOGO_SRC}
+            alt="شعار روح وريحان"
+            referrerPolicy="no-referrer"
+            className="relative w-24 h-24 sm:w-28 sm:h-28 object-contain"
+          />
         </div>
 
         {/* اسم الصلاة */}
@@ -135,7 +128,7 @@ export const FullScreenAdhanOverlay: React.FC<FullScreenAdhanOverlayProps> = ({
         <h2
           id="fullscreen-adhan-title"
           className="font-surah-title font-bold text-4xl sm:text-5xl leading-[1.5] mb-4"
-          style={{ color: 'var(--theme-primary)' }}
+          style={{ color: 'var(--theme-primary-text)' }}
         >
           صلاة {prayerName}
         </h2>
@@ -166,7 +159,7 @@ export const FullScreenAdhanOverlay: React.FC<FullScreenAdhanOverlayProps> = ({
             style={{ color: 'var(--theme-text-muted)' }}
           >
             <span className="inline-flex items-center gap-1">
-              <MapPin className="w-3.5 h-3.5" style={{ color: 'var(--theme-primary)' }} />
+              <MapPin className="w-3.5 h-3.5" style={{ color: 'var(--theme-primary-text)' }} />
               {cityName}
             </span>
             <span aria-hidden="true">•</span>
@@ -202,7 +195,7 @@ export const FullScreenAdhanOverlay: React.FC<FullScreenAdhanOverlayProps> = ({
             style={{
               backgroundColor: 'var(--theme-surface)',
               borderColor: 'var(--theme-primary)',
-              color: 'var(--theme-primary)',
+              color: 'var(--theme-primary-text)',
             }}
           >
             <Play className="w-5 h-5 fill-current" />
@@ -213,11 +206,12 @@ export const FullScreenAdhanOverlay: React.FC<FullScreenAdhanOverlayProps> = ({
         <button
           type="button"
           data-testid="fullscreen-adhan-stop-btn"
+          data-dialog-close
           onClick={onStop}
           className="w-full min-h-[60px] rounded-2xl font-extrabold text-lg flex items-center justify-center gap-2.5 shadow-md transition-transform active:scale-[0.98] cursor-pointer"
           style={{
             backgroundColor: 'var(--theme-primary)',
-            color: '#FFFFFF',
+            color: 'var(--theme-on-primary)',
           }}
         >
           <Square className="w-5 h-5 fill-current" />

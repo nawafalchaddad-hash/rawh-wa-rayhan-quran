@@ -12,6 +12,7 @@ export interface QuranWordEntry {
   explanation?: string;
   surahNumber?: number;
   ayahNumber?: number;
+  source?: string;
 }
 
 // دالة لتنظيف وتجريد الكلمة العربية من التشكيل والزوائد
@@ -19,7 +20,7 @@ export function normalizeArabicWord(text: string): string {
   if (!text) return '';
   return text
     // إزالة التشكيل والتنوين والشدة
-    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
+    .replace(/[\u0640\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
     // توحيد الهمزات
     .replace(/[إأآٱ]/g, 'ا')
     .replace(/ة/g, 'ه')
@@ -486,128 +487,51 @@ export const QURAN_LEXICON_DATABASE: Record<string, QuranWordEntry> = {
 };
 
 /**
- * استخراج الجذر العربي التقديري للكلمة عبر خوارزمية صرفية
+ * مصدر مداخل المعجم الداخلي كما هو موثق في ترويسة قاعدة البيانات أعلاه.
+ * يُعرض مع كل معنى حتى لا يُنسب المعنى لغير مصدره.
  */
-export function extractArabicRoot(word: string): string {
-  const clean = normalizeArabicWord(word);
-  if (!clean || clean.length < 2) return clean;
+export const QURAN_LEXICON_SOURCE =
+  'معجم مفردات القرآن الكريم في التطبيق، مستقاة من مفردات ألفاظ القرآن للراغب الأصفهاني ومعجم كلمات القرآن الكريم لمجمع الملك فهد';
 
-  // إزالة السوابق المعروفة: الـ، و، ف، ب، ك، ل، س
-  let stripped = clean;
-  if (stripped.startsWith('ال') && stripped.length > 4) {
-    stripped = stripped.substring(2);
-  }
-  if ((stripped.startsWith('و') || stripped.startsWith('ف') || stripped.startsWith('ب') || stripped.startsWith('ك') || stripped.startsWith('ل')) && stripped.length > 4) {
-    stripped = stripped.substring(1);
-    if (stripped.startsWith('ال') && stripped.length > 4) {
-      stripped = stripped.substring(2);
-    }
-  }
-
-  // إزالة اللواحق المعروفة: ون، ين، ات، هم، ها، كم، نا، ي، ه
-  const suffixes = ['هم', 'هن', 'كم', 'كن', 'نا', 'ها', 'ون', 'ين', 'ات', 'ان', 'وا', 'تم'];
-  for (const suf of suffixes) {
-    if (stripped.endsWith(suf) && stripped.length - suf.length >= 3) {
-      stripped = stripped.substring(0, stripped.length - suf.length);
-      break;
-    }
-  }
-
-  // إذا تبقت 3 أحرف فهي الجذر الثلاثي
-  if (stripped.length === 3) {
-    return `${stripped[0]} - ${stripped[1]} - ${stripped[2]}`;
-  }
-
-  // تجريد أحرف الزيادة (سألتمونيها)
-  const letters = stripped.split('');
-  if (letters.length > 3) {
-    // محاولة الإبقاء على الحروف الأصول الثلاثة
-    const core = letters.filter((c, idx) => {
-      if (idx === 0 && (c === 'ت' || c === 'ي' || c === 'ن' || c === 'ا' || c === 'م')) return false;
-      if (c === 'ا' || c === 'و' || c === 'ي') return false;
-      return true;
-    });
-    if (core.length >= 3) {
-      return `${core[0]} - ${core[1]} - ${core[2]}`;
-    }
-  }
-
-  return clean.split('').slice(0, 3).join(' - ');
-}
+/** العبارة الصريحة عند غياب معنى موثق للكلمة في بيانات التطبيق */
+export const NO_DOCUMENTED_WORD_MEANING_MESSAGE =
+  'لا معنى موثقاً لهذه الكلمة في بيانات التطبيق، فلا يُخترع لها معنى من جذرها.';
 
 /**
- * جلب المعنى اللغوي لكلمة قرآنية
+ * جلب المعنى الموثق لكلمة قرآنية من المعجم الداخلي وحده.
+ *
+ * مطابقة دقيقة فقط: مفتاح المدخل أو صورته المجردة بعد التطبيع.
+ * لا مطابقة جزئية بالاحتواء، ولا استخلاص معنى من الجذر، ولا تخمين
+ * من سياق الآية؛ فما لا مدخل موثقاً له يعيد null ليعلن صريحاً
+ * في الواجهة بدل اختراع معنى عام من الجذر.
  */
 export async function getWordMeaning(
   rawWord: string,
   surahNumber: number,
   ayahNumber: number,
   surahName?: string
-): Promise<QuranWordEntry> {
+): Promise<QuranWordEntry | null> {
+  void surahName;
   const clean = normalizeArabicWord(rawWord);
+  if (!clean) return null;
 
-  // 1. فحص في المعجم الداخلي المباشر
-  if (QURAN_LEXICON_DATABASE[clean]) {
-    return {
-      ...QURAN_LEXICON_DATABASE[clean],
-      word: rawWord,
-      surahNumber,
-      ayahNumber,
-    };
-  }
+  // تجريد «ال» التعريف وحده حتمياً لمطابقة مدخل الكلمة نفسها،
+  // وهو ليس اشتقاقاً من الجذر ولا تخميناً للمعنى
+  const variants = clean.startsWith('ال') && clean.length > 3
+    ? [clean, clean.slice(2)]
+    : [clean];
+  const entry =
+    variants.map((v) => QURAN_LEXICON_DATABASE[v]).find(Boolean) ||
+    Object.values(QURAN_LEXICON_DATABASE).find((e) =>
+      variants.includes(normalizeArabicWord(e.cleanWord))
+    );
+  if (!entry) return null;
 
-  // 2. فحص بمطابقة الجذور والاشتقاقات
-  for (const [key, entry] of Object.entries(QURAN_LEXICON_DATABASE)) {
-    if (clean.includes(key) || key.includes(clean)) {
-      return {
-        ...entry,
-        word: rawWord,
-        surahNumber,
-        ayahNumber,
-      };
-    }
-  }
-
-  // 3. محاولة جلب تعريف الكلمة من التفسير الميسر للصفحة إن وردت بين هلالين
-  try {
-    const res = await fetch('/data/tafsir-by-page.json');
-    if (res.ok) {
-      const allPages = await res.json();
-      for (const pageItems of Object.values(allPages) as any[]) {
-        const item = pageItems.find(
-          (i: any) => i.surahNumber === surahNumber && i.ayahNumber === ayahNumber
-        );
-        if (item && item.tafsir) {
-          // البحث عن نمط (الكلمة) معناها
-          const regex = new RegExp(`\\((${clean}|${rawWord}|[^)]+)\\)\\s*([^(]{10,120})`, 'i');
-          const m = item.tafsir.match(regex);
-          if (m) {
-            return {
-              word: rawWord,
-              cleanWord: clean,
-              root: extractArabicRoot(clean),
-              partOfSpeech: 'لفظ قرآني كريم',
-              meaning: m[2].trim(),
-              explanation: `من تفسير الآية الكريمة: ${item.tafsir.substring(0, 180)}...`,
-              surahNumber,
-              ayahNumber,
-            };
-          }
-        }
-      }
-    }
-  } catch {}
-
-  // 4. استخلاص ذكي قائم على البنية الصرفية وسياق الآية الكريمة
-  const root = extractArabicRoot(clean);
   return {
+    ...entry,
     word: rawWord,
-    cleanWord: clean,
-    root: root,
-    partOfSpeech: clean.startsWith('ي') || clean.startsWith('ت') ? 'فعل مضارع' : 'اسم / مفردة قرآنية',
-    meaning: `مفردة قرآنية مباركة مشتقة من أصل الجذر [ ${root} ]، تدل على الهداية والبيان في سياق سورة ${surahName || 'القرآن'} الآية ${ayahNumber}.`,
-    explanation: 'ورد هذا اللفظ الجليل في النظم القرآني المعجز بدلالة لغوية وبلاغية فائقة الإحكام.',
     surahNumber,
     ayahNumber,
+    source: QURAN_LEXICON_SOURCE,
   };
 }

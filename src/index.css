@@ -18,10 +18,13 @@
   --theme-header-muted: #465B4D;
   --theme-primary: #2D6A4F;
   --theme-primary-hover: #23533D;
+  --theme-on-primary: #FFFFFF;
+  --theme-primary-text: #2D6A4F;
   --theme-primary-soft: rgba(45, 106, 79, 0.11);
   --theme-icon: #2D6A4F;
-  --theme-accent: #A9863C;
+  --theme-accent: #876828;
   --theme-accent-strong: #876828;
+  --theme-on-accent-strong: #FFFFFF;
   --theme-accent-soft: rgba(169, 134, 60, 0.14);
   --theme-text: #18241C;
   --theme-text-heading: #122117;
@@ -49,10 +52,13 @@
   --theme-header-muted: #A4B6AA;
   --theme-primary: #3F8F6B;
   --theme-primary-hover: #347A5B;
+  --theme-on-primary: #0E1612;
+  --theme-primary-text: #5EB48D;
   --theme-primary-soft: rgba(63, 143, 107, 0.18);
   --theme-icon: #5EB48D;
   --theme-accent: #D4B46A;
   --theme-accent-strong: #E2C57E;
+  --theme-on-accent-strong: #0E1612;
   --theme-accent-soft: rgba(212, 180, 106, 0.16);
   --theme-text: #EEF4EB;
   --theme-text-heading: #F5F9F2;
@@ -73,10 +79,13 @@
   --theme-header-muted: #6C515A;
   --theme-primary: #9E4E66;
   --theme-primary-hover: #833E53;
+  --theme-on-primary: #FFFFFF;
+  --theme-primary-text: #9E4E66;
   --theme-primary-soft: rgba(158, 78, 102, 0.11);
   --theme-icon: #9E4E66;
-  --theme-accent: #B47587;
+  --theme-accent: #8F5566;
   --theme-accent-strong: #8F5566;
+  --theme-on-accent-strong: #FFFFFF;
   --theme-accent-soft: rgba(180, 117, 135, 0.15);
   --theme-text: #2A1A20;
   --theme-text-heading: #231419;
@@ -96,10 +105,13 @@
   --theme-header-muted: #BEA7AF;
   --theme-primary: #C46F88;
   --theme-primary-hover: #B05B74;
+  --theme-on-primary: #171013;
+  --theme-primary-text: #DA8DA4;
   --theme-primary-soft: rgba(196, 111, 136, 0.18);
   --theme-icon: #DA8DA4;
   --theme-accent: #DCA2B3;
   --theme-accent-strong: #E9B9C7;
+  --theme-on-accent-strong: #171013;
   --theme-accent-soft: rgba(220, 162, 179, 0.16);
   --theme-text: #F6EEF0;
   --theme-text-heading: #FCF7F9;
@@ -120,10 +132,13 @@
   --theme-header-muted: #4C6378;
   --theme-primary: #2D618C;
   --theme-primary-hover: #234E71;
+  --theme-on-primary: #FFFFFF;
+  --theme-primary-text: #2D618C;
   --theme-primary-soft: rgba(45, 97, 140, 0.11);
   --theme-icon: #2D618C;
-  --theme-accent: #5D89AE;
+  --theme-accent: #416C91;
   --theme-accent-strong: #416C91;
+  --theme-on-accent-strong: #FFFFFF;
   --theme-accent-soft: rgba(93, 137, 174, 0.15);
   --theme-text: #172430;
   --theme-text-heading: #111D28;
@@ -143,10 +158,13 @@
   --theme-header-muted: #A4B7C9;
   --theme-primary: #4E8AC0;
   --theme-primary-hover: #3E77AB;
+  --theme-on-primary: #0E151C;
+  --theme-primary-text: #71A8DA;
   --theme-primary-soft: rgba(78, 138, 192, 0.18);
   --theme-icon: #71A8DA;
   --theme-accent: #82B3DC;
   --theme-accent-strong: #A0C8EA;
+  --theme-on-accent-strong: #0E151C;
   --theme-accent-soft: rgba(130, 179, 220, 0.16);
   --theme-text: #EEF4FA;
   --theme-text-heading: #F7FAFD;
@@ -167,10 +185,13 @@
   --theme-header-muted: #5C5172;
   --theme-primary: #664D91;
   --theme-primary-hover: #523C78;
+  --theme-on-primary: #FFFFFF;
+  --theme-primary-text: #664D91;
   --theme-primary-soft: rgba(102, 77, 145, 0.11);
   --theme-icon: #664D91;
-  --theme-accent: #8B73B6;
+  --theme-accent: #6D5598;
   --theme-accent-strong: #6D5598;
+  --theme-on-accent-strong: #FFFFFF;
   --theme-accent-soft: rgba(139, 115, 182, 0.15);
   --theme-text: #211A2E;
   --theme-text-heading: #191324;
@@ -190,10 +211,13 @@
   --theme-header-muted: #B3A8C7;
   --theme-primary: #9075C2;
   --theme-primary-hover: #7D62B0;
+  --theme-on-primary: #14101C;
+  --theme-primary-text: #AC93DA;
   --theme-primary-soft: rgba(144, 117, 194, 0.18);
   --theme-icon: #AC93DA;
   --theme-accent: #B8A1E0;
   --theme-accent-strong: #CDBBEC;
+  --theme-on-accent-strong: #14101C;
   --theme-accent-soft: rgba(184, 161, 224, 0.16);
   --theme-text: #F3EFFA;
   --theme-text-heading: #FAF8FD;
@@ -214,10 +238,13 @@
   --theme-header-muted: #685940;
   --theme-primary: #8F6B2D;
   --theme-primary-hover: #745521;
+  --theme-on-primary: #FFFFFF;
+  --theme-primary-text: #8F6B2D;
   --theme-primary-soft: rgba(143, 107, 45, 0.12);
   --theme-icon: #8F6B2D;
-  --theme-accent: #B38D44;
+  --theme-accent: #8D6B2A;
   --theme-accent-strong: #8D6B2A;
+  --theme-on-accent-strong: #FFFFFF;
   --theme-accent-soft: rgba(179, 141, 68, 0.16);
   --theme-text: #271F12;
   --theme-text-heading: #1F180D;
@@ -237,10 +264,13 @@
   --theme-header-muted: #BFB29C;
   --theme-primary: #BA944A;
   --theme-primary-hover: #A4803B;
+  --theme-on-primary: #16130E;
+  --theme-primary-text: #D6B269;
   --theme-primary-soft: rgba(186, 148, 74, 0.18);
   --theme-icon: #D6B269;
   --theme-accent: #DAB76F;
   --theme-accent-strong: #E7CA8B;
+  --theme-on-accent-strong: #16130E;
   --theme-accent-soft: rgba(218, 183, 111, 0.16);
   --theme-text: #F6F0E4;
   --theme-text-heading: #FCF9F2;
@@ -288,7 +318,8 @@ body {
 /* فئات إمكانية الوصول والتفاعل */
 .rwr-btn-primary {
   background-color: var(--theme-primary);
-  color: #FFFFFF;
+  color: var(--theme-on-primary);
+  min-height: 44px;
   transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -330,8 +361,7 @@ body {
 
 @font-face {
   font-family: 'UthmanicHafs';
-  src: url('/fonts/UthmanicHafs1Ver18.woff2') format('woff2'),
-       url('https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2') format('woff2');
+  src: url('/fonts/UthmanicHafs_V22.ttf') format('truetype');
   font-weight: normal;
   font-style: normal;
   font-display: swap;
@@ -542,5 +572,34 @@ input[type="range"] {
   }
   * {
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* إمكانية الوصول — الخطوة 7 (2026-12-15): تركيز ظاهر موحد،
+   أهداف لمس 44px عند المؤشر الخشن حيث أمكن، ومنع اقتصاص
+   أرقام الصفحات وأزرار التنقل عند العروض الضيقة. */
+:focus-visible {
+  outline: 2px solid var(--rwr-focus-ring);
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  button[class],
+  [role="button"][class],
+  [role="tab"][class],
+  a[href][class],
+  select[class],
+  textarea[class],
+  input[class]:not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
+    min-height: 44px;
+  }
+  button[aria-label][class],
+  [role="button"][aria-label][class] {
+    min-width: 44px;
+  }
+}
+@media (max-width: 430px) {
+  /* أزرار التنقل تلفّ بدل أن تُقتص عند 320px */
+  button {
+    max-width: 100%;
   }
 }

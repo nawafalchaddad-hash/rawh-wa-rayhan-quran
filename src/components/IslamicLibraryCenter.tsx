@@ -9,7 +9,7 @@
  * 5. نسخ ومشاركة النصوص مع عزو المصدر بدقة
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   X,
   BookOpen,
@@ -17,7 +17,6 @@ import {
   Compass,
   Heart,
   Layers,
-  Bookmark,
   Share2,
   Copy,
   Check,
@@ -26,15 +25,22 @@ import {
   ZoomIn,
   ZoomOut,
   RotateCcw,
-  ArrowRight
+  ArrowRight,
+  Search,
+  Calendar,
+  Bookmark,
+  Trash2
 } from 'lucide-react';
-import { LibraryTab, BookProgress } from '../types/library';
+import { LibraryTab, LibraryFavoriteItem, LibraryBookmark } from '../types/library';
 import { RuhCardEmblem } from './RuhCardEmblem';
-import { CANONICAL_BOOKS, CANONICAL_HADITHS, CanonicalHadith } from '../data/canonicalHadiths';
+import { CANONICAL_BOOKS, CANONICAL_HADITHS, CanonicalHadith, getHadithOfTheDay, getFavoriteHadithIds, toggleFavoriteHadith } from '../data/canonicalHadiths';
+import { normalizeArabic } from '../utils/quranStorage';
+import { toArabicDigits } from '../utils/arabicNumbers';
 import { QURAN_LEXICON_DATABASE, QuranWordEntry } from '../utils/quranLexicon';
 import { AZKAR_DATA } from '../data/azkar';
 import { SEERAH_DATA } from '../data/seerah';
-import { SeerahChapter } from '../types/quran';
+import { formatSeerahChapterForShare } from '../utils/seerahChapter';
+import { searchUnifiedIslamicContent } from '../services/unifiedSearchService';
 import {
   getLibraryFontScale,
   setLibraryFontScale,
@@ -42,23 +48,30 @@ import {
   saveBookProgress,
   getLibraryFavorites,
   toggleLibraryFavorite,
-  isLibraryItemFavorite,
+  getLibraryBookmarks,
   addLibraryBookmark,
-  getLibraryBookmarks
+  removeLibraryBookmark
 } from '../repositories/libraryRepository';
 
 interface IslamicLibraryCenterProps {
   isOpen: boolean;
   onClose: () => void;
   initialTab?: LibraryTab;
+  initialHadithId?: string | null;
+  initialLexiconWord?: string | null;
   onNavigateToMushafPage?: (page: number) => void;
+  /** فتح سياقي لاستوديو النشر على حديث محدد (الخطوة 23) */
+  onOpenShareStudio?: (hadithId: string) => void;
 }
 
 export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
   isOpen,
   onClose,
   initialTab = 'hadith',
-  onNavigateToMushafPage
+  initialHadithId,
+  initialLexiconWord,
+  onNavigateToMushafPage,
+  onOpenShareStudio
 }) => {
   const [activeTab, setActiveTab] = useState<LibraryTab>(initialTab);
   const [fontScale, setFontScale] = useState<number>(1.0);
@@ -67,26 +80,50 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
   // حالة مختارات الأحاديث
   const [selectedBookFilter, setSelectedBookFilter] = useState<string>('all');
   const [activeHadithIndex, setActiveHadithIndex] = useState<number>(0);
+  // دمج نافذة الحديث (الخطوة 23): بحث عابر للكتب يشمل الشرح،
+  // فلتر موضوعات، مفضلة موحدة المفتاح مع مساحة المستخدم، حديث اليوم، مشاركة.
+  const [hadithSearch, setHadithSearch] = useState<string>('');
+  const [selectedTopic, setSelectedTopic] = useState<string>('all');
+  const [showFavoritesOnly, setShowFavoritesOnly] = useState<boolean>(false);
+  const [favoriteHadithIds, setFavoriteHadithIds] = useState<string[]>(() => getFavoriteHadithIds());
+  const [sharedId, setSharedId] = useState<string | null>(null);
+  const hadithOfTheDay = useMemo(() => getHadithOfTheDay(), []);
+  const hadithTopics = ['all', 'عقيدة وإيمان', 'عبادات', 'معاملات', 'أخلاق وآداب', 'دعاء وذكر', 'شمائل ونبوة'];
 
   // حالة معجم الغريب
   const [lexiconSearch, setLexiconSearch] = useState<string>('');
   const [selectedLexiconWord, setSelectedLexiconWord] = useState<QuranWordEntry | null>(null);
+  const [lexiconNavigateMessage, setLexiconNavigateMessage] = useState<string>('');
 
   // حالة الأذكار
   const [selectedAzkarCategory, setSelectedAzkarCategory] = useState<string>('morning');
   const [azkarCounters, setAzkarCounters] = useState<Record<string, number>>({});
 
   // حالة السيرة
-  const [activeSeerahChapterId, setActiveSeerahChapterId] = useState<string>('s1');
+  const [activeSeerahChapterId, setActiveSeerahChapterId] = useState<string>(SEERAH_DATA[0].id);
+
+  // مفضلة وعلامات المكتبة (الخطوة 23): مصدر تخزين واحد
+  // في مستودع المكتبة للأذكار والسيرة والمعجم التي لا مقابل
+  // لها في المفضلة الموحدة؛ مفضلة الأحاديث والقراء وعلامات
+  // مساحة المستخدم لا تُمسّ ولا تُنسخ إلى هنا.
+  const [libraryFavorites, setLibraryFavorites] = useState<LibraryFavoriteItem[]>([]);
+  const [libraryBookmarks, setLibraryBookmarks] = useState<LibraryBookmark[]>([]);
+  const [highlightedLibraryId, setHighlightedLibraryId] = useState<string | null>(null);
 
   // تحميل التفضيلات وآخر تقدم عند الفتح
   useEffect(() => {
     if (isOpen) {
       setFontScale(getLibraryFontScale());
+      setFavoriteHadithIds(getFavoriteHadithIds());
+      // إعادة قراءة مفضلة وعلامات المكتبة عند كل فتح فتبقى
+      // بعد إغلاق النافذة وإعادة فتحها؛ نطاق الحديث مستبعد
+      // لأن مفضلته موحدة المفتاح في تبويب السنة.
+      setLibraryFavorites(getLibraryFavorites().filter((f) => f.domain !== 'hadith'));
+      setLibraryBookmarks(getLibraryBookmarks());
 
       // استعادة موضع القراءة لتبويب السيرة
       const seerahProg = getBookProgress('seerah');
-      if (seerahProg?.sectionId) {
+      if (seerahProg?.sectionId && SEERAH_DATA.some((chapter) => chapter.id === seerahProg.sectionId)) {
         setActiveSeerahChapterId(seerahProg.sectionId);
       }
 
@@ -103,6 +140,24 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
       setActiveTab(initialTab);
     }
   }, [initialTab]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    if (initialHadithId) {
+      const idx = CANONICAL_HADITHS.findIndex((h) => h.id === initialHadithId);
+      if (idx >= 0) {
+        setSelectedBookFilter('all');
+        setSelectedTopic('all');
+        setHadithSearch('');
+        setShowFavoritesOnly(false);
+        setActiveHadithIndex(idx);
+      }
+    }
+    if (initialLexiconWord) {
+      setLexiconSearch(initialLexiconWord);
+      setSelectedLexiconWord(Object.values(QURAN_LEXICON_DATABASE).find((e) => e.word === initialLexiconWord) || null);
+    }
+  }, [isOpen, initialHadithId, initialLexiconWord]);
 
   if (!isOpen) return null;
 
@@ -124,17 +179,171 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
     setTimeout(() => setCopiedId(null), 2000);
   };
 
+  const isLibraryFavorite = (compoundId: string) =>
+    libraryFavorites.some((f) => f.compoundId === compoundId);
+  const handleToggleLibraryFavorite = (item: Omit<LibraryFavoriteItem, 'id' | 'addedAt'>) => {
+    const { favorites } = toggleLibraryFavorite(item);
+    setLibraryFavorites(favorites.filter((f) => f.domain !== 'hadith'));
+  };
+  const findLibraryBookmark = (bookId: string, sectionId: string) =>
+    libraryBookmarks.find((b) => b.bookId === bookId && b.sectionId === sectionId);
+  const handleToggleLibraryBookmark = (bookmark: Omit<LibraryBookmark, 'id' | 'createdAt'>) => {
+    const existing = findLibraryBookmark(bookmark.bookId, bookmark.sectionId);
+    setLibraryBookmarks(existing ? removeLibraryBookmark(existing.id) : addLibraryBookmark(bookmark));
+  };
+  const scrollToLibraryElement = (elementId: string) => {
+    setHighlightedLibraryId(elementId);
+    setTimeout(() => {
+      document.getElementById(elementId)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 80);
+  };
+  const openLibraryFavorite = (favorite: LibraryFavoriteItem) => {
+    const separator = favorite.compoundId.indexOf(':');
+    const itemId = favorite.compoundId.slice(separator + 1);
+    if (favorite.domain === 'zikr') {
+      const zikr = AZKAR_DATA.find((z) => z.id === itemId);
+      if (!zikr) return;
+      setSelectedAzkarCategory(zikr.category);
+      setActiveTab('azkar');
+      scrollToLibraryElement(`library-zikr-${zikr.id}`);
+    } else if (favorite.domain === 'lexicon') {
+      setLexiconSearch(itemId);
+      setSelectedLexiconWord(Object.values(QURAN_LEXICON_DATABASE).find((e) => e.word === itemId) || null);
+      setActiveTab('lexicon');
+      scrollToLibraryElement(`library-lexicon-${itemId}`);
+    } else if (favorite.domain === 'seerah') {
+      if (!SEERAH_DATA.some((c) => c.id === itemId)) return;
+      setActiveSeerahChapterId(itemId);
+      setActiveTab('seerah');
+      scrollToLibraryElement(`library-seerah-${itemId}`);
+    }
+  };
+  const openLibraryBookmark = (bookmark: LibraryBookmark) => {
+    if (bookmark.bookId === 'azkar') {
+      const zikr = AZKAR_DATA.find((z) => z.id === bookmark.sectionId);
+      if (!zikr) return;
+      setSelectedAzkarCategory(zikr.category);
+      setActiveTab('azkar');
+      scrollToLibraryElement(`library-zikr-${zikr.id}`);
+    } else if (bookmark.bookId === 'lexicon') {
+      setLexiconSearch(bookmark.sectionId);
+      setSelectedLexiconWord(Object.values(QURAN_LEXICON_DATABASE).find((e) => e.word === bookmark.sectionId) || null);
+      setActiveTab('lexicon');
+      scrollToLibraryElement(`library-lexicon-${bookmark.sectionId}`);
+    } else if (bookmark.bookId === 'seerah') {
+      const [chapterId, paragraphIndex] = bookmark.sectionId.split(':');
+      if (!SEERAH_DATA.some((c) => c.id === chapterId)) return;
+      setActiveSeerahChapterId(chapterId);
+      setActiveTab('seerah');
+      scrollToLibraryElement(
+        paragraphIndex !== undefined
+          ? `library-seerah-${chapterId}-${paragraphIndex}`
+          : `library-seerah-${chapterId}`,
+      );
+    }
+  };
+  // خاصية الانتقال لصفحة المصحف من المكتبة (الخطوة 23):
+  // كانت تمررها App ولا تستعملها المكتبة؛ تُستعمل الآن من
+  // بطاقة كلمة المعجم ببحث محلي عن أول موضع للكلمة في
+  // القرآن المصدّق، والفشل أو الغياب يعلن صريحاً
+  const handleOpenLexiconWordInMushaf = async (entry: QuranWordEntry) => {
+    setSelectedLexiconWord(entry);
+    if (!onNavigateToMushafPage) {
+      setLexiconNavigateMessage('الانتقال إلى المصحف غير متاح من هذا الموضع.');
+      return;
+    }
+    setLexiconNavigateMessage('');
+    const res = await searchUnifiedIslamicContent(entry.cleanWord, {
+      domain: 'quran',
+      allowFlexible: false,
+      maxResults: 5
+    });
+    const first = res.results.find((r) => r.navigationPayload.domain === 'quran');
+    if (first && first.navigationPayload.domain === 'quran') {
+      onNavigateToMushafPage(first.navigationPayload.pageNumber);
+    } else {
+      setLexiconNavigateMessage(`لم يُعثر على موضع «${entry.word}» في بحث المصحف المحلي، فلا انتقال بصفحة مخترعة.`);
+    }
+  };
+  const renderLibraryFavoriteButton = (item: Omit<LibraryFavoriteItem, 'id' | 'addedAt'>) => {
+    const active = isLibraryFavorite(item.compoundId);
+    return (
+      <button
+        type="button"
+        aria-pressed={active}
+        aria-label={active ? 'إزالة من مفضلة المكتبة' : 'إضافة إلى مفضلة المكتبة'}
+        title={active ? 'إزالة من مفضلة المكتبة' : 'إضافة إلى مفضلة المكتبة'}
+        onClick={() => handleToggleLibraryFavorite(item)}
+        className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 min-h-[34px] border ${
+          active
+            ? 'bg-rose-900/60 text-rose-200 border-rose-500/50'
+            : 'bg-[#0F2E26] text-[#B8B3A6] border-[#4F936C]/30 hover:text-rose-200'
+        }`}
+      >
+        <Heart className={`w-3.5 h-3.5 ${active ? 'fill-current' : ''}`} />
+        المفضلة
+      </button>
+    );
+  };
+  const renderLibraryBookmarkButton = (bookmark: Omit<LibraryBookmark, 'id' | 'createdAt'>) => {
+    const active = Boolean(findLibraryBookmark(bookmark.bookId, bookmark.sectionId));
+    return (
+      <button
+        type="button"
+        aria-pressed={active}
+        aria-label={active ? 'إزالة علامة المكتبة' : 'وضع علامة مكتبة'}
+        title={active ? 'إزالة علامة المكتبة' : 'وضع علامة مكتبة'}
+        onClick={() => handleToggleLibraryBookmark(bookmark)}
+        className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 min-h-[34px] border ${
+          active
+            ? 'bg-[#C59B27]/25 text-[#C59B27] border-[#C59B27]/60'
+            : 'bg-[#0F2E26] text-[#B8B3A6] border-[#4F936C]/30 hover:text-[#C59B27]'
+        }`}
+      >
+        <Bookmark className={`w-3.5 h-3.5 ${active ? 'fill-current' : ''}`} />
+        علامة
+      </button>
+    );
+  };
+
   const tabs: { id: LibraryTab; label: string; icon: React.ReactNode }[] = [
     { id: 'hadith', label: 'السنة النبوية', icon: <Compass className="w-4 h-4 ml-1.5" /> },
     { id: 'lexicon', label: 'غريب القرآن', icon: <Layers className="w-4 h-4 ml-1.5" /> },
     { id: 'azkar', label: 'الأذكار اليومية', icon: <Heart className="w-4 h-4 ml-1.5" /> },
-    { id: 'seerah', label: 'السيرة النبوية', icon: <BookOpen className="w-4 h-4 ml-1.5" /> }
+    { id: 'seerah', label: 'السيرة النبوية', icon: <BookOpen className="w-4 h-4 ml-1.5" /> },
+    { id: 'favorites', label: `مفضلة المكتبة (${toArabicDigits(libraryFavorites.length + libraryBookmarks.length)})`, icon: <Bookmark className="w-4 h-4 ml-1.5" /> }
   ];
 
   // تصفية الأحاديث
-  const filteredHadiths = selectedBookFilter === 'all'
-    ? CANONICAL_HADITHS
-    : CANONICAL_HADITHS.filter((h) => h.bookId === selectedBookFilter);
+  const filteredHadiths = CANONICAL_HADITHS.filter((h) => {
+    if (showFavoritesOnly && !favoriteHadithIds.includes(h.id)) return false;
+    if (selectedBookFilter !== 'all' && h.bookId !== selectedBookFilter) return false;
+    if (selectedTopic !== 'all' && h.topic !== selectedTopic) return false;
+    if (!hadithSearch.trim()) return true;
+    const q = normalizeArabic(hadithSearch);
+    return (
+      normalizeArabic(h.matn).includes(q) ||
+      normalizeArabic(h.narrator).includes(q) ||
+      normalizeArabic(h.bookNameAr).includes(q) ||
+      normalizeArabic(h.chapter).includes(q) ||
+      normalizeArabic(h.explanation).includes(q)
+    );
+  });
+  const formatHadithText = (h: CanonicalHadith) => `قال رسول الله ﷺ:\n« ${h.matn} »\n\nالراوي: ${h.narrator}\nالمصدر: ${h.bookNameAr} (${h.chapter}${typeof h.hadithNumber === 'number' ? ` - حديث رقم ${toArabicDigits(h.hadithNumber)}` : ''})\nالدرجة: ${h.grading}\nالتخريج: ${h.takhrij}\n\n— تطبيق رَوْحٌ وَرَيْحَانٌ: منظومة إسلامية متكاملة`;
+  const shareHadith = async (h: CanonicalHadith) => {
+    const text = formatHadithText(h);
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: `حديث شريف — ${h.bookNameAr}`, text });
+        setSharedId(h.id);
+        setTimeout(() => setSharedId(null), 2500);
+        return;
+      } catch { /* fallback to copy */ }
+    }
+    navigator.clipboard?.writeText(text);
+    setCopiedId(h.id);
+    setTimeout(() => setCopiedId(null), 2500);
+  };
   const currentHadith = filteredHadiths[activeHadithIndex] || filteredHadiths[0];
 
   // تصفية معجم الغريب
@@ -148,7 +357,19 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
   const filteredAzkar = AZKAR_DATA.filter((item) => item.category === selectedAzkarCategory);
 
   // السيرة
-  const currentSeerahChapter = SEERAH_DATA.find((c) => c.id === activeSeerahChapterId) || SEERAH_DATA[0];
+  const currentSeerahChapterIndex = Math.max(
+    0,
+    SEERAH_DATA.findIndex((c) => c.id === activeSeerahChapterId),
+  );
+  const currentSeerahChapter = SEERAH_DATA[currentSeerahChapterIndex] || SEERAH_DATA[0];
+
+  const handleCopySeerahChapter = () => {
+    navigator.clipboard?.writeText(
+      formatSeerahChapterForShare(currentSeerahChapter, currentSeerahChapterIndex),
+    );
+    setCopiedId(currentSeerahChapter.id);
+    setTimeout(() => setCopiedId(null), 2000);
+  };
 
   return (
     <div
@@ -165,7 +386,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-[#F6F2E9] text-xs font-bold flex items-center gap-1.5 border border-[#C59B27]/55 transition shrink-0"
+              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] text-xs font-bold flex items-center gap-1.5 border border-[#C59B27]/55 transition shrink-0"
               title="العودة للرئيسية"
               aria-label="العودة للرئيسية"
             >
@@ -192,7 +413,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                 type="button"
                 onClick={() => handleFontChange(0.05)}
                 disabled={fontScale >= 1.4}
-                className="p-1.5 text-[#B8B3A6] hover:text-[#F6F2E9] disabled:opacity-30 rounded-lg hover:bg-[#059669]/30 transition-colors"
+                className="p-1.5 text-[#B8B3A6] hover:text-[#F6F2E9] disabled:opacity-30 rounded-lg hover:bg-[#047857]/30 transition-colors"
                 title="تكبير الخط"
                 aria-label="تكبير الخط"
               >
@@ -210,7 +431,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                 type="button"
                 onClick={() => handleFontChange(-0.05)}
                 disabled={fontScale <= 0.85}
-                className="p-1.5 text-[#B8B3A6] hover:text-[#F6F2E9] disabled:opacity-30 rounded-lg hover:bg-[#059669]/30 transition-colors"
+                className="p-1.5 text-[#B8B3A6] hover:text-[#F6F2E9] disabled:opacity-30 rounded-lg hover:bg-[#047857]/30 transition-colors"
                 title="تصغير الخط"
                 aria-label="تصغير الخط"
               >
@@ -246,7 +467,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all min-h-[40px] ${
                   active
-                    ? 'bg-[#059669] text-white shadow-sm border border-[#C59B27]/55'
+                    ? 'bg-[#047857] text-white shadow-sm border border-[#C59B27]/55'
                     : 'bg-[#142621] text-[#B8B3A6] hover:bg-[#0F2E26] border border-[#4F936C]/20'
                 }`}
               >
@@ -259,8 +480,69 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
 
         <div>
           {/* 1. تبويب السنة النبوية */}
-          {activeTab === 'hadith' && currentHadith && (
+          {activeTab === 'hadith' && (
             <div className="space-y-4">
+              {/* بحث عابر للكتب يشمل الشرح وفلتر الموضوعات والمفضلة (دمج نافذة الحديث) */}
+              <div className="relative">
+                <Search className="w-4 h-4 text-[#C59B27] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={hadithSearch}
+                  onChange={(e) => { setHadithSearch(e.target.value); setActiveHadithIndex(0); }}
+                  placeholder="ابحث بالمتن، الراوي، الكتاب، الباب، أو الشرح..."
+                  className="w-full pl-14 pr-10 py-2.5 bg-[#142621] border border-[#4F936C]/40 rounded-xl text-xs sm:text-sm text-[#F6F2E9] placeholder-[#D1C7AC]/50 focus:outline-none focus:ring-1 focus:ring-[#C59B27]"
+                />
+                {hadithSearch && (
+                  <button type="button" onClick={() => setHadithSearch('')} className="absolute left-2.5 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded-lg bg-[#059669]/30 text-[#C59B27] text-xs font-bold">مسح</button>
+                )}
+              </div>
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px]">
+                <span className="font-bold text-[#B8B3A6] shrink-0">الموضوع:</span>
+                {hadithTopics.map((top) => (
+                  <button key={top} type="button" onClick={() => { setSelectedTopic(top); setActiveHadithIndex(0); }}
+                    className={`px-2.5 py-1 rounded-lg whitespace-nowrap font-bold border ${selectedTopic === top ? 'bg-[#C59B27] text-[#0F2E26] border-[#C59B27]' : 'bg-[#142621] text-[#B8B3A6] border-[#4F936C]/30'}`}>
+                    {top === 'all' ? 'الكل' : top}
+                  </button>
+                ))}
+                <button type="button" onClick={() => { setShowFavoritesOnly(!showFavoritesOnly); setActiveHadithIndex(0); }}
+                  className={`px-2.5 py-1 rounded-lg whitespace-nowrap font-bold border flex items-center gap-1 ${showFavoritesOnly ? 'bg-[#A82A2A] text-white border-[#C59B27]' : 'bg-[#142621] text-rose-300 border-[#A82A2A]/40'}`}>
+                  <Heart className={`w-3.5 h-3.5 ${showFavoritesOnly ? 'fill-current' : ''}`} />
+                  المفضلة ({toArabicDigits(favoriteHadithIds.length)})
+                </button>
+              </div>
+
+              {/* بطاقة حديث اليوم */}
+              {!hadithSearch && selectedBookFilter === 'all' && selectedTopic === 'all' && !showFavoritesOnly && (
+                <section className="rounded-3xl border-2 border-[#C59B27]/65 bg-gradient-to-br from-[#0F2E26] via-[#0E3124] to-[#0A261C] text-[#F6F2E9] p-4 sm:p-6 shadow-md space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C59B27]/20 text-[#C59B27] border border-[#C59B27]/55 text-xs font-bold">
+                      <Scroll className="w-3.5 h-3.5" /><span>حديث اليوم الشريف</span>
+                    </span>
+                    <span className="text-xs text-[#B8B3A6] font-bold flex items-center gap-1">
+                      <Calendar className="w-3.5 h-3.5 text-[#C59B27]" /><span>{hadithOfTheDay.bookNameAr}</span>
+                    </span>
+                  </div>
+                  <p className="text-base sm:text-lg font-arabic leading-[2.15] select-text bg-[#10201C]/75 p-4 rounded-2xl border border-[#D8D1C0]">« {hadithOfTheDay.matn} »</p>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="text-[#B8B3A6]">الراوي: <strong className="text-[#C59B27]">{hadithOfTheDay.narrator}</strong> • <span className="px-2 py-0.5 rounded-md bg-[#059669]/40 font-bold border border-[#D8D1C0]">{hadithOfTheDay.grading}</span></span>
+                    <span className="flex items-center gap-2">
+                      <button type="button" onClick={() => setFavoriteHadithIds(toggleFavoriteHadith(hadithOfTheDay.id))} className="min-h-[34px] px-3 py-1 rounded-xl bg-[#0F2E26] text-rose-300 text-xs font-bold flex items-center gap-1.5 border border-[#A82A2A]/40">
+                        <Heart className={`w-3.5 h-3.5 ${favoriteHadithIds.includes(hadithOfTheDay.id) ? 'fill-current' : ''}`} />المفضلة
+                      </button>
+                      {onOpenShareStudio && (
+                        <button type="button" onClick={() => onOpenShareStudio(hadithOfTheDay.id)} className="min-h-[34px] px-3 py-1 rounded-xl bg-[#0F2E26] hover:bg-[#047857] text-[#F6F2E9] text-xs font-bold flex items-center gap-1.5 border border-[#C59B27]/55">
+                          <span>بطاقة صورة</span>
+                        </button>
+                      )}
+                      <button type="button" onClick={() => shareHadith(hadithOfTheDay)} className="min-h-[34px] px-3 py-1 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] text-xs font-bold flex items-center gap-1.5 border border-[#C59B27]/55">
+                        {sharedId === hadithOfTheDay.id ? <Check className="w-3.5 h-3.5 text-[#C59B27]" /> : <Share2 className="w-3.5 h-3.5 text-[#C59B27]" />}
+                        <span>{sharedId === hadithOfTheDay.id ? 'تمت المشاركة' : 'مشاركة الحديث'}</span>
+                      </button>
+                    </span>
+                  </div>
+                </section>
+              )}
+
               {/* شريط اختيار الكتاب */}
               <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-[#4F936C]/20">
                 <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
@@ -300,6 +582,13 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                 </div>
               </div>
 
+              {filteredHadiths.length === 0 ? (
+                <div className="p-8 rounded-2xl bg-[#142621] border border-[#4F936C]/30 text-center space-y-3">
+                  <BookOpen className="w-10 h-10 text-[#C59B27] mx-auto" />
+                  <p className="text-sm font-bold text-[#F6F2E9]">لم يتم العثور على أحاديث تطابق بحثك</p>
+                  <button type="button" onClick={() => { setHadithSearch(''); setSelectedBookFilter('all'); setSelectedTopic('all'); setShowFavoritesOnly(false); setActiveHadithIndex(0); }} className="px-4 py-2 rounded-xl bg-[#047857] text-[#F6F2E9] text-xs font-bold">إعادة ضبط عوامل التصفية</button>
+                </div>
+              ) : currentHadith && (<>
               {/* بطاقة الحديث النشط */}
               <div className="bg-[#142621] border border-[#4F936C]/40 rounded-2xl p-4 sm:p-5 space-y-4 shadow-lg">
                 <div className="flex items-center justify-between">
@@ -349,6 +638,20 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                   </div>
                 )}
 
+                {currentHadith.vocabulary && currentHadith.vocabulary.length > 0 && (
+                  <div className="space-y-1.5">
+                    <h4 className="text-xs font-bold text-[#C59B27]">غريب المفردات:</h4>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {currentHadith.vocabulary.map((vocab, vIdx) => (
+                        <div key={vIdx} className="bg-[#0F2E26]/60 border border-[#4F936C]/30 p-2.5 rounded-xl text-xs">
+                          <span className="font-bold text-[#C59B27]">{vocab.word}: </span>
+                          <span className="text-[#F6F2E9]">{vocab.meaning}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 {/* أزرار الإجراءات والملاحة بين الأحاديث */}
                 <div className="pt-3 border-t border-[#4F936C]/20 flex items-center justify-between flex-wrap gap-2">
                   <div className="flex items-center space-x-1.5 space-x-reverse">
@@ -360,7 +663,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                           currentHadith.id
                         )
                       }
-                      className="px-3 py-1.5 bg-[#0F2E26] hover:bg-[#059669] text-[#F6F2E9] rounded-lg text-xs font-semibold flex items-center transition-colors min-h-[36px]"
+                      className="px-3 py-1.5 bg-[#0F2E26] hover:bg-[#047857] text-[#F6F2E9] rounded-lg text-xs font-semibold flex items-center transition-colors min-h-[36px]"
                     >
                       {copiedId === currentHadith.id ? (
                         <>
@@ -377,12 +680,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
 
                     <button
                       onClick={() => {
-                        toggleLibraryFavorite({
-                          domain: 'hadith',
-                          compoundId: `hadith:${currentHadith.bookId}:${currentHadith.hadithNumber}`,
-                          title: `${currentHadith.bookNameAr} • ${currentHadith.hadithNumber}`,
-                          excerpt: currentHadith.matn.slice(0, 80)
-                        });
+                        setFavoriteHadithIds(toggleFavoriteHadith(currentHadith.id));
                         // حفظ تقدم القراءة
                         saveBookProgress({
                           bookId: 'canonical_hadiths',
@@ -392,14 +690,30 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                         });
                       }}
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-colors min-h-[36px] ${
-                        isLibraryItemFavorite(`hadith:${currentHadith.bookId}:${currentHadith.hadithNumber}`)
+                        favoriteHadithIds.includes(currentHadith.id)
                           ? 'bg-rose-900/60 text-rose-200 border border-rose-500/50'
-                          : 'bg-[#0F2E26] text-[#B8B3A6] hover:bg-[#059669]'
+                          : 'bg-[#0F2E26] text-[#B8B3A6] hover:bg-[#047857]'
                       }`}
                     >
-                      <Heart className="w-3.5 h-3.5 ml-1" />
+                      <Heart className={`w-3.5 h-3.5 ml-1 ${favoriteHadithIds.includes(currentHadith.id) ? 'fill-current' : ''}`} />
                       المفضلة
                     </button>
+
+                    <button
+                      onClick={() => shareHadith(currentHadith)}
+                      className="px-3 py-1.5 bg-[#0F2E26] hover:bg-[#047857] text-[#F6F2E9] rounded-lg text-xs font-semibold flex items-center transition-colors min-h-[36px]"
+                    >
+                      {sharedId === currentHadith.id ? <Check className="w-3.5 h-3.5 ml-1 text-emerald-400" /> : <Share2 className="w-3.5 h-3.5 ml-1" />}
+                      {sharedId === currentHadith.id ? 'تمت المشاركة' : 'مشاركة'}
+                    </button>
+                    {onOpenShareStudio && (
+                      <button
+                        onClick={() => onOpenShareStudio(currentHadith.id)}
+                        className="px-3 py-1.5 bg-[#0F2E26] hover:bg-[#047857] text-[#F6F2E9] rounded-lg text-xs font-semibold flex items-center transition-colors min-h-[36px]"
+                      >
+                        بطاقة صورة
+                      </button>
+                    )}
                   </div>
 
                   <div className="flex items-center space-x-1 space-x-reverse">
@@ -415,7 +729,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                         });
                       }}
                       disabled={activeHadithIndex <= 0}
-                      className="p-2 bg-[#0F2E26] hover:bg-[#059669] disabled:opacity-30 rounded-lg text-[#F6F2E9] transition-colors min-h-[40px] min-w-[40px] flex items-center justify-center"
+                      className="p-2 bg-[#0F2E26] hover:bg-[#047857] disabled:opacity-30 rounded-lg text-[#F6F2E9] transition-colors min-h-[40px] min-w-[40px] flex items-center justify-center"
                       title="الحديث السابق"
                     >
                       <ChevronRight className="w-4 h-4" />
@@ -432,7 +746,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                         });
                       }}
                       disabled={activeHadithIndex >= filteredHadiths.length - 1}
-                      className="p-2 bg-[#0F2E26] hover:bg-[#059669] disabled:opacity-30 rounded-lg text-[#F6F2E9] transition-colors min-h-[40px] min-w-[40px] flex items-center justify-center"
+                      className="p-2 bg-[#0F2E26] hover:bg-[#047857] disabled:opacity-30 rounded-lg text-[#F6F2E9] transition-colors min-h-[40px] min-w-[40px] flex items-center justify-center"
                       title="الحديث التالي"
                     >
                       <ChevronLeft className="w-4 h-4" />
@@ -440,6 +754,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                   </div>
                 </div>
               </div>
+              </>)}
             </div>
           )}
 
@@ -460,14 +775,33 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                 />
               </div>
 
+              {lexiconNavigateMessage && (
+                <p role="alert" className="text-xs rounded-xl border border-amber-600/40 bg-amber-900/20 px-3 py-2 text-amber-200">
+                  {lexiconNavigateMessage}
+                </p>
+              )}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {filteredLexicon.map((entry) => (
                   <div
                     key={entry.word}
-                    className="p-3.5 bg-[#142621] border border-[#4F936C]/30 hover:border-[#C59B27]/55 rounded-xl space-y-2 transition-all"
+                    id={`library-lexicon-${entry.word}`}
+                    data-selected={selectedLexiconWord?.word === entry.word ? 'true' : undefined}
+                    onClick={() => setSelectedLexiconWord(entry)}
+                    className={`p-3.5 bg-[#142621] border rounded-xl space-y-2 transition-all ${
+                      selectedLexiconWord?.word === entry.word
+                        ? 'border-[#C59B27] ring-2 ring-[#C59B27]/60'
+                        : highlightedLibraryId === `library-lexicon-${entry.word}`
+                          ? 'border-[#C59B27] ring-2 ring-[#C59B27]/50'
+                          : 'border-[#4F936C]/30 hover:border-[#C59B27]/55'
+                    }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-base font-arabic font-bold text-[#C59B27]">{entry.word}</span>
+                      <span className="text-base font-arabic font-bold text-[#C59B27]">
+                        {entry.word}
+                        {selectedLexiconWord?.word === entry.word && (
+                          <span className="mr-2 text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#C59B27] text-[#142621]">الكلمة المختارة</span>
+                        )}
+                      </span>
                       <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#059669]/40 text-[#F6F2E9]">
                         الجذر: {entry.root}
                       </span>
@@ -481,8 +815,33 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                         {entry.explanation}
                       </p>
                     )}
-                    <div className="pt-2 border-t border-[#4F936C]/20 flex items-center justify-between text-[11px]">
+                    <div className="pt-2 border-t border-[#4F936C]/20 flex flex-wrap items-center justify-between gap-2 text-[11px]">
                       <span className="text-[#B8B3A6]/70">{entry.partOfSpeech}</span>
+                      <span className="flex items-center gap-1.5">
+                        {renderLibraryFavoriteButton({
+                          domain: 'lexicon',
+                          compoundId: `lexicon:${entry.word}`,
+                          title: entry.word,
+                          excerpt: entry.meaning
+                        })}
+                        {renderLibraryBookmarkButton({
+                          bookId: 'lexicon',
+                          sectionId: entry.word,
+                          title: entry.word,
+                          snippet: entry.meaning
+                        })}
+                      <button
+                        type="button"
+                        data-testid="lexicon-open-in-mushaf"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          void handleOpenLexiconWordInMushaf(entry);
+                        }}
+                        className="text-[#C59B27] hover:underline flex items-center"
+                      >
+                        <BookOpen className="w-3 h-3 ml-1" />
+                        فتح أول موضع لها في المصحف
+                      </button>
                       <button
                         onClick={() =>
                           handleCopyText(
@@ -496,6 +855,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                         {copiedId === entry.word ? <Check className="w-3 h-3 ml-1" /> : <Copy className="w-3 h-3 ml-1" />}
                         نسخ
                       </button>
+                      </span>
                     </div>
                   </div>
                 ))}
@@ -506,21 +866,30 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
           {/* 3. تبويب الأذكار والأدعية */}
           {activeTab === 'azkar' && (
             <div className="space-y-4">
-              {/* تصنيفات الأذكار الخمسة */}
+              {/* تصنيفات الأذكار كلها، ومنها الزيادات المعتمدة بتوثيقها وتنبيهاتها */}
               <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 border-b border-[#4F936C]/20">
                 {[
                   { id: 'morning', label: 'أذكار الصباح' },
                   { id: 'evening', label: 'أذكار المساء' },
                   { id: 'sleep', label: 'أذكار النوم' },
                   { id: 'wake', label: 'أذكار الاستيقاظ' },
-                  { id: 'after_prayer', label: 'أذكار بعد الصلاة' }
+                  { id: 'after_prayer', label: 'أذكار بعد الصلاة' },
+                  { id: 'general', label: 'أذكار مأثورة' },
+                  { id: 'home', label: 'المنزل' },
+                  { id: 'mosque_adhan', label: 'المسجد والأذان' },
+                  { id: 'purity_clothing', label: 'الخلاء والوضوء واللباس' },
+                  { id: 'food_social', label: 'الطعام والمجلس والمعروف' },
+                  { id: 'nature', label: 'الريح والمطر والرعد والهلال' },
+                  { id: 'illness_death', label: 'المرض والمصيبة والجنائز والقبور' },
+                  { id: 'farewell_travel', label: 'الوداع والسفر' },
+                  { id: 'family_occasions', label: 'الأسرة والمناسبات والاستخارة' }
                 ].map((c) => (
                   <button
                     key={c.id}
                     onClick={() => setSelectedAzkarCategory(c.id)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap ${
                       selectedAzkarCategory === c.id
-                        ? 'bg-[#059669] text-white border border-[#C59B27]/55'
+                        ? 'bg-[#047857] text-white border border-[#C59B27]/55'
                         : 'bg-[#142621] text-[#B8B3A6] border border-[#4F936C]/20'
                     }`}
                   >
@@ -538,12 +907,18 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                   return (
                     <div
                       key={zikr.id}
+                      id={`library-zikr-${zikr.id}`}
                       className={`p-4 rounded-xl border transition-all ${
-                        isCompleted
-                          ? 'bg-[#059669]/20 border-[#059669]/45'
-                          : 'bg-[#142621] border-[#4F936C]/30'
+                        highlightedLibraryId === `library-zikr-${zikr.id}`
+                          ? 'bg-[#142621] border-[#C59B27] ring-2 ring-[#C59B27]/50'
+                          : isCompleted
+                            ? 'bg-[#059669]/20 border-[#059669]/45'
+                            : 'bg-[#142621] border-[#4F936C]/30'
                       }`}
                     >
+                      {zikr.title && (
+                        <h4 className="text-sm font-bold text-[#C59B27] mb-1.5">{zikr.title}</h4>
+                      )}
                       <p className="text-base font-arabic font-bold text-[#F6F2E9] leading-loose mb-2">
                         {zikr.text}
                       </p>
@@ -552,6 +927,19 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                         <div className="text-xs text-[#C59B27] bg-[#0F2E26]/50 p-2 rounded-lg mb-3">
                           <span className="font-bold">الفضل: </span>
                           {zikr.fadl}
+                        </div>
+                      )}
+
+                      {(zikr.source || zikr.hisn || zikr.takhrij || zikr.note) && (
+                        <div className="text-xs leading-relaxed text-[#B8B3A6] space-y-1 mb-3">
+                          {zikr.source && <p>المصدر: {zikr.source}</p>}
+                          {zikr.hisn && <p>{zikr.hisn}</p>}
+                          {zikr.takhrij && <p>التخريج: {zikr.takhrij}</p>}
+                          {zikr.note && (
+                            <p className="rounded-lg border border-[#C59B27]/40 bg-[#0F2E26]/70 px-2.5 py-1.5" role="note">
+                              {zikr.note}
+                            </p>
+                          )}
                         </div>
                       )}
 
@@ -565,7 +953,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                             disabled={isCompleted}
                             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all min-h-[40px] ${
                               isCompleted
-                                ? 'bg-[#059669] text-white'
+                                ? 'bg-[#047857] text-white'
                                 : 'bg-[#C59B27] hover:bg-[#C59B27]/90 text-[#0F2E26]'
                             }`}
                           >
@@ -585,8 +973,37 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                           )}
                         </div>
 
+                        <span className="flex flex-wrap items-center gap-1.5">
+                          {renderLibraryFavoriteButton({
+                            domain: 'zikr',
+                            compoundId: `zikr:${zikr.id}`,
+                            title: zikr.title || zikr.text.slice(0, 60),
+                            excerpt: zikr.text.slice(0, 140)
+                          })}
+                          {renderLibraryBookmarkButton({
+                            bookId: 'azkar',
+                            sectionId: zikr.id,
+                            title: zikr.title || zikr.text.slice(0, 60),
+                            snippet: zikr.text.slice(0, 140)
+                          })}
                         <button
-                          onClick={() => handleCopyText(zikr.text, 'حصن المسلم', zikr.id)}
+                          onClick={() =>
+                            handleCopyText(
+                              [
+                                zikr.title,
+                                zikr.text,
+                                zikr.fadl ? `الفضل: ${zikr.fadl}` : null,
+                                `التكرار: ${zikr.count}`,
+                                zikr.hisn,
+                                zikr.takhrij ? `التخريج: ${zikr.takhrij}` : null,
+                                zikr.note,
+                              ]
+                                .filter(Boolean)
+                                .join('\n'),
+                              zikr.source || 'حصن المسلم',
+                              zikr.id
+                            )
+                          }
                           className="text-xs text-[#B8B3A6] hover:text-[#F6F2E9] flex items-center"
                         >
                           {copiedId === zikr.id ? (
@@ -598,6 +1015,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                             </>
                           )}
                         </button>
+                        </span>
                       </div>
                     </div>
                   );
@@ -622,12 +1040,13 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                         saveBookProgress({
                           bookId: 'seerah',
                           sectionId: ch.id,
+                          pageNumber: idx + 1,
                           lastReadTimestamp: Date.now()
                         });
                       }}
                       className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition shrink-0 ${
                         active
-                          ? 'bg-[#059669] text-white border border-[#C59B27]/55 shadow-2xs'
+                          ? 'bg-[#047857] text-white border border-[#C59B27]/55 shadow-2xs'
                           : 'bg-[#0F2E26]/70 text-[#B8B3A6] hover:text-[#F6F2E9] border border-[#4F936C]/20'
                       }`}
                     >
@@ -638,7 +1057,14 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
               </div>
 
               {/* عرض المحطة المختارة بتنسيق تحريري صافٍ دون صناديق مكدسة */}
-              <article className="bg-[#071D15] border border-[#D8D1C0] rounded-3xl p-5 sm:p-7 space-y-5 shadow-md">
+              <article
+                id={`library-seerah-${currentSeerahChapter.id}`}
+                className={`bg-[#071D15] border rounded-3xl p-5 sm:p-7 space-y-5 shadow-md ${
+                  highlightedLibraryId === `library-seerah-${currentSeerahChapter.id}`
+                    ? 'border-[#C59B27] ring-2 ring-[#C59B27]/50'
+                    : 'border-[#D8D1C0]'
+                }`}
+              >
                 <header className="space-y-2 border-b border-[#D8D1C0] pb-4">
                   <div className="flex flex-wrap items-center gap-2 text-xs text-[#C59B27] font-semibold">
                     <span>{currentSeerahChapter.period}</span>
@@ -655,16 +1081,56 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                   <p className="text-xs sm:text-sm text-[#B8B3A6] leading-relaxed">
                     {currentSeerahChapter.summary}
                   </p>
+                  <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                    {renderLibraryFavoriteButton({
+                      domain: 'seerah',
+                      compoundId: `seerah:${currentSeerahChapter.id}`,
+                      title: currentSeerahChapter.title,
+                      excerpt: currentSeerahChapter.summary
+                    })}
+                    {renderLibraryBookmarkButton({
+                      bookId: 'seerah',
+                      sectionId: currentSeerahChapter.id,
+                      title: currentSeerahChapter.title,
+                      snippet: currentSeerahChapter.summary
+                    })}
+                  </div>
                 </header>
 
                 <div className="divide-y divide-[#C5A45E]/15 text-sm sm:text-base text-[#F6F2E9] leading-[2.1]">
                   {Array.isArray(currentSeerahChapter.content) ? (
                     currentSeerahChapter.content.map((paragraph, idx) => (
-                      <div key={idx} className="py-4 first:pt-1 last:pb-1 flex items-start gap-3">
+                      <div
+                        key={idx}
+                        id={`library-seerah-${currentSeerahChapter.id}-${idx}`}
+                        className={`py-4 first:pt-1 last:pb-1 flex items-start gap-3 rounded-xl ${
+                          highlightedLibraryId === `library-seerah-${currentSeerahChapter.id}-${idx}`
+                            ? 'ring-2 ring-[#C59B27]/50 px-2'
+                            : ''
+                        }`}
+                      >
                         <span className="w-6 h-6 rounded-lg bg-[#059669]/25 text-[#D4AF47] text-xs font-mono font-bold flex items-center justify-center shrink-0 mt-1.5">
                           {idx + 1}
                         </span>
-                        <p className="flex-1 select-text">{paragraph}</p>
+                        <div className="flex-1 space-y-1.5">
+                          <p className="select-text">{paragraph}</p>
+                          {currentSeerahChapter.sources?.[idx] && (
+                            <p className="text-xs text-[#B8B3A6] leading-relaxed">
+                              المصدر: {currentSeerahChapter.sources[idx]}
+                            </p>
+                          )}
+                          {currentSeerahChapter.notes?.[idx] && (
+                            <p className="text-xs leading-relaxed rounded-xl border border-[#C59B27]/40 bg-[#0F2E26]/70 px-3 py-2">
+                              {currentSeerahChapter.notes[idx]}
+                            </p>
+                          )}
+                          {renderLibraryBookmarkButton({
+                            bookId: 'seerah',
+                            sectionId: `${currentSeerahChapter.id}:${idx}`,
+                            title: `${currentSeerahChapter.title} — فقرة ${toArabicDigits(idx + 1)}`,
+                            snippet: paragraph.slice(0, 140)
+                          })}
+                        </div>
                       </div>
                     ))
                   ) : (
@@ -675,30 +1141,118 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                 <footer className="pt-4 border-t border-[#D8D1C0] flex flex-wrap items-center justify-between gap-2">
                   <button
                     type="button"
-                    onClick={() =>
-                      handleCopyText(
-                        `${currentSeerahChapter.title}\n\n${currentSeerahChapter.summary}\n\n${Array.isArray(currentSeerahChapter.content) ? currentSeerahChapter.content.join('\n\n') : currentSeerahChapter.content}`,
-                        'السيرة النبوية الشريفة • الرحيق المختوم',
-                        currentSeerahChapter.id
-                      )
-                    }
-                    className="px-3.5 py-2 bg-[#059669] hover:bg-[#047857] text-[#F6F2E9] rounded-xl text-xs font-bold flex items-center gap-1.5 transition"
+                    onClick={handleCopySeerahChapter}
+                    className="px-3.5 py-2 bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] rounded-xl text-xs font-bold flex items-center gap-1.5 transition"
                   >
                     {copiedId === currentSeerahChapter.id ? (
                       <span className="text-emerald-200">تم النسخ ✓</span>
                     ) : (
                       <>
                         <Copy className="w-3.5 h-3.5 ml-1" />
-                        <span>نسخ المحطة</span>
+                        <span>نسخ مع المصادر والتنبيهات</span>
                       </>
                     )}
                   </button>
 
                   <span className="text-xs text-[#B8B3A6]/80">
-                    مستخلص من أمهات كتب السيرة والرحيق المختوم
+                    مصدر كل فقرة وتنبيهها ظاهر تحتها ويشمله النسخ
                   </span>
                 </footer>
               </article>
+            </div>
+          )}
+
+          {/* 5. تبويب مفضلة وعلامات المكتبة (الخطوة 23) */}
+          {activeTab === 'favorites' && (
+            <div className="space-y-5">
+              <div className="pb-2 border-b border-[#4F936C]/20 space-y-1">
+                <h3 className="text-sm font-bold text-[#F6F2E9]">مفضلة وعلامات المكتبة</h3>
+                <p className="text-xs text-[#B8B3A6] leading-relaxed">
+                  أذكار وسيرة ومعجم محفوظة في مصدر تخزين واحد بالمكتبة، والنقر يفتح العنصر في موضعه.
+                  مفضلة الأحاديث باقية بمفتاحها الموحد في تبويب السنة، ومفضلة القراء وعلامات مساحة
+                  المستخدم في مواضعها، فلا نظامان متصارعان.
+                </p>
+              </div>
+
+              <section className="space-y-3" aria-label="قائمة مفضلة المكتبة">
+                <h4 className="text-xs font-bold text-[#C59B27]">
+                  المفضلة ({toArabicDigits(libraryFavorites.length)})
+                </h4>
+                {libraryFavorites.length === 0 ? (
+                  <p className="p-4 rounded-xl bg-[#142621] border border-[#4F936C]/30 text-xs text-[#B8B3A6]">
+                    لا مفضلة مكتبة بعد؛ اضغط زر «المفضلة» على أي ذكر أو فصل سيرة أو كلمة معجم.
+                  </p>
+                ) : libraryFavorites.map((favorite) => (
+                  <article key={favorite.id} className="p-4 rounded-xl bg-[#142621] border border-[#4F936C]/30 space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-[#059669]/40 text-[#F6F2E9]">
+                        {favorite.domain === 'zikr' ? 'ذكر' : favorite.domain === 'seerah' ? 'سيرة' : 'معجم'}
+                      </span>
+                      <span className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => openLibraryFavorite(favorite)}
+                          className="px-3 py-1.5 rounded-lg bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] text-xs font-bold min-h-[34px]"
+                        >
+                          فتح العنصر
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="إزالة من مفضلة المكتبة"
+                          title="إزالة من مفضلة المكتبة"
+                          onClick={() => handleToggleLibraryFavorite(favorite)}
+                          className="px-2.5 py-1.5 rounded-lg bg-[#0F2E26] text-rose-300 border border-[#A82A2A]/40 text-xs font-bold flex items-center gap-1 min-h-[34px]"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          إزالة
+                        </button>
+                      </span>
+                    </div>
+                    <h5 className="text-sm font-bold text-[#F6F2E9]">{favorite.title}</h5>
+                    <p className="text-xs text-[#B8B3A6] leading-relaxed line-clamp-3">{favorite.excerpt}</p>
+                  </article>
+                ))}
+              </section>
+
+              <section className="space-y-3" aria-label="قائمة علامات المكتبة">
+                <h4 className="text-xs font-bold text-[#C59B27]">
+                  العلامات ({toArabicDigits(libraryBookmarks.length)})
+                </h4>
+                {libraryBookmarks.length === 0 ? (
+                  <p className="p-4 rounded-xl bg-[#142621] border border-[#4F936C]/30 text-xs text-[#B8B3A6]">
+                    لا علامات مكتبة بعد؛ اضغط زر «علامة» على أي ذكر أو كلمة معجم أو فصل سيرة أو فقرة منها.
+                  </p>
+                ) : libraryBookmarks.map((bookmark) => (
+                  <article key={bookmark.id} className="p-4 rounded-xl bg-[#142621] border border-[#4F936C]/30 space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-[#C59B27]/25 text-[#C59B27]">
+                        {bookmark.bookId === 'azkar' ? 'ذكر' : bookmark.bookId === 'seerah' ? 'سيرة' : 'معجم'}
+                      </span>
+                      <span className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => openLibraryBookmark(bookmark)}
+                          className="px-3 py-1.5 rounded-lg bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] text-xs font-bold min-h-[34px]"
+                        >
+                          فتح العلامة
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="إزالة علامة المكتبة"
+                          title="إزالة علامة المكتبة"
+                          onClick={() => setLibraryBookmarks(removeLibraryBookmark(bookmark.id))}
+                          className="px-2.5 py-1.5 rounded-lg bg-[#0F2E26] text-rose-300 border border-[#A82A2A]/40 text-xs font-bold flex items-center gap-1 min-h-[34px]"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          إزالة
+                        </button>
+                      </span>
+                    </div>
+                    <h5 className="text-sm font-bold text-[#F6F2E9]">{bookmark.title}</h5>
+                    <p className="text-xs text-[#B8B3A6] leading-relaxed line-clamp-3">{bookmark.snippet}</p>
+                  </article>
+                ))}
+              </section>
             </div>
           )}
         </div>
@@ -713,7 +1267,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-1.5 bg-[#059669] hover:bg-[#047857] text-[#F6F2E9] rounded-xl font-bold transition-colors"
+            className="px-4 py-1.5 bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] rounded-xl font-bold transition-colors"
           >
             العودة للرئيسية
           </button>

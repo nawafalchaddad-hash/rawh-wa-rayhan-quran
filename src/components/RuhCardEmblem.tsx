@@ -231,10 +231,10 @@ const SIZE_CLASS_MAP: Record<RuhEmblemSize, string> = {
 };
 
 const TONE_RING_CLASS_MAP: Record<RuhEmblemTone, string> = {
-  emerald: 'text-[#059669] dark:text-[#D4AF47]',
-  gold: 'text-[#C59B27] dark:text-[#D4AF47]',
+  emerald: 'text-[#047857] dark:text-[#D4AF47]',
+  gold: 'text-[#7A5A12] dark:text-[#D4AF47]',
   rayhan: 'text-[#0D9488] dark:text-[#14B8A6]',
-  amber: 'text-[#C59B27] dark:text-[#D4AF47]',
+  amber: 'text-[#7A5A12] dark:text-[#D4AF47]',
   teal: 'text-[#0D9488] dark:text-[#14B8A6]',
   ivory: 'text-[#F6F2E9]',
 };

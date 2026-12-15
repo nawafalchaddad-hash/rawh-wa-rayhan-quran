@@ -1,6 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  X,
   Repeat,
   Play,
   Pause,
@@ -186,13 +185,16 @@ interface MemorizationModalProps {
   currentPage: number;
   onSelectPage: (p: number) => void;
   isOnline: boolean;
+  onOpenMushafPage?: (p: number) => void;
 }
 
 export const MemorizationModal: React.FC<MemorizationModalProps> = ({
   isOpen,
   onClose,
   currentPage,
-  onSelectPage
+  onSelectPage,
+  isOnline,
+  onOpenMushafPage
 }) => {
   const initialPlan = loadMemorizationPlan(currentPage);
 
@@ -218,6 +220,9 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
   const [displayStyle, setDisplayStyle] = useState<'interactive' | 'image'>(initialPlan.displayStyle);
   const [viewMode, setViewMode] = useState<'fit' | 'scroll'>('fit');
   const [pageAyahs, setPageAyahs] = useState<PageAyah[]>([]);
+  const [quranLoadError, setQuranLoadError] = useState<string | null>(null);
+  const [quranRetryTick, setQuranRetryTick] = useState(0);
+  const [audioError, setAudioError] = useState<string | null>(null);
   const [recitedPagesSet, setRecitedPagesSet] = useState<Set<number>>(() => getRecitedPages());
 
   // حالة قائمة السور المختارة وشريط التقدم اليومي في صفحة "خطط الحفظ والمراجعة"
@@ -230,6 +235,39 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const pauseTimerRef = useRef<NodeJS.Timeout | null>(null);
   const pendingCustomRangeRef = useRef<{ start: number; end: number; autoPlay?: boolean } | null>(null);
+  const wasOpenRef = useRef<boolean>(false);
+
+  // إصلاح إعادة الفتح (الخطوة 23): عند كل فتح تُقرأ الخطة والتقدم
+  // من التخزين من جديد فلا تظهر خطة أو صفحة أو تقدم يوم قديم،
+  // وتُصفّر حالة الجلسة. وعند الإغلاق يقف الصوت والمؤقت.
+  useEffect(() => {
+    if (isOpen && !wasOpenRef.current) {
+      const plan = loadMemorizationPlan(currentPage);
+      setSelectedPage(plan.pageNumber || currentPage);
+      setStartAyah(plan.startAyah);
+      setEndAyah(plan.endAyah);
+      setDailyGoalType(plan.dailyGoalType);
+      setRepeatLimit(plan.repeatLimit);
+      setPauseDuration(plan.pauseDuration);
+      setDisplayStyle(plan.displayStyle);
+      setSelectedReciter(RECITERS.find((r) => r.id === plan.reciterId) || RECITERS[0]);
+      setSelectedSurahs(loadSelectedSurahsList(plan.surahNumber));
+      setDailyProgress(loadDailyProgress());
+      setRecitedPagesSet(getRecitedPages());
+      setActiveTab('plans');
+      setCurrentIteration(1);
+      setRevealedAyahs([]);
+      setIsTextHidden(false);
+      setAudioError(null);
+    }
+    if (!isOpen && wasOpenRef.current) {
+      if (audioRef.current) audioRef.current.pause();
+      if (pauseTimerRef.current) clearInterval(pauseTimerRef.current);
+      setIsPlaying(false);
+      setIsPausing(false);
+    }
+    wasOpenRef.current = isOpen;
+  }, [isOpen, currentPage]);
 
   const pageMeta = PAGES_META[selectedPage - 1] || PAGES_META[0];
   const currentSurahMeta =
@@ -243,6 +281,7 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
 
     getAyahsForPage(selectedPage).then((ayahs) => {
       if (!mounted) return;
+      setQuranLoadError(null);
       setPageAyahs(ayahs);
       if (ayahs.length > 0) {
         const minAyah = ayahs[0].ayahNumber;
@@ -275,12 +314,16 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
           );
         }
       }
+    }).catch(() => {
+      if (!mounted) return;
+      setPageAyahs([]);
+      setQuranLoadError('تعذّر تحميل بيانات المصحف');
     });
 
     return () => {
       mounted = false;
     };
-  }, [isOpen, selectedPage]);
+  }, [isOpen, selectedPage, quranRetryTick]);
 
   // حفظ خطة الحفظ تلقائياً عند تغيير الإعدادات دون فقدان التقدم
   useEffect(() => {
@@ -328,6 +371,11 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
 
   const startPlayback = () => {
     if (!audioRef.current) return;
+    setAudioError(
+      isOnline
+        ? null
+        : 'أنت دون اتصال الآن؛ تلاوة الصفحة تُبث من مصدرها الخارجي، فقد لا تعمل إلا إن كانت مخزنة على جهازك.'
+    );
     setIsPlaying(true);
     setIsPausing(false);
     audioRef.current.currentTime = 0;
@@ -564,8 +612,24 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
         ref={audioRef}
         src={audioUrl}
         onEnded={handleAudioEnded}
-        onError={() => setIsPlaying(false)}
+        onError={() => {
+          setIsPlaying(false);
+          setAudioError(
+            isOnline
+              ? 'تعذّر تشغيل تلاوة هذه الصفحة من مصدرها الآن؛ جرّب قارئاً آخر أو أعد المحاولة.'
+              : 'أنت دون اتصال الآن؛ تلاوة الصفحة تُبث من مصدرها الخارجي، فقد لا تعمل إلا إن كانت مخزنة على جهازك.'
+          );
+        }}
       />
+
+      {audioError && (
+        <p
+          role="alert"
+          className="mx-auto mt-3 w-[calc(100%-2rem)] max-w-4xl rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-bold text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100"
+        >
+          {audioError}
+        </p>
+      )}
 
       {/* 1. الشريط العلوي الثابت للصفحة المستقلة (Sticky Technical Page Header) */}
       <header className="sticky top-0 z-30 bg-[#0F2E26]/95 dark:bg-[#071D15]/95 backdrop-blur-md border-b border-[#D8D1C0] text-[#F6F2E9] shadow-md shrink-0">
@@ -579,7 +643,7 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
                   stopPlayback();
                   onClose();
                 }}
-                className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-[#F6F2E9] border border-[#C59B27]/55 text-xs font-bold flex items-center gap-1.5 transition active:scale-95 rwr-focus shrink-0"
+                className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] border border-[#C59B27]/55 text-xs font-bold flex items-center gap-1.5 transition active:scale-95 rwr-focus shrink-0"
                 title="العودة وحفظ التقدم"
                 aria-label="العودة"
               >
@@ -603,13 +667,34 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
+              <span
+                className="hidden sm:inline-flex px-2 py-1 rounded-lg border border-[#C59B27]/55 text-[10px] font-bold text-[#F6F2E9]"
+                role="status"
+              >
+                {isOnline ? 'متصل' : 'دون اتصال'}
+              </span>
+              {onOpenMushafPage && (
+                <button
+                  type="button"
+                  data-testid="mem-open-mushaf-btn"
+                  onClick={() => {
+                    stopPlayback();
+                    onOpenMushafPage(selectedPage);
+                  }}
+                  className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#142621] hover:bg-[#047857]/40 text-[#F6F2E9] border border-[#C59B27]/55 text-xs font-bold flex items-center gap-1.5 transition active:scale-95 rwr-focus shrink-0"
+                  title="فتح هذه الصفحة في المصحف"
+                >
+                  <BookOpen className="w-4 h-4 shrink-0" />
+                  <span>فتح في المصحف</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setShowSettings(!showSettings)}
                 className={`min-h-[40px] px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition active:scale-95 rwr-focus ${
                   showSettings
                     ? 'bg-[#C59B27] text-[#0F2E26] border-[#C59B27] shadow-xs'
-                    : 'bg-[#142621] hover:bg-[#059669]/40 text-[#F6F2E9] border-[#C59B27]/55'
+                    : 'bg-[#142621] hover:bg-[#047857]/40 text-[#F6F2E9] border-[#C59B27]/55'
                 }`}
                 title="فتح أو إغلاق الضبط التقني لخطة الحفظ"
               >
@@ -626,7 +711,7 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
               onClick={() => setActiveTab('session')}
               className={`py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition rwr-focus ${
                 activeTab === 'session'
-                  ? 'bg-[#059669] text-[#F6F2E9] border border-[#C59B27]/55 shadow-xs'
+                  ? 'bg-[#047857] text-[#F6F2E9] border border-[#C59B27]/55 shadow-xs'
                   : 'text-[#B8B3A6] hover:text-[#F6F2E9] hover:bg-white/5'
               }`}
             >
@@ -639,7 +724,7 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
               onClick={() => setActiveTab('plans')}
               className={`py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition rwr-focus ${
                 activeTab === 'plans'
-                  ? 'bg-[#059669] text-[#F6F2E9] border border-[#C59B27]/55 shadow-xs'
+                  ? 'bg-[#047857] text-[#F6F2E9] border border-[#C59B27]/55 shadow-xs'
                   : 'text-[#B8B3A6] hover:text-[#F6F2E9] hover:bg-white/5'
               }`}
             >
@@ -664,7 +749,7 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
                 <span className="block text-[10px] text-[#545149] dark:text-[#B8B3A6] font-semibold">
                   تقدم سورة {pageMeta?.surahName}
                 </span>
-                <strong className="text-xs sm:text-sm font-bold text-[#059669] dark:text-[#D4AF47] flex items-center justify-center sm:justify-start gap-1 mt-0.5">
+                <strong className="text-xs sm:text-sm font-bold text-[#047857] dark:text-[#D4AF47] flex items-center justify-center sm:justify-start gap-1 mt-0.5">
                   <Award className="w-3.5 h-3.5 shrink-0" />
                   <span>{toArabicDigits(surahProgress.percent)}٪</span>
                 </strong>
@@ -683,7 +768,7 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
                 <span className="block text-[10px] text-[#545149] dark:text-[#B8B3A6] font-semibold">
                   الهدف اليومي
                 </span>
-                <strong className="text-xs sm:text-sm font-bold text-[#059669] dark:text-[#D4AF47] block mt-0.5 truncate">
+                <strong className="text-xs sm:text-sm font-bold text-[#047857] dark:text-[#D4AF47] block mt-0.5 truncate">
                   {dailyGoalLabels[dailyGoalType]}
                 </strong>
               </div>
@@ -694,7 +779,7 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
               onClick={handleTogglePageMemorized}
               className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 shrink-0 rwr-focus ${
                 isCurrentPageMemorized
-                  ? 'bg-[#059669] text-[#F6F2E9] border-[#059669] shadow-xs'
+                  ? 'bg-[#047857] text-[#F6F2E9] border-[#059669] shadow-xs'
                   : 'bg-[#F6F2E9] dark:bg-[#0C1815] text-[#0F2E26] dark:text-[#D4AF47] border-[#D8D1C0] dark:border-[#D4AF47]/40 hover:border-[#059669]'
               }`}
             >
@@ -712,7 +797,7 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
           >
             <div className="flex items-center justify-between border-b border-[#D8D1C0] dark:border-[#243B34] pb-2.5">
               <div className="flex items-center gap-2">
-                <SlidersHorizontal className="w-4 h-4 text-[#059669] dark:text-[#D4AF47]" />
+                <SlidersHorizontal className="w-4 h-4 text-[#047857] dark:text-[#D4AF47]" />
                 <h2 className="font-bold text-sm text-[#0F2E26] dark:text-[#F6F2E9]">
                   الضبط التقني لخطة الحفظ والتكرار الصوتي
                 </h2>
@@ -720,7 +805,7 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
               <button
                 type="button"
                 onClick={() => setShowSettings(false)}
-                className="px-3 py-1 rounded-xl bg-[#059669] text-[#F6F2E9] font-bold text-[11px] hover:bg-[#047857] transition"
+                className="px-3 py-1 rounded-xl bg-[#047857] text-[#F6F2E9] font-bold text-[11px] hover:bg-[#047857] transition"
               >
                 تم الضبط ✓
               </button>
@@ -786,6 +871,15 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
                 </select>
               </div>
             </div>
+
+            {quranLoadError && (
+              <div role="alert" className="mt-3 rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-center text-sm">
+                <p>تعذّر تحميل بيانات المصحف حالياً. اذكر الله وصلِّ على النبي ﷺ، ثم أعد المحاولة.</p>
+                <button type="button" onClick={() => setQuranRetryTick((v) => v + 1)} className="mt-2 rounded-lg border px-4 py-1.5 font-bold">
+                  إعادة المحاولة
+                </button>
+              </div>
+            )}
 
             {/* نطاق الآيات والتكرار والقارئ */}
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-3 border-t border-[#D8D1C0] dark:border-[#243B34]">
@@ -892,6 +986,11 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
                     </option>
                   ))}
                 </select>
+                <p className="mt-1 text-[10px] font-medium text-[#545149] dark:text-[#B8B3A6]">
+                  {selectedReciter.type === 'page'
+                    ? `تلاوة بالصفحة من ${selectedReciter.sourceName || 'مصدرها'}`
+                    : `تلاوة بالسورة كاملة من ${selectedReciter.sourceName || 'مصدرها'}، لا بالصفحة وحدها`}
+                </p>
               </div>
             </div>
           </section>
@@ -904,7 +1003,7 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
             <div className="bg-[#FAF7F0] dark:bg-[#0F2E26] border-2 border-[#D8D1C0] dark:border-[#D4AF47]/40 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-[#059669] text-[#F6F2E9] flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-[#047857] text-[#F6F2E9] flex items-center justify-center shrink-0">
                     <Target className="w-4 h-4 text-[#C59B27]" />
                   </div>
                   <div>
@@ -912,19 +1011,19 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
                       شريط التقدم اليومي للحفظ والمراجعة
                     </h2>
                     <p className="text-[11px] text-[#545149] dark:text-[#B8B3A6]">
-                      الهدف المحدد: <strong className="text-[#059669] dark:text-[#D4AF47]">{dailyGoalLabels[dailyGoalType]}</strong>
+                      الهدف المحدد: <strong className="text-[#047857] dark:text-[#D4AF47]">{dailyGoalLabels[dailyGoalType]}</strong>
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-1 rounded-xl bg-[#F6F2E9] dark:bg-[#0C1815] border border-[#D8D1C0] dark:border-[#D4AF47]/40 text-xs font-bold text-[#059669] dark:text-[#D4AF47]">
+                  <span className="px-2.5 py-1 rounded-xl bg-[#F6F2E9] dark:bg-[#0C1815] border border-[#D8D1C0] dark:border-[#D4AF47]/40 text-xs font-bold text-[#047857] dark:text-[#D4AF47]">
                     إنجاز اليوم: {toArabicDigits(dailyProgressPercent)}٪
                   </span>
                   <button
                     type="button"
                     onClick={() => incrementDailyProgress(1)}
-                    className="px-3 py-1.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-[#F6F2E9] text-[11px] font-bold transition shadow-xs rwr-focus"
+                    className="px-3 py-1.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] text-[11px] font-bold transition shadow-xs rwr-focus"
                     title="تسجيل إتمام ورد حفظ أو مراجعة اليوم"
                   >
                     + تسجيل ورد مكتمل
@@ -977,7 +1076,7 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
                     onClick={() => setDailyGoalType(goalKey)}
                     className={`px-2.5 py-1 rounded-xl text-[11px] font-bold border transition rwr-focus ${
                       dailyGoalType === goalKey
-                        ? 'bg-[#059669] text-[#F6F2E9] border-[#059669]'
+                        ? 'bg-[#047857] text-[#F6F2E9] border-[#059669]'
                         : 'bg-[#F6F2E9] dark:bg-[#0C1815] text-[#0F2E26] dark:text-[#B8B3A6] border-[#D8D1C0] dark:border-[#243B34]'
                     }`}
                   >
@@ -991,7 +1090,7 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
             <div className="bg-[#FFFDF8] dark:bg-[#142621] border-2 border-[#D8D1C0] dark:border-[#D4AF47]/40 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#059669] dark:text-[#D4AF47] mb-0.5">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#047857] dark:text-[#D4AF47] mb-0.5">
                     <Repeat className="w-3.5 h-3.5 shrink-0" />
                     <span>الورد المحدد حالياً للحفظ والتسميع</span>
                   </span>
@@ -1003,7 +1102,7 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
                 <button
                   type="button"
                   onClick={() => handleStartFocusedSession()}
-                  className="flex items-center gap-1.5 px-4 py-2 bg-[#059669] hover:bg-[#047857] text-[#F6F2E9] font-bold rounded-xl text-xs shadow-md active:scale-95 transition rwr-focus min-h-[40px]"
+                  className="flex items-center gap-1.5 px-4 py-2 bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] font-bold rounded-xl text-xs shadow-md active:scale-95 transition rwr-focus min-h-[40px]"
                 >
                   <Play className="w-3.5 h-3.5 fill-current shrink-0" />
                   <span>بدء جلسة الحفظ الآن</span>
@@ -1094,7 +1193,7 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="font-bold text-xs sm:text-sm text-[#0F2E26] dark:text-[#F6F2E9] flex items-center gap-1.5">
-                    <ListChecks className="w-4 h-4 text-[#059669] dark:text-[#D4AF47]" />
+                    <ListChecks className="w-4 h-4 text-[#047857] dark:text-[#D4AF47]" />
                     <span>قائمة السُور المُختارة للحفظ والمراجعة ({toArabicDigits(selectedSurahs.length)})</span>
                   </h3>
                   <p className="text-[11px] text-[#545149] dark:text-[#B8B3A6]">
@@ -1119,7 +1218,7 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
                   <button
                     type="button"
                     onClick={handleAddSelectedSurah}
-                    className="min-h-[38px] px-3 py-1.5 bg-[#059669] hover:bg-[#047857] text-[#F6F2E9] rounded-xl text-xs font-bold flex items-center gap-1 transition shadow-xs rwr-focus shrink-0"
+                    className="min-h-[38px] px-3 py-1.5 bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] rounded-xl text-xs font-bold flex items-center gap-1 transition shadow-xs rwr-focus shrink-0"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>إضافة السورة</span>
@@ -1145,7 +1244,7 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="w-8 h-8 rounded-xl bg-[#059669] text-[#F6F2E9] text-xs font-bold flex items-center justify-center shrink-0">
+                          <span className="w-8 h-8 rounded-xl bg-[#047857] text-[#F6F2E9] text-xs font-bold flex items-center justify-center shrink-0">
                             {toArabicDigits(sMeta.number)}
                           </span>
                           <div className="min-w-0">
@@ -1166,7 +1265,7 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
                                   style={{ width: `${Math.max(4, sProg.percent)}%` }}
                                 />
                               </div>
-                              <span className="text-[10px] font-bold text-[#059669] dark:text-[#D4AF47]">
+                              <span className="text-[10px] font-bold text-[#047857] dark:text-[#D4AF47]">
                                 {toArabicDigits(sProg.percent)}٪ محفوظ
                               </span>
                             </div>
@@ -1219,7 +1318,7 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
                                 item.endAyah
                               )
                             }
-                            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#059669] hover:bg-[#047857] text-[#F6F2E9] font-bold rounded-xl text-xs shadow-xs active:scale-95 transition rwr-focus min-h-[36px]"
+                            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] font-bold rounded-xl text-xs shadow-xs active:scale-95 transition rwr-focus min-h-[36px]"
                           >
                             <Play className="w-3 h-3 fill-current shrink-0" />
                             <span>بدء جلسة الحفظ</span>
@@ -1260,7 +1359,7 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
                       if (isPlaying) stopPlayback();
                       else startPlayback();
                     }}
-                    className="flex items-center gap-1.5 px-4 py-2 bg-[#059669] hover:bg-[#047857] text-[#F6F2E9] font-bold rounded-xl text-xs shadow-sm active:scale-95 transition rwr-focus min-h-[40px]"
+                    className="flex items-center gap-1.5 px-4 py-2 bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] font-bold rounded-xl text-xs shadow-sm active:scale-95 transition rwr-focus min-h-[40px]"
                   >
                     {isPlaying ? (
                       <>
@@ -1306,7 +1405,7 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
                       type="button"
                       onClick={() => handlePageSelect(selectedPage - 1)}
                       disabled={selectedPage <= 1}
-                      className="p-1.5 rounded-lg text-[#059669] dark:text-[#D4AF47] hover:bg-[#FAF7F0] dark:hover:bg-[#0F2E26] disabled:opacity-30 transition rwr-focus"
+                      className="p-1.5 rounded-lg text-[#047857] dark:text-[#D4AF47] hover:bg-[#FAF7F0] dark:hover:bg-[#0F2E26] disabled:opacity-30 transition rwr-focus"
                       title="الصفحة السابقة"
                       aria-label="الصفحة السابقة"
                     >
@@ -1321,7 +1420,7 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
                       type="button"
                       onClick={() => handlePageSelect(selectedPage + 1)}
                       disabled={selectedPage >= 604}
-                      className="p-1.5 rounded-lg text-[#059669] dark:text-[#D4AF47] hover:bg-[#FAF7F0] dark:hover:bg-[#0F2E26] disabled:opacity-30 transition rwr-focus"
+                      className="p-1.5 rounded-lg text-[#047857] dark:text-[#D4AF47] hover:bg-[#FAF7F0] dark:hover:bg-[#0F2E26] disabled:opacity-30 transition rwr-focus"
                       title="الصفحة التالية"
                       aria-label="الصفحة التالية"
                     >
@@ -1360,7 +1459,7 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
                       onClick={() => setDisplayStyle('interactive')}
                       className={`px-3 py-1 rounded-lg text-[11px] font-bold transition flex items-center gap-1.5 rwr-focus ${
                         displayStyle === 'interactive'
-                          ? 'bg-[#059669] text-[#F6F2E9] shadow-xs'
+                          ? 'bg-[#047857] text-[#F6F2E9] shadow-xs'
                           : 'text-[#1C1B18] dark:text-[#B8B3A6]'
                       }`}
                     >
@@ -1373,7 +1472,7 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
                       onClick={() => setDisplayStyle('image')}
                       className={`px-3 py-1 rounded-lg text-[11px] font-bold transition flex items-center gap-1.5 rwr-focus ${
                         displayStyle === 'image'
-                          ? 'bg-[#059669] text-[#F6F2E9] shadow-xs'
+                          ? 'bg-[#047857] text-[#F6F2E9] shadow-xs'
                           : 'text-[#1C1B18] dark:text-[#B8B3A6]'
                       }`}
                     >
@@ -1419,8 +1518,8 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F6F2E9] dark:bg-[#0C1815] border border-[#D8D1C0] dark:border-[#243B34] text-[11px] font-bold text-[#0F2E26] dark:text-[#B8B3A6] hover:border-[#059669] transition"
                   title="اضغط لتغيير القارئ المعلم أو إعدادات التكرار"
                 >
-                  <Volume2 className="w-3.5 h-3.5 text-[#059669] dark:text-[#D4AF47] shrink-0" />
-                  <span>القارئ: <strong className="text-[#059669] dark:text-[#F6F2E9]">{selectedReciter.name}</strong></span>
+                  <Volume2 className="w-3.5 h-3.5 text-[#047857] dark:text-[#D4AF47] shrink-0" />
+                  <span>القارئ: <strong className="text-[#047857] dark:text-[#F6F2E9]">{selectedReciter.name}</strong></span>
                 </button>
               </div>
             </section>
@@ -1437,7 +1536,7 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
                       <button
                         type="button"
                         onClick={() => setIsTextHidden(false)}
-                        className="px-3.5 py-1.5 rounded-xl bg-[#059669] text-[#F6F2E9] font-bold shrink-0"
+                        className="px-3.5 py-1.5 rounded-xl bg-[#047857] text-[#F6F2E9] font-bold shrink-0"
                       >
                         كشف الكل
                       </button>
@@ -1471,11 +1570,11 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
                             }`}
                           >
                             <div className="flex items-center justify-between gap-2 mb-2">
-                              <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg bg-[#059669] text-[#F6F2E9] text-[11px] font-bold font-mono">
+                              <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg bg-[#047857] text-[#F6F2E9] text-[11px] font-bold font-mono">
                                 الآية {toArabicDigits(ayah.ayahNumber)}
                               </span>
                               {isTextHidden && (
-                                <span className="text-[11px] text-[#059669] dark:text-[#D4AF47] font-semibold">
+                                <span className="text-[11px] text-[#047857] dark:text-[#D4AF47] font-semibold">
                                   {isHidden ? 'اضغط لكشف الآية والتحقق' : 'تم الكشف (اضغط للإخفاء)'}
                                 </span>
                               )}
@@ -1510,7 +1609,7 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsTextHidden(false)}
-                    className="px-5 py-2.5 bg-[#059669] hover:bg-[#047857] text-[#F6F2E9] font-bold text-xs rounded-xl shadow-xs transition rwr-focus"
+                    className="px-5 py-2.5 bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] font-bold text-xs rounded-xl shadow-xs transition rwr-focus"
                   >
                     كشف الصفحة والتأكد من الحفظ
                   </button>
@@ -1543,7 +1642,7 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
       <footer className="mt-auto border-t border-[#D8D1C0] dark:border-[#243B34] bg-[#FAF7F0] dark:bg-[#0F2E26] px-3 sm:px-6 py-3.5 text-xs text-[#545149] dark:text-[#B8B3A6] shrink-0">
         <div className="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 text-[11px] sm:text-xs truncate">
-            <BookOpen className="w-3.5 h-3.5 text-[#059669] dark:text-[#D4AF47] shrink-0" />
+            <BookOpen className="w-3.5 h-3.5 text-[#047857] dark:text-[#D4AF47] shrink-0" />
             <span className="truncate">
               القارئ المعتمد للجلسة: <strong className="text-[#0F2E26] dark:text-[#F6F2E9]">{selectedReciter.name}</strong>
             </span>
@@ -1565,7 +1664,7 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
                 stopPlayback();
                 onClose();
               }}
-              className="px-5 py-2 bg-[#059669] hover:bg-[#047857] text-[#F6F2E9] rounded-xl text-xs font-bold transition shadow-xs rwr-focus min-h-[38px]"
+              className="px-5 py-2 bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] rounded-xl text-xs font-bold transition shadow-xs rwr-focus min-h-[38px]"
             >
               حفظ والعودة
             </button>

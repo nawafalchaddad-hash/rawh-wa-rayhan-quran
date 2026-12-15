@@ -1,22 +1,83 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import fs from 'fs';
 import path from 'path';
-import {defineConfig} from 'vite';
+import {defineConfig, type Plugin} from 'vite';
+
+/**
+ * قائمة التخزين المسبق لقشرة التطبيق (الخطوة 4 من إصلاح موانع
+ * الدمج، 2026-12-15): تُولَّد من مخرجات البناء نفسها فتشمل ملفات
+ * JS وCSS المبصمة بأسمائها الفعلية في هذا البناء، ولا تعتمد على
+ * قائمة يدوية تنسى ملفاً عند تغيير البصمة. يقرأها عامل الخدمة
+ * عند التثبيت من /precache-manifest.json ويخزن كل ما فيها ذرياً،
+ * فإن غابت (بيئة تطوير) رجع إلى قائمته الثابتة.
+ */
+const SHELL_STATIC_ASSETS = [
+  '/',
+  '/index.html',
+  '/dedication/',
+  '/dedication/index.html',
+  '/listen/',
+  '/listen/index.html',
+  '/manifest.webmanifest',
+  '/icon.svg',
+  '/pwa-192x192.png',
+  '/pwa-512x512.png',
+  '/apple-touch-icon.png',
+  '/brand/logo-256.png',
+  '/assets/emblems/ruh-emblems-sprite.svg',
+  '/data/surahs.json',
+  '/data/quran.json',
+  '/fonts/UthmanicHafs_V22.ttf',
+];
+
+function precacheManifestPlugin(): Plugin {
+  let outDir = 'dist';
+  return {
+    name: 'rooh-precache-manifest',
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir);
+    },
+    closeBundle() {
+      // من القرص بعد اكتمال البناء: أسماء المداخل في حزمة
+      // التجميع قد لا تُكتب ملفات فعلية، والمخزَّن مسبقاً يجب
+      // أن يكون موجوداً فعلاً وإلا فشل تثبيت عامل الخدمة
+      const assetsDir = path.join(outDir, 'assets');
+      const bundleAssets: string[] = [];
+      const walk = (dir: string) => {
+        for (const entry of fs.readdirSync(dir, {withFileTypes: true})) {
+          const full = path.join(dir, entry.name);
+          if (entry.isDirectory()) walk(full);
+          else if (/\.(?:js|css)$/.test(entry.name)) {
+            bundleAssets.push(
+              `/${path.relative(outDir, full).split(path.sep).join('/')}`
+            );
+          }
+        }
+      };
+      if (fs.existsSync(assetsDir)) walk(assetsDir);
+      const assets = Array.from(
+        new Set([...SHELL_STATIC_ASSETS, ...bundleAssets])
+      ).sort();
+      fs.writeFileSync(
+        path.join(outDir, 'precache-manifest.json'),
+        JSON.stringify({version: 1, assets}, null, 2)
+      );
+    },
+  };
+}
 
 export default defineConfig(() => {
   return {
-    plugins: [react(), tailwindcss()],
-    resolve: {
-      alias: {
-        '@': path.resolve(__dirname, '.'),
+    plugins: [react(), tailwindcss(), precacheManifestPlugin()],
+    build: {
+      rollupOptions: {
+        input: {
+          main: path.resolve(__dirname, 'index.html'),
+          dedication: path.resolve(__dirname, 'dedication/index.html'),
+          listen: path.resolve(__dirname, 'listen/index.html'),
+        },
       },
-    },
-    server: {
-      // HMR is disabled in AI Studio via DISABLE_HMR env var.
-      // Do not modify—file watching is disabled to prevent flickering during agent edits.
-      hmr: process.env.DISABLE_HMR !== 'true',
-      // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
-      watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },
   };
 });

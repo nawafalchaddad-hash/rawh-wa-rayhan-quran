@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 const MUSHAF_FONT_FAMILY = 'UthmanicHafs';
-const MUSHAF_FONT_URL = '/fonts/UthmanicHafs1Ver18.woff2';
+const MUSHAF_FONT_URL = '/fonts/UthmanicHafs_V22.ttf';
 const MUSHAF_FONT_CACHE_NAME = 'tarjuman-mushaf-fonts-v1';
 
 let isFontLoaded = false;

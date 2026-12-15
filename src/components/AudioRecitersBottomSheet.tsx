@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { 
   X, 
   Search, 
@@ -6,11 +6,15 @@ import {
   Pause, 
   Play, 
   Check, 
-  Layers
+  Layers,
+  Heart,
+  RefreshCw
 } from 'lucide-react';
-import { RECITERS_LIST } from '../data/recitersData';
+import { RECITERS_LIST, syncRecitersFromMp3QuranApi, RECITERS_CATALOG_EVENT } from '../data/recitersData';
 import { Reciter } from '../types';
-import { toArabicDigits } from '../views/MushafView';
+import { toArabicDigits } from '../utils/arabicNumbers';
+import { getRecentReciterIds, RECENT_RECITERS_EVENT } from '../utils/recentReciters';
+import { UserSpaceRepository, FAVORITE_RECITERS_EVENT } from '../repositories/userSpaceRepository';
 
 interface AudioRecitersBottomSheetProps {
   isOpen: boolean;
@@ -29,6 +33,7 @@ interface AudioRecitersBottomSheetProps {
 export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> = ({
   isOpen,
   onClose,
+  currentSurahNumber,
   currentSurahName,
   currentAyahNumber,
   selectedReciter,
@@ -39,17 +44,129 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedStyle, setSelectedStyle] = useState<'all' | 'مرتل' | 'مجود' | 'معلم'>('all');
+  const [secondaryFilter, setSecondaryFilter] = useState<'all' | 'favorites' | 'ayah'>('all');
+  const [favoriteReciterIds, setFavoriteReciterIds] = useState<string[]>(() => UserSpaceRepository.getFavoriteReciterIds());
+  const [recentReciterIds, setRecentReciterIds] = useState<string[]>(() => getRecentReciterIds());
+  const [isSyncingReciters, setIsSyncingReciters] = useState(false);
+  const [syncMessage, setSyncMessage] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
+  const [, setCatalogVersion] = useState(0);
+
+  // مزامنة حية مضبوطة — الخطوة 23: زر تحديث يجلب قراء
+  // MP3Quran الجدد ويدمجهم في الكتالوج؛ روايتهم تعلن غير
+  // مؤكدة وبلدهم غير محدد وحارس السورة يعمل لهم، وفشل
+  // الجلب يعلن صريحاً ولا يمس الكتالوج القائم
+  const handleSyncReciters = async () => {
+    if (isSyncingReciters) return;
+    setIsSyncingReciters(true);
+    setSyncMessage(null);
+    try {
+      const result = await syncRecitersFromMp3QuranApi();
+      setCatalogVersion((v) => v + 1);
+      setSyncMessage({
+        kind: 'success',
+        text: result.addedCount > 0
+          ? `أُضيف ${toArabicDigits(result.addedCount)} قارئ جديد من MP3Quran.net؛ روايته غير مؤكدة بعد وبلده غير محدد حتى تُراجع.`
+          : 'لا قراء جدد في MP3Quran.net؛ الكتالوج محدّث.'
+      });
+    } catch (err) {
+      setSyncMessage({
+        kind: 'error',
+        text: err instanceof Error ? err.message : 'تعذّر تحديث القراء؛ لم يتغير الكتالوج الحالي.'
+      });
+    } finally {
+      setIsSyncingReciters(false);
+    }
+  };
+
+  useEffect(() => {
+    const onCatalogUpdated = () => setCatalogVersion((v) => v + 1);
+    window.addEventListener(RECITERS_CATALOG_EVENT, onCatalogUpdated);
+    return () => window.removeEventListener(RECITERS_CATALOG_EVENT, onCatalogUpdated);
+  }, []);
+  useEffect(() => {
+    if (isOpen) {
+      setRecentReciterIds(getRecentReciterIds());
+      setFavoriteReciterIds(UserSpaceRepository.getFavoriteReciterIds());
+    }
+    const sync = () => setRecentReciterIds(getRecentReciterIds());
+    const syncFavorites = () => setFavoriteReciterIds(UserSpaceRepository.getFavoriteReciterIds());
+    window.addEventListener(RECENT_RECITERS_EVENT, sync);
+    window.addEventListener(FAVORITE_RECITERS_EVENT, syncFavorites);
+    window.addEventListener('storage', syncFavorites);
+    return () => {
+      window.removeEventListener(RECENT_RECITERS_EVENT, sync);
+      window.removeEventListener(FAVORITE_RECITERS_EVENT, syncFavorites);
+      window.removeEventListener('storage', syncFavorites);
+    };
+  }, [isOpen]);
+
+  // إغلاق الورقة عند الضغط على Escape (منقول من نافذة القراء القديمة)
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
+  // المفضلون بمعرفات كتالوج 245 فقط؛ المعرفات القديمة لا تُحلّ ولا تُعرض ولا تُعدّ
+  const favoriteReciters = useMemo(
+    () => favoriteReciterIds
+      .map((id) => RECITERS_LIST.find((r) => r.id === id))
+      .filter((r): r is Reciter => Boolean(r)),
+    [favoriteReciterIds]
+  );
+  const favoriteIdSet = useMemo(() => new Set(favoriteReciters.map((r) => r.id)), [favoriteReciters]);
+
+  const toggleFavoriteReciter = (reciterId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    // المفتاح والحدث الموحدان نفسهما في مساحة المستخدم
+    setFavoriteReciterIds(UserSpaceRepository.toggleFavoriteReciter(reciterId));
+  };
+
+  const resetAllFilters = () => {
+    setSearchQuery('');
+    setSelectedStyle('all');
+    setSecondaryFilter('all');
+  };
+  // مؤخراً بمعرفات كتالوج 245 فقط؛ المعرفات القديمة لا تُحلّ ولا تُعرض
+  const recentReciters = recentReciterIds
+    .map((id) => RECITERS_LIST.find((r) => r.id === id))
+    .filter((r): r is Reciter => Boolean(r));
 
   if (!isOpen) return null;
 
-  // Filter reciters
+  // أعداد الفلاتر من الكتالوج نفسه
+  const styleCounts = {
+    all: RECITERS_LIST.length,
+    'مرتل': RECITERS_LIST.filter(r => r.style === 'مرتل').length,
+    'مجود': RECITERS_LIST.filter(r => r.style === 'مجود').length,
+    'معلم': RECITERS_LIST.filter(r => r.style === 'معلم').length,
+  };
+  const ayahRecitersCount = RECITERS_LIST.filter(r => Boolean(r.everyAyahFolder)).length;
+
+  // Filter reciters (المفضلون في الصدارة بترتيب تفضيلهم)
   const filteredReciters = RECITERS_LIST.filter(r => {
     const matchesSearch = 
       r.name.includes(searchQuery) || 
       (r.riwayahName && r.riwayahName.includes(searchQuery)) ||
       r.country.includes(searchQuery);
     const matchesStyle = selectedStyle === 'all' || r.style === selectedStyle;
-    return matchesSearch && matchesStyle;
+    const matchesSecondary =
+      secondaryFilter === 'all' ||
+      (secondaryFilter === 'favorites' && favoriteIdSet.has(r.id)) ||
+      (secondaryFilter === 'ayah' && Boolean(r.everyAyahFolder));
+    return matchesSearch && matchesStyle && matchesSecondary;
+  }).sort((a, b) => {
+    const aFavIdx = favoriteReciterIds.indexOf(a.id);
+    const bFavIdx = favoriteReciterIds.indexOf(b.id);
+    const aIsFav = aFavIdx !== -1 && favoriteIdSet.has(a.id);
+    const bIsFav = bFavIdx !== -1 && favoriteIdSet.has(b.id);
+    if (aIsFav && !bIsFav) return -1;
+    if (!aIsFav && bIsFav) return 1;
+    if (aIsFav && bIsFav) return aFavIdx - bFavIdx;
+    return 0;
   });
 
   return (
@@ -58,6 +175,9 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
       className="fixed inset-0 z-[75] flex items-end justify-center bg-black/60 backdrop-blur-sm animate-fade-in"
     >
       <div 
+        role="dialog"
+        aria-modal="true"
+        aria-label="اختيار القارئ"
         onClick={(e) => e.stopPropagation()}
         className="bg-[#fffdf9] dark:bg-[#181316]/95 text-stone-900 dark:text-stone-100 border-t-2 border-x border-amber-400/60 dark:border-amber-500/40 rounded-t-3xl sm:rounded-3xl max-w-xl w-full p-4 sm:p-5 pb-[max(env(safe-area-inset-bottom,0px),18px)] shadow-2xl max-h-[85dvh] flex flex-col space-y-3.5 animate-slide-up backdrop-blur-xl"
       >
@@ -123,6 +243,78 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
           </button>
         </div>
 
+        {/* تحديث القراء من MP3Quran — مزامنة حية مضبوطة */}
+        <div className="space-y-1.5">
+          <button
+            type="button"
+            onClick={handleSyncReciters}
+            disabled={isSyncingReciters}
+            className="w-full px-3 py-2 rounded-xl bg-amber-100/80 dark:bg-white/10 hover:bg-amber-200/80 dark:hover:bg-white/15 border border-amber-300 dark:border-amber-500/30 text-amber-900 dark:text-amber-300 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-60 cursor-pointer"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isSyncingReciters ? 'animate-spin' : ''}`} />
+            <span>{isSyncingReciters ? 'جارٍ تحديث القراء من MP3Quran.net…' : 'تحديث القراء من MP3Quran.net'}</span>
+          </button>
+          {syncMessage && (
+            <p
+              role={syncMessage.kind === 'error' ? 'alert' : 'status'}
+              className={`text-[11px] font-bold leading-relaxed ${syncMessage.kind === 'error' ? 'text-red-600 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'}`}
+            >
+              {syncMessage.text}
+            </p>
+          )}
+        </div>
+
+        {/* شريط الوصول السريع للمفضلين (بمعرفات الكتالوج وحارس توفر السورة) */}
+        {favoriteReciters.length > 0 && secondaryFilter !== 'favorites' && (
+          <div className="space-y-1.5">
+            <div className="text-[11px] font-extrabold text-stone-600 dark:text-neutral-400 flex items-center gap-1">
+              <Heart className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+              <span>المفضلون</span>
+            </div>
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+              {favoriteReciters.map((reciter) => {
+                const available = !reciter.surahNumbers || reciter.surahNumbers.includes(currentSurahNumber);
+                return (
+                  <button
+                    key={`fav-${reciter.id}`}
+                    type="button"
+                    disabled={!available}
+                    onClick={() => { if (available) onSelectReciter(reciter); }}
+                    title={available ? reciter.name : 'هذه السورة غير متوفرة في تسجيل هذا القارئ'}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 border transition-colors ${selectedReciter.id === reciter.id ? 'bg-amber-500 text-neutral-950 border-amber-400' : 'bg-stone-100 dark:bg-white/5 text-stone-700 dark:text-neutral-300 border-stone-200 dark:border-white/10 hover:border-amber-400'} ${available ? 'cursor-pointer' : 'opacity-45 cursor-not-allowed'}`}
+                  >
+                    {reciter.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* القراء المستخدمون مؤخراً (تُكتب عند التشغيل الفعلي في المحرك الموحد) */}
+        {recentReciters.length > 0 && (
+          <div className="space-y-1.5">
+            <div className="text-[11px] font-extrabold text-stone-600 dark:text-neutral-400">المستخدمون مؤخراً</div>
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+              {recentReciters.map((reciter) => {
+                const available = !reciter.surahNumbers || reciter.surahNumbers.includes(currentSurahNumber);
+                return (
+                  <button
+                    key={reciter.id}
+                    type="button"
+                    disabled={!available}
+                    onClick={() => { if (available) onSelectReciter(reciter); }}
+                    title={available ? reciter.name : 'هذه السورة غير متوفرة في تسجيل هذا القارئ'}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 border transition-colors ${selectedReciter.id === reciter.id ? 'bg-amber-500 text-neutral-950 border-amber-400' : 'bg-stone-100 dark:bg-white/5 text-stone-700 dark:text-neutral-300 border-stone-200 dark:border-white/10 hover:border-amber-400'} ${available ? 'cursor-pointer' : 'opacity-45 cursor-not-allowed'}`}
+                  >
+                    {reciter.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* Search & Style Filter Bar */}
         <div className="space-y-2">
           <div className="relative">
@@ -149,27 +341,73 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
                       : 'bg-stone-100 dark:bg-white/5 hover:bg-stone-200 dark:hover:bg-white/10 text-stone-700 dark:text-neutral-300'
                   }`}
                 >
-                  {style === 'all' ? 'جميع الأساليب' : style}
+                  {style === 'all' ? 'جميع الأساليب' : style} ({toArabicDigits(styleCounts[style])})
                 </button>
               ))}
             </div>
 
             <span className="text-[10px] text-stone-500 dark:text-neutral-400 font-mono shrink-0 mr-2">
-              ({filteredReciters.length} قارئ)
+              ({toArabicDigits(filteredReciters.length)} قارئ)
             </span>
+          </div>
+
+          {/* فلاتر ثانوية: المفضلون وتلاوة بالآيات */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+            <button
+              type="button"
+              onClick={() => setSecondaryFilter('all')}
+              className={`px-3 py-1 rounded-xl font-bold text-xs transition-colors shrink-0 ${secondaryFilter === 'all' ? 'bg-amber-500 text-neutral-950' : 'bg-stone-100 dark:bg-white/5 hover:bg-stone-200 dark:hover:bg-white/10 text-stone-700 dark:text-neutral-300'}`}
+            >
+              جميع القراء ({toArabicDigits(RECITERS_LIST.length)})
+            </button>
+            <button
+              type="button"
+              onClick={() => setSecondaryFilter('favorites')}
+              className={`px-3 py-1 rounded-xl font-bold text-xs transition-colors shrink-0 flex items-center gap-1 ${secondaryFilter === 'favorites' ? 'bg-amber-500 text-neutral-950' : 'bg-stone-100 dark:bg-white/5 hover:bg-stone-200 dark:hover:bg-white/10 text-stone-700 dark:text-neutral-300'}`}
+            >
+              <Heart className={`w-3.5 h-3.5 ${secondaryFilter === 'favorites' ? 'fill-neutral-950' : 'fill-amber-500 text-amber-500'}`} />
+              <span>المفضلون ({toArabicDigits(favoriteReciters.length)})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSecondaryFilter('ayah')}
+              className={`px-3 py-1 rounded-xl font-bold text-xs transition-colors shrink-0 ${secondaryFilter === 'ayah' ? 'bg-amber-500 text-neutral-950' : 'bg-stone-100 dark:bg-white/5 hover:bg-stone-200 dark:hover:bg-white/10 text-stone-700 dark:text-neutral-300'}`}
+            >
+              تلاوة بالآيات ({toArabicDigits(ayahRecitersCount)})
+            </button>
           </div>
         </div>
 
         {/* Reciters Scrollable List with Visible Scrollbar */}
         <div className="flex-1 overflow-y-scroll space-y-1.5 pr-2.5 max-h-[360px] custom-scrollbar">
-          {filteredReciters.map((reciter) => {
+          {filteredReciters.length === 0 ? (
+            <div className="text-center py-10 space-y-2.5 max-w-sm mx-auto">
+              <p className="text-sm font-bold text-stone-900 dark:text-white">
+                {secondaryFilter === 'favorites' ? 'لا يوجد قراء في قائمة المفضلين بعد' : 'لا يوجد قارئ يطابق معايير التصفية الحالية'}
+              </p>
+              <p className="text-xs text-stone-600 dark:text-neutral-400 leading-relaxed">
+                {secondaryFilter === 'favorites'
+                  ? 'اضغط على أيقونة القلب بجانب أي قارئ لإضافته إلى المفضلين والوصول إليه بسرعة.'
+                  : 'جرّب تغيير الأسلوب أو الفلتر أو مسح عبارة البحث لعرض بقية القراء.'}
+              </p>
+              <button
+                type="button"
+                onClick={resetAllFilters}
+                className="mt-1 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-neutral-950 text-xs font-bold transition-colors cursor-pointer"
+              >
+                عرض جميع القراء
+              </button>
+            </div>
+          ) : filteredReciters.map((reciter) => {
             const isSelected = selectedReciter.id === reciter.id;
+            const isFavorite = favoriteIdSet.has(reciter.id);
+            const surahAvailable = !reciter.surahNumbers || reciter.surahNumbers.includes(currentSurahNumber);
 
             return (
               <div
                 key={reciter.id}
                 onClick={() => {
-                  onSelectReciter(reciter);
+                  if (surahAvailable) onSelectReciter(reciter);
                 }}
                 className={`cursor-pointer p-3 rounded-2xl border transition-all flex items-center justify-between gap-3 group ${
                   isSelected
@@ -201,18 +439,46 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
                       }`}>
                         {reciter.style}
                       </span>
+                      {reciter.riwayahUnconfirmed && (
+                        <span className="text-[10px] px-2 py-0.5 rounded-md font-bold bg-red-100 dark:bg-red-500/20 text-red-800 dark:text-red-300 border border-red-300 dark:border-red-500/30">
+                          رواية غير مؤكدة بعد
+                        </span>
+                      )}
                     </div>
 
                     <p className="text-[11px] text-stone-600 dark:text-neutral-400 mt-0.5 flex items-center gap-2">
                       <span>{reciter.riwayahName || 'حفص عن عاصم'}</span>
                       <span>·</span>
                       <span className="opacity-75">{reciter.country}</span>
+                      <span>·</span>
+                      <span className="opacity-75">المصدر: {reciter.sourceName || 'MP3Quran.net'}</span>
+                      {reciter.everyAyahFolder && (
+                        <>
+                          <span>·</span>
+                          <span className="font-bold text-amber-700 dark:text-amber-400">تلاوة بالآيات</span>
+                        </>
+                      )}
+                      {!surahAvailable && (
+                        <span className="font-bold text-red-600 dark:text-red-400">
+                          · هذه السورة غير متوفرة في تسجيل هذا القارئ
+                        </span>
+                      )}
                     </p>
                   </div>
                 </div>
 
-                {/* Right Side: Checkmark & Action */}
+                {/* Right Side: Favorite, Checkmark & Action */}
                 <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={(e) => toggleFavoriteReciter(reciter.id, e)}
+                    aria-pressed={isFavorite}
+                    aria-label={isFavorite ? `إزالة ${reciter.name} من القراء المفضلين` : `إضافة ${reciter.name} إلى القراء المفضلين`}
+                    title={isFavorite ? 'إزالة من القراء المفضلين' : 'إضافة إلى القراء المفضلين'}
+                    className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors cursor-pointer ${isFavorite ? 'text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-500/15 hover:bg-amber-200 dark:hover:bg-amber-500/25' : 'text-stone-400 dark:text-neutral-500 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-stone-100 dark:hover:bg-white/10'}`}
+                  >
+                    <Heart className={`w-4 h-4 ${isFavorite ? 'fill-amber-500 text-amber-500' : ''}`} />
+                  </button>
                   {isSelected ? (
                     <div className="flex items-center gap-1.5">
                       <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 font-mono hidden sm:inline">
@@ -235,7 +501,7 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
 
         {/* Footer info */}
         <div className="pt-2 border-t border-stone-200 dark:border-white/10 flex items-center justify-between text-[11px] text-stone-600 dark:text-neutral-400">
-          <span>مكتبة MP3 Quran المعتمدة · سيرفرات عالية السرعة</span>
+          <span>التلاوات من MP3Quran.net بإذنه المنشور، وآيات EveryAyah منسوبة لقارئها</span>
           <button
             onClick={onClose}
             className="px-4 py-1.5 rounded-xl bg-stone-200 dark:bg-white/10 hover:bg-stone-300 dark:hover:bg-white/15 text-stone-900 dark:text-white font-bold text-xs"

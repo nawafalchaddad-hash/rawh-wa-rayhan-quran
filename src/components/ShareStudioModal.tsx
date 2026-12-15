@@ -1,305 +1,526 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import {
   X,
   Share2,
   Download,
   Copy,
   Check,
-  Image as ImageIcon,
   BookOpen,
   Scroll,
   Heart,
   Sun,
-  ArrowRight
+  ArrowRight,
+  Search,
+  AlertTriangle,
 } from 'lucide-react';
-import { CANONICAL_HADITHS } from '../data/canonicalHadiths';
 import { RuhCardEmblem } from './RuhCardEmblem';
+import { getUnifiedQuranData } from '../utils/quranDataProvider';
+import {
+  APP_CARD_FOOTER_NAME,
+  APP_CARD_FOOTER_TAGLINE,
+  APP_CARD_LOGO_SRC,
+  AYAH_CARD_REFERENCES,
+  ShareCardCategory,
+  ShareCardItem,
+  buildAyahCardItem,
+  buildDedicationCardItem,
+  buildHadithCardItems,
+  buildZikrCardItems,
+  formatShareCardText,
+  shareCardFooterLink,
+} from '../utils/shareStudioCards';
 
-export type ShareCardCategory = 'ayah' | 'hadith' | 'zikr' | 'dedication';
+export type { ShareCardCategory };
 export type ShareCardTheme = 'emerald' | 'ivory' | 'night';
 export type ShareCardAspect = 'square' | 'story';
-
-interface SharePresetItem {
-  id: string;
-  category: ShareCardCategory;
-  header: string;
-  body: string;
-  source: string;
-}
-
-const SHARE_PRESETS: SharePresetItem[] = [
-  {
-    id: 'ayah_rayhan',
-    category: 'ayah',
-    header: 'آية كريمة من القرآن العظيم',
-    body: '﴿ فَأَمَّا إِن كَانَ مِنَ ٱلْمُقَرَّبِينَ ۝ فَرَوْحٌ وَرَيْحَانٌ وَجَنَّتُ نَعِيمٍ ﴾',
-    source: 'سورة الواقعة — الآيتان ٨٨ - ٨٩'
-  },
-  {
-    id: 'ayah_tuma_ninah',
-    category: 'ayah',
-    header: 'آية الطمأنينة والسكينة',
-    body: '﴿ ٱلَّذِينَ ءَامَنُوا۟ وَتَطْمَئِنُّ قُلُوبُهُم بِذِكْرِ ٱللَّهِ ۗ أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ ﴾',
-    source: 'سورة الرعد — الآية ٢٨'
-  },
-  {
-    id: 'hadith_charity',
-    category: 'hadith',
-    header: 'من جوامع الكلم النبوي الشريف',
-    body: CANONICAL_HADITHS.find((h) => h.id === 'h_muslim_02')?.matn ||
-      'قَالَ رَسُولُ اللَّهِ ﷺ: «إِذَا مَاتَ الْإِنْسَانُ انْقَطَعَ عَنْهُ عَمَلُهُ إِلَّا مِنْ ثَلَاثَةٍ: إِلَّا مِنْ صَدَقَةٍ جَارِيَةٍ، أَوْ عِلْمٍ يُنْتَفَعُ بِهِ، أَوْ وَلَدٍ صَالِحٍ يَدْعُو لَهُ»',
-    source: 'صحيح مسلم — عن أبي هريرة رضي الله عنه'
-  },
-  {
-    id: 'zikr_morning',
-    category: 'zikr',
-    header: 'من أذكار الصباح والمساء المأثورة',
-    body: '«سُبْحَانَ اللَّهِ وَبِحَمْدِهِ: عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ»',
-    source: 'صحيح مسلم — عن جويرية رضي الله عنها'
-  },
-  {
-    id: 'dedication_endowment',
-    category: 'dedication',
-    header: 'صَدَقَةٌ جَارِيَةٌ عَنْ رُوحِ المَرْحُومِ بِإِذْنِ اللهِ',
-    body: 'رَمَضَان أَحْمَد الشَّدَّاد\nاللَّهُمَّ اغْفِرْ لَهُ وَارْحَمْهُ، وَعَافِهِ وَاعْفُ عَنْهُ، وَأَكْرِمْ نُزُلَهُ، وَوَسِّعْ مُدْخَلَهُ، وَاجْعَلِ القُرْآنَ العَظِيمَ نُوراً وَرَحْمَةً لَهُ فِي الفِرْدَوْسِ الأَعْلَى.',
-    source: 'وقف لوجه الله تعالى • تطبيق رَوْحٌ وَرَيْحَانٌ'
-  }
-];
 
 interface ShareStudioModalProps {
   isOpen: boolean;
   onClose: () => void;
   initialCategory?: ShareCardCategory;
-  customAyah?: {
-    text: string;
-    surahName: string;
-    ayahNumber: number;
-  };
+  /** فتح سياقي: حديث محدد من مختارات المكتبة */
+  initialHadithId?: string | null;
+  /** فتح سياقي: ذكر محدد من عرض الأذكار */
+  initialZikrId?: string | null;
+}
+
+const CATEGORIES: { id: ShareCardCategory; label: string; icon: typeof BookOpen }[] = [
+  { id: 'ayah', label: 'آية قرآنية', icon: BookOpen },
+  { id: 'hadith', label: 'حديث نبوي', icon: Scroll },
+  { id: 'zikr', label: 'ذكر ودعاء', icon: Sun },
+  { id: 'dedication', label: 'بطاقة الإهداء', icon: Heart },
+];
+
+const THEMES: { id: ShareCardTheme; label: string }[] = [
+  { id: 'emerald', label: 'زمردي ملكي' },
+  { id: 'ivory', label: 'رقّ عاجي' },
+  { id: 'night', label: 'ليلي مذهّب' },
+];
+
+/** انتظار جاهزية الخطوط قبل الرسم؛ خط المصحف للآية حصراً */
+async function ensureCardFontsReady(item: ShareCardItem): Promise<void> {
+  if (typeof document === 'undefined' || !document.fonts) return;
+  const loads: Promise<unknown>[] = [
+    document.fonts.load('700 34px Cairo'),
+    document.fonts.load('700 46px Amiri'),
+  ];
+  if (item.bodyFont === 'uthmani') {
+    loads.push(document.fonts.load('54px UthmanicHafs', item.body));
+  }
+  await Promise.all(loads);
+  await document.fonts.ready;
+  if (
+    item.bodyFont === 'uthmani' &&
+    !document.fonts.check('54px UthmanicHafs', item.body)
+  ) {
+    throw new Error('خط المصحف العثماني غير جاهز بعد');
+  }
+}
+
+/** تحميل شعار التطبيق مرة واحدة لرسمه في تذييل البطاقة */
+let appLogoPromise: Promise<HTMLImageElement> | null = null;
+function loadAppLogo(): Promise<HTMLImageElement> {
+  if (!appLogoPromise) {
+    appLogoPromise = new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => {
+        appLogoPromise = null;
+        reject(new Error('تعذّر تحميل شعار التطبيق'));
+      };
+      img.src = APP_CARD_LOGO_SRC;
+    });
+  }
+  return appLogoPromise;
+}
+
+function wrapLines(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number
+): string[] {
+  const lines: string[] = [];
+  for (const paragraph of text.split('\n')) {
+    const words = paragraph.split(/\s+/).filter(Boolean);
+    let current = '';
+    for (const word of words) {
+      const test = current ? `${current} ${word}` : word;
+      if (ctx.measureText(test).width > maxWidth && current) {
+        lines.push(current);
+        current = word;
+      } else {
+        current = test;
+      }
+    }
+    if (current) lines.push(current);
+  }
+  return lines;
 }
 
 export const ShareStudioModal: React.FC<ShareStudioModalProps> = ({
   isOpen,
   onClose,
   initialCategory = 'ayah',
-  customAyah
+  initialHadithId,
+  initialZikrId,
 }) => {
-  const [selectedCategory, setSelectedCategory] = useState<ShareCardCategory>(initialCategory);
+  const [selectedCategory, setSelectedCategory] =
+    useState<ShareCardCategory>(initialCategory);
   const [selectedTheme, setSelectedTheme] = useState<ShareCardTheme>('emerald');
   const [selectedAspect, setSelectedAspect] = useState<ShareCardAspect>('square');
-  const [selectedPresetId, setSelectedPresetId] = useState<string>('ayah_rayhan');
+  const [selectedItemId, setSelectedItemId] = useState<string>('');
+  const [selectorSearch, setSelectorSearch] = useState<string>('');
+  const [ayahItems, setAyahItems] = useState<ShareCardItem[] | null>(null);
+  const [ayahLoadError, setAyahLoadError] = useState<string | null>(null);
   const [copiedText, setCopiedText] = useState<boolean>(false);
-  const [statusNotice, setStatusNotice] = useState<string | null>(null);
+  const [statusNotice, setStatusNotice] = useState<{
+    kind: 'success' | 'error';
+    text: string;
+  } | null>(null);
+  const [isRendering, setIsRendering] = useState<boolean>(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
+  const hadithItems = useMemo(() => buildHadithCardItems(), []);
+  const zikrItems = useMemo(() => buildZikrCardItems(), []);
+  const dedicationItems = useMemo(() => [buildDedicationCardItem()], []);
+
+  const itemsForCategory = useCallback(
+    (category: ShareCardCategory): ShareCardItem[] => {
+      if (category === 'ayah') return ayahItems ?? [];
+      if (category === 'hadith') return hadithItems;
+      if (category === 'zikr') return zikrItems;
+      return dedicationItems;
+    },
+    [ayahItems, hadithItems, zikrItems, dedicationItems]
+  );
+
+  // فتح الاستوديو: القسم والمحتوى السياقي، وتصفير الحالة والتنبيهات
   useEffect(() => {
-    if (isOpen) {
-      setSelectedCategory(initialCategory);
-      const matching = SHARE_PRESETS.find((p) => p.category === initialCategory);
-      if (matching) {
-        setSelectedPresetId(matching.id);
-      }
+    if (!isOpen) return;
+    setSelectedCategory(initialCategory);
+    setSelectorSearch('');
+    setStatusNotice(null);
+    setCopiedText(false);
+    if (initialCategory === 'hadith' && initialHadithId) {
+      setSelectedItemId(`hadith-${initialHadithId}`);
+    } else if (initialCategory === 'zikr' && initialZikrId) {
+      setSelectedItemId(`zikr-${initialZikrId}`);
+    } else {
+      setSelectedItemId('');
     }
-  }, [isOpen, initialCategory]);
+  }, [isOpen, initialCategory, initialHadithId, initialZikrId]);
 
-  const activeItem: SharePresetItem = React.useMemo(() => {
-    if (customAyah && selectedCategory === 'ayah' && selectedPresetId === 'custom_ayah') {
-      return {
-        id: 'custom_ayah',
-        category: 'ayah',
-        header: `سورة ${customAyah.surahName}`,
-        body: `﴿ ${customAyah.text} ﴾`,
-        source: `سورة ${customAyah.surahName} — الآية ${customAyah.ayahNumber}`
-      };
-    }
-    return (
-      SHARE_PRESETS.find((p) => p.id === selectedPresetId) ||
-      SHARE_PRESETS.find((p) => p.category === selectedCategory) ||
-      SHARE_PRESETS[0]
-    );
-  }, [customAyah, selectedCategory, selectedPresetId]);
-
-  // رسم البطاقة بدقة عالية على Canvas لتوليد صورة PNG صالحة للتحميل والمشاركة
+  // نصوص الآيات من quran.json المصدّق حصراً؛ عند الفشل تنبيه صريح
+  // ولا نص بديل مكتوب يدوياً
   useEffect(() => {
-    if (!isOpen || !canvasRef.current) return;
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const width = 1080;
-    const height = selectedAspect === 'story' ? 1920 : 1080;
-    canvas.width = width;
-    canvas.height = height;
-
-    const palette =
-      selectedTheme === 'ivory'
-        ? {
-            bgStart: '#F6F2E9',
-            bgEnd: '#EDE6D0',
-            border: '#059669',
-            accent: '#059669',
-            textMain: '#0F2E26',
-            textSub: '#41574B'
-          }
-        : selectedTheme === 'night'
-        ? {
-            bgStart: '#0A261C',
-            bgEnd: '#061510',
-            border: '#C59B27',
-            accent: '#C59B27',
-            textMain: '#F6F2E9',
-            textSub: '#D8D1C0'
-          }
-        : {
-            bgStart: '#0F2E26',
-            bgEnd: '#0A261C',
-            border: '#C59B27',
-            accent: '#C59B27',
-            textMain: '#F6F2E9',
-            textSub: '#D8D1C0'
-          };
-
-    // خلفية البطاقة
-    const grad = ctx.createLinearGradient(0, 0, 0, height);
-    grad.addColorStop(0, palette.bgStart);
-    grad.addColorStop(1, palette.bgEnd);
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, width, height);
-
-    // الإطار الهندسي المزدوج
-    ctx.strokeStyle = palette.border;
-    ctx.lineWidth = 6;
-    ctx.strokeRect(48, 48, width - 96, height - 96);
-
-    ctx.strokeStyle = palette.accent;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(66, 66, width - 132, height - 132);
-
-    ctx.direction = 'rtl';
-    ctx.textAlign = 'center';
-
-    // الترويسة العلوية
-    ctx.fillStyle = palette.accent;
-    ctx.font = 'bold 34px Cairo, sans-serif';
-    ctx.fillText(activeItem.header, width / 2, selectedAspect === 'story' ? 240 : 175);
-
-    // خط زخرفي فاصل
-    ctx.beginPath();
-    ctx.moveTo(width / 2 - 160, selectedAspect === 'story' ? 280 : 210);
-    ctx.lineTo(width / 2 + 160, selectedAspect === 'story' ? 280 : 210);
-    ctx.strokeStyle = palette.accent;
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    // النص الرئيسي مع التفاف الأسطر المتوازن
-    ctx.fillStyle = palette.textMain;
-    ctx.font = 'bold 46px Amiri, serif';
-    const maxLineWidth = width - 220;
-    const paragraphs = activeItem.body.split('\n');
-    const lines: string[] = [];
-
-    for (const para of paragraphs) {
-      const words = para.split(' ');
-      let currentLine = '';
-      for (const word of words) {
-        const testLine = currentLine ? `${currentLine} ${word}` : word;
-        const metrics = ctx.measureText(testLine);
-        if (metrics.width > maxLineWidth && currentLine) {
-          lines.push(currentLine);
-          currentLine = word;
-        } else {
-          currentLine = testLine;
+    if (!isOpen || ayahItems !== null) return;
+    let cancelled = false;
+    getUnifiedQuranData()
+      .then((quran) => {
+        if (cancelled) return;
+        const items = AYAH_CARD_REFERENCES.map((ref) =>
+          buildAyahCardItem(quran, ref)
+        ).filter((item): item is ShareCardItem => item !== null);
+        if (items.length === 0) {
+          setAyahLoadError('تعذّر تحميل بيانات المصحف حالياً. اذكر الله وصلِّ على النبي ﷺ، ثم أعد المحاولة');
         }
-      }
-      if (currentLine) lines.push(currentLine);
-    }
+        setAyahItems(items);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setAyahItems([]);
+          setAyahLoadError('تعذّر تحميل بيانات المصحف حالياً. اذكر الله وصلِّ على النبي ﷺ، ثم أعد المحاولة');
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, ayahItems]);
 
-    const lineHeight = 84;
-    const totalTextHeight = lines.length * lineHeight;
-    let startY = (height - totalTextHeight) / 2 + 20;
-
-    for (const line of lines) {
-      ctx.fillText(line, width / 2, startY);
-      startY += lineHeight;
-    }
-
-    // المصدر
-    ctx.fillStyle = palette.accent;
-    ctx.font = 'bold 30px Cairo, sans-serif';
-    ctx.fillText(activeItem.source, width / 2, height - (selectedAspect === 'story' ? 220 : 155));
-
-    // التذييل الوقفي
-    ctx.fillStyle = palette.textSub;
-    ctx.font = '24px Cairo, sans-serif';
-    ctx.fillText(
-      'رَوْحٌ وَرَيْحَانٌ | وقف لوجه الله تعالى • صدقة جارية',
-      width / 2,
-      height - (selectedAspect === 'story' ? 140 : 100)
+  const categoryItems = itemsForCategory(selectedCategory);
+  const filteredItems = useMemo(() => {
+    const q = selectorSearch.trim();
+    if (!q) return categoryItems;
+    return categoryItems.filter(
+      (item) =>
+        item.selectorLabel.includes(q) ||
+        item.body.includes(q) ||
+        item.sourceLines.some((line) => line.includes(q))
     );
+  }, [categoryItems, selectorSearch]);
+
+  const activeItem: ShareCardItem | null =
+    categoryItems.find((item) => item.id === selectedItemId) ||
+    filteredItems[0] ||
+    categoryItems[0] ||
+    null;
+
+  // رسم البطاقة: انتظار الخطوط، وتصغير النص تلقائياً حتى يسع المقاس
+  useEffect(() => {
+    if (!isOpen || !canvasRef.current || !activeItem) return;
+    let cancelled = false;
+    setIsRendering(true);
+
+    (async () => {
+      let appLogo: HTMLImageElement;
+      try {
+        [, appLogo] = await Promise.all([
+          ensureCardFontsReady(activeItem),
+          loadAppLogo(),
+        ]);
+      } catch {
+        if (!cancelled) {
+          setIsRendering(false);
+          setStatusNotice({
+            kind: 'error',
+            text: 'تعذّر تجهيز خط البطاقة أو شعار التطبيق حالياً، أعد المحاولة بعد لحظات',
+          });
+        }
+        return;
+      }
+      if (cancelled || !canvasRef.current) return;
+
+      const canvas = canvasRef.current;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        setIsRendering(false);
+        setStatusNotice({ kind: 'error', text: 'تعذّر رسم البطاقة في هذا المتصفح' });
+        return;
+      }
+
+      const width = 1080;
+      const height = selectedAspect === 'story' ? 1920 : 1080;
+      canvas.width = width;
+      canvas.height = height;
+
+      const palette =
+        selectedTheme === 'ivory'
+          ? {
+              bgStart: '#F6F2E9',
+              bgEnd: '#EDE6D0',
+              border: '#059669',
+              accent: '#059669',
+              textMain: '#0F2E26',
+              textSub: '#41574B',
+            }
+          : selectedTheme === 'night'
+            ? {
+                bgStart: '#0A261C',
+                bgEnd: '#061510',
+                border: '#C59B27',
+                accent: '#C59B27',
+                textMain: '#F6F2E9',
+                textSub: '#D8D1C0',
+              }
+            : {
+                bgStart: '#0F2E26',
+                bgEnd: '#0A261C',
+                border: '#C59B27',
+                accent: '#C59B27',
+                textMain: '#F6F2E9',
+                textSub: '#D8D1C0',
+              };
+
+      const grad = ctx.createLinearGradient(0, 0, 0, height);
+      grad.addColorStop(0, palette.bgStart);
+      grad.addColorStop(1, palette.bgEnd);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.strokeStyle = palette.border;
+      ctx.lineWidth = 6;
+      ctx.strokeRect(48, 48, width - 96, height - 96);
+      ctx.strokeStyle = palette.accent;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(66, 66, width - 132, height - 132);
+
+      ctx.direction = 'rtl';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+
+      const headerY = selectedAspect === 'story' ? 240 : 175;
+      ctx.fillStyle = palette.accent;
+      ctx.font = 'bold 34px Cairo, sans-serif';
+      ctx.fillText(activeItem.header, width / 2, headerY);
+
+      ctx.beginPath();
+      ctx.moveTo(width / 2 - 160, headerY + 40);
+      ctx.lineTo(width / 2 + 160, headerY + 40);
+      ctx.strokeStyle = palette.accent;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // منطقة المتن والمصدر المتاحة بين الترويسة وتذييل الهوية:
+      // التذييل محجوز كاملاً (شعار واسم ورابط) فلا يفيض النص عليه
+      // في المقاسين، والسمات الثلاث ألوان فقط بهندسة واحدة
+      const footerTop = height - (selectedAspect === 'story' ? 170 : 150);
+      const bodyBottomLimit = footerTop - 28;
+      const bodyTop = headerY + 90;
+      const maxLineWidth = width - 220;
+      const bodyFontFamily =
+        activeItem.bodyFont === 'uthmani'
+          ? '"UthmanicHafs", serif'
+          : '"Amiri", serif';
+
+      // تصغير تلقائي: أكبر حجم يسع فيه المتن والمصدر معاً
+      let bodyFontSize = activeItem.bodyFont === 'uthmani' ? 56 : 50;
+      let bodyLines: string[] = [];
+      let sourceFontSize = 30;
+      let sourceLines: string[] = [];
+      for (; bodyFontSize >= 22; bodyFontSize -= 2) {
+        ctx.font = `bold ${bodyFontSize}px ${bodyFontFamily}`;
+        bodyLines = wrapLines(ctx, activeItem.body, maxLineWidth);
+        sourceFontSize = Math.max(18, Math.min(30, bodyFontSize - 16));
+        ctx.font = `bold ${sourceFontSize}px Cairo, sans-serif`;
+        sourceLines = activeItem.sourceLines.flatMap((line) =>
+          wrapLines(ctx, line, maxLineWidth)
+        );
+        if (activeItem.note) {
+          sourceLines = [
+            ...sourceLines,
+            ...wrapLines(ctx, activeItem.note, maxLineWidth),
+          ];
+        }
+        const needed =
+          bodyLines.length * bodyFontSize * 1.85 +
+          50 +
+          sourceLines.length * sourceFontSize * 1.55;
+        if (bodyTop + needed <= bodyBottomLimit) break;
+      }
+
+      const bodyLineHeight = bodyFontSize * 1.85;
+      const sourceLineHeight = sourceFontSize * 1.55;
+      const totalHeight =
+        bodyLines.length * bodyLineHeight + 50 + sourceLines.length * sourceLineHeight;
+      let y = bodyTop + Math.max(0, (bodyBottomLimit - bodyTop - totalHeight) / 2) + bodyFontSize;
+
+      ctx.fillStyle = palette.textMain;
+      ctx.font = `bold ${bodyFontSize}px ${bodyFontFamily}`;
+      for (const line of bodyLines) {
+        ctx.fillText(line, width / 2, y);
+        y += bodyLineHeight;
+      }
+
+      y += 50 - bodyLineHeight + sourceFontSize;
+      ctx.fillStyle = palette.accent;
+      ctx.font = `bold ${sourceFontSize}px Cairo, sans-serif`;
+      for (const line of sourceLines) {
+        ctx.fillText(line, width / 2, y);
+        y += sourceLineHeight;
+      }
+
+      // تذييل الهوية على الصورة نفسها: شعار التطبيق واسمه ورابطه،
+      // فتنتشر البطاقة وحدها بمصدرها. بطاقة الإهداء تبقى بصيغتها
+      // المعتمدة، واسم التطبيق هنا في التذييل فقط
+      ctx.beginPath();
+      ctx.moveTo(width / 2 - 220, footerTop);
+      ctx.lineTo(width / 2 + 220, footerTop);
+      ctx.strokeStyle = palette.accent;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      const footerLink = shareCardFooterLink(
+        activeItem,
+        typeof window !== 'undefined' ? window.location.origin : ''
+      );
+      const footerName = `${APP_CARD_FOOTER_NAME} | ${APP_CARD_FOOTER_TAGLINE}`;
+      const logoSize = selectedAspect === 'story' ? 70 : 62;
+      const logoY = footerTop + (selectedAspect === 'story' ? 16 : 12);
+
+      // قياس نص التذييل وتصغير خط الرابط حتى يسع مهما طال النطاق
+      ctx.font = 'bold 30px Cairo, sans-serif';
+      const nameWidth = ctx.measureText(footerName).width;
+      let linkFontSize = 24;
+      ctx.font = `${linkFontSize}px Cairo, sans-serif`;
+      while (
+        footerLink &&
+        ctx.measureText(footerLink).width > maxLineWidth - logoSize - 40 &&
+        linkFontSize > 14
+      ) {
+        linkFontSize -= 2;
+        ctx.font = `${linkFontSize}px Cairo, sans-serif`;
+      }
+      const linkWidth = footerLink ? ctx.measureText(footerLink).width : 0;
+      const footerTextWidth = Math.max(nameWidth, linkWidth);
+      const footerGroupWidth = logoSize + 18 + footerTextWidth;
+      const footerGroupX = (width - footerGroupWidth) / 2;
+      const footerTextCenterX = footerGroupX + footerTextWidth / 2;
+      const logoX = footerGroupX + footerTextWidth + 18;
+
+      // الشعار دائرته في رسمه وما حولها شفاف، فيُرسم كما هو بلا قص أو إطار دائري مكرر
+      ctx.drawImage(appLogo, logoX, logoY, logoSize, logoSize);
+
+      ctx.direction = 'rtl';
+      ctx.fillStyle = palette.textMain;
+      ctx.font = 'bold 30px Cairo, sans-serif';
+      ctx.fillText(footerName, footerTextCenterX, footerTop + 40);
+      if (footerLink) {
+        ctx.direction = 'ltr';
+        ctx.fillStyle = palette.textSub;
+        ctx.font = `${linkFontSize}px Cairo, sans-serif`;
+        ctx.fillText(footerLink, footerTextCenterX, footerTop + 74);
+        ctx.direction = 'rtl';
+      }
+
+      if (!cancelled) setIsRendering(false);
+    })();
+
+    return () => {
+      cancelled = true;
+    };
   }, [isOpen, activeItem, selectedTheme, selectedAspect]);
 
   if (!isOpen) return null;
 
-  const getFormattedShareText = () => {
-    const origin = typeof window !== 'undefined' ? window.location.origin : '';
-    const linkSuffix =
-      activeItem.category === 'dedication' ? `${origin}/dedication` : origin;
-    return `${activeItem.header}\n\n${activeItem.body}\n\n[${activeItem.source}]\nرَوْحٌ وَرَيْحَانٌ — ${linkSuffix}`;
-  };
+  const getShareText = () =>
+    activeItem
+      ? formatShareCardText(
+          activeItem,
+          typeof window !== 'undefined' ? window.location.origin : ''
+        )
+      : '';
 
   const handleCopyText = async () => {
+    if (!activeItem) return;
     try {
-      await navigator.clipboard.writeText(getFormattedShareText());
+      if (!navigator.clipboard?.writeText) throw new Error('clipboard unavailable');
+      await navigator.clipboard.writeText(getShareText());
       setCopiedText(true);
-      setStatusNotice('تم نسخ النص الموثق إلى الحافظة بنجاح');
+      setStatusNotice({ kind: 'success', text: 'تم نسخ النص الموثق إلى الحافظة بنجاح' });
       setTimeout(() => setCopiedText(false), 2500);
-    } catch {}
+    } catch {
+      setStatusNotice({
+        kind: 'error',
+        text: 'تعذّر النسخ في هذا المتصفح، انسخ النص من معاينة المصدر أسفل البطاقة',
+      });
+    }
   };
 
-  const handleDownloadCard = () => {
-    if (!canvasRef.current) return;
+  const canvasBlob = (): Promise<Blob | null> =>
+    new Promise((resolve) => {
+      if (!canvasRef.current) return resolve(null);
+      canvasRef.current.toBlob(resolve, 'image/png');
+    });
+
+  const handleDownloadCard = async () => {
+    if (!activeItem) return;
     try {
-      const dataUrl = canvasRef.current.toDataURL('image/png');
+      const blob = await canvasBlob();
+      if (!blob) throw new Error('canvas blob unavailable');
+      const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.download = `ruh-wa-rayhan-${activeItem.id}-${selectedAspect}.png`;
-      link.href = dataUrl;
+      link.href = url;
       link.click();
-      setStatusNotice('تم تنزيل بطاقة النشر عالية الدقة (PNG) بنجاح');
-    } catch {}
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      setStatusNotice({
+        kind: 'success',
+        text: `تم تنزيل بطاقة النشر (${selectedAspect === 'story' ? '9:16' : '1:1'}) بصيغة PNG بنجاح`,
+      });
+    } catch {
+      setStatusNotice({ kind: 'error', text: 'تعذّر تنزيل البطاقة، أعد المحاولة' });
+    }
   };
 
   const handleShareCard = async () => {
-    const shareText = getFormattedShareText();
-    if (canvasRef.current && typeof navigator !== 'undefined' && navigator.share) {
+    if (!activeItem) return;
+    const shareText = getShareText();
+    if (typeof navigator !== 'undefined' && navigator.share) {
       try {
-        const blob = await new Promise<Blob | null>((resolve) =>
-          canvasRef.current!.toBlob(resolve, 'image/png')
-        );
+        const blob = await canvasBlob();
         if (blob) {
           const file = new File([blob], `ruh-wa-rayhan-${activeItem.id}.png`, {
-            type: 'image/png'
+            type: 'image/png',
           });
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            await navigator.share({
-              title: activeItem.header,
-              text: shareText,
-              files: [file]
-            });
-            setStatusNotice('تمت مشاركة البطاقة المصورة بنجاح');
+          if (navigator.canShare?.({ files: [file] })) {
+            await navigator.share({ title: activeItem.header, text: shareText, files: [file] });
+            setStatusNotice({ kind: 'success', text: 'تمت مشاركة البطاقة المصورة بنجاح' });
             return;
           }
         }
-        await navigator.share({
-          title: activeItem.header,
-          text: shareText
-        });
-        setStatusNotice('تمت المشاركة بنجاح');
+        await navigator.share({ title: activeItem.header, text: shareText });
+        setStatusNotice({ kind: 'success', text: 'تمت مشاركة نص البطاقة بنجاح' });
         return;
-      } catch (err: any) {
-        if (err && err.name === 'AbortError') return;
+      } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') {
+          setStatusNotice({ kind: 'error', text: 'أُلغيت المشاركة، لم يُرسل شيء' });
+          return;
+        }
+        setStatusNotice({
+          kind: 'error',
+          text: 'تعذّرت المشاركة المباشرة، جرّب تنزيل الصورة أو نسخ النص',
+        });
+        return;
       }
     }
+    setStatusNotice({
+      kind: 'error',
+      text: 'المشاركة المباشرة غير متاحة في هذا المتصفح، نُسخ النص بدلاً منها',
+    });
     await handleCopyText();
   };
+
+  const actionsDisabled = !activeItem || isRendering;
 
   return (
     <div
@@ -309,14 +530,13 @@ export const ShareStudioModal: React.FC<ShareStudioModalProps> = ({
       aria-modal="true"
       aria-labelledby="share-studio-title"
     >
-      {/* الترويسة الثابتة */}
       <header className="sticky top-0 z-30 px-3 sm:px-6 py-3 bg-[#0F2E26]/95 dark:bg-[#10201C]/95 backdrop-blur-md border-b border-[#D8D1C0] shadow-md text-[#F6F2E9]">
         <div className="max-w-4xl mx-auto flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-[#F6F2E9] text-xs font-bold flex items-center gap-1.5 border border-[#C59B27]/55 transition shrink-0 rwr-focus"
+              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] text-xs font-bold flex items-center gap-1.5 border border-[#C59B27]/55 transition shrink-0 rwr-focus"
               title="العودة للرئيسية"
               aria-label="العودة للرئيسية"
             >
@@ -331,7 +551,7 @@ export const ShareStudioModal: React.FC<ShareStudioModalProps> = ({
                 استوديو النشر والمشاركة الدعوية
               </h2>
               <p className="text-[11px] text-[#B8B3A6] truncate">
-                تصميم ومشاركة بطاقات الآيات والأحاديث والأذكار والإهداء بهوية رَوْحٌ وَرَيْحَانٌ
+                بطاقات الآيات والأحاديث والأذكار والإهداء من مصادر التطبيق الموثقة
               </p>
             </div>
           </div>
@@ -347,155 +567,231 @@ export const ShareStudioModal: React.FC<ShareStudioModalProps> = ({
         </div>
       </header>
 
-      {/* جسم الاستوديو الكامل */}
       <main className="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
-          {statusNotice && (
-            <div className="px-4 py-2.5 rounded-xl bg-[#059669] text-[#F6F2E9] text-xs font-bold flex items-center justify-between">
-              <span>{statusNotice}</span>
+        {statusNotice && (
+          <div
+            role={statusNotice.kind === 'error' ? 'alert' : 'status'}
+            className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center justify-between gap-2 ${
+              statusNotice.kind === 'error'
+                ? 'bg-[#A82A2A] text-white'
+                : 'bg-[#047857] text-[#F6F2E9]'
+            }`}
+          >
+            <span className="flex items-center gap-1.5">
+              {statusNotice.kind === 'error' && <AlertTriangle className="w-4 h-4 shrink-0" />}
+              {statusNotice.text}
+            </span>
+            <button
+              type="button"
+              onClick={() => setStatusNotice(null)}
+              className="underline shrink-0"
+            >
+              إغلاق
+            </button>
+          </div>
+        )}
+
+        {/* اختيار نوع المحتوى */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          {CATEGORIES.map((cat) => {
+            const Icon = cat.icon;
+            const isSelected = selectedCategory === cat.id;
+            return (
               <button
+                key={cat.id}
                 type="button"
-                onClick={() => setStatusNotice(null)}
-                className="text-[#C59B27] hover:underline"
+                onClick={() => {
+                  setSelectedCategory(cat.id);
+                  setSelectedItemId('');
+                  setSelectorSearch('');
+                  setStatusNotice(null);
+                }}
+                className={`min-h-[44px] px-3 py-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 transition ${
+                  isSelected
+                    ? 'bg-[#047857] text-[#F6F2E9] border-[#C59B27] shadow-sm'
+                    : 'bg-[#FAF7F0] dark:bg-[#142621] text-[#1C1B18] dark:text-[#B8B3A6] border-[#D8D1C0] dark:border-[#243B34]'
+                }`}
               >
-                إغلاق
+                <Icon className="w-4 h-4 shrink-0" />
+                <span>{cat.label}</span>
               </button>
+            );
+          })}
+        </div>
+
+        {/* منتقي محتوى حقيقي داخل القسم */}
+        <div className="space-y-2">
+          <label htmlFor="share-studio-selector" className="text-xs font-bold block">
+            اختر المحتوى من مصدره الموثق
+          </label>
+          {selectedCategory !== 'dedication' && (
+            <div className="relative">
+              <Search className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 opacity-60" />
+              <input
+                type="search"
+                value={selectorSearch}
+                onChange={(e) => setSelectorSearch(e.target.value)}
+                placeholder="ابحث في محتوى هذا القسم…"
+                aria-label="البحث في محتوى قسم البطاقة"
+                className="w-full min-h-[44px] pr-9 pl-3 rounded-xl border bg-[#FAF7F0] dark:bg-[#142621] border-[#D8D1C0] dark:border-[#243B34] text-sm rwr-focus"
+              />
             </div>
           )}
+          <select
+            id="share-studio-selector"
+            data-testid="share-studio-selector"
+            value={activeItem?.id ?? ''}
+            onChange={(e) => {
+              setSelectedItemId(e.target.value);
+              setStatusNotice(null);
+            }}
+            disabled={categoryItems.length === 0}
+            className="w-full min-h-[44px] px-3 rounded-xl border bg-[#FAF7F0] dark:bg-[#142621] border-[#D8D1C0] dark:border-[#243B34] text-sm rwr-focus disabled:opacity-50"
+          >
+            {filteredItems.length === 0 && (
+              <option value="">
+                {selectedCategory === 'ayah' && ayahItems === null
+                  ? 'جارٍ تحميل بيانات المصحف…'
+                  : 'لا محتوى مطابقاً'}
+              </option>
+            )}
+            {filteredItems.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.selectorLabel}
+              </option>
+            ))}
+          </select>
+          {selectedCategory === 'ayah' && ayahLoadError && (
+            <p role="alert" className="text-xs font-bold text-[#A82A2A] dark:text-red-300">
+              {ayahLoadError}
+            </p>
+          )}
+        </div>
 
-          {/* اختيار نوع المحتوى */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            {(
-              [
-                { id: 'ayah', label: 'آية قرآنية', icon: BookOpen },
-                { id: 'hadith', label: 'حديث نبوي', icon: Scroll },
-                { id: 'zikr', label: 'ذكر ودعاء', icon: Sun },
-                { id: 'dedication', label: 'بطاقة الإهداء', icon: Heart }
-              ] as const
-            ).map((cat) => {
-              const Icon = cat.icon;
-              const isSelected = selectedCategory === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => {
-                    setSelectedCategory(cat.id);
-                    const preset = SHARE_PRESETS.find((p) => p.category === cat.id);
-                    if (preset) setSelectedPresetId(preset.id);
-                  }}
-                  className={`min-h-[44px] px-3 py-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 transition ${
-                    isSelected
-                      ? 'bg-[#059669] text-[#F6F2E9] border-[#C59B27] shadow-sm'
-                      : 'bg-[#FAF7F0] dark:bg-[#142621] text-[#1C1B18] dark:text-[#B8B3A6] border-[#D8D1C0] dark:border-[#243B34]'
-                  }`}
-                >
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span>{cat.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* خيارات المظهر والأبعاد */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#FAF7F0]/80 dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#243B34]">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs font-bold">لون البطاقة:</span>
-              {(
-                [
-                  { id: 'emerald', label: 'زمردي ملكي' },
-                  { id: 'ivory', label: 'رقّ عاجي' },
-                  { id: 'night', label: 'ليلي مذهّب' }
-                ] as const
-              ).map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setSelectedTheme(t.id)}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold border transition ${
-                    selectedTheme === t.id
-                      ? 'bg-[#0F2E26] text-[#C59B27] border-[#C59B27]'
-                      : 'bg-white/70 dark:bg-[#0F2E26]/50 border-transparent'
-                  }`}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold">المقاس:</span>
+        {/* خيارات المظهر والأبعاد */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#FAF7F0]/80 dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#243B34]">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-xs font-bold">لون البطاقة:</span>
+            {THEMES.map((t) => (
               <button
+                key={t.id}
                 type="button"
-                onClick={() => setSelectedAspect('square')}
+                onClick={() => setSelectedTheme(t.id)}
                 className={`px-3 py-1 rounded-lg text-xs font-bold border transition ${
-                  selectedAspect === 'square'
-                    ? 'bg-[#059669] text-[#F6F2E9] border-[#C59B27]'
+                  selectedTheme === t.id
+                    ? 'bg-[#0F2E26] text-[#C59B27] border-[#C59B27]'
                     : 'bg-white/70 dark:bg-[#0F2E26]/50 border-transparent'
                 }`}
               >
-                مربع (1:1)
+                {t.label}
               </button>
-              <button
-                type="button"
-                onClick={() => setSelectedAspect('story')}
-                className={`px-3 py-1 rounded-lg text-xs font-bold border transition ${
-                  selectedAspect === 'story'
-                    ? 'bg-[#059669] text-[#F6F2E9] border-[#C59B27]'
-                    : 'bg-white/70 dark:bg-[#0F2E26]/50 border-transparent'
-                }`}
-              >
-                قصة / حالة (9:16)
-              </button>
-            </div>
+            ))}
           </div>
 
-          {/* معاينة حية للبطاقة */}
-          <div className="flex flex-col items-center justify-center p-4 rounded-2xl bg-black/10 dark:bg-black/30 border border-[#D8D1C0]">
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-bold">المقاس:</span>
+            <button
+              type="button"
+              onClick={() => setSelectedAspect('square')}
+              className={`px-3 py-1 rounded-lg text-xs font-bold border transition ${
+                selectedAspect === 'square'
+                  ? 'bg-[#047857] text-[#F6F2E9] border-[#C59B27]'
+                  : 'bg-white/70 dark:bg-[#0F2E26]/50 border-transparent'
+              }`}
+            >
+              مربع (1:1)
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectedAspect('story')}
+              className={`px-3 py-1 rounded-lg text-xs font-bold border transition ${
+                selectedAspect === 'story'
+                  ? 'bg-[#047857] text-[#F6F2E9] border-[#C59B27]'
+                  : 'bg-white/70 dark:bg-[#0F2E26]/50 border-transparent'
+              }`}
+            >
+              قصة / حالة (9:16)
+            </button>
+          </div>
+        </div>
+
+        {/* معاينة حية للبطاقة */}
+        <div className="flex flex-col items-center justify-center p-4 rounded-2xl bg-black/10 dark:bg-black/30 border border-[#D8D1C0]">
+          {activeItem ? (
             <canvas
               ref={canvasRef}
+              data-testid="share-studio-canvas"
               className={`rounded-2xl shadow-xl border border-[#C59B27]/55 ${
                 selectedAspect === 'story' ? 'max-h-[340px] w-auto' : 'max-h-[290px] w-auto'
               }`}
             />
+          ) : (
+            <p className="text-sm font-bold py-10">
+              {selectedCategory === 'ayah' && ayahItems === null
+                ? 'جارٍ تحميل بيانات المصحف…'
+                : 'لا بطاقة متاحة في هذا القسم حالياً'}
+            </p>
+          )}
+          {isRendering && activeItem && (
+            <p className="text-[11px] mt-2 opacity-70">جارٍ تجهيز خط البطاقة ورسمها…</p>
+          )}
+        </div>
+
+        {/* عزو البطاقة وتنبيهها ظاهراً قبل النشر */}
+        {activeItem && (
+          <div className="p-3.5 rounded-2xl bg-[#FAF7F0]/80 dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#243B34] text-xs leading-relaxed space-y-1">
+            <p className="font-bold">مصدر هذه البطاقة:</p>
+            {activeItem.sourceLines.map((line, i) => (
+              <p key={i}>{line}</p>
+            ))}
+            {activeItem.note && (
+              <p role="note" className="font-bold text-[#A82A2A] dark:text-red-300">
+                {activeItem.note}
+              </p>
+            )}
           </div>
+        )}
 
-          {/* أزرار الإجراءات الصريحة */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <button
-              type="button"
-              onClick={handleShareCard}
-              className="min-h-[46px] px-4 py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-[#F6F2E9] font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition active:scale-95"
-            >
-              <Share2 className="w-4 h-4 text-[#C59B27]" />
-              <span>مشاركة البطاقة الآن</span>
-            </button>
+        {/* أزرار الإجراءات الصريحة */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button
+            type="button"
+            onClick={handleShareCard}
+            disabled={actionsDisabled}
+            className="min-h-[46px] px-4 py-2.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition active:scale-95 disabled:opacity-50"
+          >
+            <Share2 className="w-4 h-4 text-[#C59B27]" />
+            <span>مشاركة البطاقة الآن</span>
+          </button>
 
-            <button
-              type="button"
-              onClick={handleDownloadCard}
-              className="min-h-[46px] px-4 py-2.5 rounded-xl bg-[#0F2E26] hover:bg-[#142621] text-[#F6F2E9] border border-[#C59B27]/55 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition active:scale-95"
-            >
-              <Download className="w-4 h-4 text-[#C59B27]" />
-              <span>تنزيل كصورة (PNG)</span>
-            </button>
+          <button
+            type="button"
+            onClick={handleDownloadCard}
+            disabled={actionsDisabled}
+            className="min-h-[46px] px-4 py-2.5 rounded-xl bg-[#0F2E26] hover:bg-[#142621] text-[#F6F2E9] border border-[#C59B27]/55 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition active:scale-95 disabled:opacity-50"
+          >
+            <Download className="w-4 h-4 text-[#C59B27]" />
+            <span>تنزيل كصورة (PNG)</span>
+          </button>
 
-            <button
-              type="button"
-              onClick={handleCopyText}
-              className="min-h-[46px] px-4 py-2.5 rounded-xl bg-[#FAF7F0] dark:bg-[#142621] text-[#0F2E26] dark:text-[#F6F2E9] border border-[#D8D1C0] dark:border-[#D4AF47]/40 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-95"
-            >
-              {copiedText ? (
-                <>
-                  <Check className="w-4 h-4 text-[#0A9363]" />
-                  <span>تم نسخ النص</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="w-4 h-4" />
-                  <span>نسخ النص الموثق</span>
-                </>
-              )}
-            </button>
+          <button
+            type="button"
+            onClick={handleCopyText}
+            disabled={actionsDisabled}
+            className="min-h-[46px] px-4 py-2.5 rounded-xl bg-[#FAF7F0] dark:bg-[#142621] text-[#0F2E26] dark:text-[#F6F2E9] border border-[#D8D1C0] dark:border-[#D4AF47]/40 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-95 disabled:opacity-50"
+          >
+            {copiedText ? (
+              <>
+                <Check className="w-4 h-4 text-[#0A9363]" />
+                <span>تم نسخ النص</span>
+              </>
+            ) : (
+              <>
+                <Copy className="w-4 h-4" />
+                <span>نسخ النص الموثق</span>
+              </>
+            )}
+          </button>
         </div>
       </main>
     </div>
