@@ -61,6 +61,7 @@ import {
 } from '../src/views/mushafIndexes';
 import { AyahBottomSheet } from '../src/views/mushafAyahSheet';
 import { MushafShareDialog } from '../src/views/mushafShareDialog';
+import { MushafBookmarksSheet } from '../src/views/mushafBookmarksSheet';
 import { normalizeSurahSearchText } from '../src/views/mushafData';
 import {
   getLibraryFavorites,
@@ -287,6 +288,7 @@ async function runTests() {
   const mushafIndexes = readText('src/views/mushafIndexes.tsx');
   const mushafAyahSheet = readText('src/views/mushafAyahSheet.tsx');
   const mushafShareDialog = readText('src/views/mushafShareDialog.tsx');
+  const mushafBookmarksSheet = readText('src/views/mushafBookmarksSheet.tsx');
   assert.ok(mushafView.includes('pageAyahsPageNum'), 'MushafView must track displayed page ayahs separately');
   // الخطوة 23: فريد شريط الصوت القديم منقول إلى المحرك الموحد وواجهة المشغل، والثلاثة محذوفة
   const audioEngine = readText('src/utils/unifiedAudioEngine.ts');
@@ -924,6 +926,91 @@ async function runTests() {
   assert.deepEqual(shareCalls.splice(0), [['open', false]], 'Backdrop click must close through parent setter');
   assert.equal(stopped, true, 'Inner dialog click must stop propagation');
   console.log('  \u2713 Step 24 phase 5 share dialog split verified.');
+
+  // الخطوة 24 المرحلة الخامسة تاليها: ورقة الفواصل الملونة
+  // والمخصصة في mushafBookmarksSheet، نقل حرفي والحالة في
+  // الأب والمصدر الموحد للفواصل باقٍ كما هو
+  for (const token of ['MushafBookmarksSheet', 'COLORED BOOKMARKS MANAGER', 'الفواصل الملونة', 'إنشاء فاصل آخر جديد في الموضع الحالي', 'handleJumpToBookmark', 'persistBookmarks']) {
+    assert.ok(mushafBookmarksSheet.includes(token), `mushafBookmarksSheet must carry ${token}`);
+  }
+  assert.ok(mushafView.includes("from './mushafBookmarksSheet'"), 'MushafView must import its bookmarks sheet module');
+  assert.ok(!mushafView.includes('COLORED BOOKMARKS MANAGER'), 'Bookmarks sheet must leave MushafView');
+  assert.ok(mushafView.includes("from '../utils/mushafBookmarks'"), 'Unified bookmarks source must stay wired in MushafView');
+  // فتح الورقة وعرض الفواصل والانتقال منها وحذفها: نداءات
+  // الأب كما هي
+  const bmCalls: any[] = [];
+  const bmRecord = (id: string, title: string, page: number) => ({
+    id, colorType: id === 'custom-1' ? 'green' : id, title,
+    colorHex: '#1b8a4e', bgClass: '', borderClass: '', textClass: '',
+    page, ayahNumberInSurah: 255, surahNumber: 2, surahName: 'البقرة',
+    dateStr: '٢٠٢٦/١٢/١٥', isCustom: id === 'custom-1',
+  });
+  const bmBookmarks: any = {
+    red: bmRecord('red', 'الفاصل الأحمر', 42),
+    green: bmRecord('green', 'الفاصل الأخضر', 0),
+    blue: bmRecord('blue', 'الفاصل الأزرق', 100),
+  };
+  const bmCustom: any[] = [bmRecord('custom-1', 'ورد المراجعة', 42)];
+  const bmProps: any = {
+    isBookmarksSheetOpen: true,
+    setIsBookmarksSheetOpen: (v: any) => bmCalls.push(['open', v]),
+    bookmarks: bmBookmarks,
+    customBookmarks: bmCustom,
+    editingBookmarkId: null,
+    setEditingBookmarkId: (v: any) => bmCalls.push(['editingId', v]),
+    editingBookmarkTitle: '',
+    setEditingBookmarkTitle: (v: any) => bmCalls.push(['editingTitle', v]),
+    persistBookmarks: (primary: any, custom?: any) => bmCalls.push(['persist', primary, custom]),
+    showToast: (msg: string) => bmCalls.push(['toast', msg]),
+    handleClearColoredBookmark: (c: string) => bmCalls.push(['clear', c]),
+    handleSetColoredBookmark: (c: string) => bmCalls.push(['set', c]),
+    selectedAyah: shareAyahs[2],
+    currentSurahName: 'البقرة',
+    handleJumpToBookmark: (bm: any) => bmCalls.push(['jump', bm.id, bm.page]),
+    handleCreateCustomBookmark: (e: any) => { e.preventDefault(); bmCalls.push(['create']); },
+    newBookmarkTitle: '',
+    setNewBookmarkTitle: (v: any) => bmCalls.push(['newTitle', v]),
+    newBookmarkColor: 'green',
+    setNewBookmarkColor: (v: any) => bmCalls.push(['newColor', v]),
+  };
+  const bmClosedTree: any = MushafBookmarksSheet({ ...bmProps, isBookmarksSheetOpen: false });
+  assert.ok(!JSON.stringify(bmClosedTree).includes('الفواصل الملونة'), 'Closed bookmarks sheet must render no sheet');
+  const bmTree: any = MushafBookmarksSheet(bmProps);
+  const bmEls = walkElements(bmTree);
+  const bmText = JSON.stringify(bmTree);
+  assert.ok(bmText.includes('الفواصل الملونة'), 'Bookmarks sheet must open with its title');
+  assert.ok(bmText.includes('الفاصل الأحمر'), 'Red bookmark must render');
+  assert.ok(bmText.includes('ورد المراجعة'), 'Custom bookmark must render');
+  assert.ok(bmText.includes('غير محفوظ حالياً'), 'Unsaved colored bookmark must state so honestly');
+  const bmButtonByText = (label: string) =>
+    bmEls.find((el) => el.type === 'button' && JSON.stringify(el.props.children).includes(label));
+  // الانتقال من فاصل ملون ومن فاصل مخصص
+  bmButtonByText('العودة إليه').props.onClick();
+  bmButtonByText('انتقال').props.onClick();
+  assert.deepEqual(bmCalls.splice(0), [['jump', 'red', 42], ['jump', 'custom-1', 42]], 'Jump buttons must call parent jump handler with the bookmark');
+  // حذف فاصل مخصص: حفظ موحد بلا الفاصل وتنبيه، وحذف
+  // موضع فاصل ملون عبر معالج الأب
+  const bmTrashButtons = bmEls.filter((el) => el.type === 'button' && el.props.title === 'حذف موضع الفاصل');
+  assert.equal(bmTrashButtons.length, 2, 'Saved colored bookmarks must expose clear buttons');
+  bmTrashButtons[0].props.onClick();
+  const bmDeleteCustom = bmEls.filter((el) => el.type === 'button').pop();
+  bmDeleteCustom.props.onClick();
+  assert.equal(bmCalls[0][0], 'clear', 'Clear button must call parent clear handler');
+  assert.equal(bmCalls[1][0], 'persist', 'Custom delete must persist through parent unified save');
+  assert.deepEqual(bmCalls[1][2], [], 'Custom delete must persist the filtered custom list');
+  assert.deepEqual(bmCalls[2], ['toast', 'تم حذف الفاصل'], 'Custom delete must toast as before');
+  bmCalls.length = 0;
+  // إنشاء فاصل آخر وحفظ موضع ملون ونقر الخلفية للإغلاق
+  const bmForm = bmEls.find((el) => el.type === 'form');
+  bmForm.props.onSubmit({ preventDefault: () => {} });
+  bmButtonByText('حفظ في هذا الموضع').props.onClick();
+  const bmBackdrop = bmEls.find((el) => el.type === 'div' && String(el.props.className).includes('fixed inset-0'));
+  bmBackdrop.props.onClick();
+  let bmStopped = false;
+  bmEls[bmEls.indexOf(bmBackdrop) + 1].props.onClick({ stopPropagation: () => { bmStopped = true; } });
+  assert.deepEqual(bmCalls.splice(0), [['create'], ['set', 'red'], ['open', false]], 'Create, set-position and backdrop close must call parent handlers');
+  assert.equal(bmStopped, true, 'Inner sheet click must stop propagation');
+  console.log('  \u2713 Step 24 phase 5 bookmarks sheet split verified.');
 
 
   // تصحيح فروق الصفحات الخمس المضمّنة الستة بموافقة نواف
