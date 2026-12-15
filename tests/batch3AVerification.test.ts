@@ -38,16 +38,36 @@ assert.strictEqual(
 console.log('✓ نجح: بصمات SHA-256 للملفات المحمية مطابقة رياضياً بنسبة 100%');
 passedTests++;
 
-// 2. التحقق من نافذة التفسير TafsirModal
-console.log('--- 2. التحقق من ضوابط نافذة التفسير (TafsirModal) ---');
-const tafsirModalPath = path.join(rootDir, 'src/components/TafsirModal.tsx');
-assert.strictEqual(fs.existsSync(tafsirModalPath), true);
-const tafsirContent = fs.readFileSync(tafsirModalPath, 'utf-8');
+// 2. التحقق من وضع «تفسير الصفحة كاملة» في مكتبة آية المصحف الموصولة
+console.log('--- 2. التحقق من ضوابط وضع تفسير الصفحة كاملة (MushafView) ---');
+const mushafViewPath = path.join(rootDir, 'src/views/MushafView.tsx');
+assert.strictEqual(fs.existsSync(mushafViewPath), true);
+assert.strictEqual(
+  fs.existsSync(path.join(rootDir, 'src/components/TafsirModal.tsx')),
+  false,
+  'نافذة التفسير القديمة يجب أن تكون محذوفة بعد النقل'
+);
+assert.strictEqual(
+  fs.existsSync(path.join(rootDir, 'src/utils/tafsirStorage.ts')),
+  false,
+  'ملحق tafsirStorage يجب أن يكون محذوفاً بعد النقل'
+);
+const tafsirContent = fs.readFileSync(mushafViewPath, 'utf-8');
 
 assert.strictEqual(
-  tafsirContent.includes('(المصدر: التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف)'),
+  tafsirContent.includes('تفسير الصفحة كاملة'),
   true,
-  'صيغة المصدر في زر النسخ غير مطابقة'
+  'وضع تفسير الصفحة كاملة مفقود من مكتبة الآية الموصولة'
+);
+assert.strictEqual(
+  tafsirContent.includes('(المصدر: التفسير الميسر)'),
+  true,
+  'صيغة المصدر الصادقة في زر النسخ غير مطابقة'
+);
+assert.strictEqual(
+  tafsirContent.includes('(المصدر: التفسير الميسر — مجمع الملك فهد'),
+  false,
+  'يُمنع نسبة قطعية للمجمع في نسخ الصفحة كاملة ما دام أصل الملف غير موثق'
 );
 assert.strictEqual(
   tafsirContent.includes('رَوْحٌ وَرَيْحَانٌ | تطبيق إسلامي مجاني، دون إعلانات أو اشتراكات أو مقابل مالي'),
@@ -60,6 +80,12 @@ assert.strictEqual(
   'النسخ لا يحافظ على الآية والتفسير'
 );
 assert.strictEqual(
+  tafsirContent.includes('تعذّر تحميل تفسير هذه الصفحة حالياً') &&
+    tafsirContent.includes('إعادة المحاولة'),
+  true,
+  'رسالة التعذر الصريحة مع إعادة المحاولة مفقودة'
+);
+assert.strictEqual(
   tafsirContent.includes('normalizeArabic'),
   false,
   'يُمنع استخدام دوال تطبيع تسقط التشكيل عند النسخ'
@@ -67,7 +93,7 @@ assert.strictEqual(
 assert.strictEqual(tafsirContent.includes('#0A9363'), true, 'الرمز الدلالي للنجاح مفقود');
 assert.strictEqual(tafsirContent.includes('#FAF8F2'), true, 'لون السطح الفاتح مفقود');
 assert.strictEqual(tafsirContent.includes('#0A261C'), true, 'لون السطح الداكن مفقود');
-console.log('✓ نجح: قالب النسخ الشرعي الموثق والصيغة المعتمدة والرموز الدلالية مطابقة');
+console.log('✓ نجح: قالب النسخ الصادق الإسناد والصيغة المعتمدة والرموز الدلالية مطابقة');
 passedTests++;
 
 // 3. التحقق العملي من سلامة النسخ الحرفي لنصوص الآيات والتفسير من البيانات الفعلية
@@ -86,8 +112,8 @@ const page1Tafsir = tafsirData['1'];
 assert.ok(Array.isArray(page1Tafsir) && page1Tafsir.length > 1, 'عناصر تفسير الصفحة 1 غير متوفرة');
 const realItem = page1Tafsir[1]; // الآية 2
 
-// محاكاة قالب دالة النسخ الفعلي الموجود في TafsirModal
-const copyResult = `﴿ ${realItem.ayahText} ﴾\n[سورة ${realItem.surahName}: ${realItem.ayahNumber}]\n\nالتفسير الميسر:\n${realItem.tafsir}\n(المصدر: التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف)\n\n---\nرَوْحٌ وَرَيْحَانٌ | تطبيق إسلامي مجاني، دون إعلانات أو اشتراكات أو مقابل مالي`;
+// محاكاة قالب نسخ وضع تفسير الصفحة كاملة في مكتبة المصحف
+const copyResult = `﴿ ${realItem.ayahText} ﴾\n[سورة ${realItem.surahName}: ${realItem.ayahNumber}]\n\nالتفسير الميسر:\n${realItem.tafsir}\n(المصدر: التفسير الميسر)\n\n---\nرَوْحٌ وَرَيْحَانٌ | تطبيق إسلامي مجاني، دون إعلانات أو اشتراكات أو مقابل مالي`;
 
 // التحقق من أن النص القرآني المنسوخ يطابق حرفياً النص الأصلي في المصحف
 assert.strictEqual(realItem.ayahText, ayah2.text, 'نص الآية في التفسير لا يطابق نص المصحف');

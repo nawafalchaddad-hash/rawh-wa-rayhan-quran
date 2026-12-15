@@ -1843,6 +1843,55 @@ export const MushafView: React.FC<MushafViewProps> = ({
   } | null>(null);
   const [isLoadingLibrary, setIsLoadingLibrary] = useState<boolean>(false);
   const [readerFontSize, setReaderFontSize] = useState<number>(20);
+  // وضع «تفسير الصفحة كاملة» في المكتبة نفسها: آيات الصفحة الحالية كلها
+  // بالميسر من الملف المحلي نفسه، بإسناد صادق دون نسبة قطعية للمجمع
+  const [libraryMode, setLibraryMode] = useState<'ayah' | 'page'>('ayah');
+  const [pageTafsirItems, setPageTafsirItems] = useState<
+    Array<{
+      surahNumber: number;
+      surahName: string;
+      ayahNumber: number;
+      ayahText: string;
+      tafsir: string;
+    }>
+  >([]);
+  const [isLoadingPageTafsir, setIsLoadingPageTafsir] = useState<boolean>(false);
+  const [pageTafsirError, setPageTafsirError] = useState<string | null>(null);
+  const [pageTafsirRetryNonce, setPageTafsirRetryNonce] = useState<number>(0);
+  const [copiedPageAyahKey, setCopiedPageAyahKey] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isLibraryOpen || libraryMode !== 'page') return;
+    let isMounted = true;
+    setIsLoadingPageTafsir(true);
+    setPageTafsirError(null);
+    // جلب جديد عند كل فتح أو إعادة محاولة؛ لا وعد فاشل محفوظ يمنع النجاح
+    fetch('/data/tafsir-by-page.json')
+      .then((res) => {
+        if (!res.ok) throw new Error('Failed to fetch tafsir');
+        return res.json();
+      })
+      .then((allPages) => {
+        if (!isMounted) return;
+        const items = allPages?.[String(currentPage)];
+        if (!Array.isArray(items) || items.length === 0) {
+          throw new Error('Page tafsir missing');
+        }
+        setPageTafsirItems(items);
+        setIsLoadingPageTafsir(false);
+      })
+      .catch(() => {
+        if (!isMounted) return;
+        setPageTafsirItems([]);
+        setIsLoadingPageTafsir(false);
+        setPageTafsirError(
+          'تعذّر تحميل تفسير هذه الصفحة حالياً، فلا نص معروضاً بلا مصدر. تحقق من الاتصال ثم أعد المحاولة.'
+        );
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, [isLibraryOpen, libraryMode, currentPage, pageTafsirRetryNonce]);
 
   // Modals for Surahs / Ajzaa & Hizbs / Page Jump
   const [isSurahModalOpen, setIsSurahModalOpen] = useState(false);
@@ -5204,9 +5253,9 @@ export const MushafView: React.FC<MushafViewProps> = ({
                     التفسير وعلوم القرآن — {activeLibraryTab.title}
                   </h3>
                   <p className="text-xs text-[#1b8a4e] font-bold">
-                    سورة {selectedAyah.surah.name} · الآية{' '}
-                    {toArabicDigits(selectedAyah.numberInSurah)} · صفحة{' '}
-                    {toArabicDigits(currentPage)}
+                    {libraryMode === 'page'
+                      ? `تفسير الصفحة كاملة · صفحة ${toArabicDigits(currentPage)} · سورة ${selectedAyah.surah.name} · الجزء ${toArabicDigits(currentJuz)}`
+                      : `سورة ${selectedAyah.surah.name} · الآية ${toArabicDigits(selectedAyah.numberInSurah)} · صفحة ${toArabicDigits(currentPage)}`}
                   </p>
                 </div>
               </div>
@@ -5272,13 +5321,33 @@ export const MushafView: React.FC<MushafViewProps> = ({
               }`}
             >
               <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setLibraryMode((m) => (m === 'page' ? 'ayah' : 'page'))
+                  }
+                  aria-pressed={libraryMode === 'page'}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                    libraryMode === 'page'
+                      ? 'bg-[#1b8a4e] text-white shadow-xs'
+                      : isDark
+                      ? 'bg-[#25221d] text-neutral-300 border border-white/10 hover:bg-[#2f2b24]'
+                      : 'bg-white text-[#4a4e48] border border-[#e0d8c3] hover:bg-[#efe9d8]'
+                  }`}
+                >
+                  تفسير الصفحة كاملة
+                </button>
                 {LINGUISTIC_OPTIONS.map((opt) => {
-                  const isSelected = activeLibraryTab.id === opt.id;
+                  const isSelected =
+                    libraryMode === 'ayah' && activeLibraryTab.id === opt.id;
                   return (
                     <button
                       key={opt.id}
                       type="button"
-                      onClick={() => setActiveLibraryTab(opt)}
+                      onClick={() => {
+                        setLibraryMode('ayah');
+                        setActiveLibraryTab(opt);
+                      }}
                       className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                         isSelected
                           ? 'bg-[#1b8a4e] text-white shadow-xs'
@@ -5295,6 +5364,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
             </div>
 
             {/* 3. Selected Ayah in an Independent, Elegant Container at the Top in Original Uthmani Font */}
+            {libraryMode === 'ayah' && (
             <div className="px-4 sm:px-6 pt-3.5 pb-2 shrink-0">
               <div
                 className={`px-4 py-3 sm:py-3.5 rounded-2xl border shadow-2xs max-h-[22dvh] overflow-y-auto ${
@@ -5319,9 +5389,155 @@ export const MushafView: React.FC<MushafViewProps> = ({
               </div>
             </div>
 
+            )}
+
             {/* 4. Main Scrollable Tafsir Text Area + 5. Source Attribution Placed AFTER the End of the Tafsir Text */}
             <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-2.5">
-              {isLoadingLibrary ? (
+              {libraryMode === 'page' ? (
+                <div className="space-y-4 pb-2">
+                  <div
+                    className={`rounded-2xl border p-4 shadow-2xs ${
+                      isDark
+                        ? 'bg-[#25221c] border-amber-500/20'
+                        : 'bg-[#f6f1e3] border-[#dfd2b5]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 text-sm font-extrabold text-[#1b8a4e]">
+                      <BookOpen className="w-4 h-4 shrink-0" />
+                      <span>
+                        التفسير الميسر — تفسير الصفحة كاملة، صفحة{' '}
+                        {toArabicDigits(currentPage)}
+                      </span>
+                    </div>
+                    <p
+                      className={`text-xs font-bold mt-1 ${
+                        isDark ? 'text-neutral-300' : 'text-[#6e6658]'
+                      }`}
+                    >
+                      سورة {selectedAyah.surah.name} · الجزء{' '}
+                      {toArabicDigits(currentJuz)} · كل آيات الصفحة الحالية
+                      متتالية في قائمة واحدة
+                    </p>
+                  </div>
+                  {isLoadingPageTafsir ? (
+                    <div
+                      className={`py-16 text-center space-y-3 rounded-2xl border p-6 ${
+                        isDark ? 'bg-[#1e1c18] border-white/10' : 'bg-white border-[#e6dfd0]'
+                      }`}
+                    >
+                      <IslamicOrnament className="w-8 h-8 text-[#1b8a4e] animate-spin mx-auto" />
+                      <p className="text-sm font-bold">
+                        جاري تحميل التفسير الميسر للصفحة...
+                      </p>
+                    </div>
+                  ) : pageTafsirError ? (
+                    <div
+                      role="alert"
+                      className={`p-5 rounded-2xl border text-sm font-bold leading-relaxed text-center space-y-3 ${
+                        isDark
+                          ? 'bg-amber-500/10 border-amber-500/40 text-amber-200'
+                          : 'bg-amber-50 border-amber-300 text-amber-900'
+                      }`}
+                    >
+                      <p>{pageTafsirError}</p>
+                      <button
+                        type="button"
+                        onClick={() => setPageTafsirRetryNonce((n) => n + 1)}
+                        className="px-5 py-2 rounded-xl bg-[#1b8a4e] hover:bg-[#15713f] text-white text-xs font-bold cursor-pointer"
+                      >
+                        إعادة المحاولة
+                      </button>
+                    </div>
+                  ) : (
+                    pageTafsirItems.map((item) => {
+                      const itemKey = `${item.surahNumber}-${item.ayahNumber}`;
+                      const isCopied = copiedPageAyahKey === itemKey;
+                      return (
+                        <div
+                          key={itemKey}
+                          className={`rounded-2xl border p-5 shadow-2xs space-y-3 ${
+                            isDark
+                              ? 'bg-[#1e1c18] border-white/10'
+                              : 'bg-white border-[#e5dec9]'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-bold text-[#1b8a4e]">
+                              سورة {item.surahName} · الآية{' '}
+                              {toArabicDigits(item.ayahNumber)}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                // النسخ الحرفي: الآية والتفسير كما هما دون تطبيع،
+                                // بإسناد صادق «التفسير الميسر» وتذييل التطبيق
+                                const text = `﴿ ${item.ayahText} ﴾\n[سورة ${item.surahName}: ${item.ayahNumber}]\n\nالتفسير الميسر:\n${item.tafsir}\n(المصدر: التفسير الميسر)\n\n---\nرَوْحٌ وَرَيْحَانٌ | تطبيق إسلامي مجاني، دون إعلانات أو اشتراكات أو مقابل مالي`;
+                                if (!navigator.clipboard) {
+                                  showToast('تعذّر النسخ في هذا المتصفح حالياً');
+                                  return;
+                                }
+                                navigator.clipboard
+                                  .writeText(text)
+                                  .then(() => {
+                                    setCopiedPageAyahKey(itemKey);
+                                    setTimeout(
+                                      () => setCopiedPageAyahKey(null),
+                                      2500
+                                    );
+                                  })
+                                  .catch(() =>
+                                    showToast('تعذّر النسخ حالياً، أعد المحاولة')
+                                  );
+                              }}
+                              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer shrink-0 ${
+                                isDark
+                                  ? 'bg-[#26231e] hover:bg-[#312d26] text-[#f2ede2] border-white/10'
+                                  : 'bg-white hover:bg-[#efe9d8] text-[#2b261f] border-[#ded6c1]'
+                              }`}
+                              title="نسخ الآية وتفسيرها الميسر مع المصدر"
+                              aria-label={`نسخ تفسير الآية ${item.ayahNumber}`}
+                            >
+                              {isCopied ? (
+                                <Check className="w-3.5 h-3.5 text-[#0A9363]" />
+                              ) : (
+                                <Copy className="w-3.5 h-3.5" />
+                              )}
+                              <span>{isCopied ? 'تم النسخ' : 'نسخ'}</span>
+                            </button>
+                          </div>
+                          <p
+                            data-quran-preserve="true"
+                            dir="rtl"
+                            className={`font-mushaf-uthmani leading-[2.05] text-right ${
+                              isDark ? 'text-[#f3ead8]' : 'text-[#141210]'
+                            }`}
+                            style={{ fontSize: `${readerFontSize + 4}px` }}
+                          >
+                            ﴿ {item.ayahText} ﴾
+                          </p>
+                          <div className="space-y-1.5">
+                            <span className="text-[11px] font-bold text-[#1b8a4e] block">
+                              التفسير الميسر:
+                            </span>
+                            <p
+                              dir="rtl"
+                              className={`text-justify font-sans ${
+                                isDark ? 'text-[#ede6d8]' : 'text-[#161513]'
+                              }`}
+                              style={{
+                                fontSize: `${readerFontSize}px`,
+                                lineHeight: 2.05,
+                              }}
+                            >
+                              {sanitizeIslamicText(item.tafsir)}
+                            </p>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              ) : isLoadingLibrary ? (
                 <div
                   className={`py-16 text-center space-y-3 rounded-2xl border p-6 ${
                     isDark ? 'bg-[#1e1c18] border-white/10' : 'bg-white border-[#e6dfd0]'
