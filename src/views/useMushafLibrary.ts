@@ -58,7 +58,8 @@ export function useMushafLibrary({
   const [isLoadingLibrary, setIsLoadingLibrary] = useState<boolean>(false);
   const [readerFontSize, setReaderFontSize] = useState<number>(20);
   // وضع «تفسير الصفحة كاملة» في المكتبة نفسها: آيات الصفحة الحالية كلها
-  // بالميسر من الملف المحلي نفسه، بإسناد صادق دون نسبة قطعية للمجمع
+  // بالميسر المستخرج من قاعدة مركز تفسير المرخّصة CC BY 4.0، ونسبته
+  // ظاهرة في ترويسة الوضع وفي النسخ
   const [libraryMode, setLibraryMode] = useState<'ayah' | 'page'>('ayah');
   const [pageTafsirItems, setPageTafsirItems] = useState<
     Array<{

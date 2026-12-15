@@ -58,7 +58,7 @@ const quranPath = path.resolve(process.cwd(), 'public/data/quran.json');
 const tafsirPath = path.resolve(process.cwd(), 'public/data/tafsir-by-page.json');
 
 const EXPECTED_QURAN_HASH = 'b14e2a13eee81499f32f6b878d1f12d7c8a49fdec1b0eb864684f1f932fd843a';
-const EXPECTED_TAFSIR_HASH = '93bc94f82dfa9edbc0cb0ecae0fa4408272153a367e36745ae50f854221f96b8';
+const EXPECTED_TAFSIR_HASH = '02f2691e82d316c0f5725e6d28663d36a2c440f339fa4e67c3fbe29691cedf89';
 
 assert.strictEqual(computeSha256(quranPath), EXPECTED_QURAN_HASH, 'بصمة quran.json غير مطابقة!');
 assert.strictEqual(computeSha256(tafsirPath), EXPECTED_TAFSIR_HASH, 'بصمة tafsir-by-page.json غير مطابقة!');

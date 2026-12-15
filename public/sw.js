@@ -6,7 +6,7 @@
  * - ذاكرة موثوقة متزامنة (Single-Flight In-Memory Cache) تمنع تكرار فحص SHA-256 وتحمي من التلاعب اللاحق
  */
 
-const SW_VERSION = '16';
+const SW_VERSION = '17';
 const CACHE_PREFIX = 'ruh-wa-rihan-v';
 const FIRST_INSTALL_MARKER = '/__sw_meta__/first-install';
 const VERIFIED_CACHE_SEAL = '/__sw_meta__/precache-verified';
@@ -14,6 +14,10 @@ const ADHAN_AUDIO_CACHE = 'rooh-adhan-audio-v1';
 const OFFLINE_PACK_CACHE = 'rooh-offline-packs-v1';
 // حزم تنزيل اختيارية (الخطوة 21): تُخدَّم من الكاش أولاً لتعمل دون إنترنت
 const OFFLINE_PACK_PATHS = new Set(['/data/tafsir-by-page.json']);
+// بصمة ملف الميسر المستخرج من قاعدة مركز تفسير المرخّصة CC BY 4.0؛
+// أي نسخة منزّلة ببصمة غيرها هي الملف السابق غير الموثق ولا تُخدَّم
+const MUYASSAR_PACK_SHA256 =
+  '02f2691e82d316c0f5725e6d28663d36a2c440f339fa4e67c3fbe29691cedf89';
 const ADHAN_SCHEDULE_CACHE = 'rooh-adhan-schedule-v1';
 const GOOGLE_FONTS_CACHE = 'rooh-google-fonts-v1';
 const CONNECTIVITY_MODE_KEY = '/__sw_meta__/connectivity-mode.json';
@@ -294,7 +298,8 @@ async function getSwIdentity() {
         `precacheList=${loadPrecacheAssets.toString()}`,
         `fonts=${precacheGoogleFonts.toString()}`,
         `timeout=${fetchWithTimeout.toString()}`,
-        `connectivity=${readConnectivityMode.toString()}`
+        `connectivity=${readConnectivityMode.toString()}`,
+        `muyassarPack=${replaceStaleMuyassarPack.toString()}`
       ].join('|');
 
       const fullHex = await computeSha256Hex(identitySource);
@@ -668,6 +673,34 @@ const handleInstall = (event) => {
   );
 };
 
+/**
+ * استبدال حزمة الميسر المنزّلة قبل استبدال مصدره: إن كانت النسخة
+ * المخزنة ببصمة الملف المرخّص بقيت، وإن كانت غيرها جُلب الملف
+ * الجديد وتحقق من بصمته وخُزّن مكانها، فإن تعذر الجلب حُذفت
+ * القديمة حتى لا يُخدَّم نص غير موثق المصدر دون إنترنت.
+ */
+async function replaceStaleMuyassarPack() {
+  const packCache = await caches.open(OFFLINE_PACK_CACHE);
+  const cached = await packCache.match('/data/tafsir-by-page.json');
+  if (!cached) return;
+  try {
+    const cachedHash = await computeSha256Hex(await cached.clone().arrayBuffer());
+    if (cachedHash === MUYASSAR_PACK_SHA256) return;
+  } catch {
+    // نسخة تالفة تعامل كقديمة وتستبدل أو تحذف
+  }
+  try {
+    const res = await fetch('/data/tafsir-by-page.json', { cache: 'no-store' });
+    if (!res || res.status !== 200) throw new Error('Muyassar pack fetch failed');
+    const buffer = await res.clone().arrayBuffer();
+    const hash = await computeSha256Hex(buffer);
+    if (hash !== MUYASSAR_PACK_SHA256) throw new Error('Muyassar pack hash mismatch');
+    await safeCachePut(packCache, '/data/tafsir-by-page.json', res);
+  } catch {
+    await packCache.delete('/data/tafsir-by-page.json');
+  }
+}
+
 const handleActivate = (event) => {
   event.waitUntil(
     (async () => {
@@ -695,6 +728,8 @@ const handleActivate = (event) => {
           return Promise.resolve(false);
         })
       );
+
+      await replaceStaleMuyassarPack();
 
       const marker = await currentCache.match(FIRST_INSTALL_MARKER);
       if (marker) {

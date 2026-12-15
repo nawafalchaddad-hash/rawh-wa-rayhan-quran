@@ -5,6 +5,7 @@ import {
   LINGUISTIC_OPTIONS,
   LinguisticOption,
   ClassicalTafsirResult,
+  MUYASSAR_ATTRIBUTION,
 } from '../data/quranLinguistics';
 import { sanitizeIslamicText } from '../utils/arabicTextSanitizer';
 import { toArabicDigits } from '../utils/arabicNumbers';
@@ -296,6 +297,13 @@ export const MushafLibraryModal: React.FC<{
                       {toArabicDigits(currentJuz)} · كل آيات الصفحة الحالية
                       متتالية في قائمة واحدة
                     </p>
+                    <p
+                      className={`text-xs mt-1 ${
+                        isDark ? 'text-neutral-300' : 'text-[#6e6658]'
+                      }`}
+                    >
+                      {MUYASSAR_ATTRIBUTION}
+                    </p>
                   </div>
                   {isLoadingPageTafsir ? (
                     <div
@@ -348,8 +356,8 @@ export const MushafLibraryModal: React.FC<{
                               type="button"
                               onClick={() => {
                                 // النسخ الحرفي: الآية والتفسير كما هما دون تطبيع،
-                                // بإسناد صادق «التفسير الميسر» وتذييل التطبيق
-                                const text = `﴿ ${item.ayahText} ﴾\n[سورة ${item.surahName}: ${item.ayahNumber}]\n\nالتفسير الميسر:\n${item.tafsir}\n(المصدر: التفسير الميسر)\n\n---\nرَوْحٌ وَرَيْحَانٌ | تطبيق إسلامي مجاني، دون إعلانات أو اشتراكات أو مقابل مالي`;
+                                // بإسناد الميسر الكامل ونسبة مركز تفسير وترخيصه وتذييل التطبيق
+                                const text = `﴿ ${item.ayahText} ﴾\n[سورة ${item.surahName}: ${item.ayahNumber}]\n\nالتفسير الميسر:\n${item.tafsir}\n(المصدر: ${MUYASSAR_ATTRIBUTION})\n\n---\nرَوْحٌ وَرَيْحَانٌ | تطبيق إسلامي مجاني، دون إعلانات أو اشتراكات أو مقابل مالي`;
                                 if (!navigator.clipboard) {
                                   showToast('تعذّر النسخ في هذا المتصفح حالياً');
                                   return;
@@ -555,7 +563,7 @@ export const MushafLibraryModal: React.FC<{
                         المصدر:{' '}
                         {libraryTafsirResult?.isFallback &&
                         libraryTafsirResult.actualSource === 'muyassar'
-                          ? 'التفسير الميسر — إصدار مجمع الملك فهد لطباعة المصحف الشريف بالمدينة المنورة'
+                          ? MUYASSAR_ATTRIBUTION
                           : libraryTafsirResult?.actualSource === 'unavailable'
                             ? 'تعذّر الجلب، فلا نص منسوباً إلى أي تفسير'
                             : activeLibraryTab.sourceBook}
@@ -573,7 +581,7 @@ export const MushafLibraryModal: React.FC<{
                                   : activeLibraryTab.title;
                             const ayahRef = `﴿${selectedAyah.text}﴾ [${selectedAyah.surah.name}: ${toArabicDigits(selectedAyah.numberInSurah)}]`;
                             const copied = actualTitle
-                              ? `${ayahRef}\n[${actualTitle}]\n${libraryTafsirResult?.notice ? `[تنبيه: ${libraryTafsirResult.notice}]\n` : ''}${libraryContent}`
+                              ? `${ayahRef}\n[${actualTitle}]\n${libraryTafsirResult?.notice ? `[تنبيه: ${libraryTafsirResult.notice}]\n` : ''}${libraryContent}${libraryTafsirResult?.actualSource === 'muyassar' ? `\n(المصدر: ${MUYASSAR_ATTRIBUTION})` : ''}`
                               : `${ayahRef}\n${libraryContent}`;
                             if (navigator.clipboard) {
                               void navigator.clipboard.writeText(copied);

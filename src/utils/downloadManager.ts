@@ -114,7 +114,7 @@ function centerAssets(source: string): OfflinePackAsset[] {
 /**
  * الأحجام دقيقة من ملفات المستودع بتاريخ 2026-12-15:
  * quran.json ‏1,648,564 + surahs.json ‏36,970 + الخط 87,760؛
- * الميسر 4,436,852؛ الأذكار والأدعية والأسماء مضمنة في الكود
+ * الميسر 4,443,409؛ الأذكار والأدعية والأسماء مضمنة في الكود
  * (azkar.ts ‏65,715 + duas.json ‏82,009 + asma-allah.json ‏55,926)؛
  * ملفات مركز تفسير 685 ملفاً مجموعها 31,547,741 بايت.
  */
@@ -148,15 +148,15 @@ export const OFFLINE_PACKS: OfflinePack[] = [
   {
     id: 'tafsir-muyassar',
     title: 'التفسير الميسر (604 صفحات)',
-    description: 'ملف محلي واحد يُتحقق من بصمته SHA-256 قبل تخزينه',
+    description: 'ملف واحد مستخرج من قاعدة مركز تفسير المرخّصة CC BY 4.0، يُتحقق من بصمته SHA-256 قبل تخزينه',
     category: 'tafsir',
-    sizeBytes: 4436852,
+    sizeBytes: 4443409,
     cacheName: OFFLINE_PACK_CACHE_NAME,
     assets: [
       {
         url: '/data/tafsir-by-page.json',
         kind: 'json',
-        sha256: '93bc94f82dfa9edbc0cb0ecae0fa4408272153a367e36745ae50f854221f96b8',
+        sha256: '02f2691e82d316c0f5725e6d28663d36a2c440f339fa4e67c3fbe29691cedf89',
       },
     ],
   },
@@ -427,7 +427,16 @@ export async function getOfflinePackStatuses(): Promise<OfflinePackStatus[]> {
             // الحزم الأساسية قد تكون في كاش التثبيت لا كاش الحزم
             hit = await window.caches.match(asset.url);
           }
-          if (hit && hit.ok) cachedFiles += 1;
+          if (hit && hit.ok) {
+            // حزمة الميسر لا تُحسب مكتملة بنسخة سابقة لاستبدال مصدره:
+            // بصمة المخزن يجب أن تطابق بصمة الملف المرخّص الحالي
+            if (pack.id === 'tafsir-muyassar' && asset.sha256) {
+              const bytes = new Uint8Array(await hit.clone().arrayBuffer());
+              if ((await sha256Hex(bytes)) === asset.sha256) cachedFiles += 1;
+            } else {
+              cachedFiles += 1;
+            }
+          }
         }
       } catch {
         cacheAvailable = false;

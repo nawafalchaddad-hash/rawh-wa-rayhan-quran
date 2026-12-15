@@ -21,6 +21,7 @@ const applePngBytes = fs.readFileSync(path.join(rootDir, 'public/apple-touch-ico
 const mushafFontBytes = fs.readFileSync(path.join(rootDir, 'public/fonts/UthmanicHafs1Ver18.woff2'));
 const logo256Bytes = fs.readFileSync(path.join(rootDir, 'public/brand/logo-256.png'));
 const spriteBytes = fs.readFileSync(path.join(rootDir, 'public/assets/emblems/ruh-emblems-sprite.svg'));
+const muyassarBytes = fs.readFileSync(path.join(rootDir, 'public/data/tafsir-by-page.json'));
 
 function createAssetResponse(assetPath: string, overrideBody?: Uint8Array, overrideContentType?: string, status = 200): Response {
   let body: Uint8Array;
@@ -70,6 +71,10 @@ function createAssetResponse(assetPath: string, overrideBody?: Uint8Array, overr
         break;
       case '/data/surahs.json':
         body = surahsBytes;
+        contentType = 'application/json; charset=utf-8';
+        break;
+      case '/data/tafsir-by-page.json':
+        body = muyassarBytes;
         contentType = 'application/json; charset=utf-8';
         break;
       case '/data/quran.json':
@@ -471,6 +476,42 @@ function createSwHarness(options?: {
   assert.ok(String(externalBody.error).includes('يحتاج اتصالاً'), 'رسالة دون إنترنت يجب أن تكون عربية واضحة');
   await harnessShell.dispatchMessage({ type: 'SET_CONNECTIVITY_MODE', mode: 'auto' });
   console.log('   ✓ نجح: قشرة البناء مخزنة من أول تثبيت، ووضع دون إنترنت يخدم المخزن ويمنع الشبكة.');
+
+  // 8. استبدال حزمة الميسر القديمة في الكاش بالملف المرخّص
+  console.log('8. اختبار استبدال حزمة الميسر القديمة عند التفعيل:');
+  const harnessMuyassar = createSwHarness({
+    hasActiveWorker: true,
+    initialCaches: {
+      'rooh-offline-packs-v1': {
+        '/data/tafsir-by-page.json': new Response('{"old":true}', {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' }
+        })
+      }
+    }
+  });
+  await harnessMuyassar.dispatchInstall();
+  await harnessMuyassar.dispatchActivate();
+  const replacedPack = harnessMuyassar.store
+    .get('rooh-offline-packs-v1')
+    ?.get('/data/tafsir-by-page.json');
+  assert.ok(replacedPack, 'Muyassar pack must remain cached after replacement');
+  const replacedBytes = new Uint8Array(await replacedPack!.clone().arrayBuffer());
+  assert.deepEqual(
+    replacedBytes,
+    new Uint8Array(muyassarBytes),
+    'Stale Muyassar pack must be replaced byte-for-byte with the licensed file'
+  );
+  // دون إنترنت بعد الاستبدال: الحزمة الجديدة تُخدَّم من الكاش
+  await harnessMuyassar.dispatchMessage({ type: 'SET_CONNECTIVITY_MODE', mode: 'offline' });
+  const muyassarOffline = await harnessMuyassar.dispatchFetch(
+    'https://ruh-wa-rayhan.app/data/tafsir-by-page.json'
+  );
+  assert.strictEqual(muyassarOffline.status, 200, 'Licensed Muyassar pack must work offline');
+  const muyassarOfflineData = await muyassarOffline.json();
+  assert.strictEqual(Object.keys(muyassarOfflineData).length, 604, 'Offline Muyassar must hold 604 pages');
+  await harnessMuyassar.dispatchMessage({ type: 'SET_CONNECTIVITY_MODE', mode: 'auto' });
+  console.log('   ✓ نجح: حزمة الميسر القديمة استُبدلت بالمرخّصة وتعمل دون إنترنت.');
 
   console.log('====================================================');
   console.log('✓ اكتملت جميع اختبارات Batch 4A-R4 بنجاح: (6/6)');

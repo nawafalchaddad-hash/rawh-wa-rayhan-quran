@@ -32,7 +32,7 @@ assert.strictEqual(
 );
 assert.strictEqual(
   tafsirHash,
-  '93bc94f82dfa9edbc0cb0ecae0fa4408272153a367e36745ae50f854221f96b8',
+  '02f2691e82d316c0f5725e6d28663d36a2c440f339fa4e67c3fbe29691cedf89',
   'بصمة ملف التفسير الميسر لا تطابق البصمة المعتمدة'
 );
 console.log('✓ نجح: بصمات SHA-256 للملفات المحمية مطابقة رياضياً بنسبة 100%');
@@ -66,14 +66,20 @@ assert.strictEqual(
   'وضع تفسير الصفحة كاملة مفقود من مكتبة الآية الموصولة'
 );
 assert.strictEqual(
-  tafsirContent.includes('(المصدر: التفسير الميسر)'),
+  tafsirContent.includes('MUYASSAR_ATTRIBUTION'),
   true,
-  'صيغة المصدر الصادقة في زر النسخ غير مطابقة'
+  'نسبة الميسر الكاملة في زر النسخ غير مطابقة'
+);
+const linguisticsContent = fs.readFileSync(
+  path.join(rootDir, 'src/data/quranLinguistics.ts'),
+  'utf-8'
 );
 assert.strictEqual(
-  tafsirContent.includes('(المصدر: التفسير الميسر — مجمع الملك فهد'),
-  false,
-  'يُمنع نسبة قطعية للمجمع في نسخ الصفحة كاملة ما دام أصل الملف غير موثق'
+  linguisticsContent.includes(
+    'النص من مركز تفسير للدراسات القرآنية (https://tafsir.net) بترخيص CC BY 4.0'
+  ),
+  true,
+  'نسبة مركز تفسير وترخيص CC BY 4.0 للميسر مفقودة'
 );
 assert.strictEqual(
   tafsirContent.includes('رَوْحٌ وَرَيْحَانٌ | تطبيق إسلامي مجاني، دون إعلانات أو اشتراكات أو مقابل مالي'),
@@ -131,7 +137,7 @@ assert.ok(Array.isArray(page1Tafsir) && page1Tafsir.length > 1, 'عناصر تف
 const realItem = page1Tafsir[1]; // الآية 2
 
 // محاكاة قالب نسخ وضع تفسير الصفحة كاملة في مكتبة المصحف
-const copyResult = `﴿ ${realItem.ayahText} ﴾\n[سورة ${realItem.surahName}: ${realItem.ayahNumber}]\n\nالتفسير الميسر:\n${realItem.tafsir}\n(المصدر: التفسير الميسر)\n\n---\nرَوْحٌ وَرَيْحَانٌ | تطبيق إسلامي مجاني، دون إعلانات أو اشتراكات أو مقابل مالي`;
+const copyResult = `﴿ ${realItem.ayahText} ﴾\n[سورة ${realItem.surahName}: ${realItem.ayahNumber}]\n\nالتفسير الميسر:\n${realItem.tafsir}\n(المصدر: التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف؛ النص من مركز تفسير للدراسات القرآنية (https://tafsir.net) بترخيص CC BY 4.0)\n\n---\nرَوْحٌ وَرَيْحَانٌ | تطبيق إسلامي مجاني، دون إعلانات أو اشتراكات أو مقابل مالي`;
 
 // التحقق من أن النص القرآني المنسوخ يطابق حرفياً النص الأصلي في المصحف
 assert.strictEqual(realItem.ayahText, ayah2.text, 'نص الآية في التفسير لا يطابق نص المصحف');

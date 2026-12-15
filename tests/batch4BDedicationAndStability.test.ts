@@ -138,7 +138,7 @@ async function runTests() {
   );
   assert.equal(
     sha256File('public/data/tafsir-by-page.json'),
-    '93bc94f82dfa9edbc0cb0ecae0fa4408272153a367e36745ae50f854221f96b8',
+    '02f2691e82d316c0f5725e6d28663d36a2c440f339fa4e67c3fbe29691cedf89',
     'tafsir-by-page.json SHA-256 must remain 100% untouched'
   );
   console.log('  ✓ Sacred JSON files SHA-256 verified.');
@@ -1350,7 +1350,7 @@ async function runTests() {
   }
   assert.equal(libPageClipboard.length, 1, 'Page ayah copy must write once');
   assert.ok(libPageClipboard[0].includes('[سورة البقرة: 255]'), 'Page copy must carry surah and ayah reference');
-  assert.ok(libPageClipboard[0].includes('(المصدر: التفسير الميسر)'), 'Page copy must attribute Muyassar honestly');
+  assert.ok(libPageClipboard[0].includes('(المصدر: التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف؛ النص من مركز تفسير للدراسات القرآنية (https://tafsir.net) بترخيص CC BY 4.0)'), 'Page copy must attribute Muyassar to Tafsir Center CC BY 4.0');
   assert.ok(libCalls.some((c) => c[0] === 'copiedKey' && c[1] === '2-255'), 'Page copy must mark copied ayah key');
   libCalls.length = 0;
   const libErrorTree: any = MushafLibraryModal({
@@ -3235,6 +3235,92 @@ async function runTests() {
     'Adhan view must show the undocumented-rights notice in the UI itself'
   );
   console.log('  ✓ Content rights table and Qurtubi hold verified.');
+
+  // استبدال الميسر بنص مركز تفسير المرخّص CC BY 4.0
+  console.log('\n--- Muyassar Replacement: Tafsir Center CC BY 4.0 ---');
+  const muyassarPages = JSON.parse(readText('public/data/tafsir-by-page.json'));
+  const muyassarPageKeys = Object.keys(muyassarPages).map(Number).sort((a, b) => a - b);
+  assert.equal(muyassarPageKeys.length, 604, 'Muyassar file must hold 604 pages');
+  assert.deepEqual(
+    muyassarPageKeys,
+    Array.from({ length: 604 }, (_, i) => i + 1),
+    'Muyassar pages must be exactly 1..604 with no gap'
+  );
+  const muyassarItems = muyassarPageKeys.flatMap((page) =>
+    muyassarPages[String(page)].map((item: any) => ({ page, ...item }))
+  );
+  assert.equal(muyassarItems.length, 6236, 'Muyassar file must hold 6,236 ayahs');
+  assert.equal(
+    new Set(muyassarItems.map((i: any) => `${i.surahNumber}:${i.ayahNumber}`)).size,
+    6236,
+    'Muyassar ayah keys must be unique'
+  );
+  assert.ok(
+    muyassarItems.every((i: any) => typeof i.tafsir === 'string' && i.tafsir.trim().length > 0),
+    'Every Muyassar ayah text must be non-empty'
+  );
+  // نص الآية واسم السورة والصفحة من quran.json المصدّق حرفياً
+  const quranForMuyassar = JSON.parse(readText('public/data/quran.json'));
+  const quranAyahMap = new Map<string, any>();
+  for (const surah of quranForMuyassar) {
+    for (const ayah of surah.ayahs) {
+      quranAyahMap.set(`${surah.number}:${ayah.number}`, { surah, ayah });
+    }
+  }
+  for (const item of muyassarItems) {
+    const ref = quranAyahMap.get(`${item.surahNumber}:${item.ayahNumber}`);
+    assert.ok(ref, `Muyassar item ${item.surahNumber}:${item.ayahNumber} must exist in Quran`);
+    assert.equal(item.ayahText, ref.ayah.text, 'Muyassar ayahText must match authenticated Quran');
+    assert.equal(item.surahName, ref.surah.name, 'Muyassar surahName must match Quran');
+    assert.equal(item.page, ref.ayah.page, 'Muyassar page must match Quran page');
+  }
+  const muyassarByKey = new Map(
+    muyassarItems.map((i: any) => [`${i.surahNumber}:${i.ayahNumber}`, i.tafsir])
+  );
+  // عينات من نص المركز نفسه، لا من الملف السابق ولا المقتطفات المضمّنة القديمة
+  assert.ok(
+    muyassarByKey.get('1:1')?.startsWith('أبتدئ قراءة القرآن باسم الله مستعينا به'),
+    'Muyassar 1:1 must be Tafsir Center text'
+  );
+  assert.ok(
+    !muyassarByKey.get('1:1')?.includes('سورة الفاتحة سميت هذه السورة بالفاتحة'),
+    'Old local Muyassar introduction must be gone from 1:1'
+  );
+  assert.ok(
+    muyassarByKey.get('46:15')?.startsWith('ووصينا الإنسان أن يحسن في صحبته لوالديه'),
+    'Muyassar 46:15 must be Tafsir Center text'
+  );
+  for (const token of [
+    'MUYASSAR_ATTRIBUTION',
+    'النص من مركز تفسير للدراسات القرآنية (https://tafsir.net) بترخيص CC BY 4.0',
+    "const LOCAL_CACHE_PREFIX = 'nur_tafsir_v6_'",
+    'loadMuyassarPages',
+  ]) {
+    assert.ok(linguisticsText.includes(token), `Muyassar replacement must enforce: ${token}`);
+  }
+  assert.ok(
+    !linguisticsText.includes('ar.muyassar'),
+    'Muyassar must not be fetched from alquran.cloud anymore'
+  );
+  assert.ok(
+    !linguisticsText.includes('سورة الفاتحة سُميت بذلك لأنه يُفتتح بها القرآن العظيم، وفي البسملة'),
+    'Old prebundled Muyassar paraphrase must be replaced'
+  );
+  const downloadText = readText('src/utils/downloadManager.ts');
+  for (const token of [
+    'sizeBytes: 4443409',
+    '02f2691e82d316c0f5725e6d28663d36a2c440f339fa4e67c3fbe29691cedf89',
+    'مستخرج من قاعدة مركز تفسير المرخّصة CC BY 4.0',
+    "pack.id === 'tafsir-muyassar'",
+  ]) {
+    assert.ok(downloadText.includes(token), `Muyassar pack must declare: ${token}`);
+  }
+  const searchText = readText('src/services/unifiedSearchService.ts');
+  assert.ok(
+    searchText.includes('مركز تفسير CC BY 4.0'),
+    'Unified search Muyassar results must carry Tafsir Center attribution'
+  );
+  console.log('  ✓ Muyassar Tafsir Center replacement verified.');
 
   console.log('\n=== ALL BATCH 4B/C & DEDICATION TESTS PASSED SUCCESSFULLY ===');
 }
