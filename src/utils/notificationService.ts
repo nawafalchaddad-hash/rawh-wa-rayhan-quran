@@ -177,20 +177,21 @@ export async function sendTestNotification(): Promise<boolean> {
 /**
  * جدولة الفحص الدوري لأوقات أذكار الصباح والمساء
  */
-let schedulerInterval: NodeJS.Timeout | null = null;
+let schedulerInterval: ReturnType<typeof setInterval> | null = null;
 
 export function initNotificationScheduler(
   onTriggerNotification?: (type: 'morning' | 'evening') => void
 ) {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined') return () => {};
 
   if (schedulerInterval) {
     clearInterval(schedulerInterval);
+    schedulerInterval = null;
   }
 
   const checkSchedule = () => {
     const settings = getNotificationSettings();
-    if (!settings.enabled || Notification.permission !== 'granted') return;
+    if (!settings.enabled || getNotificationPermission() !== 'granted') return;
 
     const now = new Date();
     const hours = String(now.getHours()).padStart(2, '0');
@@ -237,6 +238,9 @@ export function initNotificationScheduler(
   schedulerInterval = setInterval(checkSchedule, 25000);
 
   return () => {
-    if (schedulerInterval) clearInterval(schedulerInterval);
+    if (schedulerInterval) {
+      clearInterval(schedulerInterval);
+      schedulerInterval = null;
+    }
   };
 }

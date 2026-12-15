@@ -113,7 +113,7 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
                 تنبيهات أذكار الصباح والمساء
               </h3>
               <p className="text-[11px] text-[#545149] dark:text-[#B8B3A6]">
-                إشعارات هاتفية (Push Notifications) تذكرك بالأوراد في أوقاتها
+                تذكيرا أذكار الصباح والمساء في الوقتين اللذين تختارهما
               </p>
             </div>
           </div>
@@ -128,6 +128,13 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
 
         {/* محتوى الإعدادات */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          <div className="p-3.5 rounded-2xl bg-[#FAF7F0] dark:bg-[#10201C] border border-[#C59B27]/60 dark:border-[#D4AF47]/50 text-[11px] leading-relaxed text-[#545149] dark:text-[#B8B3A6] flex items-start gap-2">
+            <AlertCircle className="w-4 h-4 mt-0.5 text-[#C59B27] dark:text-[#D4AF47] shrink-0" />
+            <span>
+              تعمل هذه التذكيرات أثناء فتح التطبيق فقط، ولا تُضمن عند إغلاقه أو إيقاف المتصفح.
+              وهي منفصلة في تفعيلها وأوقاتها عن إشعارات الأذان ومواقيت الصلاة؛ إذن الإشعارات نفسه يمنحه المتصفح للتطبيق كله.
+            </span>
+          </div>
           
           {/* 1. حالة الإذن العام للإشعارات */}
           {!supported ? (
@@ -147,7 +154,7 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
                 </span>
               </div>
               <p className="text-[11px] text-[#545149] dark:text-[#B8B3A6] leading-relaxed">
-                لكي يرسل التطبيق تذكيراً بأذكار الصباح والمساء على هاتفك، يرجى الضغط على زر التفعيل والسماح بالإشعارات.
+                لكي يعرض التطبيق تذكيراً بأذكار الصباح والمساء أثناء فتحه، يرجى الضغط على زر التفعيل والسماح بالإشعارات.
               </p>
               <button
                 onClick={handleRequestPermission}
@@ -358,7 +365,7 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
             </div>
           </div>
 
-          {/* 5. زر تجربة إرسال إشعار فوري على الهاتف أو الجهاز */}
+          {/* 5. زر تجربة إشعار فوري أثناء فتح التطبيق */}
           <div className="pt-1">
             <button
               onClick={handleTestNotification}

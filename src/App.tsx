@@ -44,6 +44,8 @@ import { UnifiedSearchModal } from './components/UnifiedSearchModal';
 import { MemorizationModal } from './components/MemorizationModal';
 import { KhatmahModal } from './components/KhatmahModal';
 import { UserSpaceModal } from './components/UserSpaceModal';
+import { NotificationSettingsModal } from './components/NotificationSettingsModal';
+import { initNotificationScheduler } from './utils/notificationService';
 import { RECITERS_LIST } from './data/recitersData';
 import { Reciter } from './types';
 import {
@@ -160,6 +162,7 @@ export default function App() {
   const [isMemorizationOpen, setIsMemorizationOpen] = useState<boolean>(false);
   const [isKhatmahOpen, setIsKhatmahOpen] = useState<boolean>(false);
   const [isUserSpaceOpen, setIsUserSpaceOpen] = useState<boolean>(false);
+  const [isNotificationSettingsOpen, setIsNotificationSettingsOpen] = useState<boolean>(false);
   // القارئ المعتمد حالة عامة واحدة: مساحة المستخدم والمصحف معاً
   const [selectedReciterId, setSelectedReciterId] = useState<string | null>(
     () => getSelectedReciterId()
@@ -195,6 +198,11 @@ export default function App() {
   useEffect(() => {
     saveLastViewedPage(currentPage);
   }, [currentPage]);
+
+  // مجدول تذكيرات أذكار الصباح والمساء (الخطوة 23): يعمل أثناء فتح
+  // التطبيق فقط، وهو مستقل في إعداداته وأوقاته عن إشعارات الأذان.
+  // دالة التنظيف توقف الفحص الدوري عند إلغاء تركيب التطبيق.
+  useEffect(() => initNotificationScheduler(), []);
 
   // تطبيق السمة المختارة والوضع الليلي/النهاري وحفظهما
   useEffect(() => {
@@ -858,6 +866,7 @@ export default function App() {
               onOpenMemorization={() => setIsMemorizationOpen(true)}
               onOpenKhatmah={() => setIsKhatmahOpen(true)}
               onOpenUserSpace={() => setIsUserSpaceOpen(true)}
+              onOpenNotificationSettings={() => setIsNotificationSettingsOpen(true)}
             />
           )}
           {currentView === 'azkar' && (
@@ -1018,6 +1027,15 @@ export default function App() {
             setIsUserSpaceOpen(false);
             handleOpenHadithBook(selectedHadithBookId, null);
           }}
+        />
+      )}
+
+      {/* إعدادات تذكيرات الأذكار (الخطوة 23): تُركّب عند الفتح فقط
+          فتقرأ الإذن والإعدادات من جديد، وهي منفصلة عن الأذان. */}
+      {isNotificationSettingsOpen && (
+        <NotificationSettingsModal
+          isOpen={isNotificationSettingsOpen}
+          onClose={() => setIsNotificationSettingsOpen(false)}
         />
       )}
 
