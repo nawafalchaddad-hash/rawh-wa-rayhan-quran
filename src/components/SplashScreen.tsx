@@ -99,7 +99,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onDismiss }) => {
               العلوي، بحجم واحد ثابت من أول لحظة فلا يظهر
               الشعار مرحلتين ولا يختلف شكله عند الاستقرار */}
           <img
-            src="/brand/logo.png"
+            src="/brand/logo-256.png"
             alt="شعار روح وريحان"
             width={112}
             height={112}

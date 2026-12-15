@@ -330,12 +330,31 @@ export function formatBytes(bytes: number): string {
 export function getConnectivityMode(): AppConnectivityMode {
   if (typeof window === 'undefined') return 'auto';
   try {
-    const saved = localStorage.getItem(STORAGE_KEYS.CONNECTIVITY_MODE) as AppConnectivityMode;
-    return saved || 'auto';
+    const saved = localStorage.getItem(STORAGE_KEYS.CONNECTIVITY_MODE);
+    return saved === 'online' || saved === 'offline' || saved === 'auto'
+      ? saved
+      : 'auto';
   } catch {
     return 'auto';
   }
 }
+
+/**
+ * نطاق العمل دون إنترنت بدقة (الخطوة 4 من إصلاح موانع الدمج،
+ * 2026-12-15): ما يعمل بعد أول فتح وتثبيت القشرة، وما يعمل
+ * للحزم المنزّلة فقط، وما يحتاج اتصالاً ويعلن ذلك. هذا هو
+ * الوعد المعلن للمستخدم في الإعدادات حرفياً، بلا تعميم.
+ */
+export const OFFLINE_SCOPE_ROWS: {feature: string; state: string}[] = [
+  {feature: 'قراءة القرآن وصفحات المصحف والفهرس', state: 'تعمل دون إنترنت بعد أول فتح'},
+  {feature: 'آخر صفحة وعلامات القراءة والبحث القرآني المحلي', state: 'تعمل دون إنترنت'},
+  {feature: 'الأذكار والأدعية وأسماء الله الحسنى ومواقيت الصلاة والقبلة', state: 'تعمل دون إنترنت، مضمنة أو محسوبة محلياً'},
+  {feature: 'الحديث والتفسير', state: 'للحزم المنزّلة على جهازك فقط'},
+  {feature: 'القرطبي والمحتوى الخارجي', state: 'يحتاج اتصالاً ويعلن ذلك عند غيابه'},
+  {feature: 'التلاوات الصوتية', state: 'بث يحتاج اتصالاً، عدا ما خُزّن على جهازك'},
+  {feature: 'الأذان', state: 'الصوت المنزّل على جهازك يعمل، وحقوق التسجيلات غير موثقة بعد'},
+  {feature: 'تحديث التطبيق والمحتوى وتنزيل حزم جديدة', state: 'يحتاج اتصالاً'},
+];
 
 export function setConnectivityMode(mode: AppConnectivityMode): void {
   if (typeof window === 'undefined') return;
@@ -514,6 +533,11 @@ export async function downloadOfflinePack(
   }
   if (typeof window === 'undefined' || !('caches' in window)) {
     throw new Error('التخزين دون إنترنت غير متاح في هذا المتصفح');
+  }
+  if (getConnectivityMode() === 'offline') {
+    throw new Error(
+      'وضع دون إنترنت مفعّل؛ عطّله مؤقتاً لتنزيل حزمة جديدة، فالتنزيل يحتاج اتصالاً'
+    );
   }
 
   const targetPack = pack;

@@ -229,7 +229,7 @@ async function runTests() {
   assert.ok(splash.includes('prefers-reduced-motion'), 'Splash must respect reduced motion');
   assert.ok(splash.includes('var(--theme-bg)'), 'Splash must follow the selected theme colors');
   assert.ok(splash.includes('onClick={dismissNow}'), 'Splash must dismiss immediately on tap');
-  assert.ok(splash.includes('src="/brand/logo.png"'), 'Splash must use the same transparent circular app logo as the header');
+  assert.ok(splash.includes('src="/brand/logo-256.png"'), 'Splash must use the small transparent display logo like the header');
   assert.ok(splash.includes('w-28 h-28 object-contain'), 'Splash logo must have one fixed size from the first moment');
   assert.equal(splash.includes('RuhCardEmblem'), false, 'Splash must not use a second symbolic emblem above the dedication');
   const appForSplash = readText('src/App.tsx');
@@ -298,6 +298,14 @@ async function runTests() {
   assert.ok(!shareStudio.includes('ctx.arc(logoX'), 'Share card must not clip/stroke a duplicate circle around the logo');
   assert.ok(!audioSharePage.includes('ctx.arc(600, 130'), 'Audio preview must not clip a duplicate circle around the logo');
   assert.ok(readText('public/manifest.webmanifest').includes('"sizes": "1191x1191"'), 'PWA manifest must declare the real logo size');
+  // نسخة العرض الصغيرة: 256 بكسل، خفيفة، شفافة حول الدائرة،
+  // والأصل الكبير باقٍ للأيقونة والهوية وبطاقات المشاركة
+  const logo256 = fs.readFileSync(path.join(ROOT, 'public/brand/logo-256.png'));
+  assert.equal(logo256.readUInt32BE(16), 256, 'Display logo width must be 256');
+  assert.equal(logo256.readUInt32BE(20), 256, 'Display logo height must be 256');
+  assert.ok(logo256.length < 60_000, 'Display logo must stay light for weak connections');
+  assert.ok(logo256.includes(Buffer.from('tRNS')), 'Display logo must keep transparency around its circle');
+  assert.ok(appForStudio.includes("APP_LOGO_SRC = '/brand/logo-256.png'"), 'Header and notifications must use the small display logo');
   console.log('  ✓ Transparent logo verified.');
 
   // 6. Verify Batch B & C Stability Fixes (Dark Mode, Lazy Modals, Mushaf Audio/Page Sync, Tajweed & Bookmark Sync)
@@ -432,8 +440,8 @@ async function runTests() {
   assert.ok(listenHtml.includes('og:image'), 'Static listen entry must carry OpenGraph preview for crawlers');
   assert.ok(listenHtml.includes('/brand/logo.png'), 'Static preview image must be the app logo');
   assert.ok(listenHtml.includes('twitter:card'), 'Static listen entry must carry Twitter Card preview');
-  const viteConfig = readText('vite.config.ts');
-  assert.ok(viteConfig.includes('listen/index.html'), 'Build must include the listen entry');
+  const viteConfigStep4 = readText('vite.config.ts');
+  assert.ok(viteConfigStep4.includes('listen/index.html'), 'Build must include the listen entry');
   assert.ok(appTsx.includes('isAudioSharePathname'), 'App must route /listen to the audio share card');
   assert.ok(appTsx.includes('<AudioSharePage'), 'App must render the audio share page');
   assert.ok(mushafShareDialog.includes('بطاقة مقطع صوتي فورية'), 'Mushaf share dialog must expose the audio segment card');
@@ -555,7 +563,38 @@ async function runTests() {
   for (const html of ['index.html', 'listen/index.html', 'dedication/index.html']) {
     assert.ok(readText(html).includes('/apple-touch-icon.png'), `${html} apple-touch-icon must be the 180 file`);
   }
+  // وعد التثبيت صادق: قراءة دون إنترنت بعد أول فتح، والأذان
+  // بحسب إعدادات الجهاز لا وعداً مطلقاً والهاتف مقفل
+  assert.ok(installButton.includes('لقراءة القرآن دون إنترنت بعد أول فتح'), 'Install promise must scope offline reading to after first open');
+  assert.ok(installButton.includes('بحسب إعدادات جهازك'), 'Install promise must not guarantee locked-phone adhan');
+  assert.ok(!installButton.includes('ويصلك الأذان والهاتف مقفل'), 'Old absolute install promise must be gone');
   console.log('  \u2713 PWA install invitation verified.');
+
+  // الخطوة 4 من إصلاح موانع الدمج: قشرة مخزنة من قائمة البناء،
+  // مهلة شبكة، إشعار تحديث، ونطاق دون إنترنت معلن بدقة
+  const swText = readText('public/sw.js');
+  const viteCfgStep4 = readText('vite.config.ts');
+  const settingsModal = readText('src/components/IslamicSettingsModal.tsx');
+  const updateBanner = readText('src/components/SwUpdateBanner.tsx');
+  assert.ok(viteCfgStep4.includes('precache-manifest.json'), 'Build must generate the precache manifest');
+  assert.ok(viteCfgStep4.includes("'/brand/logo-256.png'"), 'Shell precache must include the small display logo');
+  assert.ok(viteCfgStep4.includes("'/assets/emblems/ruh-emblems-sprite.svg'"), 'Shell precache must include the emblem sprite');
+  assert.ok(swText.includes('loadPrecacheAssets'), 'SW must precache from the build manifest');
+  assert.ok(swText.includes('precacheGoogleFonts'), 'SW must precache Google fonts best-effort');
+  assert.ok(swText.includes('NETWORK_FIRST_TIMEOUT_MS'), 'Network-first must have a timeout');
+  assert.ok(swText.includes('SET_CONNECTIVITY_MODE'), 'SW must enforce the chosen connectivity mode');
+  assert.ok(swText.includes('SKIP_WAITING'), 'SW must activate an update only on user decision');
+  assert.ok(mainTsx.includes('SW_UPDATE_READY_EVENT'), 'main must announce a waiting update');
+  assert.ok(mainTsx.includes('SET_CONNECTIVITY_MODE'), 'main must forward connectivity mode to the SW');
+  assert.ok(updateBanner.includes('يتوفر إصدار جديد'), 'Update banner must announce the new version');
+  assert.ok(appForStudio.includes('<SwUpdateBanner />'), 'App must mount the update banner');
+  assert.ok(downloadManager.includes('OFFLINE_SCOPE_ROWS'), 'Offline scope matrix must be declared');
+  assert.ok(downloadManager.includes('للحزم المنزّلة على جهازك فقط'), 'Hadith/tafsir offline scope must be downloaded packs only');
+  assert.ok(downloadManager.includes('يحتاج اتصالاً ويعلن ذلك'), 'External content must declare its connection need');
+  assert.ok(settingsModal.includes('OFFLINE_SCOPE_ROWS'), 'Settings must show the exact offline scope');
+  assert.ok(settingsModal.includes('ما يعمل دون إنترنت بدقة'), 'Settings must title the exact offline scope');
+  assert.ok(!settingsModal.includes('دون استهلاك أي باقة بيانات نهائياً'), 'Old absolute offline promise must be gone');
+  console.log('  \u2713 Step 4 offline shell and scope verified.');
 
   // الخطوة 23: فريد نافذة الفهرس القديمة منقول إلى الفهارس
   // الموصولة، والنافذة وبيانات أجزائها الخاطئة محذوفتان

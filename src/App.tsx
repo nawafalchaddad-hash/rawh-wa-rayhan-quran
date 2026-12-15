@@ -62,6 +62,7 @@ import { MushafView } from './views/MushafView';
 import { AudioSharePage } from './components/AudioSharePage';
 import { isAudioSharePathname } from './utils/audioShareCard';
 import { SplashScreen, shouldShowSplashOnLaunch } from './components/SplashScreen';
+import { SwUpdateBanner } from './components/SwUpdateBanner';
 
 type AppView =
   | 'dashboard'
@@ -78,7 +79,9 @@ type AppView =
   | 'dedication'
   | 'listen';
 
-const APP_LOGO_SRC = '/brand/logo.png';
+// نسخة العرض الصغيرة للواجهة والإشعارات؛ الأصل الكبير 1191
+// باقٍ للأيقونة والهوية وبطاقات المشاركة
+const APP_LOGO_SRC = '/brand/logo-256.png';
 
 // الخطوة 20: مسار صفحة الإهداء المستقلة /dedication يعرض الصفحة نفسها
 export function isDedicationPathname(pathname: string): boolean {
@@ -1100,6 +1103,7 @@ export default function App() {
       {isSplashVisible && (
         <SplashScreen onDismiss={() => setIsSplashVisible(false)} />
       )}
+      <SwUpdateBanner />
     </div>
   );
 }

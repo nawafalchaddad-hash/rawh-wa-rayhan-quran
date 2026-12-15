@@ -19,6 +19,8 @@ const png192Bytes = fs.readFileSync(path.join(rootDir, 'public/pwa-192x192.png')
 const png512Bytes = fs.readFileSync(path.join(rootDir, 'public/pwa-512x512.png'));
 const applePngBytes = fs.readFileSync(path.join(rootDir, 'public/apple-touch-icon.png'));
 const mushafFontBytes = fs.readFileSync(path.join(rootDir, 'public/fonts/UthmanicHafs1Ver18.woff2'));
+const logo256Bytes = fs.readFileSync(path.join(rootDir, 'public/brand/logo-256.png'));
+const spriteBytes = fs.readFileSync(path.join(rootDir, 'public/assets/emblems/ruh-emblems-sprite.svg'));
 
 function createAssetResponse(assetPath: string, overrideBody?: Uint8Array, overrideContentType?: string, status = 200): Response {
   let body: Uint8Array;
@@ -31,8 +33,20 @@ function createAssetResponse(assetPath: string, overrideBody?: Uint8Array, overr
     switch (assetPath) {
       case '/':
       case '/index.html':
+      case '/dedication/':
+      case '/dedication/index.html':
+      case '/listen/':
+      case '/listen/index.html':
         body = indexHtmlBytes;
         contentType = 'text/html; charset=utf-8';
+        break;
+      case '/brand/logo-256.png':
+        body = logo256Bytes;
+        contentType = 'image/png';
+        break;
+      case '/assets/emblems/ruh-emblems-sprite.svg':
+        body = spriteBytes;
+        contentType = 'image/svg+xml';
         break;
       case '/manifest.webmanifest':
         body = manifestBytes;
@@ -170,6 +184,9 @@ function createSwHarness(options?: {
     fetch: fetchMock,
     Response,
     Request,
+    AbortController,
+    setTimeout,
+    clearTimeout,
     Headers,
     URL,
     TextEncoder,
@@ -225,6 +242,17 @@ function createSwHarness(options?: {
         }
       };
       for (const fn of listeners['activate'] || []) fn(ev);
+      await p;
+    },
+    async dispatchMessage(data: any) {
+      let p: Promise<any> = Promise.resolve();
+      const ev = {
+        data,
+        waitUntil(promise: Promise<any>) {
+          p = promise;
+        }
+      };
+      for (const fn of listeners['message'] || []) fn(ev);
       await p;
     },
     async dispatchFetch(urlStr: string, method = 'GET'): Promise<Response> {
@@ -394,6 +422,55 @@ function createSwHarness(options?: {
   assert.strictEqual(quotaInstallFailed, true, 'يجب أن يفشل التثبيت إذا امتلأت المساحة أثناء تخزين quran.json');
   assert.strictEqual(harnessQuota.store.has(base), false, 'يجب تنظيف الكاش الجزئي عند فشل التثبيت بسبب امتلاء المساحة');
   console.log('   ✓ نجح: معالجة QuotaExceededError والتراجع النظيف دون ترك كاش ناقص.');
+
+
+  // 7. قائمة تخزين البناء (JS/CSS المبصمة) وبوابة وضع دون إنترنت
+  console.log('7. اختبار تخزين قشرة البناء مسبقاً وفرض وضع دون إنترنت:');
+  const harnessShell = createSwHarness({
+    hasActiveWorker: false,
+    customFetch: async (input) => {
+      const pth = typeof input === 'string'
+        ? (input.startsWith('http') ? new URL(input).pathname : input)
+        : new URL(input.url).pathname;
+      if (pth === '/precache-manifest.json') {
+        return new Response(
+          JSON.stringify({ version: 1, assets: ['/assets/main-test123.js', '/assets/main-test123.css'] }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      if (pth === '/assets/main-test123.js') {
+        return new Response('console.log("shell")', { status: 200, headers: { 'Content-Type': 'text/javascript' } });
+      }
+      if (pth === '/assets/main-test123.css') {
+        return new Response('body{margin:0}', { status: 200, headers: { 'Content-Type': 'text/css' } });
+      }
+      return createAssetResponse(pth);
+    }
+  });
+  await harnessShell.dispatchInstall();
+  await harnessShell.dispatchActivate();
+  const shellIdentity = await harnessShell.context.getSwIdentity();
+  const shellCache = harnessShell.store.get(shellIdentity.baseCacheName);
+  assert.ok(shellCache, 'يجب وجود كاش القشرة المختوم');
+  for (const asset of ['/assets/main-test123.js', '/assets/main-test123.css', '/brand/logo-256.png', '/assets/emblems/ruh-emblems-sprite.svg', '/dedication/index.html', '/listen/index.html']) {
+    assert.ok(shellCache!.has(asset), `يجب تخزين ${asset} مسبقاً من أول تثبيت`);
+  }
+  // إعادة فتح دون شبكة: الأصل المبصم يُخدَّم من الكاش بلا جلب جديد
+  const jsBefore = harnessShell.fetchCountByPath['/assets/main-test123.js'];
+  const jsRes = await harnessShell.dispatchFetch('https://ruh-wa-rayhan.app/assets/main-test123.js');
+  assert.strictEqual(jsRes.status, 200, 'JS المبصم يجب أن يعمل من الكاش');
+  assert.strictEqual(harnessShell.fetchCountByPath['/assets/main-test123.js'], jsBefore, 'لا جلب شبكي للأصل المبصم المخزن');
+  // وضع دون إنترنت: المخزن يُخدَّم وغير المخزن يعلن حاجته اتصالاً بلا أي جلب
+  await harnessShell.dispatchMessage({ type: 'SET_CONNECTIVITY_MODE', mode: 'offline' });
+  const quranOffline = await harnessShell.dispatchFetch('https://ruh-wa-rayhan.app/data/quran.json');
+  assert.strictEqual(quranOffline.status, 200, 'القرآن المخزن يجب أن يعمل في وضع دون إنترنت');
+  const externalOffline = await harnessShell.dispatchFetch('https://example.com/not-downloaded.json');
+  assert.strictEqual(externalOffline.status, 503, 'غير المنزّل يجب أن يعلن حاجته إلى اتصال');
+  assert.strictEqual(harnessShell.fetchCountByPath['/not-downloaded.json'] || 0, 0, 'وضع دون إنترنت يمنع أي جلب شبكي');
+  const externalBody = await externalOffline.json();
+  assert.ok(String(externalBody.error).includes('يحتاج اتصالاً'), 'رسالة دون إنترنت يجب أن تكون عربية واضحة');
+  await harnessShell.dispatchMessage({ type: 'SET_CONNECTIVITY_MODE', mode: 'auto' });
+  console.log('   ✓ نجح: قشرة البناء مخزنة من أول تثبيت، ووضع دون إنترنت يخدم المخزن ويمنع الشبكة.');
 
   console.log('====================================================');
   console.log('✓ اكتملت جميع اختبارات Batch 4A-R4 بنجاح: (6/6)');

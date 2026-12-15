@@ -31,7 +31,8 @@ import {
   downloadOfflinePack,
   removeOfflinePack,
   getStorageEstimate,
-  formatBytes
+  formatBytes,
+  OFFLINE_SCOPE_ROWS
 } from '../utils/downloadManager';
 import { CALCULATION_METHODS, CalculationMethodId, AsrMethodId } from '../utils/prayerTimes';
 import { toArabicDigits } from '../utils/arabicNumbers';
@@ -603,7 +604,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
               {
                 id: 'offline' as ConnectivityMode,
                 title: 'وضع عدم الاتصال بالإنترنت (Offline)',
-                desc: 'الاعتماد الكامل ١٠٠٪ على الذاكرة المحلية دون استهلاك أي باقة بيانات نهائياً',
+                desc: 'يمنع التطبيق من جلب أي محتوى من الشبكة ويعتمد على المحلي والمنزّل فقط، وما ليس منزّلاً يعلن حاجته إلى اتصال',
                 badge: 'محلي ١٠٠٪',
                 icon: WifiOff
               }
@@ -658,6 +659,28 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                 </button>
               );
             })}
+
+            {/* نطاق دون إنترنت بدقة: ما يعمل وما يحتاج اتصالاً، بلا تعميم */}
+            <div className="p-4 rounded-2xl bg-[#FFFDF8] dark:bg-[#0F2E26]/90 border border-[#D8D1C0] dark:border-[#243B34] space-y-2">
+              <span className="font-bold text-xs sm:text-sm text-[#0F2E26] dark:text-[#F6F2E9]">
+                ما يعمل دون إنترنت بدقة
+              </span>
+              <ul className="space-y-1.5">
+                {OFFLINE_SCOPE_ROWS.map((row) => (
+                  <li
+                    key={row.feature}
+                    className="flex items-start justify-between gap-3 text-xs leading-relaxed"
+                  >
+                    <span className="font-bold text-[#0F2E26] dark:text-[#F6F2E9]">
+                      {row.feature}
+                    </span>
+                    <span className="text-left text-[#4A5D52] dark:text-[#B8B3A6]">
+                      {row.state}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
             {/* حزم العمل دون إنترنت الحقيقية (الخطوة 21): حالة من الكاش وحجم قبل التنزيل */}
             <div className="p-4 rounded-2xl bg-[#FFFDF8] dark:bg-[#0F2E26]/90 border border-[#D8D1C0] dark:border-[#243B34] space-y-3">
