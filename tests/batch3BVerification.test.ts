@@ -10,6 +10,9 @@ import {
 import {
   getAdhanConfig,
   saveAdhanConfig,
+  getAdhanVoiceById,
+  ADHAN_VOICES_LIST,
+  DEFAULT_ADHAN_VOICE_ID,
   DEFAULT_ADHAN_CONFIG,
   AdhanConfig
 } from '../src/utils/adhanManager';
@@ -99,6 +102,21 @@ console.log('--- 3. اختبار تخصيص وحفظ إعدادات الأذان
 localStorage.clear();
 const defaultAdhan = getAdhanConfig();
 assert.strictEqual(defaultAdhan.fajr.enabled, DEFAULT_ADHAN_CONFIG.fajr.enabled);
+// الصوت الافتراضي بقرار المالك (2026-12-15): الشامي «سوريا»
+// sham-syria من مجموعة الشام، في الصوت العام والصلوات الخمس
+// ورجوع المعرف غير المعروف، والأصوات الأربعة عشر كلها باقية
+// ومنها «الحرم المدني» الافتراضي السابق وشاميا الأقصى ولبنان.
+assert.strictEqual(DEFAULT_ADHAN_VOICE_ID, 'sham-syria');
+assert.strictEqual(ADHAN_VOICES_LIST.length, 14);
+for (const keptId of ['saudi-madinah', 'sham-syria', 'sham-aqsa', 'sham-lebanon']) {
+  assert.ok(ADHAN_VOICES_LIST.some((v) => v.id === keptId), `الصوت ${keptId} باقٍ في القائمة الحية`);
+}
+assert.strictEqual(defaultAdhan.selectedVoiceId, 'sham-syria');
+for (const prayerKey of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const) {
+  assert.strictEqual(defaultAdhan[prayerKey].voiceId, 'sham-syria', `افتراضي ${prayerKey} هو الصوت الشامي`);
+}
+assert.strictEqual(getAdhanVoiceById('معرف-غير-معروف').id, 'sham-syria');
+assert.strictEqual(getAdhanVoiceById().id, 'sham-syria');
 
 // معرفات من قائمة الأصوات الحية المعروضة فعلاً، متميزة لكل
 // صلاة لإثبات الاستقلال. المعرفات السابقة في الاختبار لم تكن
@@ -127,7 +145,7 @@ assert.strictEqual(restoredAdhan.maghrib.voiceId, 'gulf-kuwait');
 assert.strictEqual(restoredAdhan.maghrib.enabled, false, 'يجب حفظ حالة تعطيل صلاة المغرب بدقة');
 assert.strictEqual(restoredAdhan.isha.voiceId, 'egypt-abdulbasit');
 // معرف غير معروض أو غير موثق الحقوق لا يعود كأنه متاح، بل
-// ينقّى إلى الافتراضي القائم في الكود دون تغييره أو تقريره هنا.
+// ينقّى إلى الافتراضي الشامي بقرار المالك (2026-12-15).
 saveAdhanConfig({
   ...customAdhan,
   fajr: { voiceId: 'ali-mulla', mode: 'full', enabled: true },
@@ -135,9 +153,10 @@ saveAdhanConfig({
   isha: { voiceId: 'mustafa-ismail', mode: 'full', enabled: true },
 });
 const sanitizedAdhan = getAdhanConfig();
+assert.strictEqual(sanitizedAdhan.fajr.voiceId, 'sham-syria');
+assert.strictEqual(sanitizedAdhan.dhuhr.voiceId, 'sham-syria');
+assert.strictEqual(sanitizedAdhan.isha.voiceId, 'sham-syria');
 assert.strictEqual(sanitizedAdhan.fajr.voiceId, DEFAULT_ADHAN_CONFIG.selectedVoiceId);
-assert.strictEqual(sanitizedAdhan.dhuhr.voiceId, DEFAULT_ADHAN_CONFIG.selectedVoiceId);
-assert.strictEqual(sanitizedAdhan.isha.voiceId, DEFAULT_ADHAN_CONFIG.selectedVoiceId);
 assert.strictEqual(restoredAdhan.volume, 70);
 assert.strictEqual(restoredAdhan.vibrationEnabled, false);
 assert.strictEqual(restoredAdhan.preAdhanReminderMinutes, 10);

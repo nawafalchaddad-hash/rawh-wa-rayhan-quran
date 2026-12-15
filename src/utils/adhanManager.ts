@@ -126,6 +126,15 @@ export const ADHAN_COUNTRY_GROUPS: AdhanCountryGroup[] = [
 
 export const ADHAN_VOICES_LIST: AdhanVoiceItem[] = ADHAN_COUNTRY_GROUPS.flatMap((g) => g.voices);
 
+/**
+ * الصوت الافتراضي بقرار المالك (2026-12-15): الصوت الشامي
+ * «سوريا» من مجموعة الشام، بدل «الحرم المدني» سابقاً. الأصوات
+ * الأربعة عشر كلها باقية في القائمة، واختيار المستخدم المحفوظ
+ * لا يُطمس؛ الافتراضي لمن لا اختيار محفوظاً له ولتنقية المعرفات
+ * غير المعروضة.
+ */
+export const DEFAULT_ADHAN_VOICE_ID = 'sham-syria';
+
 export const FAJR_DEDICATED_VOICES: AdhanVoiceItem[] = ADHAN_VOICES_LIST.filter(
   (v) => v.isFajrDedicated
 );
@@ -146,20 +155,24 @@ export const MUEZZINS: Muezzin[] = ADHAN_VOICES_LIST.map((v) => ({
 }));
 
 export function getAdhanVoiceById(voiceId?: string): AdhanVoiceItem {
-  return ADHAN_VOICES_LIST.find((v) => v.id === voiceId) || ADHAN_VOICES_LIST[0];
+  return (
+    ADHAN_VOICES_LIST.find((v) => v.id === voiceId) ||
+    ADHAN_VOICES_LIST.find((v) => v.id === DEFAULT_ADHAN_VOICE_ID) ||
+    ADHAN_VOICES_LIST[0]
+  );
 }
 
 const ADHAN_SETTINGS_KEY = 'rwr_adhan_config_v3';
 
 export const DEFAULT_ADHAN_CONFIG: AdhanConfig = {
   masterEnabled: true,
-  selectedVoiceId: 'saudi-madinah',
+  selectedVoiceId: DEFAULT_ADHAN_VOICE_ID,
   fajrVoiceId: 'same',
-  fajr: { voiceId: 'saudi-madinah', mode: 'full', enabled: true },
-  dhuhr: { voiceId: 'saudi-madinah', mode: 'full', enabled: true },
-  asr: { voiceId: 'saudi-madinah', mode: 'full', enabled: true },
-  maghrib: { voiceId: 'saudi-madinah', mode: 'full', enabled: true },
-  isha: { voiceId: 'saudi-madinah', mode: 'full', enabled: true },
+  fajr: { voiceId: DEFAULT_ADHAN_VOICE_ID, mode: 'full', enabled: true },
+  dhuhr: { voiceId: DEFAULT_ADHAN_VOICE_ID, mode: 'full', enabled: true },
+  asr: { voiceId: DEFAULT_ADHAN_VOICE_ID, mode: 'full', enabled: true },
+  maghrib: { voiceId: DEFAULT_ADHAN_VOICE_ID, mode: 'full', enabled: true },
+  isha: { voiceId: DEFAULT_ADHAN_VOICE_ID, mode: 'full', enabled: true },
   volume: 90,
   vibrationEnabled: true,
   preAdhanReminderMinutes: 0,
