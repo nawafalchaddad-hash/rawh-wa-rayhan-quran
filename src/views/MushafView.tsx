@@ -10,6 +10,8 @@ import {
   ChevronDown,
   ChevronRight,
   ChevronLeft,
+  ChevronsRight,
+  ChevronsLeft,
   Search,
   BookOpen,
   Check,
@@ -2033,6 +2035,18 @@ export const MushafView: React.FC<MushafViewProps> = ({
   const [juzModalTab, setJuzModalTab] = useState<'juz' | 'hizb'>('juz');
   const [isJumpModalOpen, setIsJumpModalOpen] = useState(false);
   const [jumpInputValue, setJumpInputValue] = useState('');
+  // فريد تذييل المصحف القديم منقولاً إلى نافذة الانتقال (الخطوة 23):
+  // شريط تمرير الصفحات يحرّر مسودة فقط، ولا يلتزم الانتقال إلا عند الإفلات
+  const [jumpDraftPage, setJumpDraftPage] = useState<number>(currentPage);
+  const jumpDraftPageRef = useRef<number>(currentPage);
+  jumpDraftPageRef.current = jumpDraftPage;
+  const jumpSliderActiveRef = useRef(false);
+  useEffect(() => {
+    if (isJumpModalOpen && !jumpSliderActiveRef.current) {
+      setJumpDraftPage(currentPage);
+      setJumpInputValue(String(currentPage));
+    }
+  }, [isJumpModalOpen, currentPage]);
   const [surahSearchText, setSurahSearchText] = useState('');
 
   // Toast feedback
@@ -3790,6 +3804,23 @@ export const MushafView: React.FC<MushafViewProps> = ({
       }
     }
   };
+
+  // تنقل نافذة الانتقال: أزرار صريحة و±10، وشريط تمرير يلتزم عند
+  // الإفلات فقط فلا تُحمَّل صفحات وسيطة أثناء السحب (الخطوة 23)
+  const navigateFromJumpModal = useCallback(
+    (page: number) => {
+      const clamped = Math.max(1, Math.min(604, page));
+      jumpDraftPageRef.current = clamped;
+      setJumpDraftPage(clamped);
+      setJumpInputValue(String(clamped));
+      if (clamped !== currentPageRef.current) goToPage(clamped);
+    },
+    [goToPage]
+  );
+  const commitJumpDraftPage = useCallback(() => {
+    jumpSliderActiveRef.current = false;
+    navigateFromJumpModal(jumpDraftPageRef.current);
+  }, [navigateFromJumpModal]);
 
   // Jump to specific page input submit
   const handleJumpSubmit = (e: React.FormEvent) => {
@@ -6918,29 +6949,42 @@ export const MushafView: React.FC<MushafViewProps> = ({
         </div>
       )}
 
-      {/* Jump To Page Modal (Input + Virtualized 604-Page Quick Index) */}
+      {/* Jump To Page Modal: إدخال رقم، وشريط تمرير 1–604 يلتزم عند
+          الإفلات، وأزرار سابقة/تالية و±10 منقولة من تذييل المصحف
+          القديم (الخطوة 23)، وفهرس سريع. النافذة وحدها موضع هذه
+          الأدوات، فلا شريط دائم يزاحم الصفحة أو وضع التركيز، وألوانها
+          ألوان مظهر الصفحة نهاراً وليلاً */}
       {isJumpModalOpen && (
         <div
           onClick={() => setIsJumpModalOpen(false)}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') setIsJumpModalOpen(false);
+          }}
+          role="dialog"
+          aria-modal="true"
+          aria-label="الانتقال إلى صفحة في المصحف"
           className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/80"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className={`border rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4 max-h-[85dvh] flex flex-col ${
-              isDark
-                ? 'bg-[#181613] border-amber-500/30 text-[#f2ede2]'
-                : 'bg-[#fffdf9] border-amber-400/60 text-stone-900'
-            }`}
+            style={{
+              backgroundColor: pagePaperColor,
+              color: pageInkColor,
+              borderColor: frameColorValue,
+            }}
+            className="border rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4 max-h-[85dvh] flex flex-col"
           >
             <div
-              className={`flex items-center justify-between pb-2.5 border-b ${
-                isDark ? 'border-white/10' : 'border-stone-200'
-              }`}
+              className="flex items-center justify-between pb-2.5 border-b"
+              style={{ borderColor: frameColorValue }}
             >
               <h3 className="font-bold text-[15.5px]">الانتقال إلى صفحة في المصحف (١ – ٦٠٤)</h3>
               <button
+                type="button"
                 onClick={() => setIsJumpModalOpen(false)}
-                className="text-stone-400 hover:text-amber-500 p-1 cursor-pointer"
+                aria-label="إغلاق نافذة الانتقال"
+                className="p-1 cursor-pointer opacity-75 hover:opacity-100"
+                style={{ color: pageInkColor }}
               >
                 <X className="w-5 h-5" />
               </button>
@@ -6953,23 +6997,151 @@ export const MushafView: React.FC<MushafViewProps> = ({
                   min="1"
                   max="604"
                   autoFocus
+                  aria-label="رقم الصفحة"
                   placeholder={`أدخل رقم الصفحة (مثلاً: ${currentPage})`}
                   value={jumpInputValue}
                   onChange={(e) => setJumpInputValue(e.target.value)}
-                  className={`flex-1 px-4 py-2.5 rounded-xl border font-mono text-center text-lg font-bold focus:outline-none focus:border-amber-500 ${
-                    isDark
-                      ? 'bg-[#221f1a] border-amber-500/40 text-amber-300'
-                      : 'bg-white border-amber-400 text-amber-900'
-                  }`}
+                  style={{
+                    backgroundColor: 'transparent',
+                    borderColor: frameColorValue,
+                    color: pageInkColor,
+                  }}
+                  className="flex-1 px-4 py-2.5 rounded-xl border font-mono text-center text-lg font-bold focus:outline-none"
                 />
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-[#1b8a4e] hover:bg-[#15713f] text-white font-bold text-[13.5px] cursor-pointer shrink-0"
+                  style={{ backgroundColor: frameColorValue, color: pagePaperColor }}
+                  className="px-5 py-2.5 rounded-xl font-bold text-[13.5px] cursor-pointer shrink-0"
                 >
                   انتقال
                 </button>
               </div>
             </form>
+
+            {/* شريط التمرير السريع: مسودة أثناء السحب، والتزام عند الإفلات */}
+            <div className="space-y-1.5" data-testid="mushaf-page-jump-controls">
+              <div className="flex items-center justify-between text-xs font-bold">
+                <span>
+                  الصفحة المحددة: {toArabicDigits(jumpDraftPage)} من ٦٠٤
+                </span>
+                {jumpDraftPage !== currentPage && (
+                  <span className="opacity-75">ينتقل عند إفلات الشريط</span>
+                )}
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-mono font-bold w-7 text-right opacity-75">
+                  ١
+                </span>
+                <input
+                  type="range"
+                  min={1}
+                  max={604}
+                  step={1}
+                  value={jumpDraftPage}
+                  data-testid="mushaf-page-slider"
+                  aria-label="شريط تمرير صفحات المصحف من ١ إلى ٦٠٤"
+                  onChange={(e) => {
+                    const next = Math.max(1, Math.min(604, Number(e.target.value)));
+                    jumpDraftPageRef.current = next;
+                    setJumpDraftPage(next);
+                    setJumpInputValue(String(next));
+                  }}
+                  onPointerDown={() => {
+                    jumpSliderActiveRef.current = true;
+                  }}
+                  onPointerUp={commitJumpDraftPage}
+                  onPointerCancel={() => {
+                    jumpSliderActiveRef.current = false;
+                    jumpDraftPageRef.current = currentPageRef.current;
+                    setJumpDraftPage(currentPageRef.current);
+                    setJumpInputValue(String(currentPageRef.current));
+                  }}
+                  onTouchEnd={commitJumpDraftPage}
+                  onKeyUp={(e) => {
+                    if (
+                      ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].includes(e.key)
+                    ) {
+                      commitJumpDraftPage();
+                    }
+                  }}
+                  style={{ accentColor: frameColorValue }}
+                  className="flex-1 h-2 rounded-lg appearance-none cursor-pointer"
+                />
+                <span className="text-[11px] font-mono font-bold w-9 text-left opacity-75">
+                  ٦٠٤
+                </span>
+              </div>
+
+              {/* أزرار صريحة: ±10 والسابقة/التالية، معطلة عند الحدين */}
+              <div className="flex items-center justify-between gap-2 pt-1">
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    data-testid="mushaf-jump-minus-10"
+                    onClick={() => navigateFromJumpModal(currentPage - 10)}
+                    disabled={currentPage <= 1}
+                    aria-label="تراجع عشر صفحات"
+                    title="تراجع ١٠ صفحات"
+                    style={{ borderColor: frameColorValue, color: pageInkColor }}
+                    className="px-2 py-1.5 rounded-lg border text-xs font-bold disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer"
+                  >
+                    <ChevronsRight className="w-3.5 h-3.5 inline" />
+                    <span className="mr-0.5">١٠-</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="mushaf-jump-previous"
+                    onClick={() => navigateFromJumpModal(currentPage - 1)}
+                    disabled={currentPage <= 1}
+                    aria-label="الصفحة السابقة"
+                    style={{ backgroundColor: frameColorValue, color: pagePaperColor }}
+                    className="px-2.5 py-1.5 rounded-lg text-xs font-bold disabled:opacity-30 disabled:cursor-not-allowed transition flex items-center gap-1 cursor-pointer"
+                  >
+                    <ChevronRight className="w-3.5 h-3.5" />
+                    <span>السابقة</span>
+                  </button>
+                </div>
+
+                <span
+                  className="text-sm font-bold px-3 py-0.5 rounded-full border"
+                  style={{
+                    borderColor: frameColorValue,
+                    backgroundColor: frameBandValue,
+                    color: pageInkColor,
+                  }}
+                >
+                  ﴿ {toArabicDigits(currentPage)} ﴾
+                </span>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    data-testid="mushaf-jump-next"
+                    onClick={() => navigateFromJumpModal(currentPage + 1)}
+                    disabled={currentPage >= 604}
+                    aria-label="الصفحة التالية"
+                    style={{ backgroundColor: frameColorValue, color: pagePaperColor }}
+                    className="px-2.5 py-1.5 rounded-lg text-xs font-bold disabled:opacity-30 disabled:cursor-not-allowed transition flex items-center gap-1 cursor-pointer"
+                  >
+                    <span>التالية</span>
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="mushaf-jump-plus-10"
+                    onClick={() => navigateFromJumpModal(currentPage + 10)}
+                    disabled={currentPage >= 604}
+                    aria-label="تقدم عشر صفحات"
+                    title="تقدم ١٠ صفحات"
+                    style={{ borderColor: frameColorValue, color: pageInkColor }}
+                    className="px-2 py-1.5 rounded-lg border text-xs font-bold disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer"
+                  >
+                    <span className="ml-0.5">١٠+</span>
+                    <ChevronsLeft className="w-3.5 h-3.5 inline" />
+                  </button>
+                </div>
+              </div>
+            </div>
 
             <div className="text-[11.5px] font-bold opacity-70">
               أو اختر الصفحة مباشرة من الفهرس السريع:
@@ -6979,7 +7151,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
               items={ALL_604_PAGES}
               columns={4}
               itemHeight={48}
-              maxHeight="44dvh"
+              maxHeight="34dvh"
               className="pr-1 flex-1"
               getKey={(p) => p}
               renderItem={(pageNum) => {
@@ -6991,15 +7163,13 @@ export const MushafView: React.FC<MushafViewProps> = ({
                       goToPage(pageNum);
                       setIsJumpModalOpen(false);
                     }}
-                    className={`h-full rounded-xl border font-mono text-xs font-bold flex items-center justify-center cursor-pointer ${
-                      isSelected
-                        ? isDark
-                          ? 'bg-[#2d2517] border-amber-500 text-amber-200'
-                          : 'bg-[#fdf2d7] border-amber-500 text-amber-950'
-                        : isDark
-                        ? 'bg-[#211e19] border-white/10 hover:bg-[#2a2620] text-neutral-200'
-                        : 'bg-white border-stone-200 hover:bg-[#fcf8ee] text-stone-800'
-                    }`}
+                    style={{
+                      borderColor: frameColorValue,
+                      backgroundColor: isSelected ? frameBandValue : 'transparent',
+                      color: pageInkColor,
+                      outline: isSelected ? `2px solid ${frameColorValue}` : undefined,
+                    }}
+                    className="h-full rounded-xl border font-mono text-xs font-bold flex items-center justify-center cursor-pointer"
                   >
                     {pageNum}
                   </button>

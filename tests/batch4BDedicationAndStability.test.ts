@@ -199,6 +199,34 @@ async function runTests() {
   ]) {
     assert.ok(mushafView.includes(token) || islamicSettings.includes(token), `Mushaf display setting must be consumed: ${token}`);
   }
+  // الخطوة 23: فريد تذييل المصحف القديم منقول إلى نافذة الانتقال،
+  // والتذييل والترويسة محذوفان؛ الشريط مسودة تلتزم عند الإفلات فقط
+  for (const token of [
+    'mushaf-page-jump-controls',
+    'mushaf-page-slider',
+    'mushaf-jump-minus-10',
+    'mushaf-jump-previous',
+    'mushaf-jump-next',
+    'mushaf-jump-plus-10',
+    'commitJumpDraftPage',
+    'onPointerUp={commitJumpDraftPage}',
+    'onTouchEnd={commitJumpDraftPage}',
+    'disabled={currentPage <= 1}',
+    'disabled={currentPage >= 604}',
+    'navigateFromJumpModal(currentPage - 10)',
+    'navigateFromJumpModal(currentPage + 10)',
+    'ينتقل عند إفلات الشريط',
+  ]) {
+    assert.ok(mushafView.includes(token), `Jump modal must carry transferred footer control: ${token}`);
+  }
+  assert.ok(
+    mushafView.includes('backgroundColor: pagePaperColor') &&
+      mushafView.includes('accentColor: frameColorValue'),
+    'Jump modal controls must follow page appearance colors day and night'
+  );
+  for (const gone of ['src/components/MushafFooter.tsx', 'src/components/MushafHeader.tsx']) {
+    assert.equal(fs.existsSync(path.join(process.cwd(), gone)), false, `${gone} must be deleted after transfer`);
+  }
   console.log('  ✓ Batch B & C stability fixes verified.');
 
   // 7. Verify Instant Audio Share Card (/listen) — الخطوة 23:
