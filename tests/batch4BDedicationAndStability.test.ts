@@ -567,6 +567,36 @@ async function runTests() {
   }
   console.log('  \u2713 Browser chrome theme color transfer verified.');
 
+  // الخطوة 23: حُذف البحث العربي القديم arabicSearch وحده بعد إثبات
+  // تكراره بالمحتوى: تطبيعه هو المرن الموصول نفسه، وبحث القرآن في
+  // نطاقه بالبحث الموحد بأرقى منه وبإصلاح الألف الخنجرية، ومقارنة
+  // التسميع في محرك الترتيل الحي بأدق منها. ولا يعود عيبه في
+  // «الحمد لله رب العالمين» و«الصلاة» ولا نسبة دقته المضللة.
+  assert.equal(
+    fs.existsSync(path.join(process.cwd(), 'src/utils/arabicSearch.ts')),
+    false,
+    'Old arabicSearch must be deleted after proving content duplication'
+  );
+  const unifiedSearchService = fs.readFileSync(
+    path.join(process.cwd(), 'src/services/unifiedSearchService.ts'),
+    'utf-8'
+  );
+  for (const token of [
+    'normalizeArabicFlexible',
+    'normalizeArabicDaggerAlif',
+    'searchUnifiedIslamicContent',
+  ]) {
+    assert.ok(
+      unifiedSearchService.includes(token),
+      `Connected unified search must remain after arabicSearch deletion: ${token}`
+    );
+  }
+  assert.ok(
+    fs.existsSync(path.join(process.cwd(), 'src/utils/tarteelRecitationEngine.ts')),
+    'Live tarteel recitation engine must remain after arabicSearch deletion'
+  );
+  console.log('  \u2713 Old arabicSearch deletion verified.');
+
   console.log('\n=== ALL BATCH 4B/C & DEDICATION TESTS PASSED SUCCESSFULLY ===');
 }
 
