@@ -76,6 +76,12 @@ export interface DhikrItem {
   count: number;
   fadl?: string;
   source?: string;
+  /** موضع الذكر في حصن المسلم: الباب والرقم (الخطوة 14) */
+  hisn?: string;
+  /** التخريج الحديثي: الكتاب ورقم الحديث والدرجة عند الحاجة */
+  takhrij?: string;
+  /** تنبيه صريح: ضعف أو اختلاف في الحكم، أو اختصار نص، أو عدد بلا نص */
+  note?: string;
 }
 
 export interface HadithItem {

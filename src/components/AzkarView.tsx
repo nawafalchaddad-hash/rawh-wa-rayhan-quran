@@ -251,6 +251,23 @@ export const AzkarView: React.FC<AzkarViewProps> = ({ onBack }) => {
                       المصدر: {item.source}
                     </p>
                   )}
+                  {item.hisn && (
+                    <p className="opacity-85">{item.hisn}</p>
+                  )}
+                  {item.takhrij && (
+                    <p className="opacity-85">
+                      التخريج: {item.takhrij}
+                    </p>
+                  )}
+                  {item.note && (
+                    <p
+                      className="rounded-lg border px-2.5 py-1.5 mt-1.5"
+                      style={{ borderColor: 'var(--theme-border)' }}
+                      role="note"
+                    >
+                      {item.note}
+                    </p>
+                  )}
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
