@@ -41,6 +41,14 @@ import {
 } from '../src/utils/tarteelRecitationEngine';
 import { PREBUNDLED_MUSHAF_PAGES } from '../src/views/mushafData';
 import {
+  getCachedMushafPageSync,
+  getOptimalMushafImageUrl,
+  fetchAndCacheMushafPage,
+  computePageLineSegments,
+  findAyahInSegments,
+  readMushafDisplayPrefs,
+} from '../src/views/mushafLogic';
+import {
   getLibraryFavorites,
   toggleLibraryFavorite,
   isLibraryItemFavorite,
@@ -539,6 +547,60 @@ async function runTests() {
     assert.ok(!text.includes("from '../views/MushafView'"), `${f} must not import digits from MushafView`);
   }
   console.log('  \u2713 Step 24 phase 1 mushaf data split verified.');
+
+  // الخطوة 24 المرحلة الثانية: منطق المصحف النقي في
+  // mushafLogic، وذاكرة التخزين مفردة فيه وحده
+  const mushafLogic = readText('src/views/mushafLogic.ts');
+  for (const token of ['mushafPageMemoryCache', 'computePageLineSegments', 'findAyahInSegments', 'fetchAndCacheMushafPage', 'preloadMushafPageImage', 'readMushafDisplayPrefs', 'nur_mushaf_page_v5_']) {
+    assert.ok(mushafLogic.includes(token), `mushafLogic must carry ${token}`);
+  }
+  assert.ok(mushafView.includes("from './mushafLogic'"), 'MushafView must import its logic module');
+  assert.ok(!mushafView.includes('const mushafPageMemoryCache'), 'Page cache must leave MushafView, single copy in mushafLogic');
+  assert.ok(!mushafView.includes('function computePageLineSegments'), 'Line segment logic must leave MushafView');
+  // صفحات 1 و42 و604: مقاطع الأسطر وإصابة النقر
+  const quranForLogic = JSON.parse(readText('public/data/quran.json'));
+  const logicPageAyahs = (page: number) => {
+    const cached = getCachedMushafPageSync(page);
+    if (cached && cached.length > 0) return cached;
+    const out: any[] = [];
+    for (const s of quranForLogic) {
+      s.ayahs.forEach((a: any, i: number) => {
+        if (a.page === page) out.push({ number: a.number, numberInSurah: i + 1, text: a.text, juz: a.juz, hizbQuarter: 1, surah: { number: s.number, name: s.name, englishName: s.englishName } });
+      });
+    }
+    return out;
+  };
+  for (const [page, firstKey, lastKey] of [[1, '1:1', '1:7'], [42, '2:253', '2:256'], [604, '112:1', '114:6']] as const) {
+    const ayahs = logicPageAyahs(page);
+    assert.equal(`${ayahs[0].surah.number}:${ayahs[0].numberInSurah}`, firstKey, `Page ${page} first ayah`);
+    assert.equal(`${ayahs[ayahs.length - 1].surah.number}:${ayahs[ayahs.length - 1].numberInSurah}`, lastKey, `Page ${page} last ayah`);
+    const segs = computePageLineSegments(page, ayahs);
+    assert.ok(segs.length > 0, `Page ${page} must compute line segments`);
+    const hit = findAyahInSegments(segs, ayahs, 100 - (segs[0].rightPct + segs[0].widthPct / 2), segs[0].topPct + segs[0].heightPct / 2);
+    assert.equal(hit ? `${hit.surah.number}:${hit.numberInSurah}` : null, firstKey, `Page ${page} tap must hit first ayah`);
+    assert.ok(getOptimalMushafImageUrl(page).primary.includes(`page${String(page).padStart(3, '0')}.png`), `Page ${page} image url`);
+  }
+  // دون اتصال: جلب صفحة غير مخزنة يعود فارغاً فتظهر
+  // رسالة فشل التحميل المعتمدة في المصحف
+  const savedFetch = (globalThis as any).fetch;
+  const savedLocalStorage = (globalThis as any).localStorage;
+  const logicStore = new Map<string, string>();
+  (globalThis as any).localStorage = {
+    getItem: (k: string) => logicStore.get(k) ?? null,
+    setItem: (k: string, v: string) => { logicStore.set(k, v); },
+    removeItem: (k: string) => { logicStore.delete(k); },
+    key: (i: number) => [...logicStore.keys()][i] ?? null,
+    get length() { return logicStore.size; },
+  };
+  (globalThis as any).fetch = async () => { throw new Error('offline'); };
+  const offlinePage = await fetchAndCacheMushafPage(42);
+  assert.equal(offlinePage.length, 0, 'Offline uncached page fetch must return empty, never placeholder text');
+  assert.equal(readMushafDisplayPrefs().defaultTafsirId, 'saddi', 'Display prefs default tafsir mapping preserved');
+  (globalThis as any).fetch = savedFetch;
+  (globalThis as any).localStorage = savedLocalStorage;
+  assert.ok(mushafView.includes('تعذّر تحميل بيانات المصحف حالياً'), 'Approved mushaf load failure wording must remain');
+  assert.ok(mushafView.includes('اذكر الله وصلِّ على النبي ﷺ، ثم أعد المحاولة.'), 'Approved dhikr retry wording must remain');
+  console.log('  \u2713 Step 24 phase 2 mushaf logic split verified.');
 
   // تصحيح فروق الصفحات الخمس المضمّنة الستة بموافقة نواف
   // الصريحة (2026-12-15): مقابلة الآيات 46 كلها بالمصحف
