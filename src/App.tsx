@@ -39,6 +39,7 @@ import { TasbihView } from './components/TasbihView';
 import { AdhanView } from './components/AdhanView';
 import { FullScreenAdhanOverlay } from './components/FullScreenAdhanOverlay';
 import { PrayerTimesModal } from './components/PrayerTimesModal';
+import { IslamicSettingsModal } from './components/IslamicSettingsModal';
 import { SourcesPage } from './components/SourcesPage';
 import { DuasNamesView } from './components/DuasNamesView';
 import { DedicationPage } from './components/DedicationPage';
@@ -142,6 +143,7 @@ export default function App() {
   const [colorTheme, setColorTheme] = useState<ColorThemeId>(() => getSavedColorTheme());
   const [isThemeMenuOpen, setIsThemeMenuOpen] = useState<boolean>(false);
   const [isPrayerTimesOpen, setIsPrayerTimesOpen] = useState<boolean>(false);
+  const [isDownloadsOpen, setIsDownloadsOpen] = useState<boolean>(false);
   const [prayerSettingsVersion, setPrayerSettingsVersion] = useState<number>(0);
   const [adhanConfigVersion, setAdhanConfigVersion] = useState<number>(0);
 
@@ -775,6 +777,7 @@ export default function App() {
               onOpenDedication={() => setCurrentView('dedication')}
               onOpenHadithBook={handleOpenHadithBook}
               onOpenPrayerTimes={() => setIsPrayerTimesOpen(true)}
+              onOpenDownloads={() => setIsDownloadsOpen(true)}
             />
           )}
           {currentView === 'azkar' && (
@@ -836,6 +839,21 @@ export default function App() {
             />
           )}
         </main>
+      )}
+
+      {/* التنزيلات وحزم الحديث المرخصة (الخطوة 23): تفتح مباشرة على قسم الاتصال والتنزيلات */}
+      {isDownloadsOpen && (
+        <IslamicSettingsModal
+          isOpen={isDownloadsOpen}
+          onClose={() => setIsDownloadsOpen(false)}
+          isNightMode={isNightMode}
+          onToggleNightMode={() => setIsNightMode((prev) => !prev)}
+          initialSection="connectivity"
+          onOpenAdhanStudio={() => {
+            setIsDownloadsOpen(false);
+            setCurrentView('adhan');
+          }}
+        />
       )}
 
       {/* نافذة تفاصيل مواقيت الصلاة والمدن */}

@@ -46,6 +46,7 @@ interface IslamicSettingsModalProps {
   onToggleNightMode: () => void;
   onOpenAdhanStudio?: () => void;
   onOpenDownloads?: () => void;
+  initialSection?: SettingsSectionId | null;
 }
 
 type SettingsSectionId = 'connectivity' | 'mushaf' | 'prayer' | 'storage';
@@ -55,10 +56,11 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
   onClose,
   isNightMode,
   onToggleNightMode,
-  onOpenAdhanStudio
+  onOpenAdhanStudio,
+  initialSection = null
 }) => {
   // نظام الصفحات المستقلة: null يعرض اللوحة التقنية للأقسام، وعند اختيار أي زر يفتح صفحته المستقلة دون تكديس
-  const [activeSection, setActiveSection] = useState<SettingsSectionId | null>(null);
+  const [activeSection, setActiveSection] = useState<SettingsSectionId | null>(initialSection);
 
   // Connectivity
   const [connectivityMode, setConnMode] = useState<ConnectivityMode>(() => getConnectivityMode());
@@ -127,6 +129,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
 
   useEffect(() => {
     if (isOpen) {
+      setActiveSection(initialSection);
       void refreshPackStatuses();
       setAutoPlayNextPage(localStorage.getItem('rwr_auto_play_next_page_v1') !== 'false');
       setMushafScrollMode(
@@ -141,7 +144,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
       setShowClearConfirm(false);
       setClearSuccessNotice(false);
     }
-  }, [isOpen]);
+  }, [isOpen, initialSection]);
 
   useEffect(() => {
     const syncAutoAdvance = () => {
