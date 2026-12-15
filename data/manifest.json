@@ -401,16 +401,12 @@
     {
       "id": "font",
       "name": "خط المصحف",
-      "currentSource": "UthmanicHafs مكرر باسمين متطابقين بايتياً",
+      "currentSource": "UthmanicHafs1Ver18.woff2 فقط (حُذفت النسخة المكررة UthmanicHafs.woff2 في الخطوة 4)",
       "plannedApprovedSource": "خط KFGQPC HAFS Uthmanic Script من مجمع الملك فهد",
       "version": "1.18 (من اسم الملف المرجعي)",
       "url": "https://qurancomplex.gov.sa/",
       "license": "ترخيص الخط المضمّن: استخدام ونسخ وتوزيع مجاناً بلا بيع أو تعديل",
       "localFiles": [
-        {
-          "path": "public/fonts/UthmanicHafs.woff2",
-          "sha256": "8c00e7a7d5f773bcfb1642fdcfba505dbd81975fef39f14718827a32d075020c"
-        },
         {
           "path": "public/fonts/UthmanicHafs1Ver18.woff2",
           "sha256": "8c00e7a7d5f773bcfb1642fdcfba505dbd81975fef39f14718827a32d075020c"
@@ -419,7 +415,7 @@
       "status": "غير مصدّق بعد",
       "approvedAt": null,
       "changesFromSource": null,
-      "notes": "حذف المكرر وتوثيق الترخيص في الخطوتين 4 و10."
+      "notes": "حُذف المكرر في الخطوة 4؛ توثيق الترخيص في الخطوة 10."
     }
   ]
 }
