@@ -36,7 +36,15 @@ import {
   getPageSurahBanners
 } from '../data/quranData';
 import { VirtualList } from '../components/VirtualList';
-import { unifiedAudioEngine } from '../utils/unifiedAudioEngine';
+import {
+  unifiedAudioEngine,
+  AudioResumeState,
+  SleepTimerState,
+  SLEEP_TIMER_CHANGED_EVENT,
+  SLEEP_TIMER_EXPIRED_EVENT,
+  formatAudioTimestamp,
+} from '../utils/unifiedAudioEngine';
+import { AudioResumeBanner } from '../components/AudioResumeBanner';
 
 const ALL_30_JUZS = Array.from({ length: 30 }, (_, i) => i + 1);
 const ALL_604_PAGES = Array.from({ length: 604 }, (_, i) => i + 1);
@@ -1775,6 +1783,30 @@ export const MushafView: React.FC<MushafViewProps> = ({
   const [isPlayingAyahAudio, setIsPlayingAyahAudio] = useState(false);
   const [playingAyahNumber, setPlayingAyahNumber] = useState<number | null>(null);
   const handleAyahEndedRef = useRef<() => void>(() => {});
+  // فريد شريط الصوت القديم منقولاً إلى المحرك الموحد وواجهة المشغل (الخطوة 23)
+  const [audioCurrentTime, setAudioCurrentTime] = useState(0);
+  const [audioDuration, setAudioDuration] = useState(0);
+  const [hasAudioTrack, setHasAudioTrack] = useState(false);
+  const [playbackSpeed, setPlaybackSpeed] = useState(() => unifiedAudioEngine.getPlaybackRate());
+  const [sleepTimer, setSleepTimer] = useState<SleepTimerState>(() => unifiedAudioEngine.getSleepTimerState());
+  const [isSleepMenuOpen, setIsSleepMenuOpen] = useState(false);
+  const [customSleepMinutes, setCustomSleepMinutes] = useState('');
+  const [repeatTrack, setRepeatTrack] = useState(() => unifiedAudioEngine.getRepeatTrack());
+  useEffect(() => {
+    const syncSleep = () => setSleepTimer(unifiedAudioEngine.getSleepTimerState());
+    const onExpired = () => {
+      syncSleep();
+      setIsPlayingAyahAudio(false);
+      showToast('انتهى مؤقت النوم، أُوقف الصوت وحُفظ موضع الاستئناف');
+    };
+    window.addEventListener(SLEEP_TIMER_CHANGED_EVENT, syncSleep);
+    window.addEventListener(SLEEP_TIMER_EXPIRED_EVENT, onExpired);
+    return () => {
+      window.removeEventListener(SLEEP_TIMER_CHANGED_EVENT, syncSleep);
+      window.removeEventListener(SLEEP_TIMER_EXPIRED_EVENT, onExpired);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Library (المكتبة: التفسير ومعاني الكلمات) State
   const [activeLibraryTab, setActiveLibraryTab] = useState<LinguisticOption>(
@@ -2541,6 +2573,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
     );
     setPlayingAyahNumber(ayah.number);
     setIsPlayingAyahAudio(true);
+    setHasAudioTrack(true);
 
     const currentIdxInPage = pageAyahs.findIndex(
       (a) => a.surah.number === ayah.surah.number && a.numberInSurah === ayah.numberInSurah
@@ -2552,6 +2585,11 @@ export const MushafView: React.FC<MushafViewProps> = ({
         section: 'mushaf-ayah',
         title: `${ayah.surah.name} — آية ${toArabicDigits(ayah.numberInSurah)}`,
         reciterName: reciterToUse.name,
+        reciterId: reciterToUse.id,
+        surahNumber: ayah.surah.number,
+        ayahNumber: ayah.numberInSurah,
+        pageNumber: currentPage,
+        trackKind: reciterToUse.everyAyahFolder ? 'ayah' : 'surah',
         surahOrDhikrName: ayah.surah.name,
         primaryUrl: audioUrl
       },
@@ -2572,6 +2610,8 @@ export const MushafView: React.FC<MushafViewProps> = ({
           }
         },
         onPause: () => setIsPlayingAyahAudio(false),
+        onTimeUpdate: (cur, dur) => { setAudioCurrentTime(cur); setAudioDuration(dur); setHasAudioTrack(true); },
+        onLoadedMetadata: (dur) => setAudioDuration(dur),
         onEnded: () => handleAyahEndedRef.current(),
         onNext: () => {
           if (currentIdxInPage >= 0 && currentIdxInPage < pageAyahs.length - 1) {
@@ -2593,12 +2633,18 @@ export const MushafView: React.FC<MushafViewProps> = ({
                   section: 'mushaf-ayah',
                   title: `سورة ${nextSurahMeta.name}`,
                   reciterName: reciterToUse.name,
+                  reciterId: reciterToUse.id,
+                  surahNumber: nextSurahNum,
+                  pageNumber: nextSurahMeta.pageStart,
+                  trackKind: 'surah',
                   surahOrDhikrName: nextSurahMeta.name,
                   primaryUrl: nextSurahUrl
                 },
                 {
                   onPlay: () => setIsPlayingAyahAudio(true),
                   onPause: () => setIsPlayingAyahAudio(false),
+        onTimeUpdate: (cur, dur) => { setAudioCurrentTime(cur); setAudioDuration(dur); setHasAudioTrack(true); },
+        onLoadedMetadata: (dur) => setAudioDuration(dur),
                   onEnded: () => setIsPlayingAyahAudio(false),
                   onSectionPreempted: () => setIsPlayingAyahAudio(false)
                 }
@@ -2643,6 +2689,18 @@ export const MushafView: React.FC<MushafViewProps> = ({
   }, [playSignal, pageAyahs, pageAyahsPageNum, currentPage]);
 
   const handleAyahAudioEnded = () => {
+    const sleep = unifiedAudioEngine.getSleepTimerState();
+    const endedAyah = pageAyahs.find((a) => a.number === playingAyahNumber);
+    if (
+      sleep.mode === 'end_of_surah' && endedAyah &&
+      endedAyah.surah.number === sleep.targetSurahNumber &&
+      endedAyah.numberInSurah >= (SURAHS_LIST.find((x) => x.number === endedAyah.surah.number)?.numberOfAyahs || 0)
+    ) {
+      unifiedAudioEngine.expireSleepTimer();
+      setIsRangePlaying(false);
+      setIsPlayingAyahAudio(false);
+      return;
+    }
     if (isRangePlaying && playRangeQueueRef.current.length > 0) {
       const nextIndex = playRangeIndexRef.current + 1;
       if (nextIndex < playRangeQueueRef.current.length) {
@@ -2664,6 +2722,49 @@ export const MushafView: React.FC<MushafViewProps> = ({
     setIsPlayingAyahAudio(false);
   };
   handleAyahEndedRef.current = handleAyahAudioEnded;
+
+  const handleResumeAudio = (state: AudioResumeState) => {
+    const reciter = RECITERS_LIST.find((r) => r.id === state.reciterId);
+    if (!reciter) { showToast('القارئ المحفوظ غير موجود في كتالوج القراء الحالي'); return; }
+    if (reciter.surahNumbers && !reciter.surahNumbers.includes(state.surahNumber)) {
+      showToast(`هذه السورة غير متوفرة في تسجيل ${reciter.name}، اختر قارئاً آخر`);
+      return;
+    }
+    selectReciter(reciter);
+    goToPage(state.pageNumber, state.ayahNumber, state.surahNumber);
+    const url = state.trackKind === 'ayah' && state.ayahNumber
+      ? getReciterAyahOrSurahAudioUrl(reciter, state.surahNumber, state.ayahNumber)
+      : getSurahAudioUrl(reciter.server, state.surahNumber);
+    setHasAudioTrack(true);
+    setIsPlayingAyahAudio(true);
+    unifiedAudioEngine.setPlaybackRate(state.playbackSpeed);
+    setPlaybackSpeed(unifiedAudioEngine.getPlaybackRate());
+    unifiedAudioEngine.playTrack(
+      {
+        id: `mushaf-resume-${state.surahNumber}-${reciter.id}`,
+        section: 'mushaf-ayah',
+        title: `سورة ${state.surahName}`,
+        reciterName: reciter.name,
+        reciterId: reciter.id,
+        surahNumber: state.surahNumber,
+        ayahNumber: state.ayahNumber,
+        pageNumber: state.pageNumber,
+        trackKind: state.trackKind === 'ayah' ? 'ayah' : 'surah',
+        startAtSeconds: state.currentTime,
+        surahOrDhikrName: state.surahName,
+        primaryUrl: url
+      },
+      {
+        onPlay: () => setIsPlayingAyahAudio(true),
+        onPause: () => setIsPlayingAyahAudio(false),
+        onTimeUpdate: (cur, dur) => { setAudioCurrentTime(cur); setAudioDuration(dur); },
+        onLoadedMetadata: (dur) => setAudioDuration(dur),
+        onEnded: () => { setIsPlayingAyahAudio(false); setHasAudioTrack(false); },
+        onError: () => { setIsPlayingAyahAudio(false); showToast('تعذّر استئناف التلاوة حالياً'); },
+        onSectionPreempted: () => setIsPlayingAyahAudio(false)
+      }
+    );
+  };
 
   const handleStartPlayUntil = () => {
     if (!selectedAyah || pageAyahs.length === 0) return;
@@ -3342,6 +3443,61 @@ export const MushafView: React.FC<MushafViewProps> = ({
         <div className="fixed top-[calc(3.5rem+env(safe-area-inset-top,0px))] left-1/2 transform -translate-x-1/2 z-[80] bg-[#1f2421]/95 text-[#f7f6f2] px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 text-[13.5px] font-bold pointer-events-none">
           <Check className="w-4 h-4 text-[#22a05b]" />
           <span>{toastMessage}</span>
+        </div>
+      )}
+
+
+      <AudioResumeBanner
+        currentPage={currentPage}
+        isPlaying={isPlayingAyahAudio}
+        onNavigateToPage={(page, ayahNum, surahNum) => goToPage(page, ayahNum, surahNum)}
+        onResumeAudio={handleResumeAudio}
+      />
+
+      {/* مشغل المصحف الموحد: تمرير زمني وسرعة ومؤقت نوم (منقول من شريط الصوت القديم) */}
+      {hasAudioTrack && (
+        <div dir="rtl" className="fixed bottom-[calc(env(safe-area-inset-bottom,0px)+76px)] inset-x-0 z-[65] px-3 pointer-events-none">
+          <div className={`max-w-lg mx-auto pointer-events-auto rounded-2xl border shadow-2xl px-3 py-2.5 space-y-2 ${isDark ? 'bg-[#1b1916]/95 border-amber-500/25 text-white' : 'bg-[#fffdf9]/95 border-[#d5c49e] text-[#2b2317]'}`}>
+            <div className="flex items-center gap-2 text-[11px] font-mono">
+              <span>{formatAudioTimestamp(audioCurrentTime)}</span>
+              <input
+                type="range" min={0} max={Math.max(0, audioDuration)} step={0.1}
+                value={Math.min(audioCurrentTime, audioDuration || audioCurrentTime)}
+                disabled={!audioDuration}
+                onChange={(e) => { const v = Number(e.target.value); setAudioCurrentTime(v); unifiedAudioEngine.seekTo(v); }}
+                aria-label="التمرير الزمني للتلاوة" className="flex-1 accent-[#1b8a4e] cursor-pointer"
+              />
+              <span>{formatAudioTimestamp(audioDuration)}</span>
+              <button type="button" className="px-2 py-1 rounded-lg bg-black/5 dark:bg-white/10 font-bold cursor-pointer"
+                onClick={() => { const speeds = [1, 1.25, 1.5]; const next = speeds[(speeds.indexOf(playbackSpeed) + 1) % speeds.length]; setPlaybackSpeed(unifiedAudioEngine.setPlaybackRate(next)); }}
+                aria-label="سرعة التشغيل">{playbackSpeed}×</button>
+              <button type="button" className={`px-2 py-1 rounded-lg font-bold cursor-pointer ${repeatTrack ? 'bg-[#1b8a4e] text-white' : 'bg-black/5 dark:bg-white/10'}`}
+                onClick={() => setRepeatTrack(unifiedAudioEngine.setRepeatTrack(!repeatTrack))} aria-label="تكرار المقطع">تكرار</button>
+              <button type="button" className="px-2 py-1 rounded-lg bg-black/5 dark:bg-white/10 font-bold cursor-pointer"
+                onClick={() => setIsSleepMenuOpen((v) => !v)} aria-label="مؤقت النوم">
+                {sleepTimer.mode === 'minutes' ? `نوم ${formatAudioTimestamp(sleepTimer.remainingSeconds || 0)}` : sleepTimer.mode === 'end_of_surah' ? 'نوم: نهاية السورة' : 'مؤقت النوم'}
+              </button>
+            </div>
+            {isSleepMenuOpen && (
+              <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                {[10, 15, 30, 45, 60].map((m) => (
+                  <button key={m} type="button" className="px-2.5 py-1.5 rounded-lg bg-black/5 dark:bg-white/10 font-bold cursor-pointer"
+                    onClick={() => { setSleepTimer(unifiedAudioEngine.startSleepTimerMinutes(m)); setIsSleepMenuOpen(false); }}>{toArabicDigits(m)} دقيقة</button>
+                ))}
+                <input value={customSleepMinutes} onChange={(e) => setCustomSleepMinutes(e.target.value.replace(/[^0-9]/g, ''))}
+                  inputMode="numeric" placeholder="دقائق" aria-label="دقائق مؤقت النوم المخصصة"
+                  className="w-16 px-2 py-1.5 rounded-lg bg-transparent border border-current/20" />
+                <button type="button" className="px-2.5 py-1.5 rounded-lg bg-black/5 dark:bg-white/10 font-bold cursor-pointer"
+                  onClick={() => { const m = Math.min(180, Number(customSleepMinutes)); if (m > 0) { setSleepTimer(unifiedAudioEngine.startSleepTimerMinutes(m)); setIsSleepMenuOpen(false); } }}>تطبيق</button>
+                <button type="button" className="px-2.5 py-1.5 rounded-lg bg-black/5 dark:bg-white/10 font-bold cursor-pointer"
+                  onClick={() => { setSleepTimer(unifiedAudioEngine.startSleepTimerEndOfSurah(currentSurahNumber, currentSurahName)); setIsSleepMenuOpen(false); }}>عند انتهاء السورة</button>
+                {sleepTimer.mode && (
+                  <button type="button" className="px-2.5 py-1.5 rounded-lg bg-red-500/10 text-red-600 font-bold cursor-pointer"
+                    onClick={() => { setSleepTimer(unifiedAudioEngine.cancelSleepTimer()); setIsSleepMenuOpen(false); }}>إلغاء المؤقت</button>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       )}
 
@@ -5482,6 +5638,10 @@ export const MushafView: React.FC<MushafViewProps> = ({
                   section: 'mushaf-ayah',
                   title: `سورة ${surahNameLabel}`,
                   reciterName: r.name,
+                  reciterId: r.id,
+                  surahNumber: clampedSurah,
+                  pageNumber: surahMeta?.pageStart || currentPage,
+                  trackKind: 'surah',
                   surahOrDhikrName: surahNameLabel,
                   primaryUrl: surahUrl
                 },
@@ -5498,6 +5658,8 @@ export const MushafView: React.FC<MushafViewProps> = ({
                     });
                   },
                   onPause: () => setIsPlayingAyahAudio(false),
+        onTimeUpdate: (cur, dur) => { setAudioCurrentTime(cur); setAudioDuration(dur); setHasAudioTrack(true); },
+        onLoadedMetadata: (dur) => setAudioDuration(dur),
                   onEnded: () => {
                     if (clampedSurah < 114) {
                       playSurahByNumber(clampedSurah + 1);

@@ -118,8 +118,21 @@ async function runTests() {
   // الخطوة 20: لا ملف MushafViewer؛ المصحف الفعلي src/views/MushafView.tsx
   const mushafView = readText('src/views/MushafView.tsx');
   assert.ok(mushafView.includes('pageAyahsPageNum'), 'MushafView must track displayed page ayahs separately');
-  const audioBar = readText('src/components/AudioBar.tsx');
-  assert.ok(audioBar.includes('rwr-ayah-audio-started'), 'AudioBar must coordinate ayah audio with page audio');
+  // الخطوة 23: فريد شريط الصوت القديم منقول إلى المحرك الموحد وواجهة المشغل، والثلاثة محذوفة
+  const audioEngine = readText('src/utils/unifiedAudioEngine.ts');
+  for (const token of ['startSleepTimerMinutes', 'startSleepTimerEndOfSurah', 'setPlaybackRate', 'saveAudioResumeState', 'getSavedTrackPosition', 'setRepeatTrack']) {
+    assert.ok(audioEngine.includes(token), `Unified audio engine must provide ${token}`);
+  }
+  assert.ok(mushafView.includes('AudioResumeBanner'), 'MushafView must wire the unified resume banner');
+  assert.ok(mushafView.includes('التمرير الزمني للتلاوة'), 'Mushaf player must expose a seek slider');
+  assert.ok(mushafView.includes('مؤقت النوم'), 'Mushaf player must expose the sleep timer');
+  const resumeBanner = readText('src/components/AudioResumeBanner.tsx');
+  assert.ok(resumeBanner.includes('getUnifiedBookmarks'), 'Resume banner must use unified bookmarks');
+  assert.ok(resumeBanner.includes('RECITERS_LIST.find'), 'Resume banner must validate reciter against the 245 catalog');
+  assert.ok(resumeBanner.includes('surahNumbers.includes'), 'Resume banner must keep the surah availability guard');
+  for (const gone of ['src/components/AudioBar.tsx', 'src/repositories/audioResumeRepository.ts', 'src/components/ResumeBookmarkBanner.tsx']) {
+    assert.equal(fs.existsSync(path.join(process.cwd(), gone)), false, `${gone} must be deleted after transfer`);
+  }
 
   const islamicSettings = readText('src/components/IslamicSettingsModal.tsx');
   assert.ok(islamicSettings.includes('rwr-tajweed-changed'), 'IslamicSettingsModal must broadcast Tajweed toggle synchronization');
