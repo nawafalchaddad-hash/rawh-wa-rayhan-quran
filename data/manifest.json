@@ -401,11 +401,11 @@
     {
       "id": "font",
       "name": "خط المصحف",
-      "currentSource": "UthmanicHafs1Ver18.woff2 فقط (حُذفت النسخة المكررة UthmanicHafs.woff2 في الخطوة 4)",
+      "currentSource": "خط KFGQPC HAFS Uthmanic Script من مجمع الملك فهد لطباعة المصحف الشريف، ملف محلي public/fonts/UthmanicHafs1Ver18.woff2 فقط (حُذفت النسخة المكررة في الخطوة 4، وأُزيل الرجوع إلى خادم Quran Foundation في الخطوة 10، وأُضيف الخط إلى precache مع التحقق ببصمته)",
       "plannedApprovedSource": "خط KFGQPC HAFS Uthmanic Script من مجمع الملك فهد",
-      "version": "1.18 (من اسم الملف المرجعي)",
+      "version": "الإصدار الداخلي 0.18 (اسم الملف Ver18)",
       "url": "https://qurancomplex.gov.sa/",
-      "license": "ترخيص الخط المضمّن: استخدام ونسخ وتوزيع مجاناً بلا بيع أو تعديل",
+      "license": "ترخيص مجمع الملك فهد المضمّن داخل ملف الخط: استخدام ونسخ وتوزيع مجاناً بشرط عدم البيع أو التعديل",
       "localFiles": [
         {
           "path": "public/fonts/UthmanicHafs1Ver18.woff2",
@@ -415,7 +415,7 @@
       "status": "غير مصدّق بعد",
       "approvedAt": null,
       "changesFromSource": null,
-      "notes": "حُذف المكرر في الخطوة 4؛ توثيق الترخيص في الخطوة 10."
+      "notes": "الخطوة 10 (2026-12-15): هوية الخط وترخيصه مثبتان من بياناته الداخلية (KFGQPC HAFS Uthmanic Script، مجمع الملك فهد، إصدار داخلي 0.18 واسم الملف Ver18). بصمة الملف 8c00e7a7d5f773bcfb1642fdcfba505dbd81975fef39f14718827a32d075020c. مطابقة بايتية لملف رسمي منشور البصمة غير مثبتة ولا تُدَّعى. ملفنا بصيغة WOFF2 (تحويل صيغي للويب من الأصل TTF غالباً) دون تعديل رسوم الخط. أُزيل موضعا الرجوع إلى Quran Foundation وبقي التحميل المحلي وحده، وأُضيف الخط إلى precache في Service Worker مع التحقق ببصمته لضمان عمله دون إنترنت من أول تثبيت، مع العلم أن فشل جلبه يفشل تثبيت Service Worker."
     }
   ]
 }

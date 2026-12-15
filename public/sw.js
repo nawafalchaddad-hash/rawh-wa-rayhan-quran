@@ -39,12 +39,14 @@ const STATIC_PRECACHE = [
   '/pwa-512x512.png',
   '/apple-touch-icon.png',
   '/data/surahs.json',
-  '/data/quran.json'
+  '/data/quran.json',
+  '/fonts/UthmanicHafs1Ver18.woff2'
 ];
 
 const TRUSTED_ASSET_SHA256 = {
   '/data/quran.json': 'b14e2a13eee81499f32f6b878d1f12d7c8a49fdec1b0eb864684f1f932fd843a',
-  '/data/surahs.json': '96223975e0df61975110d3d7a95eb2b998da332775448e5ffd61be02a10c8ab2'
+  '/data/surahs.json': '96223975e0df61975110d3d7a95eb2b998da332775448e5ffd61be02a10c8ab2',
+  '/fonts/UthmanicHafs1Ver18.woff2': '8c00e7a7d5f773bcfb1642fdcfba505dbd81975fef39f14718827a32d075020c'
 };
 
 let swIdentityPromise = null;
@@ -97,6 +99,10 @@ async function validateAssetResponse(assetPath, response) {
     const expectedHash = TRUSTED_ASSET_SHA256[assetPath];
     if (actualHash !== expectedHash) {
       throw new Error(`SHA-256 mismatch for ${assetPath}: expected ${expectedHash}, got ${actualHash}`);
+    }
+
+    if (assetPath === '/fonts/UthmanicHafs1Ver18.woff2') {
+      return true;
     }
 
     const data = JSON.parse(new TextDecoder('utf-8').decode(buffer));
