@@ -9,6 +9,7 @@
  */
 
 import { recordRecentReciter } from './recentReciters';
+import { getSurahPageRange, markPagesAsRecited } from './surahProgress';
 
 export type AudioSectionId =
   | 'global-quran'
@@ -31,6 +32,11 @@ export interface AudioTrackMetadata {
   ayahNumber?: number;
   pageNumber?: number;
   trackKind?: 'ayah' | 'surah' | 'other';
+  /**
+   * عدد آيات الصفحة الحالية كلها (لملفات الآية المفردة): لا تُسجَّل
+   * الصفحة مستمعة إلا بعد اكتمال آياتها كلها فعلياً في الجلسة
+   */
+  ayahsOnPageCount?: number;
   startAtSeconds?: number;
   primaryUrl: string;
   fallbackUrls?: string[];
@@ -273,6 +279,8 @@ class UnifiedAudioEngine {
   private sleepInterval: ReturnType<typeof setInterval> | null = null;
   private lastResumeSaveMs: number = 0;
   private repeatTrack: boolean = false;
+  /** آيات اكتملت فعلياً في الجلسة لكل صفحة، لتسجيل الصفحة عند اكتمالها */
+  private completedAyahsByPage: Map<number, Set<string>> = new Map();
 
   private latencySamples: number[] = [];
   private totalStreamsStarted: number = 0;
@@ -421,6 +429,43 @@ class UnifiedAudioEngine {
     this.emitSleepTimerChange();
     return true;
   }
+  /**
+   * كتابة سجل الاستماع من التشغيل الفعلي عند الاكتمال فقط:
+   * سورة كاملة اكتملت تُسجَّل صفحاتها كلها (بمداها شاملاً الصفحات
+   * المشتركة)، وآية مفردة لا تُسجِّل صفحتها إلا بعد اكتمال آيات
+   * الصفحة كلها في الجلسة، فلا يُدّعى اكتمال صفحة بآية واحدة.
+   */
+  private recordPlaybackCompletion(track: AudioTrackMetadata | null) {
+    if (!track) return;
+    try {
+      if (track.trackKind === 'surah' && track.surahNumber) {
+        const range = getSurahPageRange(track.surahNumber);
+        const pages: number[] = [];
+        for (let p = range.startPage; p <= range.endPage; p++) pages.push(p);
+        markPagesAsRecited(pages);
+        return;
+      }
+      if (
+        track.trackKind === 'ayah' &&
+        track.pageNumber &&
+        track.surahNumber &&
+        track.ayahNumber &&
+        track.ayahsOnPageCount &&
+        track.ayahsOnPageCount > 0
+      ) {
+        const key = `${track.surahNumber}:${track.ayahNumber}`;
+        const done = this.completedAyahsByPage.get(track.pageNumber) || new Set<string>();
+        done.add(key);
+        this.completedAyahsByPage.set(track.pageNumber, done);
+        if (done.size >= track.ayahsOnPageCount) {
+          markPagesAsRecited([track.pageNumber]);
+        }
+      }
+    } catch {
+      // فشل التسجيل لا يعطّل التشغيل
+    }
+  }
+
   private persistResumePosition(force = false) {
     const track = this.activeTrack; const player = this.primaryAudio;
     if (!track?.reciterId || !track.surahNumber || !player) return;
@@ -721,6 +766,8 @@ class UnifiedAudioEngine {
     player.onended = () => {
       if (this.sessionToken !== currentToken) return;
       this.clearConnectionTimer();
+      // اكتمال فعلي للمقطع: يُكتب سجل الاستماع قبل التكرار أو انتهاء مؤقت النوم
+      this.recordPlaybackCompletion(this.activeTrack);
       if (this.repeatTrack && !(this.sleepTimer.mode === 'end_of_surah' && this.activeTrack?.trackKind === 'surah' && this.activeTrack.surahNumber === this.sleepTimer.targetSurahNumber)) {
         try { player.currentTime = 0; } catch {}
         void player.play().catch(() => {});
