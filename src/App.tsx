@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Sun, Moon, Palette, Check } from 'lucide-react';
 import { getLastViewedPage, saveLastViewedPage } from './utils/quranStorage';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
@@ -132,20 +132,6 @@ function readCurrentPrayerSettings(): {
   }
 
   return { city, methodId, asrMethodId };
-}
-
-function buildPrayerDate(baseDate: Date, timeStr: string): number {
-  const [hStr, mStr] = timeStr.split(':');
-  const d = new Date(
-    baseDate.getFullYear(),
-    baseDate.getMonth(),
-    baseDate.getDate(),
-    Number(hStr) || 0,
-    Number(mStr) || 0,
-    0,
-    0
-  );
-  return d.getTime();
 }
 
 export default function App() {
@@ -445,7 +431,7 @@ export default function App() {
       timeZone: resolveCityTimeZone(city),
     });
 
-    const mapDayPrayers = (dayDate: Date, summary: ReturnType<typeof calculatePrayerTimes>) =>
+    const mapDayPrayers = (summary: ReturnType<typeof calculatePrayerTimes>) =>
       ADHAN_PRAYER_KEYS.map((key) => {
         const prayer = summary.prayers.find((p) => p.id === key);
         const voice = resolveAdhanVoiceForPrayer(config, key);
@@ -465,8 +451,8 @@ export default function App() {
       masterEnabled: config.masterEnabled,
       cityName: city.name,
       prayers: [
-        ...mapDayPrayers(today, todaySummary),
-        ...mapDayPrayers(tomorrow, tomorrowSummary),
+        ...mapDayPrayers(todaySummary),
+        ...mapDayPrayers(tomorrowSummary),
       ],
     };
 

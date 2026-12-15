@@ -230,17 +230,3 @@ export async function loadLicensedHadithPack(
   return { pack, fromDeviceCache: false };
 }
 
-export async function isLicensedHadithPackDownloaded(
-  bookId: LicensedHadithBookId
-): Promise<boolean> {
-  if (typeof window === 'undefined' || !('caches' in window)) return false;
-  try {
-    const cache = await window.caches.open(LICENSED_HADITH_CACHE_NAME);
-    const hits = await Promise.all(
-      licensedHadithPackUrls(bookId).map((url) => cache.match(url))
-    );
-    return hits.every((hit) => Boolean(hit && hit.ok));
-  } catch {
-    return false;
-  }
-}

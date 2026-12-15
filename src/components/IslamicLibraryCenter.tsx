@@ -17,7 +17,6 @@ import {
   Compass,
   Heart,
   Layers,
-  Bookmark,
   Share2,
   Copy,
   Check,
@@ -30,7 +29,7 @@ import {
   Search,
   Calendar
 } from 'lucide-react';
-import { LibraryTab, BookProgress } from '../types/library';
+import { LibraryTab } from '../types/library';
 import { RuhCardEmblem } from './RuhCardEmblem';
 import { CANONICAL_BOOKS, CANONICAL_HADITHS, CanonicalHadith, getHadithOfTheDay, getFavoriteHadithIds, toggleFavoriteHadith } from '../data/canonicalHadiths';
 import { normalizeArabic } from '../utils/quranStorage';
@@ -43,12 +42,7 @@ import {
   getLibraryFontScale,
   setLibraryFontScale,
   getBookProgress,
-  saveBookProgress,
-  getLibraryFavorites,
-  toggleLibraryFavorite,
-  isLibraryItemFavorite,
-  addLibraryBookmark,
-  getLibraryBookmarks
+  saveBookProgress
 } from '../repositories/libraryRepository';
 
 interface IslamicLibraryCenterProps {

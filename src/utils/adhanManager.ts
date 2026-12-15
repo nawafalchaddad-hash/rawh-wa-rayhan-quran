@@ -422,6 +422,3 @@ export function playAdhanPreview(
   return audio;
 }
 
-export function isAdhanPlaying(): boolean {
-  return activeAdhanAudio !== null && !activeAdhanAudio.paused;
-}

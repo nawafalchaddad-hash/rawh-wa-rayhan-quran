@@ -63,15 +63,6 @@ export function getAllAyahHighlights(): Record<string, AyahHighlightRecord> {
   return {};
 }
 
-export function getAyahHighlightColor(
-  surahNumber: number,
-  ayahNumber: number
-): AyahHighlightColor | null {
-  const all = getAllAyahHighlights();
-  const key = getAyahHighlightKey(surahNumber, ayahNumber);
-  return all[key]?.color || null;
-}
-
 export function setAyahHighlightColor(
   surahNumber: number,
   ayahNumber: number,
@@ -110,12 +101,3 @@ export function setAyahHighlightColor(
   return { ...all };
 }
 
-export function getAyahHighlightStyleClasses(
-  color: AyahHighlightColor | null | undefined,
-  isNightMode: boolean
-): string {
-  if (!color) return '';
-  const found = AYAH_HIGHLIGHT_COLORS.find((c) => c.id === color);
-  if (!found) return '';
-  return isNightMode ? found.nightHighlightClass : found.dayHighlightClass;
-}

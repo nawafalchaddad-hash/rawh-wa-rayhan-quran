@@ -1,16 +1,6 @@
 import { PAGES_META } from '../data/pages-meta';
 import { SURAHS_LIST } from '../data/surahs-list';
 
-export interface SurahProgressInfo {
-  surahNumber: number;
-  surahName: string;
-  startPage: number;
-  endPage: number;
-  totalPages: number;
-  currentPageInSurah: number;
-  percent: number;
-}
-
 export interface SurahAudioProgressInfo {
   surahNumber: number;
   surahName: string;
@@ -187,20 +177,3 @@ export function getSurahAudioProgress(surahNumber: number, surahName: string): S
 }
 
 /** حساب موضع الصفحة الحالية داخل السورة، دون حد أدنى مضلّل للنسبة */
-export function getSurahProgress(currentPage: number, surahNumber: number, surahName: string): SurahProgressInfo {
-  const range = getSurahPageRange(surahNumber);
-
-  const clampedCurrent = Math.max(range.startPage, Math.min(range.endPage, currentPage));
-  const currentPageInSurah = clampedCurrent - range.startPage + 1;
-  const percent = Math.min(100, Math.round((currentPageInSurah / range.totalPages) * 100));
-
-  return {
-    surahNumber,
-    surahName,
-    startPage: range.startPage,
-    endPage: range.endPage,
-    totalPages: range.totalPages,
-    currentPageInSurah,
-    percent,
-  };
-}

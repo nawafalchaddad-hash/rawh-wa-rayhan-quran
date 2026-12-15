@@ -344,7 +344,6 @@ const QURAN_WORD_LEXICON: Record<string, string> = {
 };
 
 function formatWordMeaningsFromMuyassar(
-  surahNumber: number,
   ayahNumberInSurah: number,
   ayahText: string,
   surahName: string,
@@ -419,7 +418,6 @@ export function getCachedWordMeaningsSync(
   const cachedMuyassar = getCachedTafsirSync('muyassar', surahNumber, ayahNumberInSurah);
   if (!cachedMuyassar) return null;
   return formatWordMeaningsFromMuyassar(
-    surahNumber,
     ayahNumberInSurah,
     ayahText,
     surahName,
@@ -464,7 +462,6 @@ export async function fetchWordMeanings(
   }
 
   return formatWordMeaningsFromMuyassar(
-    surahNumber,
     ayahNumberInSurah,
     ayahText,
     surahName,
@@ -710,30 +707,6 @@ export async function fetchClassicalTafsirResult(
   } finally {
     inFlightAyahRequests.delete(cacheKey);
   }
-}
-
-/**
- * نص واحد بإسناد صادق داخل النص نفسه عند الاحتياطي، لمن يحتاج سلسلة فقط.
- * العرض والنسخ بهذا النص لا ينسبان البديل إلى غير صاحبه.
- */
-export async function fetchClassicalTafsir(
-  type: ClassicalTafsirType,
-  surahNumber: number,
-  ayahNumberInSurah: number,
-  globalAyahNumber: number,
-  pageNumber?: number
-): Promise<string> {
-  const result = await fetchClassicalTafsirResult(
-    type,
-    surahNumber,
-    ayahNumberInSurah,
-    globalAyahNumber,
-    pageNumber
-  );
-  if (result.isFallback && result.actualSource === 'muyassar') {
-    return `[تنبيه: ${result.notice}]\n[التفسير الميسر]: ${result.text}`;
-  }
-  return result.text;
 }
 
 /**

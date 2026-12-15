@@ -11,34 +11,6 @@ export interface SurahMeta {
   startJuz: number;
 }
 
-export interface PageMeta {
-  page: number;
-  juz: number;
-  surahNumber: number;
-  surahName: string;
-  surahsDisplay: string;
-  firstAyah: number;
-  lastAyah: number;
-  ayahsCount: number;
-}
-
-export interface JuzMeta {
-  juzNumber: number;
-  name: string;
-  startPage: number;
-  surahName: string;
-  surahNumber: number;
-  firstAyah: number;
-}
-
-export interface PageTafsirItem {
-  surahNumber: number;
-  surahName: string;
-  ayahNumber: number;
-  ayahText: string;
-  tafsir: string;
-}
-
 export interface Reciter {
   id: string;
   name: string;

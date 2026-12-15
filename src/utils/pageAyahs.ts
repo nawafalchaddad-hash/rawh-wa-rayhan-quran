@@ -48,14 +48,6 @@ export async function getQuranData(): Promise<any[]> {
 }
 
 /**
- * جلب متزامن فوري (0ms) لآيات الصفحة إذا كان الفهرس مبنياً في الذاكرة
- */
-export function getAyahsForPageSync(pageNumber: number): PageAyah[] | null {
-  if (!pageAyahsIndex) return null;
-  return pageAyahsIndex.get(pageNumber) || [];
-}
-
-/**
  * جلب جميع آيات صفحة معينة بالترتيب بسرعة O(1)
  */
 export async function getAyahsForPage(pageNumber: number): Promise<PageAyah[]> {

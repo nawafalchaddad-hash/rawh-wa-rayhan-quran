@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
   Bell,
-  BellOff,
   BellRing,
   Sun,
   Moon,

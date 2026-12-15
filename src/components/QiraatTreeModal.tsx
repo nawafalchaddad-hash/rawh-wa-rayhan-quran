@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { X, ChevronDown, ChevronUp, Check, Layers, BookOpen, Volume2 } from 'lucide-react';
-import { IslamicOrnament, IslamicArch, IslamicFrame } from './IslamicIcons';
+import { X, ChevronDown, ChevronUp, Check, Layers } from 'lucide-react';
+import { IslamicOrnament, IslamicArch } from './IslamicIcons';
 import { QIRAAT_TREE } from '../data/recitersData';
 import { RiwayahItem } from '../types';
 

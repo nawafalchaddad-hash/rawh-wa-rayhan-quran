@@ -632,8 +632,6 @@ export function getDownloadedItems(): DownloadItem[] {
   });
 }
 
-export const getDownloadItems = getDownloadedItems;
-
 export function calculateTotalStorageBytes(): { bytes: number; formatted: string } {
   const bytes = getDownloadedItems()
     .filter((i) => i.isCompleted)

@@ -11,7 +11,6 @@ import {
   Clock,
   Trash2,
   CheckCircle2,
-  SlidersHorizontal,
   BookOpen,
   Scroll,
   Layers,

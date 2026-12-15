@@ -59,10 +59,6 @@ export function removeBookmark(pageNumber: number): Bookmark[] {
   return updated;
 }
 
-export function isPageBookmarked(pageNumber: number): boolean {
-  return getBookmarkedPages().some((b) => b.pageNumber === pageNumber);
-}
-
 /**
  * دالة لتطبيع الحروف العربية للبحث
  */

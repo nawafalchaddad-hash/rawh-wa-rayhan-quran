@@ -30,17 +30,6 @@ export const BOOK_ID_TO_REPO_SLUG: Record<HadithBookId, HadithRepoSlug> = {
   ahmad: 'ahmad',
 };
 
-export const REPO_SLUG_TO_BOOK_ID: Record<HadithRepoSlug, HadithBookId> = {
-  bukhari: 'bukhari',
-  muslim: 'muslim',
-  'abu-dawud': 'abudawud',
-  tirmidhi: 'tirmidhi',
-  nasai: 'nasai',
-  'ibn-majah': 'ibnmajah',
-  malik: 'malik',
-  ahmad: 'ahmad',
-};
-
 export interface HadithRouteNode {
   name: string;
   roleKind?: string;
@@ -464,6 +453,3 @@ export async function searchAcrossAllHadithBooks(
   };
 }
 
-export function isBookCachedInMemory(bookId: HadithBookId): boolean {
-  return memoryBookCache.has(bookId);
-}

@@ -18,7 +18,7 @@
  * الصوت داخلها من رابط عادي؛ التشغيل الفوري عند فتح البطاقة.
  */
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Play, Pause, RotateCcw, Share2, Download, Home, AlertTriangle } from 'lucide-react';
 import {
   AUDIO_SHARE_APP_NAME,

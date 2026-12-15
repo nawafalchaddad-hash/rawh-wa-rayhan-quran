@@ -9,7 +9,7 @@
 
 import { QuranSurah } from '../types/quran';
 
-export type QuranLoadState = 'idle' | 'loading' | 'success' | 'error';
+type QuranLoadState = 'idle' | 'loading' | 'success' | 'error';
 
 let quranLoadPromise: Promise<QuranSurah[]> | null = null;
 let quranMemoryCache: QuranSurah[] | null = null;
@@ -17,15 +17,7 @@ let quranLoadState: QuranLoadState = 'idle';
 let quranLoadError: Error | null = null;
 
 /** حالة تحميل بيانات المصحف الحالية: خامل/جارٍ/نجاح/خطأ */
-export function getQuranLoadState(): QuranLoadState {
-  return quranLoadState;
-}
-
 /** آخر خطأ تحميل إن وجد، لعرض سببه صراحة بدل الصمت */
-export function getQuranLoadError(): Error | null {
-  return quranLoadError;
-}
-
 /**
  * جلب بيانات القرآن الكريم كاملة (114 سورة، 6236 آية)
  * عبر نمط Singleton Promise Cache الموحد.
@@ -69,16 +61,3 @@ export function getUnifiedQuranData(): Promise<QuranSurah[]> {
   return quranLoadPromise;
 }
 
-/**
- * فحص ما إذا كانت بيانات القرآن محملة مسبقاً في الذاكرة
- */
-export function isQuranDataLoaded(): boolean {
-  return quranMemoryCache !== null && quranMemoryCache.length > 0;
-}
-
-/**
- * قراءة البيانات المتوفرة في الكاش فورياً دون انتظار غير متزامن
- */
-export function getQuranDataSync(): QuranSurah[] | null {
-  return quranMemoryCache;
-}

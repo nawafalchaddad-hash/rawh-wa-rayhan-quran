@@ -786,6 +786,65 @@ async function runTests() {
   }
   console.log('  ✓ Five transferred hadiths verified in selections, search and share cards.');
 
+
+  // الخطوة 23: الدفعة الآمنة المعدّلة من الكود الميت داخل
+  // الملفات الحية بعد إعادة فحص معمقة عنصراً عنصراً: 18 غير
+  // مستعملة و32 صدراً ميتاً صرفاً وبقيتا قالب خاملتان، دون
+  // مساس بالخمسة الخارجة من الدفعة أو بقايا المنصة أو
+  // القرارات المعلنة أو أيقونات مرحلة UI/UX
+  console.log('Test: Verifying revised safe dead-code batch removal...');
+  const deadBatchAbsences: Record<string, string[]> = {
+    'src/App.tsx': ['buildPrayerDate', 'dayDate'],
+    'src/types/index.ts': ['ViewType', 'Language', 'interface Ayah', 'FeelingCategory', 'PrayerTimeData', 'KhatmaPlan', 'QuizQuestion', 'DhikrCampaign', 'KidStory'],
+    'src/types/quran.ts': ['PageMeta', 'JuzMeta', 'PageTafsirItem'],
+    'src/data/quranLinguistics.ts': ['fetchClassicalTafsir('],
+    'src/data/recitersData.ts': ['LIBRARY_AUDIT_REPORT'],
+    'src/services/roohHadithService.ts': ['REPO_SLUG_TO_BOOK_ID', 'isBookCachedInMemory'],
+    'src/services/licensedHadithService.ts': ['isLicensedHadithPackDownloaded'],
+    'src/utils/apiBase.ts': ['formatCountLtr'],
+    'src/utils/arabicNumbers.ts': ['JUZ_NAMES', 'CLEAN_JUZ_NAMES', 'getJuzName', 'getCleanJuzName', 'stripArabicDiacritics'],
+    'src/utils/ayahHighlights.ts': ['getAyahHighlightColor', 'getAyahHighlightStyleClasses'],
+    'src/utils/downloadManager.ts': ['getDownloadItems'],
+    'src/utils/pageAyahs.ts': ['getAyahsForPageSync'],
+    'src/utils/quranDataProvider.ts': ['getQuranLoadState', 'getQuranLoadError', 'isQuranDataLoaded', 'getQuranDataSync'],
+    'src/utils/quranStorage.ts': ['isPageBookmarked'],
+    'src/utils/surahProgress.ts': ['getSurahProgress', 'SurahProgressInfo'],
+    'src/utils/adhanManager.ts': ['isAdhanPlaying'],
+    'package.json': ['server.js'],
+    'vite.config.ts': ["alias:"],
+    'tsconfig.json': ['experimentalDecorators', '"@/*"'],
+  };
+  for (const [file, tokens] of Object.entries(deadBatchAbsences)) {
+    const text = readText(file);
+    for (const token of tokens) {
+      assert.equal(text.includes(token), false, `Safe dead-code batch token must be gone from ${file}: ${token}`);
+    }
+  }
+  // البدائل الحية والعناصر الخارجة من الدفعة باقية كما هي
+  const deadBatchSurvivors: Record<string, string[]> = {
+    'src/data/quranLinguistics.ts': ['fetchClassicalTafsirResult'],
+    'src/services/roohHadithService.ts': ['BOOK_ID_TO_REPO_SLUG'],
+    'src/utils/downloadManager.ts': ['getDownloadedItems', 'getOfflinePackStatuses'],
+    'src/utils/pageAyahs.ts': ['getAyahsForPage'],
+    'src/utils/quranDataProvider.ts': ['getUnifiedQuranData'],
+    'src/data/surahVirtuesAndReasonsDb.ts': ['saveAllSurahScholarlyRecords'],
+    'src/utils/prayerTimes.ts': ['ADHAN_VOICES'],
+    'src/utils/quranLexicon.ts': ['getWordMeaning'],
+    'src/utils/tarteelRecitationEngine.ts': ['getLastTarteelPage'],
+    'src/utils/hizbQuarters.ts': ['getQuartersForJuz'],
+    'vite.config.ts': ['DISABLE_HMR'],
+    'src/components/IslamicIcons.tsx': ['IslamicFrame'],
+  };
+  for (const [file, tokens] of Object.entries(deadBatchSurvivors)) {
+    const text = readText(file);
+    for (const token of tokens) {
+      assert.ok(text.includes(token), `Live alternative / excluded item must remain in ${file}: ${token}`);
+    }
+  }
+  assert.ok(fs.existsSync(path.join(ROOT, 'metadata.json')), 'AI Studio metadata.json must remain pending its conscious decision');
+  assert.ok(fs.existsSync(path.join(ROOT, '.env.example')), '.env.example must remain pending its conscious decision');
+  console.log('  ✓ Revised safe dead-code batch removal verified.');
+
   console.log('\n=== ALL BATCH 4B/C & DEDICATION TESTS PASSED SUCCESSFULLY ===');
 }
 

@@ -1,31 +1,4 @@
-export type ViewType = 
-  | 'home' 
-  | 'quran' 
-  | 'quran-mushaf' 
-  | 'prayer' 
-  | 'qibla' 
-  | 'adhkar' 
-  | 'adhkar-sleep' 
-  | 'tasbih' 
-  | 'feelings' 
-  | 'khitma' 
-  | 'reciters' 
-  | 'ruqyah' 
-  | 'kids' 
-  | 'quiz' 
-  | 'dhikr-group' 
-  | 'channels'
-  | 'hadith-encyclopedia'
-  | 'islamic-library'
-  | 'profile'
-  | 'settings'
-  | 'auth'
-  | 'about'
-  | 'owner';
-
 export type Theme = 'dark' | 'light';
-export type Language = 'ar' | 'en' | 'tr' | 'ku';
-
 export interface SurahMeta {
   number: number;
   name: string;
@@ -35,19 +8,6 @@ export interface SurahMeta {
   revelationType: 'Meccan' | 'Medinan';
   juzStart: number;
   pageStart: number;
-}
-
-export interface Ayah {
-  number: number;
-  numberInSurah: number;
-  text: string;
-  translation?: string;
-  tafsir?: {
-    muyassar?: string;
-    ibnKathir?: string;
-    saadi?: string;
-  };
-  audio?: string;
 }
 
 export interface RiwayahItem {
@@ -131,83 +91,3 @@ export interface DhikrItem {
   isActive?: boolean;      // تفعيل أو إخفاء الذكر في لوحة الإدارة
 }
 
-export interface FeelingCategory {
-  id: string;
-  title: string;
-  subtitle?: string;
-  iconUrl?: string;
-  emoji: string;
-  color: string;
-  description: string;
-  quranVerse: {
-    ayahText: string;
-    surah: string;
-    verseNumber: number | string;
-    explanation: string;
-  };
-  hadith: {
-    text: string;
-    narrator: string;
-  };
-  dua: {
-    text: string;
-    source: string;
-  };
-  spiritualSteps: string[];
-}
-
-export interface PrayerTimeData {
-  fajr: string;
-  sunrise: string;
-  dhuhr: string;
-  asr: string;
-  maghrib: string;
-  isha: string;
-  qiyam: string;
-  nextPrayer: string;
-  timeRemaining: string;
-}
-
-export interface KhatmaPlan {
-  totalDays: number;
-  currentPage: number;
-  totalPages: number;
-  dailyTargetPages: number;
-  startDate: string;
-  lastReadDate?: string;
-  completedKhatmas: number;
-}
-
-export interface QuizQuestion {
-  id: string;
-  category: string;
-  question: string;
-  options: string[];
-  correctIndex: number;
-  correctAnswerText?: string;
-  explanation: string;
-  source?: string;
-  difficulty?: 'easy' | 'medium' | 'hard';
-  audience?: 'kids' | 'adults' | 'both' | 'quiz';
-  level?: 'l1' | 'l2' | 'l3' | 'l4';
-}
-
-export interface DhikrCampaign {
-  id: string;
-  title: string;
-  description: string;
-  dhikrText: string;
-  targetCount: number;
-  currentCount: number;
-  participants: number;
-  badge: string;
-}
-
-export interface KidStory {
-  id: string;
-  prophet: string;
-  title: string;
-  summary: string;
-  content: string[];
-  lesson: string;
-}

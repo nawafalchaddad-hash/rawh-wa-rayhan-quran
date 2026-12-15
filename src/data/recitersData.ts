@@ -447,8 +447,6 @@ export function buildFullRecitersCatalog(rawEntries: RawReciterCatalogEntry[]): 
 const INITIAL_CATALOG = buildFullRecitersCatalog(MP3QURAN_RAW_CATALOG);
 
 export const FULL_RECITERS_CATALOG: FullReciterItem[] = INITIAL_CATALOG.reciters;
-export const LIBRARY_AUDIT_REPORT: LibraryAuditReport = INITIAL_CATALOG.report;
-
 /**
  * مزامنة حية مع واجهة البيانات الرسمية لموقع Mp3Quran.net
  * لجلب أي قراء أو روايات جديدة وتطبيق خوارزمية منع التكرارات عليها
