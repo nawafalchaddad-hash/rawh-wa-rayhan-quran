@@ -922,6 +922,21 @@ async function runTests() {
   assert.ok(mushafViewText.includes('wordLexicon.entry.source'), 'Source rendered with the meaning');
   console.log('  \u2713 Word lexicon tap verified for documented and undocumented words.');
 
+  // الخطوة 23: حذف النص القرآني المكرر الناقص بوعي؛
+  // سوره الخمس كاملة في المصحف المصدّق
+  console.log('Test: Verifying conscious removal of partial duplicated Quran text...');
+  const quranDataText = readText('src/data/quranData.ts');
+  assert.equal(quranDataText.includes('FAMOUS_SURAHS_OFFLINE'), false, 'Partial duplicated Quran text must be gone');
+  const certifiedQuran = JSON.parse(readText('public/data/quran.json'));
+  assert.equal(certifiedQuran.length, 114, 'Certified Quran must hold 114 surahs');
+  assert.equal(certifiedQuran.reduce((sum: number, s: any) => sum + s.ayahs.length, 0), 6236, 'Certified Quran must hold 6236 ayahs');
+  for (const [surahNumber, ayahCount] of [[1, 7], [67, 30], [112, 4], [113, 5], [114, 6]] as const) {
+    const surah = certifiedQuran.find((item: any) => item.number === surahNumber);
+    assert.equal(surah.ayahs.length, ayahCount, `Surah ${surahNumber} must be complete in certified Quran`);
+    assert.equal(surah.ayahs[surah.ayahs.length - 1].number, ayahCount, `Surah ${surahNumber} must end at its last ayah`);
+  }
+  console.log('  \u2713 Partial duplicated Quran text removed; its surahs complete in certified Quran.');
+
   console.log('\n=== ALL BATCH 4B/C & DEDICATION TESTS PASSED SUCCESSFULLY ===');
 }
 
