@@ -1036,6 +1036,22 @@ async function runTests() {
   assert.equal(absentSearch.results.length, 0, 'Absent word yields no invented page');
   console.log('  \u2713 Written-but-unread states displayed and verified.');
 
+  // الخطوة 23: صوتا الأذان الفريدان موثقان دون عرض لتعذر
+  // مصدر موثق الحقوق، مع إعلان صريح في عرض الأذان
+  console.log('Test: Verifying undocumented adhan voices kept documented, not displayed...');
+  const prayerTimesText = readText('src/utils/prayerTimes.ts');
+  assert.ok(prayerTimesText.includes("id: 'ali-mulla'") && prayerTimesText.includes("id: 'mustafa-ismail'"), 'Both unique adhan voices remain documented in code');
+  assert.ok(prayerTimesText.includes('لا مصدر موثق الحقوق'), 'Undocumented-rights reason documented, no unproven source claimed');
+  const adhanManagerText = readText('src/utils/adhanManager.ts');
+  assert.equal(adhanManagerText.includes('ali-mulla'), false, 'Ali Mulla not in live adhan list without documented source');
+  assert.equal(adhanManagerText.includes('mustafa-ismail'), false, 'Mustafa Ismail not in live adhan list without documented source');
+  const adhanViewNoticeText = readText('src/components/AdhanView.tsx');
+  assert.ok(adhanViewNoticeText.includes('data-testid="adhan-undocumented-voices-notice"'), 'Explicit notice shown in adhan view');
+  assert.ok(adhanViewNoticeText.includes('لا يُعرضان حالياً') && adhanViewNoticeText.includes('مصدر مرخّص'), 'Notice honestly states non-display until licensed source');
+  const manifestText = readText('data/manifest.json');
+  assert.ok(manifestText.includes('علي بن أحمد ملا') && manifestText.includes('أعاد الرابطان 403'), 'Registry documents both voices and link check result');
+  console.log('  \u2713 Undocumented adhan voices documented, not displayed, explicitly announced.');
+
   console.log('\n=== ALL BATCH 4B/C & DEDICATION TESTS PASSED SUCCESSFULLY ===');
 }
 

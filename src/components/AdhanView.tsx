@@ -629,6 +629,16 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
             )}
           </div>
 
+          <p
+            data-testid="adhan-undocumented-voices-notice"
+            className="text-xs font-semibold leading-relaxed"
+            style={{ color: 'var(--theme-text-muted)' }}
+          >
+            صوتا الشيخ علي بن أحمد ملا والشيخ مصطفى إسماعيل محفوظان
+            موثقين في سجل المصادر ولا يُعرضان حالياً، لتعذر إثبات مصدر
+            موثق الحقوق لهما؛ يعرضان متى ثبت مصدر مرخّص.
+          </p>
+
           {audioError && (
             <p className="text-xs font-semibold" style={{ color: 'var(--theme-accent-strong)' }}>
               {audioError}
