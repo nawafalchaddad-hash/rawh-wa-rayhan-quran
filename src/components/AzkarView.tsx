@@ -5,6 +5,8 @@ import { DhikrItem } from '../types/quran';
 
 interface AzkarViewProps {
   onBack: () => void;
+  initialCategory?: string | null;
+  initialZikrId?: string | null;
 }
 
 type AzkarCategoryId = DhikrItem['category'];
@@ -50,11 +52,27 @@ function saveTodayProgress(counts: Record<string, number>): void {
   }
 }
 
-export const AzkarView: React.FC<AzkarViewProps> = ({ onBack }) => {
-  const [activeCategory, setActiveCategory] = useState<AzkarCategoryId>('morning');
+export const AzkarView: React.FC<AzkarViewProps> = ({ onBack, initialCategory, initialZikrId }) => {
+  const [activeCategory, setActiveCategory] = useState<AzkarCategoryId>(() =>
+    AZKAR_CATEGORIES.some((c) => c.id === initialCategory) ? (initialCategory as AzkarCategoryId) : 'morning'
+  );
   const [completedCounts, setCompletedCounts] = useState<Record<string, number>>(() =>
     loadTodayProgress()
   );
+
+  useEffect(() => {
+    if (initialCategory && AZKAR_CATEGORIES.some((c) => c.id === initialCategory)) {
+      setActiveCategory(initialCategory as AzkarCategoryId);
+    }
+  }, [initialCategory]);
+
+  useEffect(() => {
+    if (!initialZikrId) return;
+    const timer = window.setTimeout(() => {
+      document.getElementById(`azkar-item-${initialZikrId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 150);
+    return () => window.clearTimeout(timer);
+  }, [initialZikrId, activeCategory]);
 
   useEffect(() => {
     saveTodayProgress(completedCounts);
@@ -208,14 +226,18 @@ export const AzkarView: React.FC<AzkarViewProps> = ({ onBack }) => {
           return (
             <article
               key={item.id}
+              id={`azkar-item-${item.id}`}
               className="rounded-2xl border p-5 sm:p-6 transition-colors"
               style={{
                 backgroundColor: isCompleted
                   ? 'var(--theme-surface-alt)'
                   : 'var(--theme-surface)',
-                borderColor: isCompleted
-                  ? 'var(--theme-primary)'
-                  : 'var(--theme-border)',
+                borderColor:
+                  item.id === initialZikrId
+                    ? 'var(--theme-accent)'
+                    : isCompleted
+                      ? 'var(--theme-primary)'
+                      : 'var(--theme-border)',
               }}
             >
               {/* نص الذكر */}

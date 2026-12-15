@@ -40,6 +40,9 @@ import { AdhanView } from './components/AdhanView';
 import { FullScreenAdhanOverlay } from './components/FullScreenAdhanOverlay';
 import { PrayerTimesModal } from './components/PrayerTimesModal';
 import { IslamicSettingsModal } from './components/IslamicSettingsModal';
+import { UnifiedSearchModal } from './components/UnifiedSearchModal';
+import { IslamicLibraryCenter } from './components/IslamicLibraryCenter';
+import { SearchNavigationPayload } from './types/searchNavigation';
 import { SourcesPage } from './components/SourcesPage';
 import { DuasNamesView } from './components/DuasNamesView';
 import { DedicationPage } from './components/DedicationPage';
@@ -144,6 +147,14 @@ export default function App() {
   const [isThemeMenuOpen, setIsThemeMenuOpen] = useState<boolean>(false);
   const [isPrayerTimesOpen, setIsPrayerTimesOpen] = useState<boolean>(false);
   const [isDownloadsOpen, setIsDownloadsOpen] = useState<boolean>(false);
+  const [isUnifiedSearchOpen, setIsUnifiedSearchOpen] = useState<boolean>(false);
+  const [searchAzkarTarget, setSearchAzkarTarget] = useState<{ categoryId: string; zikrId: string } | null>(null);
+  const [searchSeerahChapterId, setSearchSeerahChapterId] = useState<string | null>(null);
+  const [libraryTarget, setLibraryTarget] = useState<
+    | { tab: 'hadith'; hadithId: string }
+    | { tab: 'lexicon'; word: string }
+    | null
+  >(null);
   const [prayerSettingsVersion, setPrayerSettingsVersion] = useState<number>(0);
   const [adhanConfigVersion, setAdhanConfigVersion] = useState<number>(0);
 
@@ -568,6 +579,39 @@ export default function App() {
     setPrayerSettingsVersion((v) => v + 1);
   };
 
+  const handleNavigateToSearchResult = (payload: SearchNavigationPayload) => {
+    switch (payload.domain) {
+      case 'quran':
+      case 'tafsir':
+        // يفتح المصحف على صفحة الآية؛ تمييز الآية وفتح تفسيرها
+        // مباشرة غير متاحين من خارج المصحف بعد، وهو معلن في النتيجة.
+        setCurrentPage(Math.min(604, Math.max(1, payload.pageNumber)));
+        setCurrentView('mushaf');
+        break;
+      case 'hadith': {
+        const parts = payload.compoundId.split(':');
+        const hadithId = parts.slice(2).join(':');
+        if (/^\d+$/.test(hadithId)) {
+          handleOpenHadithBook(parts[1] as HadithBookId, Number(hadithId));
+        } else {
+          setLibraryTarget({ tab: 'hadith', hadithId });
+        }
+        break;
+      }
+      case 'lexicon':
+        setLibraryTarget({ tab: 'lexicon', word: payload.word });
+        break;
+      case 'azkar':
+        setSearchAzkarTarget({ categoryId: payload.categoryId, zikrId: payload.zikrId });
+        setCurrentView('azkar');
+        break;
+      case 'seerah':
+        setSearchSeerahChapterId(payload.chapterId);
+        setCurrentView('seerah');
+        break;
+    }
+  };
+
   const handleOpenHadithBook = (bookId: HadithBookId, hadithNumber?: number | null) => {
     setSelectedHadithBookId(bookId);
     setSelectedHadithNumber(typeof hadithNumber === 'number' ? hadithNumber : null);
@@ -778,13 +822,14 @@ export default function App() {
               onOpenHadithBook={handleOpenHadithBook}
               onOpenPrayerTimes={() => setIsPrayerTimesOpen(true)}
               onOpenDownloads={() => setIsDownloadsOpen(true)}
+              onOpenUnifiedSearch={() => setIsUnifiedSearchOpen(true)}
             />
           )}
           {currentView === 'azkar' && (
-            <AzkarView onBack={() => setCurrentView('dashboard')} />
+<AzkarView onBack={() => setCurrentView('dashboard')} initialCategory={searchAzkarTarget?.categoryId} initialZikrId={searchAzkarTarget?.zikrId} />
           )}
           {currentView === 'seerah' && (
-            <SeerahView onBack={() => setCurrentView('dashboard')} />
+<SeerahView onBack={() => setCurrentView('dashboard')} initialChapterId={searchSeerahChapterId} />
           )}
           {currentView === 'qibla' && (
             <QiblaView
@@ -852,6 +897,29 @@ export default function App() {
           onOpenAdhanStudio={() => {
             setIsDownloadsOpen(false);
             setCurrentView('adhan');
+          }}
+        />
+      )}
+
+{isUnifiedSearchOpen && (
+        <UnifiedSearchModal
+          isOpen={isUnifiedSearchOpen}
+          onClose={() => setIsUnifiedSearchOpen(false)}
+          onNavigateToResult={handleNavigateToSearchResult}
+        />
+      )}
+
+      {libraryTarget && (
+        <IslamicLibraryCenter
+          isOpen={true}
+          onClose={() => setLibraryTarget(null)}
+          initialTab={libraryTarget.tab}
+          initialHadithId={libraryTarget.tab === 'hadith' ? libraryTarget.hadithId : null}
+          initialLexiconWord={libraryTarget.tab === 'lexicon' ? libraryTarget.word : null}
+          onNavigateToMushafPage={(page) => {
+            setLibraryTarget(null);
+            setCurrentPage(Math.min(604, Math.max(1, page)));
+            setCurrentView('mushaf');
           }}
         />
       )}

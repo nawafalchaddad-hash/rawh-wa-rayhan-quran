@@ -1,13 +1,22 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { SEERAH_DATA } from '../data/seerah';
 
 interface SeerahViewProps {
   onBack: () => void;
+  initialChapterId?: string | null;
 }
 
-export const SeerahView: React.FC<SeerahViewProps> = ({ onBack }) => {
-  const [activeIndex, setActiveIndex] = useState<number>(0);
+export const SeerahView: React.FC<SeerahViewProps> = ({ onBack, initialChapterId }) => {
+  const [activeIndex, setActiveIndex] = useState<number>(() => {
+    const idx = SEERAH_DATA.findIndex((s) => s.id === initialChapterId);
+    return idx >= 0 ? idx : 0;
+  });
+  useEffect(() => {
+    const idx = SEERAH_DATA.findIndex((s) => s.id === initialChapterId);
+    if (idx >= 0) setActiveIndex(idx);
+  }, [initialChapterId]);
+
   const currentStage = SEERAH_DATA[activeIndex] || SEERAH_DATA[0];
 
   const handlePrevStage = () => {

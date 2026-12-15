@@ -61,6 +61,7 @@ interface DashboardProps {
   onOpenHadithBook: (bookId: HadithBookId, hadithNumber?: number | null) => void;
   onOpenPrayerTimes: () => void;
   onOpenDownloads: () => void;
+  onOpenUnifiedSearch: () => void;
 }
 
 const TasbihBeadsIcon: React.FC<{ className?: string }> = ({ className = 'w-5 h-5' }) => (
@@ -140,6 +141,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onOpenHadithBook,
   onOpenPrayerTimes,
   onOpenDownloads,
+  onOpenUnifiedSearch,
 }) => {
   const [now, setNow] = useState<Date>(() => new Date());
   const [isNightExpanded, setIsNightExpanded] = useState<boolean>(false);
@@ -1105,6 +1107,25 @@ export const Dashboard: React.FC<DashboardProps> = ({
               className="w-4 h-4 shrink-0 transition-transform group-hover:-translate-x-0.5"
               style={{ color: 'var(--theme-text-muted)' }}
             />
+          </button>
+          {/* بطاقة البحث الموحد (الخطوة 23) */}
+          <button
+            type="button"
+            data-testid="open-unified-search-btn"
+            onClick={onOpenUnifiedSearch}
+            className="w-full rounded-[24px] border p-4 sm:p-5 text-right flex items-center justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
+            style={{ backgroundColor: 'var(--theme-surface)', borderColor: 'var(--theme-border)' }}
+          >
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--theme-accent-soft)', borderColor: 'var(--theme-border)', color: 'var(--theme-accent-strong)' }}>
+                <Search className="w-5 h-5" />
+              </div>
+              <div className="space-y-1 min-w-0">
+                <h2 className="font-surah-title font-bold text-lg sm:text-xl leading-snug" style={{ color: 'var(--theme-text-heading)' }}>البحث الموحد</h2>
+                <p className="text-[11.5px] sm:text-xs leading-relaxed" style={{ color: 'var(--theme-text-muted)' }}>بحث واحد في القرآن والتفسير والحديث والأذكار والمعجم والسيرة</p>
+              </div>
+            </div>
+            <ChevronLeft className="w-4 h-4 shrink-0 transition-transform group-hover:-translate-x-0.5" style={{ color: 'var(--theme-text-muted)' }} />
           </button>
         </section>
 

@@ -130,6 +130,23 @@ export const UnifiedSearchModal: React.FC<UnifiedSearchModalProps> = ({
     { id: 'seerah', label: 'السيرة', icon: <BookOpen className="w-4 h-4 ml-1.5" /> }
   ];
 
+  const navigationLabel = (item: UnifiedSearchResultItem): string => {
+    switch (item.domain) {
+      case 'quran':
+        return 'فتح صفحة الآية في المصحف';
+      case 'tafsir':
+        return 'فتح صفحة الآية في المصحف — التفسير من داخلها';
+      case 'hadith':
+        return 'عرض الحديث المختار في المكتبة';
+      case 'lexicon':
+        return 'عرض المفردة في المعجم';
+      case 'azkar':
+        return 'عرض الذكر في قسمه';
+      case 'seerah':
+        return 'فتح فصل السيرة';
+    }
+  };
+
   const conservativeList = results.filter((r) => r.matchType === 'conservative');
   const flexibleList = results.filter((r) => r.matchType === 'flexible');
 
@@ -292,7 +309,7 @@ export const UnifiedSearchModal: React.FC<UnifiedSearchModalProps> = ({
                   <div className="flex items-center justify-between text-[11px] text-[#C59B27]">
                     <span>{item.subtitle}</span>
                     <span className="flex items-center hover:underline">
-                      عرض في الموضع <ExternalLink className="w-3 h-3 mr-1" />
+                      {navigationLabel(item)} <ExternalLink className="w-3 h-3 mr-1" />
                     </span>
                   </div>
                 </div>
@@ -330,7 +347,7 @@ export const UnifiedSearchModal: React.FC<UnifiedSearchModalProps> = ({
                   <div className="flex items-center justify-between text-[11px] text-amber-300">
                     <span>{item.subtitle}</span>
                     <span className="flex items-center hover:underline">
-                      عرض في الموضع <ExternalLink className="w-3 h-3 mr-1" />
+                      {navigationLabel(item)} <ExternalLink className="w-3 h-3 mr-1" />
                     </span>
                   </div>
                 </div>

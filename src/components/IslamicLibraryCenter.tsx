@@ -51,6 +51,8 @@ interface IslamicLibraryCenterProps {
   isOpen: boolean;
   onClose: () => void;
   initialTab?: LibraryTab;
+  initialHadithId?: string | null;
+  initialLexiconWord?: string | null;
   onNavigateToMushafPage?: (page: number) => void;
 }
 
@@ -58,6 +60,8 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
   isOpen,
   onClose,
   initialTab = 'hadith',
+  initialHadithId,
+  initialLexiconWord,
   onNavigateToMushafPage
 }) => {
   const [activeTab, setActiveTab] = useState<LibraryTab>(initialTab);
@@ -103,6 +107,21 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
       setActiveTab(initialTab);
     }
   }, [initialTab]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    if (initialHadithId) {
+      const idx = CANONICAL_HADITHS.findIndex((h) => h.id === initialHadithId);
+      if (idx >= 0) {
+        setSelectedBookFilter('all');
+        setActiveHadithIndex(idx);
+      }
+    }
+    if (initialLexiconWord) {
+      setLexiconSearch(initialLexiconWord);
+      setSelectedLexiconWord(Object.values(QURAN_LEXICON_DATABASE).find((e) => e.word === initialLexiconWord) || null);
+    }
+  }, [isOpen, initialHadithId, initialLexiconWord]);
 
   if (!isOpen) return null;
 
