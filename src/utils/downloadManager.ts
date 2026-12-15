@@ -11,8 +11,11 @@ import { AZKAR_DATA } from '../data/azkar';
 import duasData from '../../data/duas.json';
 import asmaData from '../../data/asma-allah.json';
 import {
+  LICENSED_HADITH_ASSEMBLED_SHA256,
   LICENSED_HADITH_CACHE_NAME,
+  LICENSED_HADITH_PACK_PARTS,
   licensedHadithPackUrl,
+  licensedHadithPackUrls,
 } from '../services/licensedHadithService';
 
 export { LICENSED_HADITH_CACHE_NAME };
@@ -29,7 +32,12 @@ export type OfflinePackCategory = 'quran' | 'tafsir' | 'adhkar' | 'tafsir-center
 export interface OfflinePackAsset {
   url: string;
   sha256?: string;
-  kind: 'binary' | 'json' | 'b64-gz-json';
+  /**
+   * b64-gz-json-part: جزء نصي من ملف .json.gz.b64 مقسم لضخامته
+   * (مسند أحمد)، لا يُفك وحده؛ تُجمع الأجزاء بترتيب assets ويُتحقق
+   * من بصمة الكل assembledSha256 ومن فكّ المجموع بعد اكتمال التنزيل.
+   */
+  kind: 'binary' | 'json' | 'b64-gz-json' | 'b64-gz-json-part';
 }
 
 export interface OfflinePack {
@@ -47,6 +55,12 @@ export interface OfflinePack {
   notice?: string;
   /** لا تُحذف: جزء من التثبيت الأساسي أو من كود التطبيق */
   essential?: boolean;
+  /**
+   * بصمة SHA-256 للملف الكامل بعد جمع أجزائه بترتيب assets، للحزم
+   * المقسمة أجزاءً (مسند أحمد). يُتحقق منها ومن فكّ المجموع
+   * base64/gzip/JSON قبل إعلان اكتمال التنزيل.
+   */
+  assembledSha256?: string;
 }
 
 export interface OfflinePackStatus {
@@ -288,12 +302,17 @@ export const OFFLINE_PACKS: OfflinePack[] = [
   {
     id: 'hadith-ahmad',
     title: 'متون مسند أحمد — حزمة مرخصة',
-    description: '26,927 حديثاً من Sanadset 650K بترخيص CC BY 4.0، بترقيم المصدر بلا أبواب ولا درجات',
+    description: '26,927 حديثاً من Sanadset 650K بترخيص CC BY 4.0، بترقيم المصدر بلا أبواب ولا درجات، في ثمانية أجزاء تُجمع ويُتحقق من بصمة الكل',
     category: 'hadith-licensed',
     sizeBytes: 6293510,
     cacheName: LICENSED_HADITH_CACHE_NAME,
     notice: HADITH_PACK_NOTICE,
-    assets: [{ url: licensedHadithPackUrl('ahmad'), kind: 'b64-gz-json', sha256: '9d83bcf771bd15307ed1ee7b02ad9da4d704df52ff5c19301b81d197d4922a6a' }],
+    assembledSha256: LICENSED_HADITH_ASSEMBLED_SHA256.ahmad,
+    assets: (LICENSED_HADITH_PACK_PARTS.ahmad ?? []).map((part, index) => ({
+      url: licensedHadithPackUrls('ahmad')[index],
+      kind: 'b64-gz-json-part' as const,
+      sha256: part.sha256,
+    })),
   },
 ];
 
@@ -432,7 +451,41 @@ function validateAsset(asset: OfflinePackAsset, bytes: Uint8Array): void {
     const gz = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i++) gz[i] = binary.charCodeAt(i);
     JSON.parse(new TextDecoder().decode(gunzipSync(gz)));
+  } else if (asset.kind === 'b64-gz-json-part') {
+    // جزء من ملف مقسم: لا يُفك وحده، ويُتحقق من بصمته عند الجلب ومن
+    // بصمة الكل وفكّه بعد الجمع. هنا سلامة حروف base64 فقط.
+    if (!/^[A-Za-z0-9+/=\s]+$/.test(new TextDecoder().decode(bytes))) {
+      throw new Error(`جزء حزمة غير سليم: ${asset.url}`);
+    }
   }
+}
+
+/**
+ * التحقق من حزمة مقسمة بعد تنزيل أجزائها: جمعها من الكاش بترتيب
+ * assets، ومطابقة بصمة SHA-256 للكل، وفكّ المجموع base64/gzip
+ * وتحليل JSON. أي نقص أو تبديل أجزاء يفشل هنا فلا تُعلن مكتملة.
+ */
+async function verifyAssembledPack(pack: OfflinePack, cache: Cache): Promise<void> {
+  if (!pack.assembledSha256) return;
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (const asset of pack.assets) {
+    const hit = await cache.match(asset.url);
+    if (!hit || !hit.ok) throw new Error(`جزء مفقود من الكاش: ${asset.url}`);
+    const bytes = new Uint8Array(await hit.arrayBuffer());
+    chunks.push(bytes);
+    total += bytes.byteLength;
+  }
+  const assembled = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    assembled.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  if ((await sha256Hex(assembled)) !== pack.assembledSha256) {
+    throw new Error(`بصمة حزمة «${pack.title}» الكاملة بعد جمع أجزائها غير مطابقة`);
+  }
+  validateAsset({ url: pack.assets[0]?.url ?? pack.id, kind: 'b64-gz-json' }, assembled);
 }
 
 /**
@@ -484,7 +537,7 @@ export async function downloadOfflinePack(
             headers: {
               'Content-Type': asset.url.endsWith('.woff2')
                 ? 'font/woff2'
-                : asset.kind === 'b64-gz-json'
+                : asset.kind === 'b64-gz-json' || asset.kind === 'b64-gz-json-part'
                   ? 'text/plain; charset=utf-8'
                   : 'application/json; charset=utf-8',
             },
@@ -505,6 +558,14 @@ export async function downloadOfflinePack(
 
   const workers = Array.from({ length: Math.min(6, pack.assets.length) }, () => worker());
   await Promise.all(workers);
+
+  if (errors.length === 0) {
+    try {
+      await verifyAssembledPack(targetPack, cache);
+    } catch (err) {
+      errors.push(err instanceof Error ? err.message : String(err));
+    }
+  }
 
   const statuses = await getOfflinePackStatuses();
   const status = statuses.find((s) => s.pack.id === packId)!;
