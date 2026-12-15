@@ -17,6 +17,12 @@ import {
   licensedHadithPackUrl,
   licensedHadithPackUrls,
 } from '../services/licensedHadithService';
+import {
+  deleteRepoDataCache,
+  fetchRepoData,
+  matchRepoDataCache,
+  repoDataUrl,
+} from '../services/repoDataSource';
 
 export { LICENSED_HADITH_CACHE_NAME };
 
@@ -87,8 +93,7 @@ export interface DownloadItem {
 export const OFFLINE_PACK_CACHE_NAME = 'rooh-offline-packs-v1';
 export const TAFSIR_CENTER_CACHE_NAME = 'rooh-wa-rayhan-tafsir-center-v2';
 
-const TAFSIR_CENTER_BASE_URL =
-  'https://raw.githubusercontent.com/nawafalchaddad-hash/rawh-wa-rayhan-quran/cleanup/public-release/data/tafsir';
+const TAFSIR_CENTER_BASE_URL = repoDataUrl('data/tafsir');
 
 const STORAGE_KEYS = {
   CONNECTIVITY_MODE: 'rwr_connectivity_mode_v1',
@@ -397,9 +402,12 @@ export async function getOfflinePackStatuses(): Promise<OfflinePackStatus[]> {
       try {
         for (const asset of pack.assets) {
           // الحزم الأساسية قد تكون في كاش التثبيت، وحزم المركز في كاشها
-          const hit = pack.cacheName === OFFLINE_PACK_CACHE_NAME
-            ? await window.caches.match(asset.url)
-            : await (await window.caches.open(pack.cacheName)).match(asset.url);
+          const packCache = await window.caches.open(pack.cacheName);
+          let hit = await matchRepoDataCache(packCache, asset.url);
+          if ((!hit || !hit.ok) && pack.cacheName === OFFLINE_PACK_CACHE_NAME) {
+            // الحزم الأساسية قد تكون في كاش التثبيت لا كاش الحزم
+            hit = await window.caches.match(asset.url);
+          }
           if (hit && hit.ok) cachedFiles += 1;
         }
       } catch {
@@ -470,7 +478,7 @@ async function verifyAssembledPack(pack: OfflinePack, cache: Cache): Promise<voi
   const chunks: Uint8Array[] = [];
   let total = 0;
   for (const asset of pack.assets) {
-    const hit = await cache.match(asset.url);
+    const hit = await matchRepoDataCache(cache, asset.url);
     if (!hit || !hit.ok) throw new Error(`جزء مفقود من الكاش: ${asset.url}`);
     const bytes = new Uint8Array(await hit.arrayBuffer());
     chunks.push(bytes);
@@ -520,9 +528,13 @@ export async function downloadOfflinePack(
       const asset = queue.shift();
       if (!asset) return;
       try {
-        const response = await fetch(asset.url, { cache: 'no-store', signal });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const bytes = new Uint8Array(await response.arrayBuffer());
+        const bytes = new Uint8Array(
+          await fetchRepoData(asset.url, (response) => response.arrayBuffer(), {
+            cache: 'no-store',
+            signal,
+            label: `حزمة «${targetPack.title}»`,
+          })
+        );
         if (asset.sha256) {
           const actual = await sha256Hex(bytes);
           if (actual !== asset.sha256) {
@@ -599,7 +611,7 @@ export async function removeOfflinePack(packId: string): Promise<OfflinePackStat
     const targetPack = pack;
   const cache = await window.caches.open(targetPack.cacheName);
     for (const asset of pack.assets) {
-      await cache.delete(asset.url);
+      await deleteRepoDataCache(cache, asset.url);
     }
   }
   const stored = readStoredState();

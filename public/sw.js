@@ -6,7 +6,7 @@
  * - ذاكرة موثوقة متزامنة (Single-Flight In-Memory Cache) تمنع تكرار فحص SHA-256 وتحمي من التلاعب اللاحق
  */
 
-const SW_VERSION = '14';
+const SW_VERSION = '15';
 const CACHE_PREFIX = 'ruh-wa-rihan-v';
 const FIRST_INSTALL_MARKER = '/__sw_meta__/first-install';
 const VERIFIED_CACHE_SEAL = '/__sw_meta__/precache-verified';
@@ -569,7 +569,21 @@ const handleFetch = (event) => {
     event.respondWith(
       (async () => {
         const audioCache = await caches.open(ADHAN_AUDIO_CACHE);
-        const cached = await audioCache.match(req.url);
+        let cached = await audioCache.match(req.url);
+        if (!cached && url.hostname === 'raw.githubusercontent.com') {
+          // ترحيل مفتاح ما قبل تثبيت روابط البيانات على التزام ثابت:
+          // النسخة المنزلة برابط فرع العمل القديم تُقرأ وتُنسخ للمفتاح الجديد
+          const legacyUrl = req.url.replace(
+            /\/rawh-wa-rayhan-quran\/[0-9a-f]{40}\//,
+            '/rawh-wa-rayhan-quran/cleanup/public-release/'
+          );
+          if (legacyUrl !== req.url) {
+            cached = await audioCache.match(legacyUrl);
+            if (cached) {
+              await safeCachePut(audioCache, req.url, cached.clone());
+            }
+          }
+        }
         if (cached) return cached;
         try {
           const netRes = await fetch(req);

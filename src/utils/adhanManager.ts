@@ -1,3 +1,9 @@
+import {
+  fetchRepoData,
+  matchRepoDataCache,
+  repoDataUrl,
+} from '../services/repoDataSource';
+
 export interface AdhanVoiceItem {
   id: string;
   name: string;
@@ -51,10 +57,11 @@ export interface AdhanConfig {
 }
 
 /**
- * المصدر الرسمي لملفات الأذان من مستودع التطبيق rooh-wa-rayhan فقط
+ * المصدر الرسمي لملفات الأذان من مستودع التطبيق فقط، من التزام
+ * ثابت لا فرع عمل متحرك (src/services/repoDataSource.ts)،
+ * مع احتياطي محلي /audio/adhan عند تعذر الجلب.
  */
-export const ROOH_ADHAN_BASE_URL =
-  'https://raw.githubusercontent.com/nawafalchaddad-hash/rawh-wa-rayhan-quran/cleanup/public-release/public/audio/adhan';
+export const ROOH_ADHAN_BASE_URL = repoDataUrl('public/audio/adhan');
 
 const ADHAN_AUDIO_CACHE_NAME = 'rooh-adhan-audio-v1';
 const APP_LOGO_ARTWORK = '/brand/logo.png';
@@ -274,12 +281,20 @@ export async function precacheAdhanVoice(voiceId: string): Promise<void> {
   const voice = getAdhanVoiceById(voiceId);
   try {
     const cache = await window.caches.open(ADHAN_AUDIO_CACHE_NAME);
-    const existing = await cache.match(voice.audioUrl);
+    const existing = await matchRepoDataCache(cache, voice.audioUrl);
     if (existing) return;
-    const res = await fetch(voice.audioUrl, { mode: 'cors' });
-    if (res.ok) {
-      await cache.put(voice.audioUrl, res.clone());
-    }
+    const bytes = await fetchRepoData(
+      voice.audioUrl,
+      (response) => response.arrayBuffer(),
+      { mode: 'cors', label: 'ملف الأذان' }
+    );
+    await cache.put(
+      voice.audioUrl,
+      new Response(bytes, {
+        status: 200,
+        headers: { 'Content-Type': 'audio/mpeg' },
+      })
+    );
   } catch {
     // تجاهل في حال عدم توفر اتصال
   }
@@ -410,7 +425,7 @@ export function playAdhanPreview(
     if (typeof window !== 'undefined' && 'caches' in window) {
       try {
         const cache = await window.caches.open(ADHAN_AUDIO_CACHE_NAME);
-        const cached = await cache.match(voice.audioUrl);
+        const cached = await matchRepoDataCache(cache, voice.audioUrl);
         if (cached) {
           const blob = await cached.blob();
           activeBlobUrl = URL.createObjectURL(blob);

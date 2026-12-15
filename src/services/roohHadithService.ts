@@ -1,11 +1,17 @@
 import { gunzipSync } from 'fflate';
 import { CANONICAL_BOOKS, HadithBookId, HadithBookMeta } from '../data/canonicalHadiths';
+import {
+  fetchRepoData,
+  matchRepoDataCache,
+  repoDataUrl,
+} from './repoDataSource';
 
 /**
- * المصدر الرسمي الوحيد لبيانات كتب الحديث الثمانية — مستودع تطبيق «روح وريحان» فقط
+ * المصدر الرسمي الوحيد لبيانات كتب الحديث الثمانية — مستودع تطبيق
+ * «روح وريحان» فقط، من التزام ثابت لا فرع عمل متحرك
+ * (src/services/repoDataSource.ts).
  */
-const ROOH_HADITH_BASE_URL =
-  'https://raw.githubusercontent.com/nawafalchaddad-hash/rawh-wa-rayhan-quran/cleanup/public-release/data/hadith';
+const ROOH_HADITH_BASE_URL = repoDataUrl('data/hadith');
 
 const HADITH_CACHE_NAME = 'rooh-wa-rayhan-hadith-v1';
 
@@ -185,7 +191,7 @@ async function fetchGzJsonWithBrowserCache<T>(url: string, signal?: AbortSignal)
   if (typeof window !== 'undefined' && 'caches' in window) {
     try {
       cache = await window.caches.open(HADITH_CACHE_NAME);
-      const cachedRes = await cache.match(url);
+      const cachedRes = await matchRepoDataCache(cache, url);
       if (cachedRes && cachedRes.ok) {
         const cachedBytes = new Uint8Array(await cachedRes.arrayBuffer());
         const jsonText = await decompressBytesToText(cachedBytes);
@@ -196,17 +202,11 @@ async function fetchGzJsonWithBrowserCache<T>(url: string, signal?: AbortSignal)
     }
   }
 
-  const response = await fetch(url, {
-    signal,
-    mode: 'cors',
-    cache: 'force-cache',
-  });
-
-  if (!response.ok) {
-    throw new Error(`تعذّر تحميل ملف البيانات (${response.status})`);
-  }
-
-  const rawBuffer = await response.arrayBuffer();
+  const rawBuffer = await fetchRepoData(
+    url,
+    (response) => response.arrayBuffer(),
+    { signal, mode: 'cors', cache: 'force-cache', label: 'ملف كتاب الحديث' }
+  );
   const rawBytes = new Uint8Array(rawBuffer);
 
   // تخزين الملف المضغوط مؤقتاً في المتصفح (Cache Storage) لتفادي إعادة التحميل

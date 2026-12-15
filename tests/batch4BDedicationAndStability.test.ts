@@ -82,6 +82,18 @@ import { useMushafNavigationGestures } from '../src/views/useMushafNavigationGes
 import { useMushafLibrary } from '../src/views/useMushafLibrary';
 import { unifiedAudioEngine } from '../src/utils/unifiedAudioEngine';
 import { LINGUISTIC_OPTIONS } from '../src/data/quranLinguistics';
+import {
+  REPO_DATA_BASE_URL,
+  REPO_DATA_COMMIT,
+  fetchRepoData,
+  legacyRepoDataCacheUrl,
+  matchRepoDataCache,
+  repoDataUrl,
+} from '../src/services/repoDataSource';
+import { getBookFileUrl, getBookIndexFileUrl } from '../src/services/roohHadithService';
+import { licensedHadithPackUrls } from '../src/services/licensedHadithService';
+import { OFFLINE_PACKS } from '../src/utils/downloadManager';
+import { ADHAN_VOICES_LIST } from '../src/utils/adhanManager';
 import { normalizeSurahSearchText } from '../src/views/mushafData';
 import {
   getLibraryFavorites,
@@ -2932,6 +2944,86 @@ async function runTests() {
     (globalThis as any).fetch = libHookSavedFetch;
   }
   console.log('  \u2713 Step 24 phase 7 mushaf library hook verified.');
+
+  // الخطوة 3 من إصلاح موانع الدمج: روابط بيانات المستودع مثبّتة
+  // على التزام ثابت لا فرع عمل متحرك، مع ترحيل كاش ما قبل
+  // التثبيت ومهلة ورسالة واضحة عند غياب نسخة محلية.
+  console.log('Test: Verifying pinned repo data links (merge-blocker step 3)...');
+  assert.match(REPO_DATA_COMMIT, /^[0-9a-f]{40}$/, 'Repo data pin must be a full commit SHA');
+  const pinnedUrls: string[] = [
+    getBookFileUrl('bukhari'),
+    getBookIndexFileUrl('ahmad'),
+    ...licensedHadithPackUrls('ahmad'),
+    ...licensedHadithPackUrls('malik'),
+    ...ADHAN_VOICES_LIST.map((v) => v.audioUrl),
+    ...OFFLINE_PACKS.flatMap((pack) => pack.assets.map((a) => a.url)).filter((u) =>
+      u.startsWith('https://raw.githubusercontent.com/')
+    ),
+    repoDataUrl('data/tafsir/saadi/1.json.gz.b64'),
+  ];
+  assert.equal(ADHAN_VOICES_LIST.length, 14, 'All fourteen adhan voices remain');
+  for (const url of pinnedUrls) {
+    assert.ok(url.startsWith(`${REPO_DATA_BASE_URL}/`), `Data URL must be pinned: ${url}`);
+    assert.ok(!url.includes('cleanup/public-release'), `Data URL must not use work branch: ${url}`);
+  }
+  // لا رابط جلب بفرع العمل في أي خدمة؛ الباقي مفتاح كاش قديم فقط
+  for (const file of [
+    'src/services/roohHadithService.ts',
+    'src/services/tafsirCenterService.ts',
+    'src/services/licensedHadithService.ts',
+    'src/utils/downloadManager.ts',
+    'src/utils/adhanManager.ts',
+  ]) {
+    assert.ok(!readText(file).includes('cleanup/public-release'), `${file} must not fetch from work branch`);
+    assert.ok(readText(file).includes('repoDataSource'), `${file} must use the central pinned source`);
+  }
+  // ترحيل الكاش القديم: نسخة منزلة برابط الفرع تُقرأ وتُنسخ للمفتاح المثبّت
+  const pinnedSample = repoDataUrl('data/tafsir/saadi/1.json.gz.b64');
+  const legacySample = legacyRepoDataCacheUrl(pinnedSample);
+  assert.ok(legacySample?.includes('/cleanup/public-release/'), 'Legacy cache key derives from pinned URL');
+  const fakeStore = new Map<string, Response>([
+    [legacySample!, new Response('legacy-bytes', { status: 200 })],
+  ]);
+  const fakeCache = {
+    match: async (key: string) => fakeStore.get(key)?.clone(),
+    put: async (key: string, res: Response) => { fakeStore.set(key, res); },
+    delete: async (key: string) => fakeStore.delete(key),
+  } as unknown as Cache;
+  const migrated = await matchRepoDataCache(fakeCache, pinnedSample);
+  assert.equal(await migrated!.text(), 'legacy-bytes', 'Legacy downloaded copy must remain readable offline');
+  assert.ok(fakeStore.has(pinnedSample), 'Legacy copy must migrate to the pinned cache key');
+  // جلب ناجح متصلاً، وفشل شبكة، وانتهاء مهلة: رسائل عربية واضحة
+  const savedFetchStep3 = (globalThis as any).fetch;
+  try {
+    (globalThis as any).fetch = async () => new Response('ok-bytes', { status: 200 });
+    assert.equal(
+      await fetchRepoData(pinnedSample, (r) => r.text(), { label: 'بيانات التفسير' }),
+      'ok-bytes',
+      'Connected pinned fetch must succeed'
+    );
+    (globalThis as any).fetch = async () => { throw new Error('network down'); };
+    await assert.rejects(
+      fetchRepoData(pinnedSample, (r) => r.text(), { label: 'بيانات التفسير' }),
+      /ولا نسخة محلية متاحة/,
+      'Network failure without local copy must say so clearly'
+    );
+    (globalThis as any).fetch = (_url: string, init: any) =>
+      new Promise((_resolve, reject) => {
+        init.signal.addEventListener('abort', () => reject(new Error('aborted')));
+      });
+    await assert.rejects(
+      fetchRepoData(pinnedSample, (r) => r.text(), { label: 'بيانات التفسير', timeoutMs: 20 }),
+      /انتهت مهلة تحميل بيانات التفسير/,
+      'Hanging fetch must end at the timeout with a clear message'
+    );
+  } finally {
+    (globalThis as any).fetch = savedFetchStep3;
+  }
+  // قراءة القرآن المحلية مستقلة عن روابط البيانات البعيدة كلها
+  const quranProviderText = readText('src/utils/quranDataProvider.ts');
+  assert.ok(quranProviderText.includes("fetch('/data/quran.json')"), 'Quran text loads from the local file');
+  assert.ok(!quranProviderText.includes('raw.githubusercontent.com'), 'Quran reading must not depend on repo data links');
+  console.log('  ✓ Pinned repo data links verified.');
 
   console.log('\n=== ALL BATCH 4B/C & DEDICATION TESTS PASSED SUCCESSFULLY ===');
 }

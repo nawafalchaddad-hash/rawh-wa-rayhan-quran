@@ -1,4 +1,9 @@
 import { gunzipSync } from 'fflate';
+import {
+  fetchRepoData,
+  matchRepoDataCache,
+  repoDataUrl,
+} from './repoDataSource';
 
 /**
  * بيانات مركز تفسير للدراسات القرآنية (tafsir.net) بترخيص CC BY 4.0،
@@ -10,8 +15,7 @@ import { gunzipSync } from 'fflate';
  * gzip نفسها، حتى تكون البيانات قابلة للدفع بأدوات نصية فقط. عند الجلب
  * يفك base64 أولاً ثم يفك ضغط gzip كما كان، دون أي تغيير في نص التفسير.
  */
-const TAFSIR_CENTER_BASE_URL =
-  'https://raw.githubusercontent.com/nawafalchaddad-hash/rawh-wa-rayhan-quran/cleanup/public-release/data/tafsir';
+const TAFSIR_CENTER_BASE_URL = repoDataUrl('data/tafsir');
 
 const TAFSIR_CACHE_NAME = 'rooh-wa-rayhan-tafsir-center-v2';
 
@@ -42,7 +46,7 @@ async function fetchB64GzJson<T>(url: string): Promise<T> {
   if (typeof window !== 'undefined' && 'caches' in window) {
     try {
       cache = await window.caches.open(TAFSIR_CACHE_NAME);
-      const cachedRes = await cache.match(url);
+      const cachedRes = await matchRepoDataCache(cache, url);
       if (cachedRes && cachedRes.ok) {
         const parsed = decodeBase64GzJson<T>(await cachedRes.text());
         memoryCache.set(url, parsed);
@@ -53,11 +57,11 @@ async function fetchB64GzJson<T>(url: string): Promise<T> {
     }
   }
 
-  const response = await fetch(url, { mode: 'cors', cache: 'force-cache' });
-  if (!response.ok) {
-    throw new Error(`تعذّر تحميل بيانات التفسير (${response.status})`);
-  }
-  const base64Text = await response.text();
+  const base64Text = await fetchRepoData(url, (response) => response.text(), {
+    mode: 'cors',
+    cache: 'force-cache',
+    label: 'بيانات التفسير',
+  });
   if (cache) {
     try {
       await cache.put(

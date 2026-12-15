@@ -23,11 +23,15 @@
  * يتغير محتوى الحزمة ولا لفظ أي حديث.
  */
 import { gunzipSync } from 'fflate';
+import {
+  fetchRepoData,
+  matchRepoDataCache,
+  repoDataUrl,
+} from './repoDataSource';
 
 export const LICENSED_HADITH_CACHE_NAME = 'rooh-licensed-hadith-v1';
 
-export const LICENSED_HADITH_BASE_URL =
-  'https://raw.githubusercontent.com/nawafalchaddad-hash/rawh-wa-rayhan-quran/cleanup/public-release/data/hadith-licensed';
+export const LICENSED_HADITH_BASE_URL = repoDataUrl('data/hadith-licensed');
 
 export type LicensedHadithBookId =
   | 'bukhari'
@@ -204,7 +208,7 @@ export async function loadLicensedHadithPack(
   if (typeof window !== 'undefined' && 'caches' in window) {
     try {
       const cache = await window.caches.open(LICENSED_HADITH_CACHE_NAME);
-      const hits = await Promise.all(urls.map((url) => cache.match(url)));
+      const hits = await Promise.all(urls.map((url) => matchRepoDataCache(cache, url)));
       if (hits.every((hit) => hit && hit.ok)) {
         const pack = await assembleAndDecodePack(
           bookId,
@@ -218,14 +222,15 @@ export async function loadLicensedHadithPack(
     }
   }
 
-  const responses = await Promise.all(urls.map((url) => fetch(url, { signal })));
-  for (const response of responses) {
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  }
-  const pack = await assembleAndDecodePack(
-    bookId,
-    await Promise.all(responses.map((response) => response.text()))
+  const partTexts = await Promise.all(
+    urls.map((url) =>
+      fetchRepoData(url, (response) => response.text(), {
+        signal,
+        label: 'حزمة متون الحديث المرخصة',
+      })
+    )
   );
+  const pack = await assembleAndDecodePack(bookId, partTexts);
   memoryCache.set(bookId, pack);
   return { pack, fromDeviceCache: false };
 }
