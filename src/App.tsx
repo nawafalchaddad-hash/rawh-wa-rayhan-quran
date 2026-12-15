@@ -41,6 +41,7 @@ import { FullScreenAdhanOverlay } from './components/FullScreenAdhanOverlay';
 import { PrayerTimesModal } from './components/PrayerTimesModal';
 import { SourcesPage } from './components/SourcesPage';
 import { DuasNamesView } from './components/DuasNamesView';
+import { DedicationPage } from './components/DedicationPage';
 import { MushafView } from './views/MushafView';
 
 type AppView =
@@ -54,9 +55,15 @@ type AppView =
   | 'adhan'
   | 'duas'
   | 'names'
-  | 'sources';
+  | 'sources'
+  | 'dedication';
 
 const APP_LOGO_SRC = '/brand/logo.png';
+
+// الخطوة 20: مسار صفحة الإهداء المستقلة /dedication يعرض الصفحة نفسها
+export function isDedicationPathname(pathname: string): boolean {
+  return pathname === '/dedication' || pathname === '/dedication/';
+}
 
 const ADHAN_PRAYER_KEYS: PrayerKey[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 
@@ -123,7 +130,11 @@ function buildPrayerDate(baseDate: Date, timeStr: string): number {
 
 export default function App() {
   const isOnline = useOnlineStatus();
-  const [currentView, setCurrentView] = useState<AppView>('dashboard');
+  const [currentView, setCurrentView] = useState<AppView>(() =>
+    typeof window !== 'undefined' && isDedicationPathname(window.location.pathname)
+      ? 'dedication'
+      : 'dashboard'
+  );
   const [selectedHadithBookId, setSelectedHadithBookId] = useState<HadithBookId>('bukhari');
   const [selectedHadithNumber, setSelectedHadithNumber] = useState<number | null>(null);
   const [currentPage, setCurrentPage] = useState<number>(() => getLastViewedPage());
@@ -571,7 +582,7 @@ export default function App() {
       }}
     >
       {/* الشريط العلوي: الشعار واسم «روح وريحان» + زر الوضع الليلي/النهاري + زر السمات الخمس فقط */}
-      {currentView !== 'mushaf' && (
+      {currentView !== 'mushaf' && currentView !== 'dedication' && (
         <header
           className="sticky top-0 z-30 w-full backdrop-blur-md border-b px-4 sm:px-6 py-2.5 transition-colors duration-200"
           style={{
@@ -761,6 +772,7 @@ export default function App() {
               onOpenAdhan={() => setCurrentView('adhan')}
               onOpenDuas={() => setCurrentView('duas')}
               onOpenNames={() => setCurrentView('names')}
+              onOpenDedication={() => setCurrentView('dedication')}
               onOpenHadithBook={handleOpenHadithBook}
               onOpenPrayerTimes={() => setIsPrayerTimesOpen(true)}
             />
@@ -795,6 +807,19 @@ export default function App() {
             <DuasNamesView
               initialTab={currentView}
               onBack={() => setCurrentView('dashboard')}
+            />
+          )}
+          {currentView === 'dedication' && (
+            <DedicationPage
+              onBackToMain={() => {
+                if (isDedicationPathname(window.location.pathname)) {
+                  window.history.replaceState(null, '', '/');
+                }
+                setCurrentView('dashboard');
+              }}
+              onOpenMushaf={() => setCurrentView('mushaf')}
+              isNightMode={isNightMode}
+              onToggleNightMode={() => setIsNightMode((prev) => !prev)}
             />
           )}
           {currentView === 'sources' && (

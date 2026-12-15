@@ -56,6 +56,7 @@ interface DashboardProps {
   onOpenAdhan: () => void;
   onOpenDuas: () => void;
   onOpenNames: () => void;
+  onOpenDedication: () => void;
   onOpenHadithBook: (bookId: HadithBookId, hadithNumber?: number | null) => void;
   onOpenPrayerTimes: () => void;
 }
@@ -133,6 +134,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onOpenAdhan,
   onOpenDuas,
   onOpenNames,
+  onOpenDedication,
   onOpenHadithBook,
   onOpenPrayerTimes,
 }) => {
@@ -1016,7 +1018,51 @@ export const Dashboard: React.FC<DashboardProps> = ({
               </div>
             </button>
           </div>
+        
+          {/* بطاقة صفحة الإهداء والصدقة الجارية (الخطوة 20) */}
+          <button
+            type="button"
+            data-testid="open-dedication-btn"
+            onClick={onOpenDedication}
+            className="w-full rounded-[24px] border p-4 sm:p-5 text-right flex items-center justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
+            style={{
+              backgroundColor: 'var(--theme-surface)',
+              borderColor: 'var(--theme-border)',
+            }}
+          >
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div
+                className="w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0"
+                style={{
+                  backgroundColor: 'var(--theme-accent-soft)',
+                  borderColor: 'var(--theme-border)',
+                  color: 'var(--theme-accent-strong)',
+                }}
+              >
+                <Heart className="w-5 h-5" />
+              </div>
+              <div className="space-y-1 min-w-0">
+                <h2
+                  className="font-surah-title font-bold text-lg sm:text-xl leading-snug"
+                  style={{ color: 'var(--theme-text-heading)' }}
+                >
+                  صفحة الإهداء والصدقة الجارية
+                </h2>
+                <p
+                  className="text-[11.5px] sm:text-xs leading-relaxed"
+                  style={{ color: 'var(--theme-text-muted)' }}
+                >
+                  إهداء الثواب والدعاء للمرحوم بإذن الله
+                </p>
+              </div>
+            </div>
+            <ChevronLeft
+              className="w-4 h-4 shrink-0 transition-transform group-hover:-translate-x-0.5"
+              style={{ color: 'var(--theme-text-muted)' }}
+            />
+          </button>
         </section>
+
 
         {/* ============================================================
             ٥. كتب الحديث الصحيحة (محرك بحث في الكتب الثمانية + 8 أيقونات مستقلة)

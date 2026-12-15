@@ -69,15 +69,18 @@ async function runTests() {
   assert.ok(dedicationPage.includes('مشاركة عبر واتساب'), 'DedicationPage must include WhatsApp Share button');
   assert.ok(dedicationPage.includes('العودة إلى الشاشة الرئيسية'), 'DedicationPage must include Return to Main Screen button');
 
-  const dedicationHtml = readText('public/dedication/index.html');
-  assert.ok(dedicationHtml.includes('og:title'), 'public/dedication/index.html must include OpenGraph title');
-  assert.ok(dedicationHtml.includes('/src/main.tsx'), 'public/dedication/index.html must mount the application');
+  const dedicationHtml = readText('dedication/index.html');
+  assert.ok(dedicationHtml.includes('og:title'), 'dedication/index.html must include OpenGraph title');
+  assert.ok(dedicationHtml.includes('/src/main.tsx'), 'dedication/index.html must mount the application');
   console.log('  ✓ Standalone /dedication page and SEO entry verified.');
 
   // 4. Verify Single-Line Mobile Endowment Name across Dashboard, SplashScreen, IslamicSettingsModal, DedicationModal
   console.log('Test 4: Verifying single-line mobile-safe rendering of endowment name across all components...');
+  // الخطوة 20: لوحة التحكم لا تحمل اسم المرحوم؛ مدخلها بطاقة الإهداء الظاهرة
+  const dashboard = readText('src/components/Dashboard.tsx');
+  assert.ok(dashboard.includes('open-dedication-btn'), 'Dashboard must expose a visible dedication entry button');
+  assert.ok(dashboard.includes('صفحة الإهداء والصدقة الجارية'), 'Dashboard dedication card must be labelled');
   for (const comp of [
-    'src/components/Dashboard.tsx',
     'src/components/SplashScreen.tsx',
     'src/components/IslamicSettingsModal.tsx',
     'src/components/DedicationModal.tsx',
@@ -86,7 +89,7 @@ async function runTests() {
     assert.ok(text.includes('رَمَضَان أَحْمَد الشَّدَّاد'), `${comp} must contain vocalized endowment name`);
     assert.ok(text.includes('whitespace-nowrap'), `${comp} must enforce single-line rendering with whitespace-nowrap`);
   }
-  console.log('  ✓ All 4 components enforce single-line mobile-safe endowment name.');
+  console.log('  ✓ Name components enforce single-line rendering; Dashboard exposes dedication entry.');
 
   // 5. Verify Publishing Studio (ShareStudioModal)
   console.log('Test 5: Verifying Publishing & Sharing Studio (ShareStudioModal.tsx)...');
@@ -103,16 +106,23 @@ async function runTests() {
   assert.ok(indexCss.includes('@custom-variant dark'), 'src/index.css must define @custom-variant dark for Tailwind v4');
 
   const appTsx = readText('src/App.tsx');
-  assert.ok(appTsx.includes("document.documentElement.classList.toggle('dark', isNightMode)"), 'App.tsx must sync .dark class with isNightMode');
+  // الخطوة 20: مزامنة .dark تتم في themeSystem.applyThemeToDocument لا في App مباشرة
+  const themeSystem = readText('src/utils/themeSystem.ts');
+  assert.ok(themeSystem.includes("root.classList.toggle('dark', isNight)"), 'themeSystem must sync .dark class with night mode');
+  assert.ok(appTsx.includes('applyThemeToDocument(colorTheme, isNightMode)'), 'App.tsx must apply theme with night mode');
   assert.ok(appTsx.includes('isDedicationPathname'), 'App.tsx must support standalone /dedication route state');
-  assert.ok(appTsx.includes('{isIslamicSettingsOpen && ('), 'App.tsx must conditionally mount lazy modals');
+  assert.ok(appTsx.includes('<DedicationPage'), 'App.tsx must render DedicationPage for the dedication view');
+  assert.ok(appTsx.includes('onOpenDedication'), 'App.tsx must wire the dashboard dedication entry');
+  assert.ok(appTsx.includes('{isPrayerTimesOpen && ('), 'App.tsx must conditionally mount modals');
 
-  const mushafViewer = readText('src/components/MushafViewer.tsx');
-  assert.ok(mushafViewer.includes('renderedPage'), 'MushafViewer.tsx must use renderedPage to prevent page-turn flash');
-  assert.ok(mushafViewer.includes('rwr-ayah-audio-started'), 'MushafViewer.tsx must coordinate ayah audio with page audio');
-  assert.ok(mushafViewer.includes('rwr-tajweed-changed'), 'MushafViewer.tsx must listen for Tajweed toggle synchronization');
+  // الخطوة 20: لا ملف MushafViewer؛ المصحف الفعلي src/views/MushafView.tsx
+  const mushafView = readText('src/views/MushafView.tsx');
+  assert.ok(mushafView.includes('pageAyahsPageNum'), 'MushafView must track displayed page ayahs separately');
+  const audioBar = readText('src/components/AudioBar.tsx');
+  assert.ok(audioBar.includes('rwr-ayah-audio-started'), 'AudioBar must coordinate ayah audio with page audio');
 
   const islamicSettings = readText('src/components/IslamicSettingsModal.tsx');
+  assert.ok(islamicSettings.includes('rwr-tajweed-changed'), 'IslamicSettingsModal must broadcast Tajweed toggle synchronization');
   assert.equal(islamicSettings.includes('confirm('), false, 'IslamicSettingsModal.tsx must not use blocking window.confirm()');
   assert.equal(islamicSettings.includes('alert('), false, 'IslamicSettingsModal.tsx must not use blocking window.alert()');
   console.log('  ✓ Batch B & C stability fixes verified.');
