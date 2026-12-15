@@ -524,6 +524,21 @@ async function runTests() {
   }
   console.log('  \u2713 Index modal transfer verified.');
 
+  // الخطوة 24 المرحلة الأولى: بيانات المصحف وثوابته ومساعداته
+  // النقية في mushafData، ودالة الأرقام موحدة في arabicNumbers
+  const mushafData = readText('src/views/mushafData.ts');
+  for (const token of ['PREBUNDLED_MUSHAF_PAGES', 'ARABIC_JUZ_NAMES', 'JUZ_OPENING_WORDS', 'normalizeSurahSearchText', 'ALL_604_PAGES']) {
+    assert.ok(mushafData.includes(token), `mushafData must carry ${token}`);
+  }
+  assert.ok(mushafView.includes("from './mushafData'"), 'MushafView must import its data module');
+  assert.ok(!mushafView.includes('const PREBUNDLED_MUSHAF_PAGES'), 'Prebundled pages must leave MushafView');
+  for (const f of ['src/components/AudioRecitersBottomSheet.tsx', 'src/components/AyahImageCardModal.tsx']) {
+    const text = readText(f);
+    assert.ok(text.includes("from '../utils/arabicNumbers'"), `${f} must use unified arabicNumbers`);
+    assert.ok(!text.includes("from '../views/MushafView'"), `${f} must not import digits from MushafView`);
+  }
+  console.log('  \u2713 Step 24 phase 1 mushaf data split verified.');
+
   // الخطوة 23: لون شريط المتصفح يتبع السمة والوضع في النظام
   // الموصول، وشريط تبديل السمة ومديرها القديم محذوفان
   const expectedMetaThemeColors: Record<string, [string, string]> = {

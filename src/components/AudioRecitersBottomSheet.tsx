@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { RECITERS_LIST, syncRecitersFromMp3QuranApi, RECITERS_CATALOG_EVENT } from '../data/recitersData';
 import { Reciter } from '../types';
-import { toArabicDigits } from '../views/MushafView';
+import { toArabicDigits } from '../utils/arabicNumbers';
 import { getRecentReciterIds, RECENT_RECITERS_EVENT } from '../utils/recentReciters';
 import { UserSpaceRepository, FAVORITE_RECITERS_EVENT } from '../repositories/userSpaceRepository';
 

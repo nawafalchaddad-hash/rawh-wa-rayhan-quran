@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { X, Download, Share2, Copy, Check } from 'lucide-react';
-import { toArabicDigits } from '../views/MushafView';
+import { toArabicDigits } from '../utils/arabicNumbers';
 
 export interface SharedAyahItem {
   numberInSurah: number;
