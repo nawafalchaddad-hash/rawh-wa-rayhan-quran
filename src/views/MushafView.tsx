@@ -74,22 +74,17 @@ import {
   MUSHAF_FAST_FALLBACK_FONT
 } from '../utils/mushafFontLoader';
 import { TarteelTrainingOverlay } from '../components/TarteelTrainingOverlay';
+import {
+  ColoredBookmarkRecord,
+  MUSHAF_BOOKMARKS_EVENT,
+  getColoredBookmarks,
+  getCustomBookmarks,
+  saveMushafBookmarks,
+} from '../utils/mushafBookmarks';
+import { addListeningHistoryItem } from '../repositories/listeningHistoryRepository';
 
-export interface BookmarkRecord {
-  id: 'red' | 'green' | 'blue' | string;
-  colorType: 'red' | 'green' | 'blue';
-  title: string;
-  colorHex: string;
-  bgClass: string;
-  borderClass: string;
-  textClass: string;
-  page: number;
-  ayahNumberInSurah: number;
-  surahNumber: number;
-  surahName: string;
-  dateStr: string;
-  isCustom?: boolean;
-}
+/** علامة مصحف ملونة/مخصصة من المصدر الموحد (utils/mushafBookmarks) */
+export type BookmarkRecord = ColoredBookmarkRecord;
 
 export interface FavoriteAyahRecord {
   key: string; // `${surahNumber}:${ayahNumberInSurah}`
@@ -162,6 +157,15 @@ interface MushafViewProps {
   isControlsVisible?: boolean;
   onToggleControls?: (visible: boolean) => void;
   theme?: Theme;
+  /** القارئ المعتمد من الحالة العامة (مساحة المستخدم والمصحف معاً) */
+  selectedReciterId?: string;
+  onReciterChange?: (reciter: Reciter) => void;
+  /** إشارة فتح مكتبة القراء من خارج المصحف، تُستهلك مرة واحدة */
+  openRecitersSignal?: number;
+  onOpenRecitersSignalHandled?: () => void;
+  /** إشارة بدء تلاوة الصفحة الحالية من خارج المصحف، تُستهلك مرة واحدة */
+  playSignal?: number;
+  onPlaySignalHandled?: () => void;
 }
 
 // Helper to convert western digits to Arabic digits (e.g. 24 -> ٢٤)
@@ -451,51 +455,6 @@ function getArabicDate(): string {
     return '٢٠٢٦/٩/٦';
   }
 }
-
-const DEFAULT_COLORED_BOOKMARKS: Record<'red' | 'green' | 'blue', BookmarkRecord> = {
-  red: {
-    id: 'red',
-    colorType: 'red',
-    title: 'الفاصل الأحمر',
-    colorHex: '#d92d20',
-    bgClass: 'bg-rose-500/20 text-rose-300 border-rose-500',
-    borderClass: 'border-rose-500',
-    textClass: 'text-rose-600',
-    page: 100,
-    ayahNumberInSurah: 135,
-    surahNumber: 4,
-    surahName: 'النساء',
-    dateStr: '٢٠٢٦/٩/٦'
-  },
-  green: {
-    id: 'green',
-    colorType: 'green',
-    title: 'الفاصل الأخضر',
-    colorHex: '#1b8a4e',
-    bgClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500',
-    borderClass: 'border-emerald-500',
-    textClass: 'text-emerald-600',
-    page: 504,
-    ayahNumberInSurah: 15,
-    surahNumber: 46,
-    surahName: 'الأحقاف',
-    dateStr: '٢٠٢٦/٩/٦'
-  },
-  blue: {
-    id: 'blue',
-    colorType: 'blue',
-    title: 'الفاصل الأزرق',
-    colorHex: '#2563eb',
-    bgClass: 'bg-blue-500/20 text-blue-300 border-blue-500',
-    borderClass: 'border-blue-500',
-    textClass: 'text-blue-600',
-    page: 293,
-    ayahNumberInSurah: 1,
-    surahNumber: 18,
-    surahName: 'الكهف',
-    dateStr: '٢٠٢٦/٩/٦'
-  }
-};
 
 // ============================================================================
 // PREBUNDLED INSTANT MUSHAF PAGES WITH EXACT KING FAHD COMPLEX LINE COORDINATES
@@ -1663,7 +1622,13 @@ export const MushafView: React.FC<MushafViewProps> = ({
   onPageChange,
   isControlsVisible: externalControlsVisible,
   onToggleControls,
-  theme = 'dark'
+  theme = 'dark',
+  selectedReciterId,
+  onReciterChange,
+  openRecitersSignal = 0,
+  onOpenRecitersSignalHandled,
+  playSignal = 0,
+  onPlaySignalHandled
 }) => {
   // Automatically follow the main app's Dark / Light mode (no separate dark-mode toggle inside Mushaf)
   const [domDark, setDomDark] = useState<boolean>(() =>
@@ -1688,14 +1653,16 @@ export const MushafView: React.FC<MushafViewProps> = ({
 
   // Current Page (1 - 604)
   const [currentPage, setCurrentPage] = useState<number>(() => {
+    // الصفحة المطلوبة من الخارج (ختمة/مساحة مستخدم/بحث) تتقدم على
+    // المحفوظة، وإلا فتح المصحف على صفحة قديمة غير المطلوبة
+    if (initialPage && initialPage >= 1 && initialPage <= 604) {
+      return initialPage;
+    }
     try {
       const saved = Number(localStorage.getItem('nur_mushaf_last_page'));
       if (saved && saved >= 1 && saved <= 604) return saved;
     } catch {
       // ignore
-    }
-    if (initialPage && initialPage >= 1 && initialPage <= 604) {
-      return initialPage;
     }
     return 504;
   });
@@ -1774,7 +1741,33 @@ export const MushafView: React.FC<MushafViewProps> = ({
   // Audio & Reciter State
   const [isAudioRecitersOpen, setIsAudioRecitersOpen] = useState(false);
   const [isQiraatModalOpen, setIsQiraatModalOpen] = useState(false);
-  const [selectedReciter, setSelectedReciter] = useState<Reciter>(() => RECITERS_LIST[0]);
+  const [selectedReciter, setSelectedReciter] = useState<Reciter>(
+    () =>
+      RECITERS_LIST.find((r) => r.id === selectedReciterId) || RECITERS_LIST[0]
+  );
+  // اعتماد قارئ: حالة المصحف والحالة العامة المحفوظة معاً
+  const selectReciter = useCallback(
+    (reciter: Reciter) => {
+      setSelectedReciter(reciter);
+      onReciterChange?.(reciter);
+    },
+    [onReciterChange]
+  );
+  // تزامن إذا اعتُمد قارئ من مساحة المستخدم أثناء بقاء المصحف مركباً
+  useEffect(() => {
+    if (selectedReciterId && selectedReciterId !== selectedReciter.id) {
+      const matching = RECITERS_LIST.find((r) => r.id === selectedReciterId);
+      if (matching) setSelectedReciter(matching);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedReciterId]);
+  // فتح مكتبة القراء بإشارة خارجية، مرة واحدة ثم تُستهلك
+  useEffect(() => {
+    if (openRecitersSignal > 0) {
+      setIsAudioRecitersOpen(true);
+      onOpenRecitersSignalHandled?.();
+    }
+  }, [openRecitersSignal, onOpenRecitersSignalHandled]);
   const [selectedRiwayah, setSelectedRiwayah] = useState<RiwayahItem>(
     () => QIRAAT_TREE[0].riwayahs[0]
   );
@@ -1815,61 +1808,13 @@ export const MushafView: React.FC<MushafViewProps> = ({
   // ============================================================================
   // 1. THREE INDEPENDENT COLORED BOOKMARKS (الأحمر، الأخضر، الأزرق) + CUSTOM BOOKMARKS
   // ============================================================================
-  const [bookmarks, setBookmarks] = useState<Record<'red' | 'green' | 'blue', BookmarkRecord>>(
-    () => {
-      try {
-        const savedV2 = localStorage.getItem('nur_mushaf_colored_bookmarks_v2');
-        if (savedV2) {
-          const parsed = JSON.parse(savedV2);
-          if (parsed.red && parsed.green && parsed.blue) return parsed;
-        }
-        const legacy = localStorage.getItem('nur_mushaf_colored_bookmarks');
-        if (legacy) {
-          const old = JSON.parse(legacy);
-          return {
-            red: {
-              ...DEFAULT_COLORED_BOOKMARKS.red,
-              ...(old.red || {}),
-              id: 'red',
-              colorType: 'red',
-              title: old.red?.title || 'الفاصل الأحمر'
-            },
-            green: {
-              ...DEFAULT_COLORED_BOOKMARKS.green,
-              ...(old.green || {}),
-              id: 'green',
-              colorType: 'green',
-              title:
-                old.green?.title && old.green.title !== 'فاصل آخر'
-                  ? old.green.title
-                  : 'الفاصل الأخضر'
-            },
-            blue: {
-              ...DEFAULT_COLORED_BOOKMARKS.blue,
-              ...(old.yellow || {}),
-              id: 'blue',
-              colorType: 'blue',
-              title: 'الفاصل الأزرق',
-              colorHex: '#2563eb'
-            }
-          };
-        }
-      } catch {
-        // ignore
-      }
-      return DEFAULT_COLORED_BOOKMARKS;
-    }
-  );
+  const [bookmarks, setBookmarks] = useState<
+    Record<'red' | 'green' | 'blue', BookmarkRecord>
+  >(() => getColoredBookmarks());
 
-  const [customBookmarks, setCustomBookmarks] = useState<BookmarkRecord[]>(() => {
-    try {
-      const saved = localStorage.getItem('nur_mushaf_custom_bookmarks');
-      if (saved) return JSON.parse(saved);
-    } catch {
-      // ignore
-    }
-    return [];
-  });
+  const [customBookmarks, setCustomBookmarks] = useState<BookmarkRecord[]>(
+    () => getCustomBookmarks()
+  );
 
   const [editingBookmarkId, setEditingBookmarkId] = useState<string | null>(null);
   const [editingBookmarkTitle, setEditingBookmarkTitle] = useState<string>('');
@@ -1882,21 +1827,19 @@ export const MushafView: React.FC<MushafViewProps> = ({
   ) => {
     setBookmarks(nextPrimary);
     setCustomBookmarks(nextCustom);
-    try {
-      localStorage.setItem('nur_mushaf_colored_bookmarks_v2', JSON.stringify(nextPrimary));
-      localStorage.setItem(
-        'nur_mushaf_colored_bookmarks',
-        JSON.stringify({
-          red: nextPrimary.red,
-          yellow: nextPrimary.blue,
-          green: nextPrimary.green
-        })
-      );
-      localStorage.setItem('nur_mushaf_custom_bookmarks', JSON.stringify(nextCustom));
-    } catch {
-      // ignore
-    }
+    // حفظ موحد يُعلم مساحة المستخدم بالتغيير
+    saveMushafBookmarks(nextPrimary, nextCustom);
   };
+
+  // تزامن إذا حُذفت علامة من مساحة المستخدم أثناء بقاء المصحف مركباً
+  useEffect(() => {
+    const syncBookmarks = () => {
+      setBookmarks(getColoredBookmarks());
+      setCustomBookmarks(getCustomBookmarks());
+    };
+    window.addEventListener(MUSHAF_BOOKMARKS_EVENT, syncBookmarks);
+    return () => window.removeEventListener(MUSHAF_BOOKMARKS_EVENT, syncBookmarks);
+  }, []);
 
   // ============================================================================
   // 2. FAVORITE AYAHS (المفضلة) & AYAH NOTES (الملاحظات)
@@ -2601,7 +2544,21 @@ export const MushafView: React.FC<MushafViewProps> = ({
         primaryUrl: audioUrl
       },
       {
-        onPlay: () => setIsPlayingAyahAudio(true),
+        onPlay: () => {
+          setIsPlayingAyahAudio(true);
+          // سجل الاستماع يُكتب عند بدء التشغيل الفعلي، لا عند الضغط فقط
+          if (!keepRange) {
+            addListeningHistoryItem({
+              reciterId: reciterToUse.id,
+              reciterName: reciterToUse.name,
+              surahNumber: ayah.surah.number,
+              surahName: ayah.surah.name,
+              ayahNumber: ayah.numberInSurah,
+              ayahRange: `آية ${toArabicDigits(ayah.numberInSurah)}`,
+              pageNumber: currentPage
+            });
+          }
+        },
         onPause: () => setIsPlayingAyahAudio(false),
         onEnded: () => handleAyahEndedRef.current(),
         onNext: () => {
@@ -2658,6 +2615,20 @@ export const MushafView: React.FC<MushafViewProps> = ({
       }
     );
   };
+
+  // بدء تلاوة أول آية في الصفحة بإشارة خارجية (مساحة المستخدم)،
+  // مرة واحدة بعد تحميل آيات الصفحة ثم تُستهلك الإشارة
+  useEffect(() => {
+    if (
+      playSignal > 0 &&
+      pageAyahsPageNum === currentPage &&
+      pageAyahs.length > 0
+    ) {
+      onPlaySignalHandled?.();
+      handlePlayAyahAudio(pageAyahs[0]);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playSignal, pageAyahs, pageAyahsPageNum, currentPage]);
 
   const handleAyahAudioEnded = () => {
     if (isRangePlaying && playRangeQueueRef.current.length > 0) {
@@ -5416,7 +5387,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
         currentAyahNumber={selectedAyah?.numberInSurah}
         selectedReciter={selectedReciter}
         onSelectReciter={(r) => {
-          setSelectedReciter(r);
+          selectReciter(r);
           const targetAyah = selectedAyah || (pageAyahs.length > 0 ? pageAyahs[0] : null);
           if (targetAyah) {
             if (!selectedAyah) setSelectedAyah(targetAyah);
@@ -5443,7 +5414,17 @@ export const MushafView: React.FC<MushafViewProps> = ({
                   primaryUrl: surahUrl
                 },
                 {
-                  onPlay: () => setIsPlayingAyahAudio(true),
+                  onPlay: () => {
+                    setIsPlayingAyahAudio(true);
+                    addListeningHistoryItem({
+                      reciterId: r.id,
+                      reciterName: r.name,
+                      surahNumber: clampedSurah,
+                      surahName: surahNameLabel,
+                      pageNumber:
+                        clampedSurah === currentSurahNumber ? currentPage : undefined
+                    });
+                  },
                   onPause: () => setIsPlayingAyahAudio(false),
                   onEnded: () => {
                     if (clampedSurah < 114) {
@@ -5493,7 +5474,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
           setSelectedRiwayah(r);
           const matching = RECITERS_LIST.find((rec) => rec.riwayahId === r.id);
           if (matching) {
-            setSelectedReciter(matching);
+            selectReciter(matching);
           }
           showToast(`تم تفعيل: ${r.name}`);
         }}

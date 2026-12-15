@@ -43,6 +43,13 @@ import { IslamicSettingsModal } from './components/IslamicSettingsModal';
 import { UnifiedSearchModal } from './components/UnifiedSearchModal';
 import { MemorizationModal } from './components/MemorizationModal';
 import { KhatmahModal } from './components/KhatmahModal';
+import { UserSpaceModal } from './components/UserSpaceModal';
+import { RECITERS_LIST } from './data/recitersData';
+import { Reciter } from './types';
+import {
+  getSelectedReciterId,
+  saveSelectedReciterId,
+} from './utils/selectedReciter';
 import { IslamicLibraryCenter } from './components/IslamicLibraryCenter';
 import { SearchNavigationPayload } from './types/searchNavigation';
 import { SourcesPage } from './components/SourcesPage';
@@ -152,6 +159,21 @@ export default function App() {
   const [isUnifiedSearchOpen, setIsUnifiedSearchOpen] = useState<boolean>(false);
   const [isMemorizationOpen, setIsMemorizationOpen] = useState<boolean>(false);
   const [isKhatmahOpen, setIsKhatmahOpen] = useState<boolean>(false);
+  const [isUserSpaceOpen, setIsUserSpaceOpen] = useState<boolean>(false);
+  // القارئ المعتمد حالة عامة واحدة: مساحة المستخدم والمصحف معاً
+  const [selectedReciterId, setSelectedReciterId] = useState<string | null>(
+    () => getSelectedReciterId()
+  );
+  const selectedReciter: Reciter =
+    RECITERS_LIST.find((r) => r.id === selectedReciterId) || RECITERS_LIST[0];
+  // إشارات لفتح مكتبة القراء أو بدء التلاوة داخل المصحف من مساحة المستخدم
+  const [mushafRecitersSignal, setMushafRecitersSignal] = useState<number>(0);
+  const [mushafPlaySignal, setMushafPlaySignal] = useState<number>(0);
+
+  const handleSelectReciter = useCallback((reciter: Reciter) => {
+    setSelectedReciterId(reciter.id);
+    saveSelectedReciterId(reciter.id);
+  }, []);
   const [searchAzkarTarget, setSearchAzkarTarget] = useState<{ categoryId: string; zikrId: string } | null>(null);
   const [searchSeerahChapterId, setSearchSeerahChapterId] = useState<string | null>(null);
   const [libraryTarget, setLibraryTarget] = useState<
@@ -806,6 +828,12 @@ export default function App() {
             onPageChange={handlePageChange}
             onBackToSurahList={() => setCurrentView('dashboard')}
             theme={isNightMode ? 'dark' : 'light'}
+            selectedReciterId={selectedReciter.id}
+            onReciterChange={handleSelectReciter}
+            openRecitersSignal={mushafRecitersSignal}
+            onOpenRecitersSignalHandled={() => setMushafRecitersSignal(0)}
+            playSignal={mushafPlaySignal}
+            onPlaySignalHandled={() => setMushafPlaySignal(0)}
           />
         </div>
       ) : (
@@ -829,6 +857,7 @@ export default function App() {
               onOpenUnifiedSearch={() => setIsUnifiedSearchOpen(true)}
               onOpenMemorization={() => setIsMemorizationOpen(true)}
               onOpenKhatmah={() => setIsKhatmahOpen(true)}
+              onOpenUserSpace={() => setIsUserSpaceOpen(true)}
             />
           )}
           {currentView === 'azkar' && (
@@ -945,6 +974,49 @@ export default function App() {
             setIsKhatmahOpen(false);
             setCurrentPage(Math.min(604, Math.max(1, page)));
             setCurrentView('mushaf');
+          }}
+        />
+      )}
+
+      {/* مساحة المستخدم (الخطوة 23): تُركّب عند الفتح فقط فتقرأ
+          العلامات الموحدة والسجل والتنزيلات من جديد، وروابطها تفتح
+          المواضع الموصولة: المصحف والختمة والحفظ والتنزيلات والحديث. */}
+      {isUserSpaceOpen && (
+        <UserSpaceModal
+          isOpen={isUserSpaceOpen}
+          onClose={() => setIsUserSpaceOpen(false)}
+          onNavigateToPage={(page) => {
+            setIsUserSpaceOpen(false);
+            setCurrentPage(Math.min(604, Math.max(1, page)));
+            setCurrentView('mushaf');
+          }}
+          selectedReciter={selectedReciter}
+          onSelectReciter={(reciter, startPlayback) => {
+            handleSelectReciter(reciter);
+            if (startPlayback) {
+              setMushafPlaySignal((v) => v + 1);
+            }
+          }}
+          onOpenRecitersModal={() => {
+            setIsUserSpaceOpen(false);
+            setMushafRecitersSignal((v) => v + 1);
+            setCurrentView('mushaf');
+          }}
+          onOpenKhatmahModal={() => {
+            setIsUserSpaceOpen(false);
+            setIsKhatmahOpen(true);
+          }}
+          onOpenMemorizationModal={() => {
+            setIsUserSpaceOpen(false);
+            setIsMemorizationOpen(true);
+          }}
+          onOpenDownloadsModal={() => {
+            setIsUserSpaceOpen(false);
+            setIsDownloadsOpen(true);
+          }}
+          onOpenHadithModal={() => {
+            setIsUserSpaceOpen(false);
+            handleOpenHadithBook(selectedHadithBookId, null);
           }}
         />
       )}

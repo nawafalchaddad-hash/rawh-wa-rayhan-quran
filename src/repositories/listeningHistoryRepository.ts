@@ -17,6 +17,15 @@ export interface ListeningHistoryItem {
 }
 
 const STORAGE_KEY = 'rwr_listening_history_v1';
+
+/** يُبث عند كتابة السجل أو مسحه حتى تتزامن مساحة المستخدم في التبويب نفسه */
+export const LISTENING_HISTORY_EVENT = 'rwr-listening-history-changed';
+
+function dispatchHistoryChanged(): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(LISTENING_HISTORY_EVENT));
+  }
+}
 const MAX_HISTORY_ITEMS = 20;
 
 /**
@@ -70,6 +79,7 @@ export function getListeningHistory(): ListeningHistoryItem[] {
 function saveHistoryList(items: ListeningHistoryItem[]): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(0, MAX_HISTORY_ITEMS)));
+    dispatchHistoryChanged();
   } catch (err) {
     console.error('Error saving listening history:', err);
   }
@@ -122,6 +132,7 @@ export function addListeningHistoryItem(
 export function clearListeningHistory(): void {
   try {
     localStorage.removeItem(STORAGE_KEY);
+    dispatchHistoryChanged();
   } catch (err) {
     console.error('Error clearing listening history:', err);
   }

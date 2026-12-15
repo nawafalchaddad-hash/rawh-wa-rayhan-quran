@@ -19,9 +19,16 @@ import {
   Check
 } from 'lucide-react';
 import { UserSpaceRepository, UserSpaceData, FAVORITE_RECITERS_EVENT } from '../repositories/userSpaceRepository';
-import { RECITERS } from '../data/reciters';
+import { RECITERS_LIST } from '../data/recitersData';
 import { toArabicDigits } from '../utils/arabicNumbers';
-import { Reciter } from '../types/quran';
+import { Reciter } from '../types';
+import { MUSHAF_BOOKMARKS_EVENT } from '../utils/mushafBookmarks';
+import { LISTENING_HISTORY_EVENT } from '../repositories/listeningHistoryRepository';
+import {
+  OfflinePackStatus,
+  formatBytes,
+  getOfflinePackStatuses,
+} from '../utils/downloadManager';
 
 interface UserSpaceModalProps {
   isOpen: boolean;
@@ -49,18 +56,28 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
   onOpenKhatmahModal,
   onOpenHadithModal,
   onOpenDownloadsModal,
+  onOpenMemorizationModal,
   onBookmarksChanged
 }) => {
   const [activeTab, setActiveTab] = useState<TabType>('overview');
   const [data, setData] = useState<UserSpaceData>(UserSpaceRepository.getOverview());
   const [showClearHistoryConfirm, setShowClearHistoryConfirm] = useState<boolean>(false);
   const [reciterActionNotice, setReciterActionNotice] = useState<string | null>(null);
+  const [reciterQuery, setReciterQuery] = useState<string>('');
+  const [packStatuses, setPackStatuses] = useState<OfflinePackStatus[]>([]);
+  const [packsLoading, setPacksLoading] = useState<boolean>(false);
 
   // تحديث البيانات عند فتح النافذة أو تغير القراء المفضلين
   useEffect(() => {
     if (isOpen) {
       setData(UserSpaceRepository.getOverview());
       setShowClearHistoryConfirm(false);
+      // قائمة التنزيلات بفحص Cache Storage المباشر، لا من سجل محلي
+      setPacksLoading(true);
+      getOfflinePackStatuses()
+        .then((statuses) => setPackStatuses(statuses))
+        .catch(() => setPackStatuses([]))
+        .finally(() => setPacksLoading(false));
     }
 
     const handleSync = () => {
@@ -68,11 +85,13 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
     };
 
     window.addEventListener(FAVORITE_RECITERS_EVENT, handleSync);
-    window.addEventListener('rwr-bookmarks-changed', handleSync);
+    window.addEventListener(MUSHAF_BOOKMARKS_EVENT, handleSync);
+    window.addEventListener(LISTENING_HISTORY_EVENT, handleSync);
     window.addEventListener('storage', handleSync);
     return () => {
       window.removeEventListener(FAVORITE_RECITERS_EVENT, handleSync);
-      window.removeEventListener('rwr-bookmarks-changed', handleSync);
+      window.removeEventListener(MUSHAF_BOOKMARKS_EVENT, handleSync);
+      window.removeEventListener(LISTENING_HISTORY_EVENT, handleSync);
       window.removeEventListener('storage', handleSync);
     };
   }, [isOpen]);
@@ -113,11 +132,10 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
     onClose();
   };
 
-  const handleRemoveBookmark = (e: React.MouseEvent, pageNumber: number) => {
+  const handleRemoveBookmark = (e: React.MouseEvent, bookmarkId: string) => {
     e.stopPropagation();
-    UserSpaceRepository.deleteBookmark(pageNumber);
+    UserSpaceRepository.deleteBookmark(bookmarkId);
     setData(UserSpaceRepository.getOverview());
-    window.dispatchEvent(new CustomEvent('rwr-bookmarks-changed'));
     onBookmarksChanged?.();
   };
 
@@ -153,8 +171,19 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
     }
   };
 
-  const nonFavoriteReciters = RECITERS.filter(
-    (r) => !data.favoriteReciterIds.includes(r.id)
+  const reciterQueryTrimmed = reciterQuery.trim();
+  const nonFavoriteReciters = RECITERS_LIST.filter(
+    (r) =>
+      !data.favoriteReciterIds.includes(r.id) &&
+      (!reciterQueryTrimmed || r.name.includes(reciterQueryTrimmed))
+  );
+
+  const downloadedPacks = packStatuses.filter(
+    (status) => status.state === 'complete' || status.state === 'bundled'
+  );
+  const downloadedBytes = downloadedPacks.reduce(
+    (sum, status) => sum + status.pack.sizeBytes,
+    0
   );
 
   return (
@@ -374,6 +403,42 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
                 </div>
               </div>
 
+              {/* روابط المواضع الموصولة: الختمة والحفظ والتنزيلات والحديث */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                {onOpenKhatmahModal && (
+                  <button
+                    onClick={() => { onClose(); onOpenKhatmahModal(); }}
+                    className="px-3 py-2.5 rounded-xl border border-[#D8D1C0] bg-white hover:border-[#059669] text-xs font-semibold text-[#0F2E26] transition-all"
+                  >
+                    الختمة والورد
+                  </button>
+                )}
+                {onOpenMemorizationModal && (
+                  <button
+                    onClick={() => { onClose(); onOpenMemorizationModal(); }}
+                    className="px-3 py-2.5 rounded-xl border border-[#D8D1C0] bg-white hover:border-[#059669] text-xs font-semibold text-[#0F2E26] transition-all"
+                  >
+                    خطة الحفظ
+                  </button>
+                )}
+                {onOpenDownloadsModal && (
+                  <button
+                    onClick={() => { onClose(); onOpenDownloadsModal(); }}
+                    className="px-3 py-2.5 rounded-xl border border-[#D8D1C0] bg-white hover:border-[#059669] text-xs font-semibold text-[#0F2E26] transition-all"
+                  >
+                    التنزيلات دون إنترنت
+                  </button>
+                )}
+                {onOpenHadithModal && (
+                  <button
+                    onClick={() => { onClose(); onOpenHadithModal(); }}
+                    className="px-3 py-2.5 rounded-xl border border-[#D8D1C0] bg-white hover:border-[#059669] text-xs font-semibold text-[#0F2E26] transition-all"
+                  >
+                    كتب الحديث
+                  </button>
+                )}
+              </div>
+
               {/* قسم القراء المفضلين للوصول المباشر دون بحث */}
               <div className="rounded-xl border border-[#C59B27]/55 bg-white/85 p-4 space-y-3 shadow-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -401,7 +466,7 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
                       لم تقم بحفظ قراء في مفضلتك بعد. اختر من القراء الأكثر استماعاً لإضافتهم فوراً إلى مساحتك:
                     </p>
                     <div className="flex flex-wrap gap-2">
-                      {RECITERS.slice(0, 6).map((reciter) => (
+                      {RECITERS_LIST.slice(0, 6).map((reciter) => (
                         <button
                           key={reciter.id}
                           onClick={(e) => handleToggleFavoriteReciter(e, reciter)}
@@ -438,7 +503,7 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
                               )}
                             </div>
                             <p className="text-[11px] text-[#545149] truncate mt-0.5">
-                              {reciter.moshafType || reciter.subname}
+                              {reciter.riwayahName || reciter.style}
                             </p>
                           </div>
 
@@ -491,15 +556,25 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {data.bookmarks.slice(0, 4).map((b) => (
                       <div
-                        key={b.pageNumber}
+                        key={b.id}
                         onClick={() => handleJumpToPage(b.pageNumber)}
                         className="p-3 rounded-lg border border-[#D8D1C0] bg-white hover:border-[#059669] cursor-pointer transition-all flex items-center justify-between"
                       >
                         <div>
-                          <p className="text-xs font-bold text-[#0F2E26]">
-                            صفحة {toArabicDigits(b.pageNumber)} — {b.surahName}
+                          <p className="text-xs font-bold text-[#0F2E26] flex items-center gap-1.5">
+                            {b.colorHex && (
+                              <span
+                                className="w-2.5 h-2.5 rounded-full shrink-0"
+                                style={{ backgroundColor: b.colorHex }}
+                                aria-hidden="true"
+                              />
+                            )}
+                            {b.title ? `${b.title} — ` : ''}صفحة {toArabicDigits(b.pageNumber)} — {b.surahName}
                           </p>
-                          <p className="text-[11px] text-[#545149]">الجزء {toArabicDigits(b.juzNumber)}</p>
+                          <p className="text-[11px] text-[#545149]">
+                            الجزء {toArabicDigits(b.juzNumber)}
+                            {b.ayahNumberInSurah ? ` • آية ${toArabicDigits(b.ayahNumberInSurah)}` : ''}
+                          </p>
                         </div>
                         <ArrowLeft className="w-4 h-4 text-[#059669]" />
                       </div>
@@ -586,11 +661,11 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
                                   )}
                                 </div>
                                 <p className="text-xs text-[#545149] mt-0.5 line-clamp-1">
-                                  {reciter.subname}
+                                  {reciter.country} • {reciter.style}
                                 </p>
-                                {reciter.moshafType && (
+                                {reciter.riwayahName && (
                                   <span className="inline-block mt-1.5 text-[11px] bg-[#FAF7F0] text-[#0F2E26] px-2 py-0.5 rounded-md font-medium">
-                                    {reciter.moshafType}
+                                    {reciter.riwayahName}
                                   </span>
                                 )}
                               </div>
@@ -648,13 +723,23 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
                   </div>
                 </div>
 
+                <input
+                  type="search"
+                  value={reciterQuery}
+                  onChange={(e) => setReciterQuery(e.target.value)}
+                  placeholder="ابحث في قراء المكتبة الكاملة…"
+                  aria-label="بحث في القراء"
+                  className="w-full px-3 py-2 rounded-lg border border-[#D8D1C0] bg-white text-xs text-[#0F2E26] rwr-focus"
+                />
                 {nonFavoriteReciters.length === 0 ? (
                   <p className="text-xs text-[#059669] font-semibold text-center py-3">
-                    تم حفظ جميع القراء المتاحين في قائمتك المفضلة.
+                    {reciterQueryTrimmed
+                      ? 'لا قارئ بهذا الاسم في المكتبة.'
+                      : 'تم حفظ جميع القراء المتاحين في قائمتك المفضلة.'}
                   </p>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-64 overflow-y-auto pr-1">
-                    {nonFavoriteReciters.map((reciter) => (
+                    {nonFavoriteReciters.slice(0, 60).map((reciter) => (
                       <div
                         key={reciter.id}
                         className="p-3 rounded-xl border border-[#D8D1C0] bg-white hover:border-[#059669]/45 transition-all flex items-center justify-between gap-2"
@@ -664,7 +749,7 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
                             {reciter.name}
                           </p>
                           <p className="text-[11px] text-[#545149] truncate">
-                            {reciter.moshafType || reciter.subname}
+                            {reciter.riwayahName || reciter.style}
                           </p>
                         </div>
 
@@ -690,7 +775,7 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
                 <div>
                   <h3 className="text-base font-bold text-[#0F2E26]">علامات المصحف الشريف</h3>
                   <p className="text-xs text-[#545149]">
-                    المفتاح: <code className="bg-[#FAF7F0] px-1 rounded text-[11px]">ruh_wa_rihan_page_bookmarks_v3</code>
+                    فواصل المصحف الملونة والمخصصة نفسها، موحدة هنا مع علاماتك الصفحية
                   </p>
                 </div>
               </div>
@@ -705,7 +790,7 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {data.bookmarks.map((b) => (
                     <div
-                      key={b.pageNumber}
+                      key={b.id}
                       onClick={() => handleJumpToPage(b.pageNumber)}
                       className="p-4 rounded-xl border border-[#D8D1C0] bg-white hover:shadow-md hover:border-[#059669] cursor-pointer transition-all flex items-center justify-between group"
                     >
@@ -714,16 +799,27 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
                           <span className="w-7 h-7 rounded-lg bg-[#059669]/10 text-[#059669] flex items-center justify-center font-bold text-xs">
                             {toArabicDigits(b.pageNumber)}
                           </span>
-                          <span className="text-sm font-bold text-[#0F2E26]">{b.surahName}</span>
+                          <span className="text-sm font-bold text-[#0F2E26]">
+                            {b.title ? `${b.title} — ` : ''}{b.surahName}
+                          </span>
+                          {b.colorHex && (
+                            <span
+                              className="w-2.5 h-2.5 rounded-full shrink-0"
+                              style={{ backgroundColor: b.colorHex }}
+                              aria-hidden="true"
+                            />
+                          )}
                         </div>
                         <p className="text-xs text-[#545149]">
-                          الجزء {toArabicDigits(b.juzNumber)} • {formatTimestamp(b.timestamp)}
+                          الجزء {toArabicDigits(b.juzNumber)}
+                          {b.ayahNumberInSurah ? ` • آية ${toArabicDigits(b.ayahNumberInSurah)}` : ''}
+                          {b.dateStr ? ` • ${b.dateStr}` : b.timestamp ? ` • ${formatTimestamp(b.timestamp)}` : ''}
                         </p>
                       </div>
 
                       <div className="flex items-center gap-2">
                         <button
-                          onClick={(e) => handleRemoveBookmark(e, b.pageNumber)}
+                          onClick={(e) => handleRemoveBookmark(e, b.id)}
                           className="p-2 rounded-lg text-rose-600 hover:bg-rose-50 opacity-80 group-hover:opacity-100 transition-all"
                           title="حذف العلامة"
                           aria-label={`حذف علامة صفحة ${b.pageNumber}`}
@@ -1020,14 +1116,16 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
             </div>
           )}
 
-          {/* تبويب التنزيلات وإدارة التخزين */}
+          {/* تبويب التنزيلات: حالة مفحوصة من Cache Storage مباشرة */}
           {activeTab === 'downloads' && (
             <div className="space-y-4">
               <div className="flex items-center justify-between pb-2 border-b border-[#D8D1C0]">
                 <div>
-                  <h3 className="text-base font-bold text-[#0F2E26]">التنزيلات وإدارة التخزين دون اتصال</h3>
+                  <h3 className="text-base font-bold text-[#0F2E26]">التنزيلات دون اتصال</h3>
                   <p className="text-xs text-[#545149]">
-                    المساحة التقديرية المشغولة حالياً: {data.downloadStorageSizeMB.toFixed(2)} ميجابايت
+                    {packsLoading
+                      ? 'جارٍ فحص مخزن الجهاز…'
+                      : `المنزّل على جهازك: ${toArabicDigits(downloadedPacks.length)} حزمة • ${formatBytes(downloadedBytes)}`}
                   </p>
                 </div>
                 {onOpenDownloadsModal && (
@@ -1038,7 +1136,7 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
                     }}
                     className="px-3 py-1.5 rounded-lg bg-[#059669] text-[#F6F2E9] hover:bg-[#047857] text-xs font-semibold transition-colors flex items-center gap-1"
                   >
-                    <span>فتح مدير التحميلات</span>
+                    <span>فتح مدير التنزيلات</span>
                     <ArrowLeft className="w-3.5 h-3.5" />
                   </button>
                 )}
@@ -1048,23 +1146,41 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Download className="w-4 h-4 text-[#059669]" />
-                    <span className="text-sm font-bold text-[#0F2E26]">العناصر المنزلة</span>
+                    <span className="text-sm font-bold text-[#0F2E26]">حزم المحتوى</span>
                   </div>
                   <span className="text-xs text-[#545149]">
-                    {toArabicDigits(data.downloads.length)} عنصر
+                    {toArabicDigits(packStatuses.length)} حزمة
                   </span>
                 </div>
 
-                {data.downloads.length === 0 ? (
+                {packsLoading ? (
+                  <p className="text-xs text-[#545149] italic py-2">جارٍ فحص مخزن الجهاز…</p>
+                ) : packStatuses.length === 0 ? (
                   <p className="text-xs text-[#545149] italic py-2">
-                    تصفح المصحف وقراءته يعملان دون اتصال بالإنترنت افتراضياً. التلاوات الصوتية يمكن تنزيلها لاحقاً.
+                    تعذّر فحص مخزن الجهاز في هذا المتصفح.
                   </p>
                 ) : (
                   <div className="space-y-2">
-                    {data.downloads.map(d => (
-                      <div key={d.id} className="p-2.5 rounded-lg bg-[#FAF7F0]/50 text-xs flex items-center justify-between">
-                        <span>{d.title}</span>
-                        <span className="text-[#545149]">{d.sizeFormatted}</span>
+                    {packStatuses.map((status) => (
+                      <div
+                        key={status.pack.id}
+                        className="p-2.5 rounded-lg bg-[#FAF7F0]/50 text-xs flex items-center justify-between gap-2"
+                      >
+                        <span className="min-w-0">
+                          <span className="font-semibold text-[#0F2E26]">{status.pack.title}</span>
+                          <span className="block text-[11px] text-[#545149]">
+                            {status.state === 'complete'
+                              ? `منزّلة على الجهاز${status.downloadDate ? ` • ${status.downloadDate}` : ''}`
+                              : status.state === 'bundled'
+                                ? 'مضمنة في التطبيق'
+                                : status.state === 'partial'
+                                  ? `منزّلة جزئياً: ${toArabicDigits(status.cachedFiles)} من ${toArabicDigits(status.totalFiles)} ملفاً`
+                                  : status.state === 'unavailable'
+                                    ? 'غير متاحة في هذا المتصفح'
+                                    : 'غير منزّلة'}
+                          </span>
+                        </span>
+                        <span className="text-[#545149] shrink-0">{formatBytes(status.pack.sizeBytes)}</span>
                       </div>
                     ))}
                   </div>
