@@ -706,20 +706,13 @@ export default function App() {
               className="flex items-center gap-2.5 min-w-0 cursor-pointer focus:outline-none"
               aria-label="روح وريحان — الواجهة الرئيسية"
             >
-              <div
-                className="w-11 h-11 rounded-full overflow-hidden border shrink-0 shadow-sm"
-                style={{
-                  borderColor: 'var(--theme-accent)',
-                  backgroundColor: 'var(--theme-surface)',
-                }}
-              >
-                <img
-                  src={APP_LOGO_SRC}
-                  alt="شعار روح وريحان"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover scale-[1.06]"
-                />
-              </div>
+              {/* الشعار دائرته في رسمه وما حولها شفاف، فلا إطار دائري مكرر حوله */}
+              <img
+                src={APP_LOGO_SRC}
+                alt="شعار روح وريحان"
+                referrerPolicy="no-referrer"
+                className="w-11 h-11 object-contain shrink-0"
+              />
               <h1
                 className="font-surah-title font-bold text-lg sm:text-xl tracking-wide whitespace-nowrap leading-[1.6]"
                 style={{ color: 'var(--theme-header-text)' }}

@@ -407,17 +407,8 @@ export const ShareStudioModal: React.FC<ShareStudioModalProps> = ({
       const footerTextCenterX = footerGroupX + footerTextWidth / 2;
       const logoX = footerGroupX + footerTextWidth + 18;
 
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(logoX + logoSize / 2, logoY + logoSize / 2, logoSize / 2, 0, Math.PI * 2);
-      ctx.clip();
+      // الشعار دائرته في رسمه وما حولها شفاف، فيُرسم كما هو بلا قص أو إطار دائري مكرر
       ctx.drawImage(appLogo, logoX, logoY, logoSize, logoSize);
-      ctx.restore();
-      ctx.beginPath();
-      ctx.arc(logoX + logoSize / 2, logoY + logoSize / 2, logoSize / 2, 0, Math.PI * 2);
-      ctx.strokeStyle = palette.accent;
-      ctx.lineWidth = 2;
-      ctx.stroke();
 
       ctx.direction = 'rtl';
       ctx.fillStyle = palette.textMain;

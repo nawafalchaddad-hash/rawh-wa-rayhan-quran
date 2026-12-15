@@ -318,7 +318,7 @@ export function AudioSharePage({ onOpenApp }: { onOpenApp: () => void }) {
       artist: segment.reciter.name,
       album: AUDIO_SHARE_APP_NAME,
       artwork: [
-        { src: `${window.location.origin}${AUDIO_SHARE_LOGO_SRC}`, sizes: '512x512', type: 'image/png' },
+        { src: `${window.location.origin}${AUDIO_SHARE_LOGO_SRC}`, sizes: '1191x1191', type: 'image/png' },
       ],
     });
     navigator.mediaSession.setActionHandler('play', () => {
@@ -468,12 +468,8 @@ export function AudioSharePage({ onOpenApp }: { onOpenApp: () => void }) {
       const logo = new Image();
       logo.src = AUDIO_SHARE_LOGO_SRC;
       await logo.decode();
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(600, 130, 72, 0, Math.PI * 2);
-      ctx.clip();
+      // الشعار دائرته في رسمه وما حولها شفاف، فيُرسم كما هو بلا قص دائري مكرر
       ctx.drawImage(logo, 528, 58, 144, 144);
-      ctx.restore();
 
       ctx.fillStyle = '#f5f0df';
       ctx.textAlign = 'center';
@@ -528,7 +524,7 @@ export function AudioSharePage({ onOpenApp }: { onOpenApp: () => void }) {
     return (
       <div dir="rtl" className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: '#0f2e26' }}>
         <div className="w-full max-w-md rounded-3xl bg-[#fffdf9] text-[#1f2421] p-6 text-center space-y-4 shadow-2xl">
-          <img src={AUDIO_SHARE_LOGO_SRC} alt={`شعار ${AUDIO_SHARE_APP_NAME}`} className="w-20 h-20 rounded-full mx-auto object-cover border-2 border-[#c9a45c]" />
+          <img src={AUDIO_SHARE_LOGO_SRC} alt={`شعار ${AUDIO_SHARE_APP_NAME}`} className="w-20 h-20 mx-auto object-contain" />
           <h1 className="text-xl font-extrabold">{AUDIO_SHARE_APP_NAME}</h1>
           <p className="flex items-start gap-2 text-right text-[15px] leading-7">
             <AlertTriangle className="w-5 h-5 shrink-0 mt-1 text-amber-600" />
@@ -552,7 +548,7 @@ export function AudioSharePage({ onOpenApp }: { onOpenApp: () => void }) {
       <div dir="rtl" className="min-h-screen flex items-center justify-center p-3" style={{ backgroundColor: '#0f2e26' }}>
         <audio ref={audioRef} preload="auto" autoPlay playsInline onEnded={handleEnded} onError={() => setPlayerState('error')} />
         <div className="w-full max-w-md rounded-3xl bg-[#fffdf9] text-[#1f2421] p-5 shadow-2xl text-center space-y-3">
-          <img src={AUDIO_SHARE_LOGO_SRC} alt={`شعار ${AUDIO_SHARE_APP_NAME}`} className="w-16 h-16 rounded-full mx-auto object-cover border-2 border-[#c9a45c]" />
+          <img src={AUDIO_SHARE_LOGO_SRC} alt={`شعار ${AUDIO_SHARE_APP_NAME}`} className="w-16 h-16 mx-auto object-contain" />
           <div className="font-extrabold">{AUDIO_SHARE_APP_NAME}</div>
           <h1 className="text-lg font-extrabold">{audioShareRangeLabel(segment)}</h1>
           <p className="text-sm font-bold text-[#1b8a4e]">بصوت {segment.reciter.name} — {segment.riwayahName}</p>
@@ -594,7 +590,7 @@ export function AudioSharePage({ onOpenApp }: { onOpenApp: () => void }) {
       <audio ref={audioRef} preload="auto" autoPlay playsInline onEnded={handleEnded} onError={() => setPlayerState('error')} />
       <div className="w-full max-w-lg rounded-3xl bg-[#fffdf9] text-[#1f2421] p-6 shadow-2xl space-y-5">
         <div className="text-center space-y-2">
-          <img src={AUDIO_SHARE_LOGO_SRC} alt={`شعار ${AUDIO_SHARE_APP_NAME}`} className="w-24 h-24 rounded-full mx-auto object-cover border-2 border-[#c9a45c]" />
+          <img src={AUDIO_SHARE_LOGO_SRC} alt={`شعار ${AUDIO_SHARE_APP_NAME}`} className="w-24 h-24 mx-auto object-contain" />
           <div className="text-lg font-extrabold">{AUDIO_SHARE_APP_NAME}</div>
           <div className="text-xs text-[#6e716c]">وقف لوجه الله تعالى — صدقة جارية</div>
         </div>

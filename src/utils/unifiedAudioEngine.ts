@@ -561,7 +561,7 @@ class UnifiedAudioEngine {
           ? `${track.riwayahName} · ${sectionLabels[track.section]}`
           : sectionLabels[track.section],
         artwork: [
-          { src: artworkUrl, sizes: '512x512', type: 'image/png' },
+          { src: artworkUrl, sizes: '1191x1191', type: 'image/png' },
           { src: '/pwa-512x512.png', sizes: '512x512', type: 'image/png' },
           { src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }
         ]

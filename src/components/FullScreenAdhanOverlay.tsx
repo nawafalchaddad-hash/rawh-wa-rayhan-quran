@@ -109,20 +109,13 @@ export const FullScreenAdhanOverlay: React.FC<FullScreenAdhanOverlayProps> = ({
               aria-hidden="true"
             />
           )}
-          <div
-            className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden border-2 shadow-lg"
-            style={{
-              borderColor: 'var(--theme-accent)',
-              backgroundColor: 'var(--theme-surface)',
-            }}
-          >
-            <img
-              src={APP_LOGO_SRC}
-              alt="شعار روح وريحان"
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover scale-[1.06]"
-            />
-          </div>
+          {/* الشعار دائرته في رسمه وما حولها شفاف، فلا إطار دائري مكرر حوله */}
+          <img
+            src={APP_LOGO_SRC}
+            alt="شعار روح وريحان"
+            referrerPolicy="no-referrer"
+            className="relative w-24 h-24 sm:w-28 sm:h-28 object-contain"
+          />
         </div>
 
         {/* اسم الصلاة */}

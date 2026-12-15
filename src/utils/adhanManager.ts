@@ -321,7 +321,7 @@ function setAdhanMediaSession(title: string, artist: string, onStop?: () => void
       artist,
       album: 'تطبيق روح وريحان',
       artwork: [
-        { src: APP_LOGO_ARTWORK, sizes: '512x512', type: 'image/png' },
+        { src: APP_LOGO_ARTWORK, sizes: '1191x1191', type: 'image/png' },
         { src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' },
       ],
     });

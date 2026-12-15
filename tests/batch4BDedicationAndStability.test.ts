@@ -164,6 +164,28 @@ async function runTests() {
   assert.ok(appForStudio.includes("category: 'zikr'"), 'App must open the studio contextually from azkar');
   console.log('  ✓ ShareStudioModal verified.');
 
+  // الشعار: دائرته في رسمه وما حولها شفاف، والأصل محفوظ ببصمته،
+  // ولا إطار دائري مكرر حوله في مواضع عرضه
+  const logoPng = fs.readFileSync(path.join(ROOT, 'public/brand/logo.png'));
+  assert.equal(logoPng.readUInt32BE(16), 1191, 'Logo PNG width must be 1191');
+  assert.equal(logoPng.readUInt32BE(20), 1191, 'Logo PNG height must be 1191');
+  assert.equal(logoPng[25], 6, 'Logo PNG must be RGBA so the area around its circle is transparent');
+  assert.equal(
+    sha256File('docs/brand/logo-original-2026-12-15.png'),
+    'a14db7095be3e92e11e205c1dd045fc2f7330d2685b6c31f8effa150e987ca2e',
+    'Original logo backup must keep its documented SHA-256'
+  );
+  const adhanOverlay = readText('src/components/FullScreenAdhanOverlay.tsx');
+  const audioSharePage = readText('src/components/AudioSharePage.tsx');
+  for (const [name, text] of [['App', appForStudio], ['AdhanOverlay', adhanOverlay], ['AudioSharePage', audioSharePage]] as const) {
+    assert.ok(!text.includes('object-cover scale-[1.06]'), `${name} must not crop the logo inside a duplicate circular frame`);
+    assert.ok(text.includes('object-contain'), `${name} must show the transparent logo as-is`);
+  }
+  assert.ok(!shareStudio.includes('ctx.arc(logoX'), 'Share card must not clip/stroke a duplicate circle around the logo');
+  assert.ok(!audioSharePage.includes('ctx.arc(600, 130'), 'Audio preview must not clip a duplicate circle around the logo');
+  assert.ok(readText('public/manifest.webmanifest').includes('"sizes": "1191x1191"'), 'PWA manifest must declare the real logo size');
+  console.log('  ✓ Transparent logo verified.');
+
   // 6. Verify Batch B & C Stability Fixes (Dark Mode, Lazy Modals, Mushaf Audio/Page Sync, Tajweed & Bookmark Sync)
   console.log('Test 6: Verifying Batch B & C stability and synchronization fixes...');
   const indexCss = readText('src/index.css');
