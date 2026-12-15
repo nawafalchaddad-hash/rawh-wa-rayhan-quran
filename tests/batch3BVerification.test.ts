@@ -100,25 +100,44 @@ localStorage.clear();
 const defaultAdhan = getAdhanConfig();
 assert.strictEqual(defaultAdhan.fajr.enabled, DEFAULT_ADHAN_CONFIG.fajr.enabled);
 
+// معرفات من قائمة الأصوات الحية المعروضة فعلاً، متميزة لكل
+// صلاة لإثبات الاستقلال. المعرفات السابقة في الاختبار لم تكن
+// في القائمة الحية، وصوتا علي ملا ومصطفى إسماعيل موثقان غير
+// معروضين لتعذر مصدر مرخص، فلا تُستعمل هنا كأنها متاحة.
 const customAdhan: AdhanConfig = {
   ...defaultAdhan,
-  fajr: { voiceId: 'ali-mulla', mode: 'full', enabled: true },
-  dhuhr: { voiceId: 'essam-bukhari', mode: 'short', enabled: true },
-  asr: { voiceId: 'naji-qazzaz', mode: 'silent', enabled: true },
-  maghrib: { voiceId: 'farooq-hadrawi', mode: 'full', enabled: false },
-  isha: { voiceId: 'mustafa-ismail', mode: 'full', enabled: true },
+  fajr: { voiceId: 'egypt-cairo-fajr', mode: 'full', enabled: true },
+  dhuhr: { voiceId: 'saudi-riyadh', mode: 'short', enabled: true },
+  asr: { voiceId: 'sham-syria', mode: 'silent', enabled: true },
+  maghrib: { voiceId: 'gulf-kuwait', mode: 'full', enabled: false },
+  isha: { voiceId: 'egypt-abdulbasit', mode: 'full', enabled: true },
   volume: 70,
   vibrationEnabled: false,
   preAdhanReminderMinutes: 10
 };
 saveAdhanConfig(customAdhan);
 const restoredAdhan = getAdhanConfig();
+assert.strictEqual(restoredAdhan.fajr.voiceId, 'egypt-cairo-fajr');
 assert.strictEqual(restoredAdhan.fajr.mode, 'full');
-assert.strictEqual(restoredAdhan.dhuhr.voiceId, 'essam-bukhari');
+assert.strictEqual(restoredAdhan.dhuhr.voiceId, 'saudi-riyadh');
 assert.strictEqual(restoredAdhan.dhuhr.mode, 'short');
+assert.strictEqual(restoredAdhan.asr.voiceId, 'sham-syria');
 assert.strictEqual(restoredAdhan.asr.mode, 'silent');
+assert.strictEqual(restoredAdhan.maghrib.voiceId, 'gulf-kuwait');
 assert.strictEqual(restoredAdhan.maghrib.enabled, false, 'يجب حفظ حالة تعطيل صلاة المغرب بدقة');
-assert.strictEqual(restoredAdhan.isha.voiceId, 'mustafa-ismail');
+assert.strictEqual(restoredAdhan.isha.voiceId, 'egypt-abdulbasit');
+// معرف غير معروض أو غير موثق الحقوق لا يعود كأنه متاح، بل
+// ينقّى إلى الافتراضي القائم في الكود دون تغييره أو تقريره هنا.
+saveAdhanConfig({
+  ...customAdhan,
+  fajr: { voiceId: 'ali-mulla', mode: 'full', enabled: true },
+  dhuhr: { voiceId: 'essam-bukhari', mode: 'short', enabled: true },
+  isha: { voiceId: 'mustafa-ismail', mode: 'full', enabled: true },
+});
+const sanitizedAdhan = getAdhanConfig();
+assert.strictEqual(sanitizedAdhan.fajr.voiceId, DEFAULT_ADHAN_CONFIG.selectedVoiceId);
+assert.strictEqual(sanitizedAdhan.dhuhr.voiceId, DEFAULT_ADHAN_CONFIG.selectedVoiceId);
+assert.strictEqual(sanitizedAdhan.isha.voiceId, DEFAULT_ADHAN_CONFIG.selectedVoiceId);
 assert.strictEqual(restoredAdhan.volume, 70);
 assert.strictEqual(restoredAdhan.vibrationEnabled, false);
 assert.strictEqual(restoredAdhan.preAdhanReminderMinutes, 10);
@@ -177,12 +196,14 @@ const filesToCheck = [
 for (const relPath of filesToCheck) {
   const fullPath = path.resolve(process.cwd(), relPath);
   const content = fs.readFileSync(fullPath, 'utf-8');
-  assert.ok(content.includes('#087A52'), `${relPath} يجب أن يستخدم رمز اللون الزمردي #087A52`);
-  assert.ok(content.includes('#123D2D'), `${relPath} يجب أن يستخدم رمز الأخضر الداكن #123D2D`);
-  assert.ok(content.includes('#F5F0DF'), `${relPath} يجب أن يستخدم رمز العاجي #F5F0DF`);
-  assert.ok(content.includes('#C5A45E'), `${relPath} يجب أن يستخدم رمز الذهبي #C5A45E`);
-  assert.ok(content.includes('#EDE6D0'), `${relPath} يجب أن يستخدم رمز البطاقة الفاتحة #EDE6D0`);
-  assert.ok(content.includes('#0A261C'), `${relPath} يجب أن يستخدم رمز البطاقة الداكنة #0A261C`);
+  // لوحة النافذتين الفعلية الحالية، بدل رموز قديمة لم تعد
+  // فيهما؛ ستة تأكيدات لون كما كانت دون إضعاف.
+  assert.ok(content.includes('#059669'), `${relPath} يجب أن يستخدم رمز اللون الزمردي #059669`);
+  assert.ok(content.includes('#0F2E26'), `${relPath} يجب أن يستخدم رمز الأخضر الداكن #0F2E26`);
+  assert.ok(content.includes('#F6F2E9'), `${relPath} يجب أن يستخدم رمز العاجي #F6F2E9`);
+  assert.ok(content.includes('#C59B27'), `${relPath} يجب أن يستخدم رمز الذهبي #C59B27`);
+  assert.ok(content.includes('#D8D1C0'), `${relPath} يجب أن يستخدم رمز البطاقة الفاتحة #D8D1C0`);
+  assert.ok(content.includes('#0C1815'), `${relPath} يجب أن يستخدم رمز البطاقة الداكنة #0C1815`);
   assert.ok(content.includes('dark:'), `${relPath} يجب أن يدعم الوضعين الفاتح والمظلم`);
   assert.ok(!content.includes('alert('), `${relPath} يجب ألا يستخدم نوافذ alert المعيقة`);
 }

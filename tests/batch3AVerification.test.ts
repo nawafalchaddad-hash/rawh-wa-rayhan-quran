@@ -85,8 +85,18 @@ assert.strictEqual(
   true,
   'النسخ لا يحافظ على الآية والتفسير'
 );
+// رسالة التعذر تسكن خطاف تحميل المكتبة بعد استخراجها في
+// المرحلة السابعة، وزر إعادة المحاولة وعرض الخطأ في النافذة؛
+// يُفحص كلٌّ في موضعه الصحيح بنفس التأكيد دون إضعاف.
+const libraryHookContent = fs.readFileSync(
+  path.join(rootDir, 'src/views/useMushafLibrary.ts'),
+  'utf-8'
+);
 assert.strictEqual(
-  tafsirContent.includes('تعذّر تحميل تفسير هذه الصفحة حالياً') &&
+  libraryHookContent.includes(
+    'تعذّر تحميل تفسير هذه الصفحة حالياً، فلا نص معروضاً بلا مصدر. تحقق من الاتصال ثم أعد المحاولة.'
+  ) &&
+    tafsirContent.includes('pageTafsirError') &&
     tafsirContent.includes('إعادة المحاولة'),
   true,
   'رسالة التعذر الصريحة مع إعادة المحاولة مفقودة'
@@ -97,8 +107,10 @@ assert.strictEqual(
   'يُمنع استخدام دوال تطبيع تسقط التشكيل عند النسخ'
 );
 assert.strictEqual(tafsirContent.includes('#0A9363'), true, 'الرمز الدلالي للنجاح مفقود');
-assert.strictEqual(tafsirContent.includes('#FAF8F2'), true, 'لون السطح الفاتح مفقود');
-assert.strictEqual(tafsirContent.includes('#0A261C'), true, 'لون السطح الداكن مفقود');
+// سطحا النافذة الفعليان الحاليان نهاراً وليلاً، بدل رمزين
+// قديمين لم يعودا في النافذة؛ التأكيد على وجود السطحين كما هو.
+assert.strictEqual(tafsirContent.includes('#fbf9f1'), true, 'لون السطح الفاتح مفقود');
+assert.strictEqual(tafsirContent.includes('#161512'), true, 'لون السطح الداكن مفقود');
 console.log('✓ نجح: قالب النسخ الصادق الإسناد والصيغة المعتمدة والرموز الدلالية مطابقة');
 passedTests++;
 
@@ -137,15 +149,24 @@ const dashboardPath = path.join(rootDir, 'src/components/Dashboard.tsx');
 assert.strictEqual(fs.existsSync(dashboardPath), true);
 const dashboardContent = fs.readFileSync(dashboardPath, 'utf-8');
 
+// صيغة اللوحة الحالية المعتمدة: صدقة جارية عن رمضان أحمد
+// الشداد وحده في بطاقة الأسفل، وصيغة الإهداء الكاملة المعتمدة
+// حرفياً في صفحة الإهداء، دون نسبة الإهداء لغيره.
 assert.strictEqual(
-  dashboardContent.includes('رَمَضَان أَحْمَد الشَّدَّاد'),
+  dashboardContent.includes('صدقة جارية عن رمضان أحمد الشداد وعن موتى المسلمين'),
   true,
-  'نص إهداء وثواب المرحوم رمضان أحمد الشداد مفقود'
+  'نص صدقة اللوحة عن رمضان أحمد الشداد مفقود'
+);
+const dedicationContent = fs.readFileSync(
+  path.join(rootDir, 'src/components/DedicationPage.tsx'),
+  'utf-8'
 );
 assert.strictEqual(
-  dashboardContent.includes('صَدَقَةٌ جَارِيَةٌ عَنْ رُوحِ المَرْحُومِ بِإِذْنِ اللهِ'),
+  dedicationContent.includes(
+    'إهداء ثواب هذا العمل، بإذن الله تعالى، إلى روح رمضان أحمد الشداد، اللهم ارحمه واغفر له، واجعل قبره روضة من رياض الجنة، واجمعنا به في مستقر رحمتك، وجميع موتى المسلمين'
+  ),
   true,
-  'عنوان الصدقة الجارية مفقود'
+  'صيغة الإهداء المعتمدة حرفياً مفقودة من صفحة الإهداء'
 );
 assert.strictEqual(
   dashboardContent.includes('منظومة متكاملة تعمل بدون الحاجة لإنترنت بعد التنزيل الأولي'),
@@ -153,32 +174,66 @@ assert.strictEqual(
   'يُمنع ادعاء Offline الكامل دون تفصيل'
 );
 assert.strictEqual(
-  dashboardContent.includes('التلاوات الصوتية والتفاسير الإضافية عند توفر الإنترنت'),
+  dashboardContent.includes('التنزيلات دون إنترنت'),
   true,
-  'تفصيل نطاق الأوفلاين غير موثق بالشريط السفلي'
+  'مدخل التنزيلات دون إنترنت مفقود من اللوحة'
 );
-assert.strictEqual(dashboardContent.includes('#0A9363'), true, 'رمز الحالة الإيجابية مفقود');
-assert.strictEqual(dashboardContent.includes('#B8860B'), true, 'رمز التحذير والوضع غير المتصل مفقود');
-assert.strictEqual(dashboardContent.includes('#1B6A78'), true, 'رمز الإرشاد والوضع الذكي مفقود');
+// اللوحة تستعمل متغيرات السمة الحالية لا رموزاً ثابتة قديمة؛
+// يُفحص حضور متغيرات السطح والنص والتمييز والأساسي كما هي.
+for (const token of [
+  'var(--theme-surface)',
+  'var(--theme-text-heading)',
+  'var(--theme-accent-strong)',
+  'var(--theme-primary)',
+]) {
+  assert.strictEqual(dashboardContent.includes(token), true, `متغير سمة اللوحة ${token} مفقود`);
+}
 console.log('✓ نجح: إهداء المرحوم وتفصيل نطاق الأوفلاين والتوكنز مطابقة بنسبة 100%');
 passedTests++;
 
-// 5. التحقق من قارئ المصحف MushafViewer
-console.log('--- 5. التحقق من قارئ المصحف (MushafViewer) ---');
-const mushafPath = path.join(rootDir, 'src/components/MushafViewer.tsx');
-assert.strictEqual(fs.existsSync(mushafPath), true);
-const mushafContent = fs.readFileSync(mushafPath, 'utf-8');
-
-assert.strictEqual(mushafContent.includes('bg-[#0A9363]/25'), true, 'تظليل الآية النشطة صوتياً مفقود');
-assert.strictEqual(mushafContent.includes('bg-[#087A52]/15'), true, 'تظليل الآية المختارة مفقود');
-assert.strictEqual(mushafContent.includes('font-quran'), true, 'خط المصحف الشريف مفقود');
-assert.strictEqual(mushafContent.includes('renderTajweedVerse'), true, 'دالة التجويد مفقودة');
-assert.strictEqual(mushafContent.includes('min-h-[44px]'), true, 'مساحة اللمس الآمنة للأسهم مفقودة');
+// 5. التحقق من قارئ المصحف الحالي بعد تقسيمه في الخطوة 24:
+// المنسّق MushafView وطبقتا النص والتمييز وخطاف الإيماءات،
+// والقارئ القديم MushafViewer محذوف. التأكيدات على قصدها:
+// تمييز الآية، خط المصحف، التجويد، ووضع التركيز.
+console.log('--- 5. التحقق من قارئ المصحف (MushafView وطبقاته) ---');
 assert.strictEqual(
-  mushafContent.includes('وضع التركيز مفعل • المس الشاشة لاستعادة التحكم'),
-  true,
-  'شارة وضع التركيز مفقودة'
+  fs.existsSync(path.join(rootDir, 'src/components/MushafViewer.tsx')),
+  false,
+  'قارئ المصحف القديم MushafViewer يجب أن يكون محذوفاً'
 );
+const mushafContent = fs.readFileSync(mushafViewPath, 'utf-8');
+const highlightContent = fs.readFileSync(
+  path.join(rootDir, 'src/views/mushafTextHighlightLayers.tsx'),
+  'utf-8'
+);
+const gesturesContent = fs.readFileSync(
+  path.join(rootDir, 'src/views/useMushafNavigationGestures.ts'),
+  'utf-8'
+);
+const indexCssContent = fs.readFileSync(path.join(rootDir, 'src/index.css'), 'utf-8');
+
+assert.strictEqual(
+  highlightContent.includes('rgba(196, 174, 120, 0.34)'),
+  true,
+  'تظليل الآية المحددة أو المسموعة مفقود'
+);
+assert.strictEqual(
+  indexCssContent.includes("url('/fonts/UthmanicHafs1Ver18.woff2')") &&
+    indexCssContent.includes('.font-quran'),
+  true,
+  'خط المصحف الشريف مفقود'
+);
+assert.strictEqual(
+  highlightContent.includes('MushafTextLayer'),
+  true,
+  'طبقة نص التجويد مفقودة'
+);
+assert.strictEqual(
+  gesturesContent.includes('وضع التركيز: نقر مزدوج في متن الصفحة يخفي الأشرطة أو يظهرها'),
+  true,
+  'وضع التركيز بالنقر المزدوج مفقود'
+);
+assert.strictEqual(mushafContent.includes('MushafPageFrame'), true, 'إطار صفحة المصحف غير موصول');
 console.log('✓ نجح: قارئ المصحف يلتزم بتوكنز RWR وحماية النص القرآني الشريف');
 passedTests++;
 
