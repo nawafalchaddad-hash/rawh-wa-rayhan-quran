@@ -71,6 +71,7 @@ import { MushafPageHeader } from '../src/views/mushafPageHeader';
 import { MushafSideProgress } from '../src/views/mushafSideProgress';
 import { MushafBottomBar } from '../src/views/mushafBottomBar';
 import { MushafTextLayer, MushafAyahHighlightSegments } from '../src/views/mushafTextHighlightLayers';
+import { MushafTarteelLayer, MushafLoadErrorLayer } from '../src/views/mushafTarteelLoadErrorLayers';
 import { LINGUISTIC_OPTIONS } from '../src/data/quranLinguistics';
 import { normalizeSurahSearchText } from '../src/views/mushafData';
 import {
@@ -632,8 +633,9 @@ async function runTests() {
   assert.equal(readMushafDisplayPrefs().defaultTafsirId, 'saddi', 'Display prefs default tafsir mapping preserved');
   (globalThis as any).fetch = savedFetch;
   (globalThis as any).localStorage = savedLocalStorage;
-  assert.ok(mushafPageFrameText.includes('تعذّر تحميل بيانات المصحف حالياً'), 'Approved mushaf load failure wording must remain');
-  assert.ok(mushafPageFrameText.includes('اذكر الله وصلِّ على النبي ﷺ، ثم أعد المحاولة.'), 'Approved dhikr retry wording must remain');
+  const mushafLoadErrorLayersText = readText('src/views/mushafTarteelLoadErrorLayers.tsx');
+  assert.ok(mushafLoadErrorLayersText.includes('تعذّر تحميل بيانات المصحف حالياً'), 'Approved mushaf load failure wording must remain');
+  assert.ok(mushafLoadErrorLayersText.includes('اذكر الله وصلِّ على النبي ﷺ، ثم أعد المحاولة.'), 'Approved dhikr retry wording must remain');
   console.log('  \u2713 Step 24 phase 2 mushaf logic split verified.');
 
   // الخطوة 24 المرحلة الثالثة: المكوّنات الصغيرة العرضية في
@@ -1471,9 +1473,15 @@ async function runTests() {
   // فشل التحميل بصيغتها المعتمدة مع إعادة المحاولة
   const frameTextTree: any = MushafPageFrame({ ...frameProps, pageImageLoaded: false, pageImageError: true, mushafLoadError: true, pageAyahs: [] });
   const frameTextEls = walkElements(frameTextTree);
-  assert.ok(JSON.stringify(frameTextTree).includes('تعذّر تحميل بيانات المصحف حالياً'), 'Load failure wording must render in frame');
-  assert.ok(JSON.stringify(frameTextTree).includes('اذكر الله وصلِّ على النبي ﷺ، ثم أعد المحاولة'), 'Load failure dhikr wording must render in frame');
-  frameTextEls.find((el) => el.type === 'button' && JSON.stringify(el.props.children).includes('إعادة المحاولة')).props.onClick({ stopPropagation: () => {} });
+  const frameLoadError = frameTextEls.find((el) => el.type && el.type.name === 'MushafLoadErrorLayer');
+  assert.ok(frameLoadError && frameLoadError.props.mushafLoadError === true && frameLoadError.props.pageAyahs.length === 0, 'Page frame must render the load error layer component');
+  const frameLoadErrorTree: any = MushafLoadErrorLayer(frameLoadError.props);
+  const frameLoadErrorEls = walkElements(frameLoadErrorTree);
+  assert.ok(JSON.stringify(frameLoadErrorTree).includes('تعذّر تحميل بيانات المصحف حالياً'), 'Load failure wording must render in frame');
+  assert.ok(JSON.stringify(frameLoadErrorTree).includes('اذكر الله وصلِّ على النبي ﷺ، ثم أعد المحاولة'), 'Load failure dhikr wording must render in frame');
+  let frameRetryStopped = false;
+  frameLoadErrorEls.find((el) => el.type === 'button' && JSON.stringify(el.props.children).includes('إعادة المحاولة')).props.onClick({ stopPropagation: () => { frameRetryStopped = true; } });
+  assert.equal(frameRetryStopped, true, 'Retry click must stop propagation');
   assert.deepEqual(frameCalls.splice(0), [['loadError', false], ['retryTick', 1]], 'Retry must clear error and bump parent tick');
   // أزرار الأسفل وشارة الصفحة وشريط المشغل (شريط الأسفل
   // في mushafBottomBar منذ تفكيك الإطار الخطوة الخامسة،
@@ -1789,7 +1797,7 @@ async function runTests() {
   }
   // ترتيب الطبقات كما كان: النص قبل رسالة الفشل وصورة
   // الصفحة، ومقاطع التمييز بعدهما أخيراً
-  const layerOrder = ['<MushafTextLayer', 'mushafLoadError &&', 'Authentic King Fahd Complex Madinah Mushaf Page Image', '<MushafAyahHighlightSegments'].map((t) => mushafPageFrame.indexOf(t));
+  const layerOrder = ['<MushafTextLayer', '<MushafLoadErrorLayer', 'Authentic King Fahd Complex Madinah Mushaf Page Image', '<MushafAyahHighlightSegments'].map((t) => mushafPageFrame.indexOf(t));
   assert.ok(layerOrder.every((v, i) => v >= 0 && (i === 0 || v > layerOrder[i - 1])), 'Text layer, load error, page image, highlight segments must keep their layer order');
   // طبقة التجويد: تظهر عند تفعيلها بخمسة عشر سطراً
   // ونصها العثماني وتلوين علاماتها، وتختفي بلا تجويد
@@ -1834,6 +1842,79 @@ async function runTests() {
   assert.deepEqual(savedSegEls.map((el) => el.props['data-ayah-highlight']), ['yellow', 'green', 'blue'], 'Saved highlight colors must render in order');
   assert.deepEqual(savedSegEls.map((el) => el.props.style.backgroundColor), ['rgba(253, 224, 71, 0.48)', 'rgba(52, 211, 153, 0.40)', 'rgba(56, 189, 248, 0.36)'], 'Saved highlight colors as before');
   console.log('  \\u2713 Step 24 phase 6 page surface phase 2 text/highlight layers verified.');
+
+  // الخطوة 24 المرحلة السادسة، سطح الصفحة المرحلة
+  // الثالثة: طبقة التسميع ورسالة فشل التحميل في
+  // mushafTarteelLoadErrorLayers بمكوّنين يستدعى كل
+  // منهما في موضعه الحالي حتى لا يتغير ترتيب الطبقات،
+  // نقل حرفي والحالة في الأب
+  const mushafTarteelLoadErrorLayers = readText('src/views/mushafTarteelLoadErrorLayers.tsx');
+  for (const token of ['MushafTarteelLayer', 'MushafLoadErrorLayer', 'Free Tarteel Recitation Training Mode Overlay', '<TarteelTrainingOverlay', 'pageAyahs={pageAyahsPageNum === currentPage ? pageAyahs : []}', 'isLoadingPage={pageAyahsPageNum !== currentPage || pageAyahs.length === 0}', 'onExit={() => setIsTarteelMode(false)}', 'onGoToPage={(targetPage) => goToPage(targetPage)}', 'mushafLoadError && pageAyahs.length === 0 && (pageImageError || !pageImageLoaded)', 'role="alert"', 'تعذّر تحميل بيانات المصحف حالياً', 'اذكر الله وصلِّ على النبي ﷺ، ثم أعد المحاولة.', 'setMushafLoadError(false)', 'setMushafRetryTick((v) => v + 1)']) {
+    assert.ok(mushafTarteelLoadErrorLayers.includes(token), `mushafTarteelLoadErrorLayers must carry ${token}`);
+  }
+  assert.ok(mushafPageFrame.includes("from './mushafTarteelLoadErrorLayers'"), 'Page frame must import its tarteel/load-error layers module');
+  for (const gone of ['Free Tarteel Recitation Training Mode Overlay', '<TarteelTrainingOverlay', 'تعذّر تحميل بيانات المصحف حالياً', 'role="alert"']) {
+    assert.ok(!mushafPageFrame.includes(gone), `${gone} must leave the page frame`);
+  }
+  // ترتيب الطبقات كما كان: التسميع أول أبناء الصندوق
+  // قبل النص، ورسالة الفشل بعد النص وقبل الصورة
+  // ومقاطع التمييز أخيراً
+  const surfaceLayerOrder = ['<MushafTarteelLayer', '<MushafTextLayer', '<MushafLoadErrorLayer', 'Authentic King Fahd Complex Madinah Mushaf Page Image', '<MushafAyahHighlightSegments'].map((t) => mushafPageFrame.indexOf(t));
+  assert.ok(surfaceLayerOrder.every((v, i) => v >= 0 && (i === 0 || v > surfaceLayerOrder[i - 1])), 'Tarteel, text, load error, page image, highlight segments must keep their layer order');
+  // فتح التسميع وخروجه: المغلق لا يرسم شيئاً، والمفتوح
+  // يمرر الصفحة وآياتها وحالة التحميل كما هي، والخروج
+  // والانتقال عبر الأب
+  assert.ok(!walkElements(MushafTarteelLayer(frameProps)).some((el) => el.type && el.type.name === 'TarteelTrainingOverlay'), 'Closed tarteel layer must not render the overlay');
+  const frameTarteel = frameEls.find((el) => el.type && el.type.name === 'MushafTarteelLayer');
+  assert.ok(frameTarteel && frameTarteel.props.currentPage === 42 && frameTarteel.props.pageAyahs === frameProps.pageAyahs, 'Page frame must render the tarteel layer component with parent page data');
+  const tarteelTree: any = MushafTarteelLayer({ ...frameProps, isTarteelMode: true });
+  const tarteelOverlay = walkElements(tarteelTree).find((el) => el.type && el.type.name === 'TarteelTrainingOverlay');
+  assert.ok(tarteelOverlay, 'Open tarteel layer must render the training overlay');
+  assert.equal(tarteelOverlay.props.currentPage, 42, 'Tarteel overlay must keep the current page');
+  assert.equal(tarteelOverlay.props.pageAyahs, frameProps.pageAyahs, 'Tarteel overlay must receive current page ayahs themselves');
+  assert.equal(tarteelOverlay.props.isLoadingPage, false, 'Loaded current page must not show tarteel loading');
+  assert.equal(tarteelOverlay.props.isDark, false, 'Tarteel overlay must keep the parent theme');
+  tarteelOverlay.props.onExit();
+  tarteelOverlay.props.onGoToPage(43);
+  assert.deepEqual(frameCalls.splice(0), [['tarteel', false], ['go', 43]], 'Tarteel exit and page navigation must call parent handlers');
+  const tarteelMismatch = walkElements(MushafTarteelLayer({ ...frameProps, isTarteelMode: true, pageAyahsPageNum: 41 })).find((el) => el.type && el.type.name === 'TarteelTrainingOverlay');
+  assert.deepEqual(tarteelMismatch.props.pageAyahs, [], 'Tarteel must not receive another page ayahs while loading');
+  assert.equal(tarteelMismatch.props.isLoadingPage, true, 'Tarteel page mismatch must show loading');
+  const tarteelEmpty = walkElements(MushafTarteelLayer({ ...frameProps, isTarteelMode: true, pageAyahs: [] })).find((el) => el.type && el.type.name === 'TarteelTrainingOverlay');
+  assert.equal(tarteelEmpty.props.isLoadingPage, true, 'Empty tarteel page must show loading');
+  // رسالة فشل التحميل: صيغتها المعتمدة حرفياً، ولا
+  // تظهر إلا عند خطأ بلا آيات وبلا صورة محملة سليمة،
+  // وزرها يوقف الانتشار ويصفر الخطأ ويزيد العداد
+  const loadErrorProps: any = { ...frameProps, mushafLoadError: true, pageAyahs: [], pageImageLoaded: false, pageImageError: false };
+  const loadErrorTree: any = MushafLoadErrorLayer(loadErrorProps);
+  const loadErrorEls = walkElements(loadErrorTree);
+  const loadErrorAlert = loadErrorEls.find((el) => el.type === 'div' && el.props.role === 'alert');
+  assert.ok(loadErrorAlert, 'Load failure alert must render');
+  assert.equal(loadErrorAlert.props.dir, 'rtl', 'Load failure alert direction as before');
+  assert.ok(String(loadErrorAlert.props.className).includes('z-30') && String(loadErrorAlert.props.className).includes('bg-[#E9F1E2]'), 'Load failure light layer as before');
+  assert.ok(JSON.stringify(loadErrorTree).includes('تعذّر تحميل بيانات المصحف حالياً'), 'Approved load failure first line verbatim');
+  assert.ok(JSON.stringify(loadErrorTree).includes('اذكر الله وصلِّ على النبي ﷺ، ثم أعد المحاولة.'), 'Approved load failure dhikr line verbatim');
+  const loadErrorDark = walkElements(MushafLoadErrorLayer({ ...loadErrorProps, isDark: true })).find((el) => el.type === 'div' && el.props.role === 'alert');
+  assert.ok(String(loadErrorDark.props.className).includes('bg-[#12110f]'), 'Load failure dark layer as before');
+  assert.ok(walkElements(MushafLoadErrorLayer({ ...loadErrorProps, pageImageLoaded: true, pageImageError: true })).some((el) => el.props && el.props.role === 'alert'), 'Load failure must render when the page image failed');
+  for (const hiddenProps of [
+    { ...loadErrorProps, mushafLoadError: false },
+    { ...loadErrorProps, pageAyahs: frameProps.pageAyahs },
+    { ...loadErrorProps, pageImageLoaded: true, pageImageError: false },
+  ]) {
+    assert.ok(!walkElements(MushafLoadErrorLayer(hiddenProps)).some((el) => el.props && el.props.role === 'alert'), 'Load failure must stay hidden as before');
+  }
+  const retryCalls: any[] = [];
+  const retryTree: any = MushafLoadErrorLayer({
+    ...loadErrorProps,
+    setMushafLoadError: (v: any) => retryCalls.push(['loadError', v]),
+    setMushafRetryTick: (v: any) => retryCalls.push(['retryTick', typeof v === 'function' ? v(41) : v]),
+  });
+  let retryStopped = false;
+  walkElements(retryTree).find((el) => el.type === 'button' && JSON.stringify(el.props.children).includes('إعادة المحاولة')).props.onClick({ stopPropagation: () => { retryStopped = true; } });
+  assert.equal(retryStopped, true, 'Retry button must stop propagation');
+  assert.deepEqual(retryCalls, [['loadError', false], ['retryTick', 42]], 'Retry must clear error and increment the existing parent tick');
+  console.log('  \u2713 Step 24 phase 6 page surface phase 3 tarteel/load-error layers verified.');
 
   // تصحيح فروق الصفحات الخمس المضمّنة الستة بموافقة نواف
   // الصريحة (2026-12-15): مقابلة الآيات 46 كلها بالمصحف

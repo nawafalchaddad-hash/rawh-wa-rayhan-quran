@@ -10,6 +10,7 @@ import { MushafPageHeader } from './mushafPageHeader';
 import { MushafSideProgress } from './mushafSideProgress';
 import { MushafBottomBar } from './mushafBottomBar';
 import { MushafTextLayer, MushafAyahHighlightSegments } from './mushafTextHighlightLayers';
+import { MushafTarteelLayer, MushafLoadErrorLayer } from './mushafTarteelLoadErrorLayers';
 import { AudioResumeBanner } from '../components/AudioResumeBanner';
 import {
   PageAyah,
@@ -18,7 +19,6 @@ import {
 import { loadedPageImagesCache, MushafDisplayPrefs } from './mushafLogic';
 import { HizbStart } from '../utils/hizbQuarters';
 import { ScholarlyEntryType } from '../data/surahVirtuesAndReasonsDb';
-import { TarteelTrainingOverlay } from '../components/TarteelTrainingOverlay';
 import { getSurahAudioProgress } from '../utils/surahProgress';
 import { MushafSettings, getInkPreset } from '../utils/mushafSettings';
 import { AyahHighlightRecord } from '../utils/ayahHighlights';
@@ -396,17 +396,15 @@ export const MushafPageFrame: React.FC<{
               }}
               className="relative w-full h-full max-w-[calc((100dvh-68px-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))*0.74)] mx-auto select-none cursor-pointer"
             >
-              {/* Free Tarteel Recitation Training Mode Overlay (blank page start -> voice reveals ayahs sequentially) */}
-              {isTarteelMode && (
-                <TarteelTrainingOverlay
-                  currentPage={currentPage}
-                  pageAyahs={pageAyahsPageNum === currentPage ? pageAyahs : []}
-                  isLoadingPage={pageAyahsPageNum !== currentPage || pageAyahs.length === 0}
-                  isDark={isDark}
-                  onExit={() => setIsTarteelMode(false)}
-                  onGoToPage={(targetPage) => goToPage(targetPage)}
-                />
-              )}
+              <MushafTarteelLayer
+                isTarteelMode={isTarteelMode}
+                currentPage={currentPage}
+                pageAyahsPageNum={pageAyahsPageNum}
+                pageAyahs={pageAyahs}
+                isDark={isDark}
+                setIsTarteelMode={setIsTarteelMode}
+                goToPage={goToPage}
+              />
 
               <MushafTextLayer
                 isTarteelMode={isTarteelMode}
@@ -424,27 +422,15 @@ export const MushafPageFrame: React.FC<{
                 isDark={isDark}
               />
 
-              {mushafLoadError && pageAyahs.length === 0 && (pageImageError || !pageImageLoaded) && (
-                <div
-                  role="alert"
-                  dir="rtl"
-                  className={`absolute inset-0 z-30 flex flex-col items-center justify-center gap-4 px-6 text-center ${isDark ? 'bg-[#12110f] text-[#ece6d8]' : 'bg-[#E9F1E2] text-[#141210]'}`}
-                >
-                  <p className="text-lg font-bold">تعذّر تحميل بيانات المصحف حالياً</p>
-                  <p className="text-sm opacity-80">اذكر الله وصلِّ على النبي ﷺ، ثم أعد المحاولة.</p>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setMushafLoadError(false);
-                      setMushafRetryTick((v) => v + 1);
-                    }}
-                    className="rounded-xl border px-6 py-2.5 font-bold"
-                  >
-                    إعادة المحاولة
-                  </button>
-                </div>
-              )}
+              <MushafLoadErrorLayer
+                mushafLoadError={mushafLoadError}
+                pageAyahs={pageAyahs}
+                pageImageError={pageImageError}
+                pageImageLoaded={pageImageLoaded}
+                isDark={isDark}
+                setMushafLoadError={setMushafLoadError}
+                setMushafRetryTick={setMushafRetryTick}
+              />
 
               {/* Authentic King Fahd Complex Madinah Mushaf Page Image */}
               {!isTarteelMode && !pageImageError && !showTajweedTextLayer && (
