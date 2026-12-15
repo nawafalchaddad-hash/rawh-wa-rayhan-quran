@@ -3186,6 +3186,56 @@ async function runTests() {
   );
   console.log('  ✓ Full Tanzil notice and encoding documentation verified.');
 
+  // الخطوة 6 من إصلاح موانع الدمج: حقوق المحتوى
+  console.log('\n--- Step 25.6: Content Rights Table & Qurtubi Hold ---');
+  const rightsTable = readText('docs/CONTENT_RIGHTS_TABLE.md');
+  for (const token of [
+    'لا حذف أي بند أو حديث أو ميزة',
+    'public/data/quran.json',
+    'public/data/tafsir-by-page.json',
+    'data/tafsir/**',
+    'معلّق حقوقياً',
+    'data/hadith/**',
+    'لم يتحدد حكمه بعد',
+    'data/hadith-licensed/**',
+    'حصن المسلم',
+    'data/duas.json',
+    'data/asma-allah.json',
+    'public/audio/adhan/*.mp3',
+    'رابط التحميل ليس ترخيصاً',
+    'UthmanicHafs1Ver18.woff2',
+    'مصدّق جزئياً',
+    'غير موثّق بعد',
+  ]) {
+    assert.ok(rightsTable.includes(token), `Rights table must document: ${token}`);
+  }
+  const linguisticsText = readText('src/data/quranLinguistics.ts');
+  for (const token of [
+    'export const QURTUBI_RIGHTS_HOLD = true',
+    'purgeQurtubiCache',
+    "type === 'qurtubi' && QURTUBI_RIGHTS_HOLD",
+    'saveToStorageCache(cacheKey, fastestResult, false)',
+    'ذاكرة الجلسة وحدها',
+  ]) {
+    assert.ok(linguisticsText.includes(token), `Qurtubi rights hold must enforce: ${token}`);
+  }
+  // القرطبي لا يُقدَّم من الكاش المتزامن ولا من النص المضمّن
+  const { getCachedTafsirSync, QURTUBI_RIGHTS_HOLD } = await import(
+    '../src/data/quranLinguistics'
+  );
+  assert.equal(QURTUBI_RIGHTS_HOLD, true, 'Qurtubi hold must be on until written permission');
+  assert.equal(
+    getCachedTafsirSync('qurtubi', 46, 17),
+    null,
+    'Prebundled Qurtubi text must not be served while the rights hold is on'
+  );
+  const adhanViewText = readText('src/components/AdhanView.tsx');
+  assert.ok(
+    adhanViewText.includes('حقوق تسجيلات الأذان الأربعة عشر المعروضة غير موثقة بعد'),
+    'Adhan view must show the undocumented-rights notice in the UI itself'
+  );
+  console.log('  ✓ Content rights table and Qurtubi hold verified.');
+
   console.log('\n=== ALL BATCH 4B/C & DEDICATION TESTS PASSED SUCCESSFULLY ===');
 }
 

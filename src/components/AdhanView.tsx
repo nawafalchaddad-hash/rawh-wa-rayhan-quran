@@ -634,6 +634,15 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
             className="text-xs font-semibold leading-relaxed"
             style={{ color: 'var(--theme-text-muted)' }}
           >
+            حقوق تسجيلات الأذان الأربعة عشر المعروضة غير موثقة بعد؛
+            تبقى الميزة والأصوات موثقة في سجل المصادر، ولا يُدّعى لها
+            ترخيص حتى يثبت إذن كل تسجيل أو يُستبدل بمصدر مرخّص بقرار
+            صاحب المشروع.
+          </p>
+          <p
+            className="text-xs font-semibold leading-relaxed"
+            style={{ color: 'var(--theme-text-muted)' }}
+          >
             صوتا الشيخ علي بن أحمد ملا والشيخ مصطفى إسماعيل محفوظان
             موثقين في سجل المصادر ولا يُعرضان حالياً، لتعذر إثبات مصدر
             موثق الحقوق لهما؛ يعرضان متى ثبت مصدر مرخّص.

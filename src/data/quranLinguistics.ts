@@ -232,7 +232,10 @@ const PREBUNDLED_TAFSIR_CHUNKS: Record<string, string> = {
  * In-Memory Cache & Persistent localStorage Cache Manager
  */
 const tafsirMemoryCache = new Map<string, string>(
-  Object.entries(PREBUNDLED_TAFSIR_CHUNKS).map(([k, v]) => [k, sanitizeIslamicText(v)])
+  Object.entries(PREBUNDLED_TAFSIR_CHUNKS)
+    // نص القرطبي المضمّن لا يُقدَّم للعرض ما دام التعليق الحقوقي قائماً
+    .filter(([k]) => !k.startsWith('qurtubi:'))
+    .map(([k, v]) => [k, sanitizeIslamicText(v)])
 );
 const inFlightPageRequests = new Map<string, Promise<void>>();
 const inFlightAyahRequests = new Map<string, Promise<ClassicalTafsirResult>>();
@@ -240,6 +243,40 @@ const inFlightAyahRequests = new Map<string, Promise<ClassicalTafsirResult>>();
 // v5: أُبطلت مدخلات v4 لأنها قد تحوي بديل الميسر أو نص آية سابقة مخزَّناً
 // تحت مفتاح تفسير/آية أخرى بلا إسناد؛ لا يُقرأ منها شيء بعد الآن.
 const LOCAL_CACHE_PREFIX = 'nur_tafsir_v5_';
+
+/**
+ * الخطوة 6 من إصلاح موانع الدمج (2026-12-15) — تعليق حقوقي للقرطبي:
+ * تفسير القرطبي غير موجود في قاعدة مركز تفسير المنشورة المرخصة
+ * CC BY 4.0، وخدمة المركز الحية لا تُقرأ من المتصفح (لا CORS)،
+ * وشروط المصادر الخارجية الحالية (api.quran.com ومرآة jsdelivr)
+ * لا تثبت إذن عرض أو تخزين أو توزيع لنصه عندنا، وخطاب تأكيد
+ * الترخيص إلى مركز تفسير أُرسل وردّه معلّق. لذلك لا يُعرض نص
+ * القرطبي ولا يُجلب ولا يُخزَّن حتى يثبت إذن مكتوب؛ تبويبه وبنيته
+ * باقيان، والمعروض عند طلبه بديل الميسر باسمه الحقيقي مع تنبيه
+ * صريح، أو رسالة تعذر لا تنسب أي نص إليه. رفع التعليق قرار
+ * موثق بعد وصول الإذن، لا تغيير صامت.
+ */
+export const QURTUBI_RIGHTS_HOLD = true;
+
+export const QURTUBI_RIGHTS_NOTICE =
+  'تفسير القرطبي معلّق مؤقتاً حتى يثبت إذن مصدره؛ لا يُعرض نصه ولا يُخزَّن حالياً.';
+
+/** مسح أي نص قرطبي مخزَّن من إصدارات سابقة، ذاكرةً وتخزيناً دائماً. */
+function purgeQurtubiCache(): void {
+  for (const key of [...tafsirMemoryCache.keys()]) {
+    if (key.startsWith('qurtubi:')) tafsirMemoryCache.delete(key);
+  }
+  try {
+    const doomed: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(LOCAL_CACHE_PREFIX + 'qurtubi:')) doomed.push(k);
+    }
+    doomed.forEach((k) => localStorage.removeItem(k));
+  } catch {
+    // تجاهل أخطاء التخزين
+  }
+}
 
 function getFromStorageCache(key: string): string | null {
   if (tafsirMemoryCache.has(key)) {
@@ -258,10 +295,18 @@ function getFromStorageCache(key: string): string | null {
   return null;
 }
 
-function saveToStorageCache(key: string, value: string): void {
+/**
+ * التخزين الدائم (localStorage) للنصوص المرخصة أو المحلية فقط:
+ * بيانات مركز تفسير CC BY 4.0 والميسر المحلي. ما يُجلب من مصادر
+ * خارجية (api.quran.com ومرآة jsdelivr وalquran.cloud) يبقى في
+ * ذاكرة الجلسة وحدها وينتهي بانتهائها، فلا نخزّن نصاً خارجياً
+ * تخزيناً دائماً بلا شرط مصدر مثبت يجيز مدته.
+ */
+function saveToStorageCache(key: string, value: string, persist = true): void {
   const cleaned = sanitizeIslamicText(value);
   if (!cleaned || cleaned.length < 5) return;
   tafsirMemoryCache.set(key, cleaned);
+  if (!persist) return;
   try {
     localStorage.setItem(LOCAL_CACHE_PREFIX + key, cleaned);
   } catch {
@@ -292,6 +337,10 @@ export function getCachedTafsirSync(
   surahNumber: number,
   ayahNumberInSurah: number
 ): string | null {
+  if (type === 'qurtubi' && QURTUBI_RIGHTS_HOLD) {
+    purgeQurtubiCache();
+    return null;
+  }
   return getFromStorageCache(`${type}:${surahNumber}:${ayahNumberInSurah}`);
 }
 
@@ -478,6 +527,7 @@ export async function preloadPageTafsir(
   pageNumber: number
 ): Promise<void> {
   if (!pageNumber || pageNumber < 1 || pageNumber > 604) return;
+  if (type === 'qurtubi' && QURTUBI_RIGHTS_HOLD) return;
   const pageBatchKey = `${type}:page:${pageNumber}`;
   if (inFlightPageRequests.has(pageBatchKey)) {
     return inFlightPageRequests.get(pageBatchKey)!;
@@ -497,7 +547,7 @@ export async function preloadPageTafsir(
             const cleaned = cleanHtmlText(item.text || '');
             // لا يُخزَّن نص آية تحت مفتاح آية أخرى أبداً؛ كل نص بمفتاح آيته فقط
             if (vKey && cleaned.length > 5) {
-              saveToStorageCache(`${type}:${vKey}`, cleaned);
+              saveToStorageCache(`${type}:${vKey}`, cleaned, false);
             }
           }
         }
@@ -571,6 +621,26 @@ export async function fetchClassicalTafsirResult(
   pageNumber?: number
 ): Promise<ClassicalTafsirResult> {
   const cacheKey = `${type}:${surahNumber}:${ayahNumberInSurah}`;
+  if (type === 'qurtubi' && QURTUBI_RIGHTS_HOLD) {
+    purgeQurtubiCache();
+    const localMuyassar = await getLocalMuyassarText(surahNumber, ayahNumberInSurah);
+    if (localMuyassar) {
+      return {
+        text: localMuyassar,
+        requestedSource: type,
+        actualSource: 'muyassar',
+        isFallback: true,
+        notice: `${QURTUBI_RIGHTS_NOTICE} والمعروض بديل احتياطي من التفسير الميسر باسمه الحقيقي.`,
+      };
+    }
+    return {
+      text: QURTUBI_RIGHTS_NOTICE,
+      requestedSource: type,
+      actualSource: 'unavailable',
+      isFallback: true,
+      notice: QURTUBI_RIGHTS_NOTICE,
+    };
+  }
   const own = (text: string): ClassicalTafsirResult => ({
     text,
     requestedSource: type,
@@ -670,7 +740,7 @@ export async function fetchClassicalTafsirResult(
 
       const fastestResult = await Promise.any(candidates);
       if (fastestResult && fastestResult.length > 5) {
-        saveToStorageCache(cacheKey, fastestResult);
+        saveToStorageCache(cacheKey, fastestResult, false);
         return own(fastestResult);
       }
     } catch {
