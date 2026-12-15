@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   X,
   BookOpen,
@@ -39,6 +39,18 @@ export const KhatmahModal: React.FC<KhatmahModalProps> = ({
   const [newTitle, setNewTitle] = useState('');
   const [newDays, setNewDays] = useState(30);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+
+  // عند كل فتح تُقرأ الختمات والتقدم والختمة النشطة من التخزين من جديد
+  // وتُصفّر حالة الجلسة، فلا يظهر تقدم قديم إن بقيت النافذة مركبة مغلقة.
+  useEffect(() => {
+    if (!isOpen) return;
+    setKhatmahs(getKhatmahs());
+    setActiveId(getActiveKhatmahId());
+    setShowNewForm(false);
+    setNewTitle('');
+    setNewDays(30);
+    setPendingDeleteId(null);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 

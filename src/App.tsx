@@ -42,6 +42,7 @@ import { PrayerTimesModal } from './components/PrayerTimesModal';
 import { IslamicSettingsModal } from './components/IslamicSettingsModal';
 import { UnifiedSearchModal } from './components/UnifiedSearchModal';
 import { MemorizationModal } from './components/MemorizationModal';
+import { KhatmahModal } from './components/KhatmahModal';
 import { IslamicLibraryCenter } from './components/IslamicLibraryCenter';
 import { SearchNavigationPayload } from './types/searchNavigation';
 import { SourcesPage } from './components/SourcesPage';
@@ -150,6 +151,7 @@ export default function App() {
   const [isDownloadsOpen, setIsDownloadsOpen] = useState<boolean>(false);
   const [isUnifiedSearchOpen, setIsUnifiedSearchOpen] = useState<boolean>(false);
   const [isMemorizationOpen, setIsMemorizationOpen] = useState<boolean>(false);
+  const [isKhatmahOpen, setIsKhatmahOpen] = useState<boolean>(false);
   const [searchAzkarTarget, setSearchAzkarTarget] = useState<{ categoryId: string; zikrId: string } | null>(null);
   const [searchSeerahChapterId, setSearchSeerahChapterId] = useState<string | null>(null);
   const [libraryTarget, setLibraryTarget] = useState<
@@ -826,6 +828,7 @@ export default function App() {
               onOpenDownloads={() => setIsDownloadsOpen(true)}
               onOpenUnifiedSearch={() => setIsUnifiedSearchOpen(true)}
               onOpenMemorization={() => setIsMemorizationOpen(true)}
+              onOpenKhatmah={() => setIsKhatmahOpen(true)}
             />
           )}
           {currentView === 'azkar' && (
@@ -924,6 +927,22 @@ export default function App() {
           isOnline={isOnline}
           onOpenMushafPage={(page) => {
             setIsMemorizationOpen(false);
+            setCurrentPage(Math.min(604, Math.max(1, page)));
+            setCurrentView('mushaf');
+          }}
+        />
+      )}
+
+      {/* الختمة والورد القرآني (الخطوة 23): تُركّب عند الفتح فقط فتقرأ
+          الختمات والتقدم من جديد، وتمرَّر صفحة المصحف الحالية للمزامنة،
+          والتنقل يفتح المصحف على صفحة الورد فعلاً. */}
+      {isKhatmahOpen && (
+        <KhatmahModal
+          isOpen={isKhatmahOpen}
+          onClose={() => setIsKhatmahOpen(false)}
+          currentMushafPage={currentPage}
+          onNavigateToPage={(page) => {
+            setIsKhatmahOpen(false);
             setCurrentPage(Math.min(604, Math.max(1, page)));
             setCurrentView('mushaf');
           }}
