@@ -38,6 +38,8 @@ export interface Reciter {
   riwayahName?: string;
   surahNumbers?: number[];
   sourceName?: string;
+  // قارئ جُلب بمزامنة حية ولم تُراجع روايته بعد؛ تُعلن غير مؤكدة ولا تُنسب لحفص افتراضياً
+  riwayahUnconfirmed?: boolean;
 }
 
 export type DhikrCategoryId =

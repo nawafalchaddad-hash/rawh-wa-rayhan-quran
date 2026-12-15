@@ -878,6 +878,26 @@ async function runTests() {
   assert.ok(NO_AUTHENTIC_VIRTUE_MESSAGE.includes('لم يثبت') && NO_AUTHENTIC_REASON_MESSAGE.includes('لم يثبت'), 'Honest messages unchanged');
   console.log('  ✓ Surah virtues/reasons entry verified for documented and undocumented surahs.');
 
+  // الخطوة 23: مزامنة القراء الحية مضبوطة بزر تحديث في
+  // ورقة القراء؛ الجديد روايته غير مؤكدة وبلده غير محدد
+  // وحارس السورة يعمل له والفشل صريح بلا مساس بالكتالوج
+  console.log('Test: Verifying controlled live reciters sync...');
+  const recitersDataText = readText('src/data/recitersData.ts');
+  const recitersSheetText = readText('src/components/AudioRecitersBottomSheet.tsx');
+  assert.ok(recitersSheetText.includes('تحديث القراء من MP3Quran.net'), 'Update button must be visible in reciters sheet');
+  assert.ok(recitersSheetText.includes('syncRecitersFromMp3QuranApi()'), 'Button must call the controlled sync');
+  assert.ok(recitersSheetText.includes("role={syncMessage.kind === 'error' ? 'alert' : 'status'}"), 'Sync failure/success must be announced explicitly');
+  assert.ok(recitersSheetText.includes('رواية غير مؤكدة بعد'), 'Unconfirmed riwayah badge must show in the list');
+  assert.ok(recitersDataText.includes("riwayahId: 'unconfirmed'"), 'Synced reciter must not be attributed to Hafs by default');
+  assert.ok(recitersDataText.includes('UNCONFIRMED_RIWAYAH_LABEL'), 'Unconfirmed riwayah label must be declared');
+  assert.ok(recitersDataText.includes("country: 'غير محدد'"), 'Synced reciter country stays honestly unspecified');
+  assert.ok(recitersDataText.includes('parseApiSurahList(m.surah_list)'), 'Surah guard list comes from the source surah_list');
+  assert.ok(recitersDataText.includes('isTrustedMp3QuranServer(server)'), 'Only trusted MP3Quran servers merge');
+  assert.ok(recitersDataText.includes('لم يتغير الكتالوج الحالي'), 'Fetch failure must state the catalog is untouched');
+  assert.ok(recitersDataText.includes('RECITERS_LIST.push(...added)'), 'New reciters merge into the live catalog itself');
+  assert.equal(recitersDataText.includes("schoolId: 'asim'"), false, 'Old default Hafs attribution for synced reciters must be gone');
+  console.log('  \u2713 Controlled live reciters sync verified.');
+
   console.log('\n=== ALL BATCH 4B/C & DEDICATION TESTS PASSED SUCCESSFULLY ===');
 }
 

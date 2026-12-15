@@ -7,9 +7,10 @@ import {
   Play, 
   Check, 
   Layers,
-  Heart
+  Heart,
+  RefreshCw
 } from 'lucide-react';
-import { RECITERS_LIST } from '../data/recitersData';
+import { RECITERS_LIST, syncRecitersFromMp3QuranApi, RECITERS_CATALOG_EVENT } from '../data/recitersData';
 import { Reciter } from '../types';
 import { toArabicDigits } from '../views/MushafView';
 import { getRecentReciterIds, RECENT_RECITERS_EVENT } from '../utils/recentReciters';
@@ -46,6 +47,42 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
   const [secondaryFilter, setSecondaryFilter] = useState<'all' | 'favorites' | 'ayah'>('all');
   const [favoriteReciterIds, setFavoriteReciterIds] = useState<string[]>(() => UserSpaceRepository.getFavoriteReciterIds());
   const [recentReciterIds, setRecentReciterIds] = useState<string[]>(() => getRecentReciterIds());
+  const [isSyncingReciters, setIsSyncingReciters] = useState(false);
+  const [syncMessage, setSyncMessage] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
+  const [, setCatalogVersion] = useState(0);
+
+  // مزامنة حية مضبوطة — الخطوة 23: زر تحديث يجلب قراء
+  // MP3Quran الجدد ويدمجهم في الكتالوج؛ روايتهم تعلن غير
+  // مؤكدة وبلدهم غير محدد وحارس السورة يعمل لهم، وفشل
+  // الجلب يعلن صريحاً ولا يمس الكتالوج القائم
+  const handleSyncReciters = async () => {
+    if (isSyncingReciters) return;
+    setIsSyncingReciters(true);
+    setSyncMessage(null);
+    try {
+      const result = await syncRecitersFromMp3QuranApi();
+      setCatalogVersion((v) => v + 1);
+      setSyncMessage({
+        kind: 'success',
+        text: result.addedCount > 0
+          ? `أُضيف ${toArabicDigits(result.addedCount)} قارئ جديد من MP3Quran.net؛ روايته غير مؤكدة بعد وبلده غير محدد حتى تُراجع.`
+          : 'لا قراء جدد في MP3Quran.net؛ الكتالوج محدّث.'
+      });
+    } catch (err) {
+      setSyncMessage({
+        kind: 'error',
+        text: err instanceof Error ? err.message : 'تعذّر تحديث القراء؛ لم يتغير الكتالوج الحالي.'
+      });
+    } finally {
+      setIsSyncingReciters(false);
+    }
+  };
+
+  useEffect(() => {
+    const onCatalogUpdated = () => setCatalogVersion((v) => v + 1);
+    window.addEventListener(RECITERS_CATALOG_EVENT, onCatalogUpdated);
+    return () => window.removeEventListener(RECITERS_CATALOG_EVENT, onCatalogUpdated);
+  }, []);
   useEffect(() => {
     if (isOpen) {
       setRecentReciterIds(getRecentReciterIds());
@@ -201,6 +238,27 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
             <span className="hidden sm:inline">القراءات والروايات</span>
             <span className="sm:hidden">الروايات</span>
           </button>
+        </div>
+
+        {/* تحديث القراء من MP3Quran — مزامنة حية مضبوطة */}
+        <div className="space-y-1.5">
+          <button
+            type="button"
+            onClick={handleSyncReciters}
+            disabled={isSyncingReciters}
+            className="w-full px-3 py-2 rounded-xl bg-amber-100/80 dark:bg-white/10 hover:bg-amber-200/80 dark:hover:bg-white/15 border border-amber-300 dark:border-amber-500/30 text-amber-900 dark:text-amber-300 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-60 cursor-pointer"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isSyncingReciters ? 'animate-spin' : ''}`} />
+            <span>{isSyncingReciters ? 'جارٍ تحديث القراء من MP3Quran.net…' : 'تحديث القراء من MP3Quran.net'}</span>
+          </button>
+          {syncMessage && (
+            <p
+              role={syncMessage.kind === 'error' ? 'alert' : 'status'}
+              className={`text-[11px] font-bold leading-relaxed ${syncMessage.kind === 'error' ? 'text-red-600 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'}`}
+            >
+              {syncMessage.text}
+            </p>
+          )}
         </div>
 
         {/* شريط الوصول السريع للمفضلين (بمعرفات الكتالوج وحارس توفر السورة) */}
@@ -378,6 +436,11 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
                       }`}>
                         {reciter.style}
                       </span>
+                      {reciter.riwayahUnconfirmed && (
+                        <span className="text-[10px] px-2 py-0.5 rounded-md font-bold bg-red-100 dark:bg-red-500/20 text-red-800 dark:text-red-300 border border-red-300 dark:border-red-500/30">
+                          رواية غير مؤكدة بعد
+                        </span>
+                      )}
                     </div>
 
                     <p className="text-[11px] text-stone-600 dark:text-neutral-400 mt-0.5 flex items-center gap-2">
