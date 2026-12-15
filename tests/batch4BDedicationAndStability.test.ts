@@ -55,6 +55,12 @@ import {
   renderTextWithOrnateMedallions,
 } from '../src/views/mushafOrnaments';
 import {
+  SurahIndexModal,
+  JuzHizbIndexModal,
+  JumpToPageModal,
+} from '../src/views/mushafIndexes';
+import { normalizeSurahSearchText } from '../src/views/mushafData';
+import {
   getLibraryFavorites,
   toggleLibraryFavorite,
   isLibraryItemFavorite,
@@ -276,6 +282,7 @@ async function runTests() {
 
   // الخطوة 20: لا ملف MushafViewer؛ المصحف الفعلي src/views/MushafView.tsx
   const mushafView = readText('src/views/MushafView.tsx');
+  const mushafIndexes = readText('src/views/mushafIndexes.tsx');
   assert.ok(mushafView.includes('pageAyahsPageNum'), 'MushafView must track displayed page ayahs separately');
   // الخطوة 23: فريد شريط الصوت القديم منقول إلى المحرك الموحد وواجهة المشغل، والثلاثة محذوفة
   const audioEngine = readText('src/utils/unifiedAudioEngine.ts');
@@ -344,11 +351,11 @@ async function runTests() {
     'navigateFromJumpModal(currentPage + 10)',
     'ينتقل عند إفلات الشريط',
   ]) {
-    assert.ok(mushafView.includes(token), `Jump modal must carry transferred footer control: ${token}`);
+    assert.ok(mushafView.includes(token) || mushafIndexes.includes(token), `Jump modal must carry transferred footer control: ${token}`);
   }
   assert.ok(
-    mushafView.includes('backgroundColor: pagePaperColor') &&
-      mushafView.includes('accentColor: frameColorValue'),
+    mushafIndexes.includes('backgroundColor: pagePaperColor') &&
+      mushafIndexes.includes('accentColor: frameColorValue'),
     'Jump modal controls must follow page appearance colors day and night'
   );
   for (const gone of ['src/components/MushafFooter.tsx', 'src/components/MushafHeader.tsx']) {
@@ -516,7 +523,7 @@ async function runTests() {
     'JUZ_OPENING_WORDS',
     'goToPage(startPage, hizbFirst?.ayah, hizbFirst?.surah)',
   ]) {
-    assert.ok(mushafView.includes(token), `Connected indexes must carry transferred IndexModal feature: ${token}`);
+    assert.ok(mushafView.includes(token) || mushafIndexes.includes(token), `Connected indexes must carry transferred IndexModal feature: ${token}`);
   }
   for (const gone of ['src/components/IndexModal.tsx', 'src/data/juzs-meta.ts']) {
     assert.equal(fs.existsSync(path.join(process.cwd(), gone)), false, `${gone} must be deleted after transfer`);
@@ -640,6 +647,126 @@ async function runTests() {
   assert.equal(medallion.props['aria-label'], 'آية ٢٥٥', 'Ayah medallion Arabic-Indic number preserved');
   assert.ok(Array.isArray(renderTextWithOrnateMedallions('۞ ذَٰلِكَ ٢')), 'Medallion text rendering preserved');
   console.log('  \u2713 Step 24 phase 3 mushaf ornaments split verified.');
+  // الخطوة 24 المرحلة الرابعة: الفهارس المضمّنة ونافذة
+  // الانتقال في mushafIndexes، نقل حرفي والحالة في الأب
+  for (const token of ['SurahIndexModal', 'JuzHizbIndexModal', 'JumpToPageModal', 'surah-index-direct-page', 'mushaf-page-slider', 'onPointerUp={commitJumpDraftPage}', 'ينتقل عند إفلات الشريط']) {
+    assert.ok(mushafIndexes.includes(token), `mushafIndexes must carry ${token}`);
+  }
+  assert.ok(mushafView.includes("from './mushafIndexes'"), 'MushafView must import its indexes module');
+  assert.ok(!mushafView.includes('فهرس سور القرآن الكريم (١١٤)'), 'Surah index must leave MushafView');
+  assert.ok(!mushafView.includes('فهرس الأجزاء (٣٠) والأحزاب (٦٠)'), 'Juz/hizb index must leave MushafView');
+  assert.ok(!mushafView.includes('data-testid="mushaf-page-slider"'), 'Jump slider must leave MushafView');
+  // بحث مطبّع: الهمزة والتاء المربوطة لا تمنعان المطابقة
+  assert.equal(normalizeSurahSearchText('المائده'), normalizeSurahSearchText('المائدة'), 'Normalized surah search must unify ة/ه');
+  assert.equal(normalizeSurahSearchText('الاسراء'), normalizeSurahSearchText('الإسراء'), 'Normalized surah search must unify hamza forms');
+  const walkElements = (node: any, out: any[] = []): any[] => {
+    if (!node || typeof node !== 'object') return out;
+    if (Array.isArray(node)) { node.forEach((n) => walkElements(n, out)); return out; }
+    if (node.props) { out.push(node); walkElements(node.props.children, out); }
+    return out;
+  };
+  const byTestId = (tree: any, id: string) =>
+    walkElements(tree).find((el) => el.props && el.props['data-testid'] === id);
+  // بطاقة الانتقال المباشر برقم الصفحة وEnter: صفحة 511 الفتح 1
+  const surahCalls: any[] = [];
+  const surahTree: any = SurahIndexModal({
+    isSurahModalOpen: true,
+    setIsSurahModalOpen: (v: any) => surahCalls.push(['close', v]),
+    isDark: false,
+    surahSearchText: '٥١١',
+    setSurahSearchText: (v: any) => surahCalls.push(['search', v]),
+    surahIndexDirectPage: { page: 511, surahName: 'الفتح', juz: 26 },
+    filteredSurahsForIndex: [],
+    currentSurahNumber: 48,
+    goToPage: (...args: any[]) => surahCalls.push(['go', ...args]),
+  });
+  const directBtn = byTestId(surahTree, 'surah-index-direct-page');
+  assert.ok(directBtn, 'Direct page card must render for page number search');
+  directBtn.props.onClick();
+  assert.deepEqual(surahCalls, [['go', 511], ['search', ''], ['close', false]], 'Direct page card must go to page 511, clear search, close');
+  const surahInput = walkElements(surahTree).find((el) => el.type === 'input');
+  surahCalls.length = 0;
+  surahInput.props.onKeyDown({ key: 'Enter' });
+  assert.deepEqual(surahCalls, [['go', 511], ['search', ''], ['close', false]], 'Enter must open direct page 511');
+  // بداية الحزب 52: الفتح 1 صفحة 511 لا الفتح 18 صفحة 513
+  assert.deepEqual(MUSHAF_60_HIZBS[51], { hizb: 52, page: 511, surah: 48, ayah: 1, juz: 26 }, 'Hizb 52 start must remain Al-Fath 1 page 511');
+  const juzCalls: any[] = [];
+  const juzTree: any = JuzHizbIndexModal({
+    isJuzModalOpen: true,
+    setIsJuzModalOpen: (v: any) => juzCalls.push(['close', v]),
+    isDark: false,
+    juzModalTab: 'hizb',
+    setJuzModalTab: () => {},
+    currentJuz: 26,
+    currentHizbMeta: MUSHAF_60_HIZBS[51],
+    goToPage: (...args: any[]) => juzCalls.push(['go', ...args]),
+    showToast: (msg: string) => juzCalls.push(['toast', msg]),
+  });
+  const hizbList = walkElements(juzTree).find((el) => el.props && el.props.items === MUSHAF_60_HIZBS);
+  assert.ok(hizbList, 'Hizb tab must list derived 60 hizb starts');
+  const hizb52Btn: any = hizbList.props.renderItem(MUSHAF_60_HIZBS[51]);
+  hizb52Btn.props.onClick();
+  assert.deepEqual(juzCalls[0], ['go', 511, 1, 48], 'Hizb 52 must navigate to Al-Fath 1 page 511');
+  assert.equal(juzCalls[1][0], 'close', 'Hizb index must close after navigation');
+  assert.ok(String(juzCalls[2][1]).includes('الحزب 52'), 'Hizb toast must name hizb 52');
+  // شريط التمرير: مسودة أثناء السحب، والتزام عند الإفلات فقط
+  const jumpCalls: any[] = [];
+  const jumpDraftRef = { current: 42 };
+  const jumpActiveRef = { current: false };
+  const commitMock = () => jumpCalls.push(['commit']);
+  const jumpTree: any = JumpToPageModal({
+    isJumpModalOpen: true,
+    setIsJumpModalOpen: (v: any) => jumpCalls.push(['close', v]),
+    currentPage: 42,
+    currentPageRef: { current: 42 },
+    jumpInputValue: '42',
+    setJumpInputValue: (v: any) => jumpCalls.push(['input', v]),
+    jumpDraftPage: 42,
+    setJumpDraftPage: (v: any) => jumpCalls.push(['draft', v]),
+    jumpDraftPageRef: jumpDraftRef,
+    jumpSliderActiveRef: jumpActiveRef,
+    handleJumpSubmit: () => {},
+    commitJumpDraftPage: commitMock,
+    navigateFromJumpModal: (page: number) => jumpCalls.push(['navigate', page]),
+    goToPage: (...args: any[]) => jumpCalls.push(['go', ...args]),
+    pagePaperColor: '#fff',
+    pageInkColor: '#000',
+    frameColorValue: '#123456',
+    frameBandValue: '#eee',
+  });
+  const slider = byTestId(jumpTree, 'mushaf-page-slider');
+  assert.ok(slider, 'Page slider must render in jump modal');
+  slider.props.onPointerDown();
+  assert.equal(jumpActiveRef.current, true, 'Slider pointer down must mark dragging');
+  slider.props.onChange({ target: { value: '300' } });
+  assert.equal(jumpDraftRef.current, 300, 'Slider change must update draft only');
+  assert.ok(!jumpCalls.some((c) => c[0] === 'go' || c[0] === 'commit' || c[0] === 'navigate'), 'Slider drag must not navigate before release');
+  assert.equal(slider.props.onPointerUp, commitMock, 'Slider must commit on pointer release');
+  assert.equal(slider.props.onTouchEnd, commitMock, 'Slider must commit on touch end');
+  slider.props.onPointerUp();
+  assert.ok(jumpCalls.some((c) => c[0] === 'commit'), 'Slider release must commit draft page');
+  // إلغاء المؤشر يعيد المسودة للصفحة الحالية دون انتقال
+  jumpCalls.length = 0;
+  slider.props.onPointerCancel();
+  assert.equal(jumpDraftRef.current, 42, 'Slider cancel must restore current page draft');
+  assert.ok(!jumpCalls.some((c) => c[0] === 'go'), 'Slider cancel must not navigate');
+  // أزرار ±10 والسابقة/التالية معطلة عند الحدين
+  const jumpAt = (page: number) => JumpToPageModal({
+    isJumpModalOpen: true, setIsJumpModalOpen: () => {}, currentPage: page,
+    currentPageRef: { current: page }, jumpInputValue: String(page), setJumpInputValue: () => {},
+    jumpDraftPage: page, setJumpDraftPage: () => {}, jumpDraftPageRef: { current: page },
+    jumpSliderActiveRef: { current: false }, handleJumpSubmit: () => {}, commitJumpDraftPage: () => {},
+    navigateFromJumpModal: () => {}, goToPage: () => {}, pagePaperColor: '#fff', pageInkColor: '#000',
+    frameColorValue: '#123456', frameBandValue: '#eee',
+  });
+  assert.equal(byTestId(jumpAt(1), 'mushaf-jump-minus-10').props.disabled, true, 'Minus 10 disabled at page 1');
+  assert.equal(byTestId(jumpAt(1), 'mushaf-jump-previous').props.disabled, true, 'Previous disabled at page 1');
+  assert.equal(byTestId(jumpAt(1), 'mushaf-jump-next').props.disabled, false, 'Next enabled at page 1');
+  assert.equal(byTestId(jumpAt(604), 'mushaf-jump-plus-10').props.disabled, true, 'Plus 10 disabled at page 604');
+  assert.equal(byTestId(jumpAt(604), 'mushaf-jump-next').props.disabled, true, 'Next disabled at page 604');
+  assert.equal(byTestId(jumpAt(604), 'mushaf-jump-previous').props.disabled, false, 'Previous enabled at page 604');
+  console.log('  \u2713 Step 24 phase 4 mushaf indexes split verified.');
+
 
   // تصحيح فروق الصفحات الخمس المضمّنة الستة بموافقة نواف
   // الصريحة (2026-12-15): مقابلة الآيات 46 كلها بالمصحف
