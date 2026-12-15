@@ -68,6 +68,7 @@ import { MushafPageFrame } from '../src/views/mushafPageFrame';
 import { MushafPlayerBar } from '../src/views/mushafPlayerBar';
 import { MushafTopBar } from '../src/views/mushafTopBar';
 import { MushafPageHeader } from '../src/views/mushafPageHeader';
+import { MushafSideProgress } from '../src/views/mushafSideProgress';
 import { LINGUISTIC_OPTIONS } from '../src/data/quranLinguistics';
 import { normalizeSurahSearchText } from '../src/views/mushafData';
 import {
@@ -300,6 +301,7 @@ async function runTests() {
   const mushafLibraryModal = readText('src/views/mushafLibraryModal.tsx');
   const mushafPageFrameText = readText('src/views/mushafPageFrame.tsx');
   const mushafPlayerBarText = readText('src/views/mushafPlayerBar.tsx');
+  const mushafSideProgressText = readText('src/views/mushafSideProgress.tsx');
   assert.ok(mushafView.includes('pageAyahsPageNum'), 'MushafView must track displayed page ayahs separately');
   // الخطوة 23: فريد شريط الصوت القديم منقول إلى المحرك الموحد وواجهة المشغل، والثلاثة محذوفة
   const audioEngine = readText('src/utils/unifiedAudioEngine.ts');
@@ -348,7 +350,7 @@ async function runTests() {
     'rwr-side-progress-changed',
     'rwr-default-tafsir-changed',
   ]) {
-    assert.ok(mushafView.includes(token) || mushafPageFrameText.includes(token) || islamicSettings.includes(token), `Mushaf display setting must be consumed: ${token}`);
+    assert.ok(mushafView.includes(token) || mushafPageFrameText.includes(token) || mushafSideProgressText.includes(token) || islamicSettings.includes(token), `Mushaf display setting must be consumed: ${token}`);
   }
   // الخطوة 23: فريد تذييل المصحف القديم منقول إلى نافذة الانتقال،
   // والتذييل والترويسة محذوفان؛ الشريط مسودة تلتزم عند الإفلات فقط
@@ -1293,7 +1295,7 @@ async function runTests() {
   // mushafPageFrame، نقل حرفي والحالة والمراجع ومعالجات
   // الإيماءات في الأب
   const mushafPageFrame = readText('src/views/mushafPageFrame.tsx');
-  for (const token of ['MushafPageFrame', 'Floating Feedback Toast', 'MAIN AUTHENTIC MADINAH MUSHAF VIEWPORT', 'mushaf-side-progress', 'نافذة تفاصيل تقدم السورة', 'data-testid="mushaf-page-box"', 'Authentic King Fahd Complex Madinah Mushaf Page Image', 'DEDICATED BOTTOM FOOTER ROW', 'onTouchStart={handleTouchStart}', 'onPointerDown={handlePointerDown}', 'onWheel={handleViewportWheel}', 'ref={viewportRef}', 'ref={pageBoxRef}', 'ref={pageImgRef}']) {
+  for (const token of ['MushafPageFrame', 'Floating Feedback Toast', 'MAIN AUTHENTIC MADINAH MUSHAF VIEWPORT', 'data-testid="mushaf-page-box"', 'Authentic King Fahd Complex Madinah Mushaf Page Image', 'DEDICATED BOTTOM FOOTER ROW', 'onTouchStart={handleTouchStart}', 'onPointerDown={handlePointerDown}', 'onWheel={handleViewportWheel}', 'ref={viewportRef}', 'ref={pageBoxRef}', 'ref={pageImgRef}']) {
     assert.ok(mushafPageFrame.includes(token), `mushafPageFrame must carry ${token}`);
   }
   assert.ok(mushafView.includes("from './mushafPageFrame'"), 'MushafView must import its page frame module');
@@ -1424,14 +1426,17 @@ async function runTests() {
   frameCircles[0].props.onClick();
   frameCircles[1].props.onClick();
   assert.deepEqual(frameCalls.splice(0), [['controls', false], ['scholarly', 2, 'virtue'], ['controls', false], ['scholarly', 2, 'reason']], 'Circles must open virtue then reason through parent');
-  const frameProgress = byTestId(frameTree, 'mushaf-side-progress');
+  const frameSideProgress = frameEls.find((el) => el.type && el.type.name === 'MushafSideProgress');
+  assert.ok(frameSideProgress && frameSideProgress.props.sideProgressPercent === 21 && frameSideProgress.props.surahAudioProgress.percent === 2, 'Page frame must render the side progress component with ready percents from parent');
+  const sideTree0: any = MushafSideProgress(frameProps);
+  const frameProgress = byTestId(sideTree0, 'mushaf-side-progress');
   assert.ok(frameProgress, 'Side progress indicator must render');
   assert.equal(frameProgress.props['data-progress-percent'], 21, 'Side progress percent as before');
   let frameStopped = false;
   frameProgress.props.onClick({ stopPropagation: () => { frameStopped = true; } });
   assert.equal(frameStopped, true, 'Side progress click stops propagation');
   assert.deepEqual(frameCalls.splice(0), [['confirmReset', false], ['progressDetails', true]], 'Side progress must open details through parent');
-  assert.ok(frameText.includes('تفاصيل تقدم سورة البقرة') || frameText.includes('تقدم سورة البقرة'), 'Progress details window must render inside frame');
+  assert.ok(JSON.stringify(sideTree0).includes('تفاصيل تقدم سورة البقرة') || JSON.stringify(sideTree0).includes('تقدم سورة البقرة'), 'Progress details window must render inside side progress');
   for (const title of ['الفاصل الأحمر محفوظ في هذه الصفحة', 'الفاصل الأخضر محفوظ في هذه الصفحة', 'الفاصل الأزرق محفوظ في هذه الصفحة']) {
     const ribbon = headerEls0.find((el) => el.type === 'button' && el.props.title === title);
     assert.ok(ribbon, `Ribbon must render: ${title}`);
@@ -1616,6 +1621,74 @@ async function runTests() {
   assert.equal(ribbonStopped, true, 'Ribbon click must stop propagation so it cannot flip the page');
   assert.deepEqual(frameCalls.splice(0), [['controls', false], ['bookmarksSheet', true]], 'Saved ribbon must hide controls and open bookmarks sheet through parent');
   console.log('  \\u2713 Step 24 phase 6 frame decomposition step 3 page header verified.');
+
+  // الخطوة 24 المرحلة السادسة، تفكيك الإطار الخطوة
+  // الرابعة: مؤشر تقدم السورة الجانبي ونافذة تفاصيله
+  // في mushafSideProgress، نقل حرفي وحساب النسبتين
+  // في الأب يمرر أرقاماً جاهزة لا يعاد حسابه
+  const mushafSideProgress = readText('src/views/mushafSideProgress.tsx');
+  for (const token of ['MushafSideProgress', 'mushaf-side-progress', 'نافذة تفاصيل تقدم السورة', 'data-progress-percent={Math.round(sideProgressPercent)}', 'data-audio-progress-percent={surahAudioProgress.percent}', 'setIsSideProgressDetailsOpen(true)', 'goToPage(pNum)', 'markPageAsRecited(currentPage)', 'unmarkPageAsRecited(currentPage)', 'resetSurahRecitedPages(currentSurahNumber)', 'setIsConfirmingProgressReset(true)', 'onPointerDown={(e) => e.stopPropagation()}', 'onTouchStart={(e) => e.stopPropagation()}']) {
+    assert.ok(mushafSideProgress.includes(token), `mushafSideProgress must carry ${token}`);
+  }
+  assert.ok(mushafPageFrame.includes("from './mushafSideProgress'"), 'Page frame must import its side progress module');
+  assert.ok(!mushafPageFrame.includes('mushaf-side-progress'), 'Side progress must leave the page frame');
+  assert.ok(!mushafPageFrame.includes('نافذة تفاصيل تقدم السورة'), 'Side progress details must leave the page frame');
+  assert.ok(!mushafSideProgress.includes('getSurahAudioProgress('), 'Side progress must not recompute percents; parent passes ready numbers');
+  const sideTree: any = MushafSideProgress(frameProps);
+  const sideEls = walkElements(sideTree);
+  const sideText = JSON.stringify(sideTree);
+  const sideBtn = byTestId(sideTree, 'mushaf-side-progress');
+  assert.ok(sideBtn, 'Side progress button must render');
+  assert.equal(sideBtn.props['data-progress-percent'], 21, 'Reading position percent displayed as passed from parent');
+  assert.equal(sideBtn.props['data-audio-progress-percent'], 2, 'Listened pages percent displayed as passed from parent');
+  assert.ok(sideText.includes('٢١٪') && sideText.includes('٢٪'), 'Both percents must show in Arabic digits');
+  assert.ok(sideText.includes('تقدم سورة البقرة'), 'Details window must show surah progress');
+  // السحب فوق الزر لا يقلب: إيقاف انتشار اللمس والمؤشر
+  // دون أي نداء إيماءة أو تنقل في الأب
+  let sidePointerStopped = false;
+  sideBtn.props.onPointerDown({ stopPropagation: () => { sidePointerStopped = true; } });
+  let sideTouchStopped = false;
+  sideBtn.props.onTouchStart({ stopPropagation: () => { sideTouchStopped = true; } });
+  assert.equal(sidePointerStopped, true, 'Drag over side button must stop pointer propagation');
+  assert.equal(sideTouchStopped, true, 'Drag over side button must stop touch propagation');
+  assert.deepEqual(frameCalls.splice(0), [], 'Drag over side button must not call any page gesture or navigation');
+  let sideClickStopped = false;
+  sideBtn.props.onClick({ stopPropagation: () => { sideClickStopped = true; } });
+  assert.equal(sideClickStopped, true, 'Side button click stops propagation');
+  assert.deepEqual(frameCalls.splice(0), [['confirmReset', false], ['progressDetails', true]], 'Side button must open details through parent');
+  // نقر صفحة في الشبكة ينقل إليها ويغلق التفاصيل
+  const sideGridPage = sideEls.find((el) => el.type === 'button' && String(el.props.title).startsWith('صفحة ٤٣'));
+  assert.ok(sideGridPage, 'Details grid must render page 43');
+  sideGridPage.props.onClick();
+  assert.deepEqual(frameCalls.splice(0), [['go', 43], ['progressDetails', false]], 'Grid page click must navigate and close details');
+  // تعليم صفحة مستمعة وإلغاؤه وتصفير بتأكيد، بسجل محلي
+  const sideStorage = new Map<string, string>([['ruh_recited_pages_v2', JSON.stringify([42, 43, 100])]]);
+  (globalThis as any).localStorage = {
+    getItem: (key: string) => sideStorage.get(key) ?? null,
+    setItem: (key: string, value: string) => sideStorage.set(key, value),
+  };
+  const sideUnmark = sideEls.find((el) => el.type === 'button' && JSON.stringify(el.props.children).includes('إلغاء تسجيل الصفحة الحالية'));
+  assert.ok(sideUnmark, 'Current recited page must offer unmark');
+  sideUnmark.props.onClick();
+  assert.deepEqual(JSON.parse(sideStorage.get('ruh_recited_pages_v2') as string), [43, 100], 'Unmark must remove current page from the record');
+  const sideMarkTree: any = MushafSideProgress({ ...frameProps, surahAudioProgress: { ...frameProps.surahAudioProgress, recitedPagesList: [43], recitedPagesCount: 1 } });
+  const sideMark = walkElements(sideMarkTree).find((el) => el.type === 'button' && JSON.stringify(el.props.children).includes('تسجيل الصفحة الحالية') && !JSON.stringify(el.props.children).includes('إلغاء'));
+  assert.ok(sideMark, 'Current unrecited page must offer mark');
+  sideMark.props.onClick();
+  assert.deepEqual(JSON.parse(sideStorage.get('ruh_recited_pages_v2') as string), [43, 100, 42], 'Mark must add current page to the record');
+  const sideReset = sideEls.find((el) => el.type === 'button' && el.props.title === 'تصفير سجل صفحات هذه السورة');
+  assert.ok(sideReset, 'Reset button must render');
+  sideReset.props.onClick();
+  assert.deepEqual(frameCalls.splice(0), [['confirmReset', true]], 'Reset must ask confirmation first');
+  const sideConfirmTree: any = MushafSideProgress({ ...frameProps, isConfirmingProgressReset: true });
+  const sideConfirm = walkElements(sideConfirmTree).find((el) => el.type === 'button' && el.props.title === 'تأكيد تصفير سجل هذه السورة');
+  assert.ok(sideConfirm, 'Reset confirmation must render');
+  sideConfirm.props.onClick();
+  assert.deepEqual(JSON.parse(sideStorage.get('ruh_recited_pages_v2') as string), [100], 'Confirmed reset must clear only this surah pages');
+  assert.deepEqual(frameCalls.splice(0), [['confirmReset', false]], 'Confirmed reset must clear confirmation state');
+  const sideDisabledTree: any = MushafSideProgress({ ...frameProps, mushafPrefs: { ...frameProps.mushafPrefs, sideProgressEnabled: false } });
+  assert.ok(!JSON.stringify(sideDisabledTree).includes('mushaf-side-progress'), 'Disabled side progress must not render');
+  console.log('  \\u2713 Step 24 phase 6 frame decomposition step 4 side progress verified.');
 
 
   // تصحيح فروق الصفحات الخمس المضمّنة الستة بموافقة نواف
