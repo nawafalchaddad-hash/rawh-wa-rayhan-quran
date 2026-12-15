@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { AZKAR_DATA } from '../src/data/azkar';
 
 const ROOT = process.cwd();
 
@@ -211,6 +212,93 @@ async function runTests() {
   assert.ok(audioPage.includes("document.fonts.load('44px UthmanicHafs')"), 'Preview image must await the mushaf font before drawing ayah text');
   assert.ok(audioPage.includes('النص الكامل يظهر في بطاقة الرابط'), 'Truncated preview text must honestly say the full text is in the link card');
   console.log('  ✓ Instant Audio Share Card verified.');
+
+  // 8. Verify approved azkar/duas additions (67) with visible documentation
+  console.log('Test 8: Verifying approved 41 azkar and 26 duas additions...');
+  assert.equal(AZKAR_DATA.length, 94, 'Azkar must total 94 after approved additions');
+  const azkarByCategory = AZKAR_DATA.reduce<Record<string, number>>((acc, item) => {
+    acc[item.category] = (acc[item.category] || 0) + 1;
+    return acc;
+  }, {});
+  assert.deepEqual(azkarByCategory, {
+    morning: 13,
+    evening: 12,
+    sleep: 9,
+    after_prayer: 8,
+    wake: 3,
+    general: 8,
+    home: 4,
+    mosque_adhan: 5,
+    purity_clothing: 5,
+    food_social: 6,
+    nature: 7,
+    illness_death: 6,
+    farewell_travel: 2,
+    family_occasions: 6,
+  }, 'Azkar category counts must include all eight approved addition chapters');
+  assert.equal(new Set(AZKAR_DATA.map((item) => item.id)).size, 94, 'Azkar ids must remain unique');
+  const addedAzkar = AZKAR_DATA.filter((item) => item.title);
+  assert.equal(addedAzkar.length, 41, 'Exactly 41 titled azkar additions must be present');
+  assert.ok(addedAzkar.every((item) => item.source && item.takhrij), 'Every added dhikr must carry source and takhrij/grade');
+  for (const [id, token] of [
+    ['home4', 'ضعيف عند كثيرين'],
+    ['purity3', 'مختلف فيها'],
+    ['purity5', 'لا لفظ مرفوع'],
+    ['nature5', 'أثر موقوف'],
+    ['nature6', 'ضعيف عند جمهور النقاد'],
+    ['nature7', 'مختلف فيه'],
+    ['family3', 'ليس حديثاً مرفوعاً'],
+    ['family6', 'مختلف فيه'],
+  ] as const) {
+    assert.ok(AZKAR_DATA.find((item) => item.id === id)?.note?.includes(token), `${id} must visibly carry its approved warning`);
+  }
+
+  const duasData = JSON.parse(readText('data/duas.json'));
+  assert.equal(duasData.categories.length, 15, 'Duas must expose 15 chapters after approved additions');
+  assert.equal(duasData.duas.length, 123, 'Duas must total 123 after approved additions');
+  const duasByCategory = duasData.duas.reduce((acc: Record<string, number>, item: any) => {
+    acc[item.category] = (acc[item.category] || 0) + 1;
+    return acc;
+  }, {});
+  assert.equal(duasByCategory.comprehensive, 6, 'Comprehensive duas chapter must contain 6');
+  assert.equal(duasByCategory.refuge, 6, 'Refuge duas chapter must contain 6');
+  assert.equal(duasByCategory.quranic, 26, 'Quranic duas chapter must contain 15 original and 11 additions');
+  assert.equal(duasByCategory.forgiveness_afterlife, 3, 'Forgiveness/afterlife chapter must contain 3');
+  assert.equal(duasByCategory.various || 0, 0, 'Original empty various chapter must remain');
+  const addedDuas = duasData.duas.filter((item: any) => item.takhrij && item.grade);
+  assert.equal(addedDuas.length, 26, 'Exactly 26 duas additions must carry takhrij and grade');
+  assert.ok(addedDuas.every((item: any) => item.title && item.source), 'Every added dua must carry title and source');
+  assert.ok(addedDuas.some((item: any) => item.note?.includes('جزء من حديث مسلم')), 'Partial Muslim hadith dua must carry its approved note');
+  assert.ok(addedDuas.some((item: any) => item.grade === 'حسن غريب'), 'Dawud dua grade must remain visible');
+
+  const quranData = JSON.parse(readText('public/data/quran.json'));
+  const quranicRefs: [number, number, number][] = [
+    [20, 25, 28], [17, 80, 80], [26, 83, 83], [2, 250, 250], [60, 5, 5],
+    [14, 35, 35], [2, 127, 127], [60, 4, 4], [23, 118, 118], [12, 101, 101], [66, 8, 8],
+  ];
+  for (const [surahNumber, start, end] of quranicRefs) {
+    const surah = quranData.find((item: any) => item.number === surahNumber);
+    const expected = `﴿${surah.ayahs.filter((ayah: any) => ayah.number >= start && ayah.number <= end).map((ayah: any) => ayah.text).join(' ۝ ')}﴾.`;
+    assert.ok(
+      addedDuas.some((item: any) => item.category === 'quranic' && item.text === expected && item.takhrij.includes('quran.json')),
+      `Quranic dua ${surahNumber}:${start}-${end} must match certified quran.json verbatim`
+    );
+  }
+
+  const azkarView = readText('src/components/AzkarView.tsx');
+  const library = readText('src/components/IslamicLibraryCenter.tsx');
+  const duasView = readText('src/components/DuasNamesView.tsx');
+  const downloadManager = readText('src/utils/downloadManager.ts');
+  for (const category of ['home', 'mosque_adhan', 'purity_clothing', 'food_social', 'nature', 'illness_death', 'farewell_travel', 'family_occasions']) {
+    assert.ok(azkarView.includes(`id: '${category}'`), `AzkarView must expose ${category}`);
+    assert.ok(library.includes(`id: '${category}'`), `Library azkar tab must expose ${category}`);
+  }
+  assert.ok(library.includes('zikr.note') && library.includes('zikr.takhrij'), 'Library azkar must show takhrij and warnings');
+  assert.ok(duasView.includes('dua.takhrij') && duasView.includes('dua.grade') && duasView.includes('dua.note'), 'Duas view must show takhrij, grade, and warnings');
+  assert.ok(downloadManager.includes('AZKAR_DATA.length === 94'), 'Bundled download verification must expect 94 azkar');
+  assert.ok(downloadManager.includes('duas.length === 123'), 'Bundled download verification must expect 123 duas');
+  assert.ok(downloadManager.includes('65715 + 82009 + 55926'), 'Bundled download size must match current data files');
+  console.log('  ✓ Approved azkar/duas additions verified.');
 
   console.log('\n=== ALL BATCH 4B/C & DEDICATION TESTS PASSED SUCCESSFULLY ===');
 }

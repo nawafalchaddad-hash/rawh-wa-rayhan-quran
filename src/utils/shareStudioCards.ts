@@ -114,6 +114,14 @@ const ZIKR_CATEGORY_LABELS: Record<string, string> = {
   after_prayer: 'بعد الصلاة',
   wake: 'الاستيقاظ',
   general: 'أذكار مأثورة',
+  home: 'المنزل',
+  mosque_adhan: 'المسجد والأذان',
+  purity_clothing: 'الخلاء والوضوء واللباس',
+  food_social: 'الطعام والمجلس والمعروف',
+  nature: 'الريح والمطر والرعد والهلال',
+  illness_death: 'المرض والمصيبة والجنائز والقبور',
+  farewell_travel: 'الوداع والسفر',
+  family_occasions: 'الأسرة والمناسبات والاستخارة',
 };
 
 export function buildZikrCardItems(): ShareCardItem[] {
@@ -130,12 +138,12 @@ export function buildZikrCardItems(): ShareCardItem[] {
     return {
       id: `zikr-${z.id}`,
       category: 'zikr' as const,
-      header: categoryLabel,
+      header: z.title ? `${categoryLabel} — ${z.title}` : categoryLabel,
       body: z.text,
       sourceLines,
       note: z.note,
       bodyFont: 'amiri' as const,
-      selectorLabel: `${categoryLabel} — ${snippet}…`,
+      selectorLabel: `${categoryLabel}${z.title ? ` — ${z.title}` : ''} — ${snippet}…`,
     };
   });
 }

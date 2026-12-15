@@ -677,14 +677,23 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
           {/* 3. تبويب الأذكار والأدعية */}
           {activeTab === 'azkar' && (
             <div className="space-y-4">
-              {/* تصنيفات الأذكار الخمسة */}
+              {/* تصنيفات الأذكار كلها، ومنها الزيادات المعتمدة بتوثيقها وتنبيهاتها */}
               <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 border-b border-[#4F936C]/20">
                 {[
                   { id: 'morning', label: 'أذكار الصباح' },
                   { id: 'evening', label: 'أذكار المساء' },
                   { id: 'sleep', label: 'أذكار النوم' },
                   { id: 'wake', label: 'أذكار الاستيقاظ' },
-                  { id: 'after_prayer', label: 'أذكار بعد الصلاة' }
+                  { id: 'after_prayer', label: 'أذكار بعد الصلاة' },
+                  { id: 'general', label: 'أذكار مأثورة' },
+                  { id: 'home', label: 'المنزل' },
+                  { id: 'mosque_adhan', label: 'المسجد والأذان' },
+                  { id: 'purity_clothing', label: 'الخلاء والوضوء واللباس' },
+                  { id: 'food_social', label: 'الطعام والمجلس والمعروف' },
+                  { id: 'nature', label: 'الريح والمطر والرعد والهلال' },
+                  { id: 'illness_death', label: 'المرض والمصيبة والجنائز والقبور' },
+                  { id: 'farewell_travel', label: 'الوداع والسفر' },
+                  { id: 'family_occasions', label: 'الأسرة والمناسبات والاستخارة' }
                 ].map((c) => (
                   <button
                     key={c.id}
@@ -715,6 +724,9 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                           : 'bg-[#142621] border-[#4F936C]/30'
                       }`}
                     >
+                      {zikr.title && (
+                        <h4 className="text-sm font-bold text-[#C59B27] mb-1.5">{zikr.title}</h4>
+                      )}
                       <p className="text-base font-arabic font-bold text-[#F6F2E9] leading-loose mb-2">
                         {zikr.text}
                       </p>
@@ -723,6 +735,19 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                         <div className="text-xs text-[#C59B27] bg-[#0F2E26]/50 p-2 rounded-lg mb-3">
                           <span className="font-bold">الفضل: </span>
                           {zikr.fadl}
+                        </div>
+                      )}
+
+                      {(zikr.source || zikr.hisn || zikr.takhrij || zikr.note) && (
+                        <div className="text-xs leading-relaxed text-[#B8B3A6] space-y-1 mb-3">
+                          {zikr.source && <p>المصدر: {zikr.source}</p>}
+                          {zikr.hisn && <p>{zikr.hisn}</p>}
+                          {zikr.takhrij && <p>التخريج: {zikr.takhrij}</p>}
+                          {zikr.note && (
+                            <p className="rounded-lg border border-[#C59B27]/40 bg-[#0F2E26]/70 px-2.5 py-1.5" role="note">
+                              {zikr.note}
+                            </p>
+                          )}
                         </div>
                       )}
 
@@ -757,7 +782,23 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                         </div>
 
                         <button
-                          onClick={() => handleCopyText(zikr.text, 'حصن المسلم', zikr.id)}
+                          onClick={() =>
+                            handleCopyText(
+                              [
+                                zikr.title,
+                                zikr.text,
+                                zikr.fadl ? `الفضل: ${zikr.fadl}` : null,
+                                `التكرار: ${zikr.count}`,
+                                zikr.hisn,
+                                zikr.takhrij ? `التخريج: ${zikr.takhrij}` : null,
+                                zikr.note,
+                              ]
+                                .filter(Boolean)
+                                .join('\n'),
+                              zikr.source || 'حصن المسلم',
+                              zikr.id
+                            )
+                          }
                           className="text-xs text-[#B8B3A6] hover:text-[#F6F2E9] flex items-center"
                         >
                           {copiedId === zikr.id ? (

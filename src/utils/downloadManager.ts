@@ -110,7 +110,7 @@ function centerAssets(source: string): OfflinePackAsset[] {
  * الأحجام دقيقة من ملفات المستودع بتاريخ 2026-12-15:
  * quran.json ‏1,648,564 + surahs.json ‏36,970 + الخط 87,760؛
  * الميسر 4,436,852؛ الأذكار والأدعية والأسماء مضمنة في الكود
- * (azkar.ts ‏45,950 + duas.json ‏62,167 + asma-allah.json ‏55,926)؛
+ * (azkar.ts ‏65,715 + duas.json ‏82,009 + asma-allah.json ‏55,926)؛
  * ملفات مركز تفسير 685 ملفاً مجموعها 31,547,741 بايت.
  */
 export const OFFLINE_PACKS: OfflinePack[] = [
@@ -158,9 +158,9 @@ export const OFFLINE_PACKS: OfflinePack[] = [
   {
     id: 'adhkar-duas-names',
     title: 'الأذكار والأدعية وأسماء الله الحسنى',
-    description: 'مضمنة في كود التطبيق نفسه (53 ذكراً و97 دعاءً و99 اسماً)، فلا تنزيل منفصلاً لها',
+    description: 'مضمنة في كود التطبيق نفسه (94 ذكراً و123 دعاءً و99 اسماً)، فلا تنزيل منفصلاً لها',
     category: 'adhkar',
-    sizeBytes: 45950 + 62167 + 55926,
+    sizeBytes: 65715 + 82009 + 55926,
     cacheName: OFFLINE_PACK_CACHE_NAME,
     bundled: true,
     essential: true,
@@ -366,7 +366,7 @@ function writeStoredState(state: Record<string, StoredPackState>): void {
 function bundledCountsOk(): boolean {
   const duas = (duasData as { duas?: unknown[] }).duas;
   const names = (asmaData as { names?: unknown[] }).names;
-  return AZKAR_DATA.length === 53 && Array.isArray(duas) && duas.length === 97 &&
+  return AZKAR_DATA.length === 94 && Array.isArray(duas) && duas.length === 123 &&
     Array.isArray(names) && names.length === 99;
 }
 

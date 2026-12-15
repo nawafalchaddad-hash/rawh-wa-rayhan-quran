@@ -23,6 +23,14 @@ const AZKAR_CATEGORIES: { id: AzkarCategoryId; label: string }[] = [
   { id: 'after_prayer', label: 'بعد الصلاة' },
   { id: 'wake', label: 'الاستيقاظ' },
   { id: 'general', label: 'أذكار مأثورة' },
+  { id: 'home', label: 'المنزل' },
+  { id: 'mosque_adhan', label: 'المسجد والأذان' },
+  { id: 'purity_clothing', label: 'الخلاء والوضوء واللباس' },
+  { id: 'food_social', label: 'الطعام والمجلس والمعروف' },
+  { id: 'nature', label: 'الريح والمطر والرعد والهلال' },
+  { id: 'illness_death', label: 'المرض والمصيبة والجنائز والقبور' },
+  { id: 'farewell_travel', label: 'الوداع والسفر' },
+  { id: 'family_occasions', label: 'الأسرة والمناسبات والاستخارة' },
 ];
 
 const AZKAR_PROGRESS_KEY = 'ruh_azkar_progress_v2';
@@ -125,6 +133,7 @@ export const AzkarView: React.FC<AzkarViewProps> = ({ onBack, initialCategory, i
 
   const handleCopyDhikr = async (item: DhikrItem) => {
     const text = [
+      item.title ?? null,
       item.text,
       item.fadl ? `الفضل: ${item.fadl}` : null,
       `التكرار: ${item.count}`,
@@ -350,6 +359,15 @@ export const AzkarView: React.FC<AzkarViewProps> = ({ onBack, initialCategory, i
                       : 'var(--theme-border)',
               }}
             >
+              {item.title && (
+                <h3
+                  className="mb-2 text-sm font-bold"
+                  style={{ color: 'var(--theme-primary)' }}
+                >
+                  {item.title}
+                </h3>
+              )}
+
               {/* نص الذكر */}
               <button
                 type="button"

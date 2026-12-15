@@ -419,17 +419,17 @@ export async function searchUnifiedIslamicContent(
     }
   }
 
-  // 5. البحث في الأذكار والأدعية (53 ذكراً)
+  // 5. البحث في الأذكار والأدعية (94 ذكراً)
   if ((activeDomain === 'all' || activeDomain === 'azkar') && !reachedQuota('azkar')) {
     for (const z of AZKAR_DATA) {
       if (reachedQuota('azkar')) break;
-      const searchTarget = `${z.category} ${z.text} ${z.fadl || ''}`;
+      const searchTarget = `${z.category} ${z.title || ''} ${z.text} ${z.fadl || ''} ${z.source || ''} ${z.hisn || ''} ${z.takhrij || ''} ${z.note || ''}`;
       if (matchesConservative(searchTarget, normConservativeQuery, normDaggerQuery)) {
         conservativeResults.push({
           id: `azkar_${z.id}`,
           domain: 'azkar',
-          title: `ذكر من أذكار ${getAzkarCategoryLabel(z.category)}`,
-          subtitle: z.fadl || 'حصن المسلم',
+          title: z.title || `ذكر من أذكار ${getAzkarCategoryLabel(z.category)}`,
+          subtitle: z.note || z.fadl || z.takhrij || z.source || 'حصن المسلم',
           snippet: z.text,
           matchType: 'conservative',
           badgeText: 'أذكار وأدعية',
@@ -445,8 +445,8 @@ export async function searchUnifiedIslamicContent(
           flexibleResults.push({
             id: `azkar_${z.id}_flex`,
             domain: 'azkar',
-            title: `ذكر من أذكار ${getAzkarCategoryLabel(z.category)}`,
-            subtitle: 'مطابقة تقريبية',
+            title: z.title || `ذكر من أذكار ${getAzkarCategoryLabel(z.category)}`,
+            subtitle: z.note || 'مطابقة تقريبية',
             snippet: z.text,
             matchType: 'flexible',
             badgeText: 'أذكار • مرن',
@@ -549,6 +549,24 @@ function getAzkarCategoryLabel(cat: string): string {
       return 'الاستيقاظ';
     case 'after_prayer':
       return 'بعد الصلاة';
+    case 'general':
+      return 'المأثورة';
+    case 'home':
+      return 'المنزل';
+    case 'mosque_adhan':
+      return 'المسجد والأذان';
+    case 'purity_clothing':
+      return 'الخلاء والوضوء واللباس';
+    case 'food_social':
+      return 'الطعام والمجلس والمعروف';
+    case 'nature':
+      return 'الريح والمطر والرعد والهلال';
+    case 'illness_death':
+      return 'المرض والمصيبة والجنائز والقبور';
+    case 'farewell_travel':
+      return 'الوداع والسفر';
+    case 'family_occasions':
+      return 'الأسرة والمناسبات والاستخارة';
     default:
       return 'اليوم والليلة';
   }

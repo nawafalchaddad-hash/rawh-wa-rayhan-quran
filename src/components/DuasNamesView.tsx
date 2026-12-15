@@ -10,10 +10,14 @@ interface DuasNamesViewProps {
 
 interface Dua {
   category: string;
+  title?: string;
   text: string;
   count: number;
   source: string;
+  takhrij?: string;
+  grade?: string;
   virtue: string;
+  note?: string;
 }
 
 interface NameEvidence {
@@ -51,7 +55,10 @@ export const DuasNamesView: React.FC<DuasNamesViewProps> = ({ initialTab, onBack
       duas.filter(
         (d) =>
           (category === 'all' || d.category === category) &&
-          (query.trim() === '' || d.text.includes(query.trim()) || d.source.includes(query.trim()))
+          (query.trim() === '' ||
+            [d.title, d.text, d.source, d.takhrij, d.grade, d.virtue, d.note]
+              .filter(Boolean)
+              .some((value) => value!.includes(query.trim())))
       ),
     [category, query]
   );
@@ -181,6 +188,11 @@ export const DuasNamesView: React.FC<DuasNamesViewProps> = ({ initialTab, onBack
             )}
             {visibleDuas.map((dua, i) => (
               <article key={`${dua.category}-${i}`} className="rounded-2xl border p-4" style={cardStyle}>
+                {dua.title && (
+                  <h3 className="mb-2 text-sm font-bold" style={{ color: 'var(--theme-primary)' }}>
+                    {dua.title}
+                  </h3>
+                )}
                 <p
                   className="text-lg leading-loose font-medium whitespace-pre-line"
                   style={{ color: 'var(--theme-text)' }}
@@ -207,6 +219,25 @@ export const DuasNamesView: React.FC<DuasNamesViewProps> = ({ initialTab, onBack
                   <BookOpenCheck className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
                   <span>المصدر: {dua.source}</span>
                 </p>
+                {dua.takhrij && (
+                  <p className="mt-1 text-xs leading-6" style={{ color: 'var(--theme-text-muted)' }}>
+                    التخريج: {dua.takhrij}
+                  </p>
+                )}
+                {dua.grade && (
+                  <p className="mt-1 text-xs leading-6" style={{ color: 'var(--theme-text-muted)' }}>
+                    الدرجة: {dua.grade}
+                  </p>
+                )}
+                {dua.note && (
+                  <p
+                    className="mt-2 rounded-lg border px-2.5 py-1.5 text-xs leading-6"
+                    style={{ borderColor: 'var(--theme-border)', color: 'var(--theme-text-muted)' }}
+                    role="note"
+                  >
+                    {dua.note}
+                  </p>
+                )}
               </article>
             ))}
           </div>

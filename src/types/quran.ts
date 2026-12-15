@@ -74,7 +74,12 @@ export interface PrayerTimeItem {
 
 export interface DhikrItem {
   id: string;
-  category: 'morning' | 'evening' | 'sleep' | 'wake' | 'after_prayer' | 'general';
+  category:
+    | 'morning' | 'evening' | 'sleep' | 'wake' | 'after_prayer' | 'general'
+    | 'home' | 'mosque_adhan' | 'purity_clothing' | 'food_social'
+    | 'nature' | 'illness_death' | 'farewell_travel' | 'family_occasions';
+  /** مناسبة الذكر أو عنوانه المختصر، ظاهر قبل نصه */
+  title?: string;
   text: string;
   count: number;
   fadl?: string;
