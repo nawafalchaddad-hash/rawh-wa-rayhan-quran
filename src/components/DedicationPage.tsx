@@ -99,8 +99,7 @@ export const DedicationPage: React.FC<DedicationPageProps> = ({
     const shareUrl = getDedicationShareUrl();
     return [
       'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
-      'صَدَقَةٌ جَارِيَةٌ عَنْ رُوحِ المَرْحُومِ بِإِذْنِ اللهِ: رَمَضَان أَحْمَد الشَّدَّاد',
-      'اللهم اغفر له وارحمه وعافه واعف عنه وأكرم نزله ووسع مدخله واجعل القرآن العظيم نوراً ورفعةً له في الفردوس الأعلى.',
+      'إهداء ثواب هذا العمل، بإذن الله تعالى، إلى روح رمضان أحمد الشداد، اللهم ارحمه واغفر له، واجعل قبره روضة من رياض الجنة، واجمعنا به في مستقر رحمتك، وجميع موتى المسلمين',
       '',
       `رابط صفحة الإهداء والمصحف الشريف: ${shareUrl}`
     ].join('\n');
@@ -298,11 +297,12 @@ export const DedicationPage: React.FC<DedicationPageProps> = ({
 
             {/* القسم المركزي الموحد: العنوان + اسم المرحوم في سطر واحد ومركزي دون أي تكرار بصري */}
             <div className="py-5 border-y border-[#D8D1C0] space-y-3">
+              {/* صيغة الإهداء المعتمدة، مقسمة بصرياً دون تغيير لفظها */}
               <h1
                 id="dedication-hero-heading"
                 className="font-surah-title text-sm sm:text-lg font-medium text-[#B8B3A6]"
               >
-                صَدَقَةٌ جَارِيَةٌ عَنْ رُوحِ المَرْحُومِ بِإِذْنِ اللهِ تَعَالَى
+                إهداء ثواب هذا العمل، بإذن الله تعالى، إلى روح
               </h1>
 
               {/* اسم المرحوم في سطر واحد ومركزي بارز دون تكرار */}
@@ -313,8 +313,8 @@ export const DedicationPage: React.FC<DedicationPageProps> = ({
                 رَمَضَان أَحْمَد الشَّدَّاد
               </p>
 
-              <p className="font-surah-title text-sm sm:text-base text-[#F6F2E9] font-medium">
-                غَفَرَ اللهُ لَهُ وَرَحِمَهُ وَأَسْكَنَهُ فَسِيحَ جَنَّاتِهِ
+              <p className="font-surah-title text-sm sm:text-base text-[#F6F2E9] font-medium leading-loose">
+                اللهم ارحمه واغفر له، واجعل قبره روضة من رياض الجنة، واجمعنا به في مستقر رحمتك، وجميع موتى المسلمين
               </p>
             </div>
 
