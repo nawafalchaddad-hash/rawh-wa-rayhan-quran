@@ -9,8 +9,23 @@ export interface LocationCity {
   lng: number;
 }
 
-export type CalculationMethodId = 'umm_al_qura' | 'mwl' | 'egyptian' | 'karachi' | 'isna';
+export type CalculationMethodId =
+  | 'umm_al_qura'
+  | 'jordan_awqaf'
+  | 'mwl'
+  | 'egyptian'
+  | 'karachi'
+  | 'isna';
 export type AsrMethodId = 'standard' | 'hanafi';
+
+/**
+ * تعديلات دقائق ثابتة تضاف إلى الوقت الفلكي لكل صلاة (اختيارية).
+ * لا تستخدمها إلا طريقة موثقة تعتمدها جهة رسمية في جدولها المنشور،
+ * ويُذكر سبب كل تعديل في تعليق الطريقة وفي docs/SOURCES.md (الخطوة 18).
+ */
+export type PrayerMinuteAdjustments = Partial<
+  Record<'fajr' | 'sunrise' | 'dhuhr' | 'asr' | 'maghrib' | 'isha', number>
+>;
 
 export interface CalculationMethodMeta {
   id: CalculationMethodId;
@@ -19,6 +34,7 @@ export interface CalculationMethodMeta {
   fajrAngle: number;
   ishaAngle?: number;
   ishaIntervalMinutes?: number;
+  adjustmentsMinutes?: PrayerMinuteAdjustments;
 }
 
 export const CALCULATION_METHODS: CalculationMethodMeta[] = [
@@ -28,6 +44,23 @@ export const CALCULATION_METHODS: CalculationMethodMeta[] = [
     subnameAr: 'الفجر ١٨.٥° • العشاء بعد المغرب بـ ٩٠ دقيقة',
     fajrAngle: 18.5,
     ishaIntervalMinutes: 90
+  },
+  // طريقة وزارة الأوقاف الأردنية (الخطوة 18، 2026-12-15):
+  // موثقة في Aladhan برقم الطريقة 23: الفجر 18°، العشاء 18°،
+  // والمغرب بعد غروب الشمس الفلكي بـ 5 دقائق. والجدول الرسمي المنشور
+  // لعمّان 2026-12-15 (فجر 06:02، شروق 07:23، ظهر 12:31، عصر 15:15،
+  // مغرب 17:41، عشاء 19:01) شروقه أبكر من الشروق الفلكي بنحو 6 دقائق
+  // ومغربه بعده بنحو 6 دقائق، فاعتمد تعديل الشروق −6 دقائق والمغرب
+  // +5 دقائق كما في الطريقة الموثقة، وبقية الصلوات بلا تعديل.
+  // هذه الطريقة خيار ظاهر في الإعدادات فقط؛ الافتراضي الحالي
+  // (أم القرى) لم يتغير، وتغيير الافتراضي قرار صاحب المشروع.
+  {
+    id: 'jordan_awqaf',
+    nameAr: 'وزارة الأوقاف الأردنية',
+    subnameAr: 'الفجر ١٨.٠° • العشاء ١٨.٠° • الشروق −٦ دقائق والمغرب +٥ دقائق عن الفلكي',
+    fajrAngle: 18.0,
+    ishaAngle: 18.0,
+    adjustmentsMinutes: { sunrise: -6, maghrib: 5 }
   },
   {
     id: 'mwl',
@@ -77,6 +110,7 @@ export const POPULAR_CITIES: LocationCity[] = [
   { id: 'jerusalem', name: 'القدس الشريف', country: 'فلسطين', region: 'بلاد الشام', lat: 31.7683, lng: 35.2137 },
   { id: 'gaza', name: 'غزة العزة', country: 'فلسطين', region: 'بلاد الشام', lat: 31.5017, lng: 34.4668 },
   { id: 'amman', name: 'عمّان', country: 'الأردن', region: 'بلاد الشام', lat: 31.9454, lng: 35.9284 },
+  { id: 'madaba', name: 'مادبا', country: 'الأردن', region: 'بلاد الشام', lat: 31.7167, lng: 35.8 },
   { id: 'damascus', name: 'دمشق', country: 'سوريا', region: 'بلاد الشام', lat: 33.5138, lng: 36.2765 },
   { id: 'beirut', name: 'بيروت', country: 'لبنان', region: 'بلاد الشام', lat: 33.8938, lng: 35.5018 },
   { id: 'baghdad', name: 'بغداد', country: 'العراق', region: 'الشرق الأوسط', lat: 33.3152, lng: 44.3661 },
@@ -132,7 +166,9 @@ export interface PrayerCalculationOptions {
 }
 
 /**
- * حساب مواقيت الصلاة فلكياً بدقة عالية مع دعم المذاهب وطرق الحساب الخمس المعتمدة
+ * حساب مواقيت الصلاة فلكياً بدقة عالية مع دعم المذاهب وطرق الحساب الست المعلنة
+ * (أم القرى افتراضياً، ووزارة الأوقاف الأردنية، وMWL، والمصرية، وكراتشي، وISNA).
+ * تغيير الطريقة الافتراضية قرار صاحب المشروع، لا يغير صامتاً (الخطوة 18).
  */
 export function calculatePrayerTimes(
   lat: number,
@@ -176,6 +212,9 @@ export function calculatePrayerTimes(
   const RA = (Math.atan2(Math.cos((e * Math.PI) / 180) * Math.sin((L * Math.PI) / 180), Math.cos((L * Math.PI) / 180)) * 180) / Math.PI;
 
   const eqt = (q / 15 - (RA < 0 ? RA + 360 : RA) / 15) * 60; // Equation of time in minutes
+  // قيد معروف موثق (الخطوة 18): المنطقة الزمنية تؤخذ من جهاز المستخدم
+  // لا من المدينة المختارة، فاختيار مدينة في منطقة زمنية أخرى يزيح
+  // المواقيت بفارق المنطقتين. لا يصلح صامتاً؛ إصلاحه قرار لاحق معلن.
   const timezone = -date.getTimezoneOffset() / 60;
   const noonMinutes = 12 * 60 + timezone * 60 - (lng * 4) - eqt;
 
@@ -208,12 +247,18 @@ export function calculatePrayerTimes(
     ishaHA = hourAngle(-(method.ishaAngle || 17.5));
   }
 
-  const fajrMin = noonMinutes - fajrHA;
-  const sunriseMin = noonMinutes - sunriseHA;
-  const dhuhrMin = noonMinutes;
-  const asrMin = noonMinutes + asrHA;
-  const maghribMin = noonMinutes + sunsetHA;
-  const ishaMin = method.ishaIntervalMinutes ? noonMinutes + sunsetHA + method.ishaIntervalMinutes : noonMinutes + ishaHA;
+  // تعديلات الدقائق الموثقة للطريقة إن وجدت (الأردنية: شروق −6، مغرب +5)؛
+  // بقية الطرق بلا تعديلات فلا تتغير مواقيتها.
+  const adj = method.adjustmentsMinutes ?? {};
+  const fajrMin = noonMinutes - fajrHA + (adj.fajr ?? 0);
+  const sunriseMin = noonMinutes - sunriseHA + (adj.sunrise ?? 0);
+  const dhuhrMin = noonMinutes + (adj.dhuhr ?? 0);
+  const asrMin = noonMinutes + asrHA + (adj.asr ?? 0);
+  const maghribMin = noonMinutes + sunsetHA + (adj.maghrib ?? 0);
+  const ishaMin =
+    (method.ishaIntervalMinutes
+      ? noonMinutes + sunsetHA + method.ishaIntervalMinutes
+      : noonMinutes + ishaHA) + (adj.isha ?? 0);
 
   const toTimeString = (totalMinutes: number): string => {
     let mins = Math.round(totalMinutes);

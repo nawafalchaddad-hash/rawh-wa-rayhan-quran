@@ -30,6 +30,7 @@ import {
 } from '../utils/adhanManager';
 import {
   POPULAR_CITIES,
+  CALCULATION_METHODS,
   LocationCity,
   CalculationMethodId,
   AsrMethodId,
@@ -140,6 +141,11 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
       }),
     [prayerSettings]
   );
+
+  // اسم طريقة الحساب المستخدمة فعلاً، يظهر للمستخدم بجانب المدينة (الخطوة 18)
+  const currentMethodMeta =
+    CALCULATION_METHODS.find((m) => m.id === prayerSettings.methodId) ||
+    CALCULATION_METHODS[0];
 
   const selectedVoice = getAdhanVoiceById(config.selectedVoiceId);
   const effectiveFajrVoice =
@@ -795,6 +801,14 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
             <span>{prayerSettings.city.name}</span>
           </span>
         </div>
+
+        <p
+          className="text-xs font-semibold"
+          style={{ color: 'var(--theme-text-muted)' }}
+          data-testid="adhan-calc-method"
+        >
+          طريقة الحساب: {currentMethodMeta.nameAr} ({currentMethodMeta.subnameAr})
+        </p>
 
         <div className="space-y-2">
           {PRAYER_META.map(({ key, label, Icon }) => {
