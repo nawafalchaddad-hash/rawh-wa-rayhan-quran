@@ -52,7 +52,13 @@ assert.strictEqual(
   false,
   'ملحق tafsirStorage يجب أن يكون محذوفاً بعد النقل'
 );
-const tafsirContent = fs.readFileSync(mushafViewPath, 'utf-8');
+// الخطوة 24 المرحلة الخامسة آخرها: نافذة المكتبة نُقلت
+// حرفياً إلى mushafLibraryModal، فتُفحص ضوابطها في موضعها
+// الجديد بنفس التأكيدات دون إضعاف
+const tafsirContent = fs.readFileSync(
+  path.join(rootDir, 'src/views/mushafLibraryModal.tsx'),
+  'utf-8'
+);
 
 assert.strictEqual(
   tafsirContent.includes('تفسير الصفحة كاملة'),

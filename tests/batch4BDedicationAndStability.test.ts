@@ -63,6 +63,8 @@ import { AyahBottomSheet } from '../src/views/mushafAyahSheet';
 import { MushafShareDialog } from '../src/views/mushafShareDialog';
 import { MushafBookmarksSheet } from '../src/views/mushafBookmarksSheet';
 import { MushafNotesModal, MushafFavoritesModal } from '../src/views/mushafNotesFavorites';
+import { MushafLibraryModal } from '../src/views/mushafLibraryModal';
+import { LINGUISTIC_OPTIONS } from '../src/data/quranLinguistics';
 import { normalizeSurahSearchText } from '../src/views/mushafData';
 import {
   getLibraryFavorites,
@@ -291,6 +293,7 @@ async function runTests() {
   const mushafShareDialog = readText('src/views/mushafShareDialog.tsx');
   const mushafBookmarksSheet = readText('src/views/mushafBookmarksSheet.tsx');
   const mushafNotesFavorites = readText('src/views/mushafNotesFavorites.tsx');
+  const mushafLibraryModal = readText('src/views/mushafLibraryModal.tsx');
   assert.ok(mushafView.includes('pageAyahsPageNum'), 'MushafView must track displayed page ayahs separately');
   // الخطوة 23: فريد شريط الصوت القديم منقول إلى المحرك الموحد وواجهة المشغل، والثلاثة محذوفة
   const audioEngine = readText('src/utils/unifiedAudioEngine.ts');
@@ -859,9 +862,9 @@ async function runTests() {
   // نسخ الآية في الأب باسم السورة ورقمها، ونسخ التفسير في
   // المكتبة باسم مصدره الفعلي لا المطلوب عند البديل الاحتياطي
   assert.ok(mushafView.includes('[${ayah.surah.name}: ${toArabicDigits(ayah.numberInSurah)}]'), 'Ayah copy must carry surah name and ayah number');
-  assert.ok(mushafView.includes('نسخ باسم المصدر الفعلي'), 'Library copy must name actual source');
-  assert.ok(mushafView.includes("'التفسير الميسر (بديل احتياطي)'"), 'Fallback tafsir must be attributed to Muyassar by name');
-  assert.ok(mushafView.includes('libraryTafsirResult?.actualSource'), 'Library attribution must read actualSource');
+  assert.ok(mushafLibraryModal.includes('نسخ باسم المصدر الفعلي'), 'Library copy must name actual source');
+  assert.ok(mushafLibraryModal.includes("'التفسير الميسر (بديل احتياطي)'"), 'Fallback tafsir must be attributed to Muyassar by name');
+  assert.ok(mushafLibraryModal.includes('libraryTafsirResult?.actualSource'), 'Library attribution must read actualSource');
   console.log('  \u2713 Step 24 phase 5 ayah sheet split verified.');
 
   // الخطوة 24 المرحلة الخامسة تاليها: نافذة المشاركة في
@@ -1126,6 +1129,159 @@ async function runTests() {
   assert.deepEqual(nfCalls.splice(0), [['favOpen', false]], 'Favorites backdrop click must close through parent setter');
   assert.equal(nfFavStopped, true, 'Inner favorites click must stop propagation');
   console.log('  \u2713 Step 24 phase 5 notes/favorites split verified.');
+
+  // الخطوة 24 المرحلة الخامسة آخرها: نافذة مكتبة الآية
+  // بتبويباتها التسعة في mushafLibraryModal، نقل حرفي
+  // والحالة في الأب
+  for (const token of ['MushafLibraryModal', 'LIBRARY MODAL', 'TAFSIR & QURANIC LIBRARY WINDOW', 'تفسير الصفحة كاملة', 'نسخ باسم المصدر الفعلي', 'التفسير الميسر (بديل احتياطي)', 'libraryTafsirResult?.actualSource']) {
+    assert.ok(mushafLibraryModal.includes(token), `mushafLibraryModal must carry ${token}`);
+  }
+  assert.ok(mushafView.includes("from './mushafLibraryModal'"), 'MushafView must import its library modal module');
+  assert.ok(!mushafView.includes('LIBRARY MODAL'), 'Library modal must leave MushafView');
+  assert.ok(!mushafView.includes('TAFSIR & QURANIC LIBRARY WINDOW'), 'Library window must leave MushafView');
+  assert.equal(LINGUISTIC_OPTIONS.length, 9, 'Library must keep its nine tabs');
+  // فتح النافذة وتبويباتها ونسخ التفسير باسم مصدره الفعلي
+  // وتفسير الصفحة كاملة: نداءات الأب كما هي
+  const libCalls: any[] = [];
+  const libTab: any = LINGUISTIC_OPTIONS.find((o) => o.id === 'ibnkathir');
+  const libProps: any = {
+    isLibraryOpen: true,
+    setIsLibraryOpen: (v: any) => libCalls.push(['open', v]),
+    selectedAyah: shareAyahs[2],
+    isDark: false,
+    activeLibraryTab: libTab,
+    setActiveLibraryTab: (v: any) => libCalls.push(['tab', v && v.id]),
+    currentPage: 42,
+    currentJuz: 3,
+    readerFontSize: 20,
+    setReaderFontSize: (v: any) => libCalls.push(['font', typeof v === 'function' ? v(20) : v]),
+    libraryMode: 'ayah',
+    setLibraryMode: (v: any) => libCalls.push(['mode', typeof v === 'function' ? v('ayah') : v]),
+    isLoadingPageTafsir: false,
+    pageTafsirError: null,
+    setPageTafsirRetryNonce: (v: any) => libCalls.push(['retry', typeof v === 'function' ? v(0) : v]),
+    pageTafsirItems: [],
+    copiedPageAyahKey: null,
+    setCopiedPageAyahKey: (v: any) => libCalls.push(['copiedKey', v]),
+    showToast: (msg: string) => libCalls.push(['toast', msg]),
+    isLoadingLibrary: false,
+    libraryTafsirResult: {
+      text: 'نص الميسر البديل',
+      requestedSource: 'ibnkathir',
+      actualSource: 'muyassar',
+      isFallback: true,
+      notice: 'تعذّر جلب تفسير ابن كثير حالياً، والمعروض بديل احتياطي من التفسير الميسر',
+    },
+    libraryIrabData: null,
+    libraryContent: 'نص الميسر البديل',
+    handleStepAyah: (d: string) => libCalls.push(['step', d]),
+  };
+  const libClosed: any = MushafLibraryModal({ ...libProps, isLibraryOpen: false });
+  assert.ok(!JSON.stringify(libClosed).includes('التفسير وعلوم القرآن'), 'Closed library modal must render no window');
+  const libNoAyah: any = MushafLibraryModal({ ...libProps, selectedAyah: null });
+  assert.ok(!JSON.stringify(libNoAyah).includes('التفسير وعلوم القرآن'), 'Library modal without selected ayah must render no window');
+  const libTree: any = MushafLibraryModal(libProps);
+  const libEls = walkElements(libTree);
+  const libText = JSON.stringify(libTree);
+  assert.ok(libText.includes('التفسير وعلوم القرآن'), 'Library modal must open with its title');
+  for (const opt of LINGUISTIC_OPTIONS) {
+    assert.ok(libText.includes(opt.title), `Library tab ${opt.id} must render`);
+  }
+  // نسبة البديل الاحتياطي لمالكه الفعلي لا للتفسير المطلوب
+  assert.ok(libText.includes('التفسير الميسر (بديل احتياطي)'), 'Fallback must be attributed to Muyassar by name');
+  assert.ok(libText.includes('مجمع الملك فهد لطباعة المصحف الشريف'), 'Fallback author must be the Complex');
+  assert.ok(libText.includes('تنبيه:'), 'Fallback notice must show explicitly');
+  const libButtonByText = (label: string) =>
+    libEls.find((el) => el.type === 'button' && JSON.stringify(el.props.children).includes(label));
+  // التبويبات التسعة: كل نقر يضبط وضع الآية ثم التبويب
+  for (const opt of LINGUISTIC_OPTIONS) {
+    libButtonByText(opt.title).props.onClick();
+  }
+  const libTabCalls = libCalls.splice(0);
+  assert.equal(libTabCalls.length, 18, 'Nine tabs must each set mode then tab');
+  assert.deepEqual(
+    libTabCalls.filter((c) => c[0] === 'tab').map((c) => c[1]),
+    LINGUISTIC_OPTIONS.map((o) => o.id),
+    'Nine tabs must call parent tab setter in order'
+  );
+  assert.ok(libTabCalls.filter((c) => c[0] === 'mode').every((c) => c[1] === 'ayah'), 'Tabs must return to ayah mode');
+  // نسخ التفسير باسم مصدره الفعلي مع الآية ومرجعها والتنبيه
+  const libClipboard: string[] = [];
+  const libSavedNavigator = (globalThis as any).navigator;
+  Object.defineProperty(globalThis, 'navigator', {
+    configurable: true,
+    value: { clipboard: { writeText: async (t: string) => { libClipboard.push(t); } } },
+  });
+  try {
+    libButtonByText('نسخ باسم المصدر الفعلي').props.onClick();
+  } finally {
+    Object.defineProperty(globalThis, 'navigator', { configurable: true, value: libSavedNavigator });
+  }
+  assert.equal(libClipboard.length, 1, 'Copy must write once to clipboard');
+  assert.ok(libClipboard[0].includes('[البقرة: ٢٥٥]'), 'Copied tafsir must carry ayah reference');
+  assert.ok(libClipboard[0].includes('[التفسير الميسر (بديل احتياطي)]'), 'Copied tafsir must name actual source');
+  assert.ok(libClipboard[0].includes('[تنبيه:'), 'Copied tafsir must carry fallback notice');
+  assert.ok(libClipboard[0].includes('نص الميسر البديل'), 'Copied tafsir must carry the text');
+  assert.ok(!libClipboard[0].includes('[تفسير ابن كثير]'), 'Copied fallback must not be attributed to requested tafsir');
+  assert.deepEqual(libCalls.splice(0), [['toast', 'تم نسخ الآية ومرجعها والنص باسم مصدره الفعلي']], 'Copy must toast as before');
+  // حجم الخط والتنقل بين الآيات ونقر الخلفية للإغلاق
+  libButtonByText('A+').props.onClick();
+  libButtonByText('A-').props.onClick();
+  libButtonByText('الآية السابقة').props.onClick();
+  libButtonByText('الآية التالية').props.onClick();
+  const libBackdrop = libEls.find((el) => el.type === 'div' && String(el.props.className).includes('fixed inset-0'));
+  libBackdrop.props.onClick();
+  let libStopped = false;
+  libEls[libEls.indexOf(libBackdrop) + 1].props.onClick({ stopPropagation: () => { libStopped = true; } });
+  assert.deepEqual(
+    libCalls.splice(0),
+    [['font', 22], ['font', 18], ['step', 'prev'], ['step', 'next'], ['open', false]],
+    'Font, step and backdrop close must call parent handlers as before'
+  );
+  assert.equal(libStopped, true, 'Inner library click must stop propagation');
+  // تفسير الصفحة كاملة: كل آيات الصفحة متتالية ونسخ كل
+  // آية بإسناد صادق للميسر، وحالة الخطأ بإعادة المحاولة
+  const libPageProps: any = {
+    ...libProps,
+    libraryMode: 'page',
+    pageTafsirItems: [
+      { surahNumber: 2, surahName: 'البقرة', ayahNumber: 255, ayahText: 'ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ', tafsir: 'تفسير آية الكرسي' },
+      { surahNumber: 2, surahName: 'البقرة', ayahNumber: 256, ayahText: 'لَآ إِكْرَاهَ فِي ٱلدِّينِ', tafsir: 'تفسير لا إكراه' },
+    ],
+  };
+  const libPageTree: any = MushafLibraryModal(libPageProps);
+  const libPageEls = walkElements(libPageTree);
+  const libPageText = JSON.stringify(libPageTree);
+  assert.ok(libPageText.includes('تفسير الصفحة كاملة'), 'Page mode must title full-page tafsir');
+  assert.ok(libPageText.includes('تفسير آية الكرسي') && libPageText.includes('تفسير لا إكراه'), 'Page mode must list every page ayah tafsir');
+  const libPageClipboard: string[] = [];
+  Object.defineProperty(globalThis, 'navigator', {
+    configurable: true,
+    value: { clipboard: { writeText: async (t: string) => { libPageClipboard.push(t); } } },
+  });
+  try {
+    const libPageCopy = libPageEls.find((el) => el.type === 'button' && el.props['aria-label'] === 'نسخ تفسير الآية 255');
+    assert.ok(libPageCopy, 'Page ayah copy button must render');
+    libPageCopy.props.onClick();
+    await Promise.resolve();
+  } finally {
+    Object.defineProperty(globalThis, 'navigator', { configurable: true, value: libSavedNavigator });
+  }
+  assert.equal(libPageClipboard.length, 1, 'Page ayah copy must write once');
+  assert.ok(libPageClipboard[0].includes('[سورة البقرة: 255]'), 'Page copy must carry surah and ayah reference');
+  assert.ok(libPageClipboard[0].includes('(المصدر: التفسير الميسر)'), 'Page copy must attribute Muyassar honestly');
+  assert.ok(libCalls.some((c) => c[0] === 'copiedKey' && c[1] === '2-255'), 'Page copy must mark copied ayah key');
+  libCalls.length = 0;
+  const libErrorTree: any = MushafLibraryModal({
+    ...libPageProps,
+    pageTafsirItems: [],
+    pageTafsirError: 'تعذّر تحميل تفسير هذه الصفحة حالياً',
+  });
+  const libErrorEls = walkElements(libErrorTree);
+  assert.ok(JSON.stringify(libErrorTree).includes('تعذّر تحميل تفسير هذه الصفحة حالياً'), 'Page tafsir error must show explicitly');
+  libErrorEls.find((el) => el.type === 'button' && JSON.stringify(el.props.children).includes('إعادة المحاولة')).props.onClick();
+  assert.deepEqual(libCalls.splice(0), [['retry', 1]], 'Retry must bump parent retry nonce');
+  console.log('  \u2713 Step 24 phase 5 library modal split verified.');
 
 
   // تصحيح فروق الصفحات الخمس المضمّنة الستة بموافقة نواف
