@@ -60,6 +60,7 @@ import {
   JumpToPageModal,
 } from '../src/views/mushafIndexes';
 import { AyahBottomSheet } from '../src/views/mushafAyahSheet';
+import { MushafShareDialog } from '../src/views/mushafShareDialog';
 import { normalizeSurahSearchText } from '../src/views/mushafData';
 import {
   getLibraryFavorites,
@@ -285,6 +286,7 @@ async function runTests() {
   const mushafView = readText('src/views/MushafView.tsx');
   const mushafIndexes = readText('src/views/mushafIndexes.tsx');
   const mushafAyahSheet = readText('src/views/mushafAyahSheet.tsx');
+  const mushafShareDialog = readText('src/views/mushafShareDialog.tsx');
   assert.ok(mushafView.includes('pageAyahsPageNum'), 'MushafView must track displayed page ayahs separately');
   // الخطوة 23: فريد شريط الصوت القديم منقول إلى المحرك الموحد وواجهة المشغل، والثلاثة محذوفة
   const audioEngine = readText('src/utils/unifiedAudioEngine.ts');
@@ -392,7 +394,7 @@ async function runTests() {
   assert.ok(viteConfig.includes('listen/index.html'), 'Build must include the listen entry');
   assert.ok(appTsx.includes('isAudioSharePathname'), 'App must route /listen to the audio share card');
   assert.ok(appTsx.includes('<AudioSharePage'), 'App must render the audio share page');
-  assert.ok(mushafView.includes('بطاقة مقطع صوتي فورية'), 'Mushaf share dialog must expose the audio segment card');
+  assert.ok(mushafShareDialog.includes('بطاقة مقطع صوتي فورية'), 'Mushaf share dialog must expose the audio segment card');
   assert.ok(mushafView.includes('resolveAudioShareSegment'), 'Mushaf must validate the segment before generating the link');
   // بطاقة نص المقطع: آية أو سورة أو صفحة بحسب النطاق، في الصفحة
   // والمضمّن وصورة المعاينة، بنص quran.json وخط المصحف وإبراز الجارية
@@ -857,6 +859,71 @@ async function runTests() {
   assert.ok(mushafView.includes("'التفسير الميسر (بديل احتياطي)'"), 'Fallback tafsir must be attributed to Muyassar by name');
   assert.ok(mushafView.includes('libraryTafsirResult?.actualSource'), 'Library attribution must read actualSource');
   console.log('  \u2713 Step 24 phase 5 ayah sheet split verified.');
+
+  // الخطوة 24 المرحلة الخامسة تاليها: نافذة المشاركة في
+  // mushafShareDialog، نقل حرفي والحالة في الأب
+  for (const token of ['MushafShareDialog', 'SHARE DIALOG', 'مشاركة صورة', 'مشاركة نص', 'نص بدون تشكيل', 'بطاقة مقطع صوتي فورية', 'handleExecuteShare']) {
+    assert.ok(mushafShareDialog.includes(token), `mushafShareDialog must carry ${token}`);
+  }
+  assert.ok(mushafView.includes("from './mushafShareDialog'"), 'MushafView must import its share dialog module');
+  assert.ok(!mushafView.includes('SHARE DIALOG'), 'Share dialog must leave MushafView');
+  assert.ok(!mushafView.includes('Radio Options: مشاركة صورة'), 'Share options must leave MushafView');
+  // فتح النافذة وخياراتها وبطاقة المقطع الصوتي: نداءات الأب كما هي
+  const shareCalls: any[] = [];
+  const shareAyahs: any[] = [253, 254, 255, 256].map((n) => ({
+    number: n + 7, numberInSurah: n, text: 'نص', juz: 3, hizbQuarter: 17,
+    surah: { number: 2, name: 'البقرة', englishName: 'Al-Baqara' },
+  }));
+  const shareProps: any = {
+    isShareDialogOpen: true,
+    selectedAyah: shareAyahs[2],
+    setIsShareDialogOpen: (v: any) => shareCalls.push(['open', v]),
+    shareFromAyahNum: 255,
+    setShareFromAyahNum: (v: any) => shareCalls.push(['from', v]),
+    shareToAyahNum: 255,
+    setShareToAyahNum: (v: any) => shareCalls.push(['to', v]),
+    currentSurahAyahsOnPage: shareAyahs,
+    shareFormat: 'audio',
+    setShareFormat: (v: any) => shareCalls.push(['format', v]),
+    selectedReciter: { name: 'مشاري راشد العفاسي', riwayahName: 'حفص عن عاصم' },
+    shareIncludeAppAttribution: false,
+    setShareIncludeAppAttribution: (v: any) => shareCalls.push(['attribution', typeof v === 'function' ? v(false) : v]),
+    handleExecuteShare: async () => { shareCalls.push(['execute']); },
+  };
+  assert.equal(MushafShareDialog({ ...shareProps, isShareDialogOpen: false }), null, 'Closed share dialog must render nothing');
+  assert.equal(MushafShareDialog({ ...shareProps, selectedAyah: null }), null, 'Share dialog without selected ayah must render nothing');
+  const shareTree: any = MushafShareDialog(shareProps);
+  const shareEls = walkElements(shareTree);
+  const shareText = JSON.stringify(shareTree);
+  assert.ok(shareText.includes('مشاركة'), 'Share dialog must open with its title');
+  assert.ok(shareText.includes('مشاري راشد العفاسي'), 'Audio card note must name the selected reciter');
+  assert.ok(shareText.includes('حفص عن عاصم'), 'Audio card note must name the riwayah');
+  assert.ok(shareText.includes('بطاقة معاينة بشعار التطبيق'), 'Audio card note must promise the app-logo preview card');
+  assert.ok(shareText.includes('حدود آيات كاملة'), 'Audio card note must state complete-ayah boundaries');
+  const shareSelects = shareEls.filter((el) => el.type === 'select');
+  assert.equal(shareSelects.length, 2, 'Share dialog must carry from/to range selectors');
+  shareSelects[0].props.onChange({ target: { value: '256' } });
+  shareSelects[1].props.onChange({ target: { value: '253' } });
+  assert.deepEqual(shareCalls.splice(0), [['from', 256], ['to', 256], ['to', 253], ['from', 253]], 'Range selectors must keep from/to ordered through parent setters');
+  const shareButtonByText = (label: string) =>
+    shareEls.find((el) => el.type === 'button' && JSON.stringify(el.props.children).includes(label));
+  for (const label of ['مشاركة صورة', 'مشاركة نص', 'نص بدون تشكيل', 'بطاقة مقطع صوتي فورية']) {
+    shareButtonByText(label).props.onClick();
+  }
+  assert.deepEqual(shareCalls.splice(0), [['format', 'image'], ['format', 'text_tashkeel'], ['format', 'text_plain'], ['format', 'audio']], 'Share options must call parent format setter in order');
+  const attributionToggle = shareEls.find((el) => el.type === 'button' && String(el.props.className).includes('w-11 h-6'));
+  assert.ok(attributionToggle, 'Attribution toggle must render');
+  attributionToggle.props.onClick();
+  const executeButton = shareEls.filter((el) => el.type === 'button' && JSON.stringify(el.props.children).includes('مشاركة')).pop();
+  executeButton.props.onClick();
+  assert.deepEqual(shareCalls.splice(0), [['attribution', true], ['execute']], 'Attribution toggle and share button must call parent handlers');
+  const shareBackdrop = shareEls.find((el) => el.type === 'div' && String(el.props.className).includes('fixed inset-0'));
+  shareBackdrop.props.onClick();
+  let stopped = false;
+  shareEls[shareEls.indexOf(shareBackdrop) + 1].props.onClick({ stopPropagation: () => { stopped = true; } });
+  assert.deepEqual(shareCalls.splice(0), [['open', false]], 'Backdrop click must close through parent setter');
+  assert.equal(stopped, true, 'Inner dialog click must stop propagation');
+  console.log('  \u2713 Step 24 phase 5 share dialog split verified.');
 
 
   // تصحيح فروق الصفحات الخمس المضمّنة الستة بموافقة نواف
