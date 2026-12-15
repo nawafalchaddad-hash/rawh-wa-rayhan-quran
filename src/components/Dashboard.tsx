@@ -32,6 +32,7 @@ import {
   BellRing,
   Share2,
 } from 'lucide-react';
+import { InstallAppButton } from './InstallAppButton';
 import {
   POPULAR_CITIES,
   LocationCity,
@@ -1236,6 +1237,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
             </div>
             <ChevronLeft className="w-4 h-4 shrink-0 transition-transform group-hover:-translate-x-0.5" style={{ color: 'var(--theme-text-muted)' }} />
           </button>
+          {/* بطاقة تثبيت التطبيق (الخطوة 23): تختفي مستقلاً وبعد التثبيت وأثناء التهدئة */}
+          <InstallAppButton variant="card" />
         </section>
 
 

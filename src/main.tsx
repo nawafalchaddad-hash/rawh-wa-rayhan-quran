@@ -7,8 +7,11 @@ import {
   getSavedNightMode,
 } from './utils/themeSystem.ts';
 import './index.css';
+import {initPWAInstallCapture} from './utils/pwaInstall.ts';
 
 if (typeof window !== 'undefined') {
+  // التقاط مبكر مفرد لحدث تثبيت التطبيق قبل تركيب الواجهة (الخطوة 23)
+  initPWAInstallCapture();
   applyThemeToDocument(getSavedColorTheme(), getSavedNightMode());
   window.addEventListener('vite:preloadError', (event) => {
     event.preventDefault();

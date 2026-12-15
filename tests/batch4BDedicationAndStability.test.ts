@@ -414,6 +414,26 @@ async function runTests() {
   assert.ok(downloadManager.includes('65715 + 82009 + 55926'), 'Bundled download size must match current data files');
   console.log('  ✓ Approved azkar/duas additions verified.');
 
+  // PWA install invitation (step 23): early singleton capture, cleared
+  // event after any outcome, cooldown, iOS guidance, hidden standalone.
+  const mainTsx = readText('src/main.tsx');
+  const pwaInstall = readText('src/utils/pwaInstall.ts');
+  const installButton = readText('src/components/InstallAppButton.tsx');
+  const dashboardInstall = readText('src/components/Dashboard.tsx');
+  const adhanView = readText('src/components/AdhanView.tsx');
+  assert.ok(mainTsx.includes('initPWAInstallCapture()'), 'Install capture must start early in main.tsx');
+  assert.ok(pwaInstall.includes('captureInstalled'), 'Install capture must be a singleton');
+  assert.ok(pwaInstall.includes('INSTALL_COOLDOWN_MS'), 'Dismissal cooldown must exist');
+  assert.ok(pwaInstall.includes("ua.includes('macintosh') && maxTouchPoints > 1"), 'Modern iPadOS must be detected');
+  assert.ok(installButton.includes('إضافة إلى الشاشة الرئيسية'), 'iOS must get manual guidance, not a dead button');
+  assert.ok(installButton.includes('تثبيت التطبيق'), 'Install button label must be present');
+  assert.ok(dashboardInstall.includes('<InstallAppButton variant="card" />'), 'Dashboard must carry the install card');
+  assert.ok(adhanView.includes('<InstallAppButton />'), 'Adhan hint must carry the install button');
+  for (const html of ['index.html', 'listen/index.html', 'dedication/index.html']) {
+    assert.ok(readText(html).includes('/apple-touch-icon.png'), `${html} apple-touch-icon must be the 180 file`);
+  }
+  console.log('  \u2713 PWA install invitation verified.');
+
   console.log('\n=== ALL BATCH 4B/C & DEDICATION TESTS PASSED SUCCESSFULLY ===');
 }
 

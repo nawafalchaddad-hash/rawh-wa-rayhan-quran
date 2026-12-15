@@ -39,6 +39,7 @@ import {
   formatTime12HourAr,
   resolveCityTimeZone,
 } from '../utils/prayerTimes';
+import { InstallAppButton } from './InstallAppButton';
 
 interface AdhanViewProps {
   onBack: () => void;
@@ -810,6 +811,7 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
               >
                 <Smartphone className="w-4 h-4 shrink-0" style={{ color: 'var(--theme-primary)' }} />
                 <span>لأفضل أداء للأذان والهاتف مقفل، ثبّت التطبيق على الشاشة الرئيسية وفعّل الإشعارات.</span>
+                <InstallAppButton />
               </div>
               <button
                 type="button"
