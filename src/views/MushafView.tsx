@@ -89,6 +89,11 @@ import { QiraatTreeModal } from '../components/QiraatTreeModal';
 import { AudioRecitersBottomSheet } from '../components/AudioRecitersBottomSheet';
 import { SurahScholarlyModal } from '../components/SurahScholarlyModal';
 import { ScholarlyEntryType } from '../data/surahVirtuesAndReasonsDb';
+import {
+  getWordMeaning,
+  NO_DOCUMENTED_WORD_MEANING_MESSAGE,
+  QuranWordEntry
+} from '../utils/quranLexicon';
 import { apiUrl } from '../utils/apiBase';
 import { getTafsirCenterText } from '../services/tafsirCenterService';
 import {
@@ -1874,6 +1879,40 @@ export const MushafView: React.FC<MushafViewProps> = ({
   const [isLibraryOpen, setIsLibraryOpen] = useState(false);
   const [isNotesOpen, setIsNotesOpen] = useState(false);
   const [isFavoritesModalOpen, setIsFavoritesModalOpen] = useState(false);
+  // معجم كلمة من الآية: نقر كلمة في ورقة الآية يفتح معناها
+  // الموثق بمصدره، أو إعلاناً صريحاً بغيابه دون تخمين من الجذر
+  const [wordLexicon, setWordLexicon] = useState<{
+    word: string;
+    entry: QuranWordEntry | null;
+    surahName: string;
+    ayahNumber: number;
+  } | null>(null);
+  const openWordLexicon = useCallback(
+    async (word: string) => {
+      if (!selectedAyah) return;
+      const entry = await getWordMeaning(
+        word,
+        selectedAyah.surah.number,
+        selectedAyah.numberInSurah,
+        selectedAyah.surah.name
+      );
+      setWordLexicon({
+        word,
+        entry,
+        surahName: selectedAyah.surah.name,
+        ayahNumber: selectedAyah.numberInSurah
+      });
+    },
+    [selectedAyah]
+  );
+  useEffect(() => {
+    if (!wordLexicon) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setWordLexicon(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [wordLexicon]);
 
   // Share Dialog State (مطابق للفيديو 00:09 - 00:14)
   const [shareFromAyahNum, setShareFromAyahNum] = useState<number>(1);
@@ -5192,6 +5231,45 @@ export const MushafView: React.FC<MushafViewProps> = ({
                 </button>
               </div>
 
+              {/* CARD: معجم كلمة من الآية — نقر الكلمة يفتح معناها الموثق */}
+              <div
+                className={`rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.06)] overflow-hidden px-4 py-3.5 ${
+                  isDark ? 'bg-[#22201c]' : 'bg-white'
+                }`}
+              >
+                <div
+                  className={`text-[17.5px] font-semibold ${
+                    isDark ? 'text-[#f2ede2]' : 'text-[#1f2421]'
+                  }`}
+                >
+                  معجم كلمة من الآية
+                </div>
+                <div
+                  className={`text-[13.5px] mt-0.5 ${
+                    isDark ? 'text-neutral-400' : 'text-[#7a7d78]'
+                  }`}
+                >
+                  انقر كلمة لعرض معناها الموثق بمصدره
+                </div>
+                <div className="flex flex-wrap gap-1.5 mt-3" dir="rtl">
+                  {selectedAyah.text.trim().split(/\s+/).filter(Boolean).map((word, i) => (
+                    <button
+                      key={`${i}-${word}`}
+                      type="button"
+                      onClick={() => void openWordLexicon(word)}
+                      aria-label={`معجم كلمة ${word}`}
+                      className={`font-mushaf-uthmani text-[19px] leading-[1.9] px-2 py-0.5 rounded-lg cursor-pointer transition-colors ${
+                        isDark
+                          ? 'bg-white/5 hover:bg-white/15 text-[#f2ede2]'
+                          : 'bg-[#f3f2ed] hover:bg-[#e6e4dc] text-[#1f2421]'
+                      }`}
+                    >
+                      {word}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               {/* CARD 3: المكتبة (التفسير ومعاني الكلمات) */}
               <div
                 className={`rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.06)] overflow-hidden ${
@@ -7265,6 +7343,80 @@ export const MushafView: React.FC<MushafViewProps> = ({
                 );
               }}
             />
+          </div>
+        </div>
+      )}
+
+      {/* معجم كلمة من الآية: معنى موثق بمصدره أو إعلان صريح بغيابه */}
+      {wordLexicon && (
+        <div
+          data-no-page-tap="true"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`معجم كلمة ${wordLexicon.word}`}
+          className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-black/50"
+          onClick={() => setWordLexicon(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className={`w-full max-w-lg mx-3 mb-3 sm:mb-0 rounded-3xl border shadow-2xl px-5 py-4 max-h-[82dvh] overflow-y-auto ${
+              isDark
+                ? 'bg-[#191815] border-amber-500/20 text-[#f2ede2]'
+                : 'bg-[#f3f2ed] border-[#d5c49e] text-[#1f2421]'
+            }`}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <div className="font-mushaf-uthmani text-[30px] leading-[1.8]">
+                  {wordLexicon.word}
+                </div>
+                <div
+                  className={`text-[13.5px] ${
+                    isDark ? 'text-neutral-400' : 'text-[#7a7d78]'
+                  }`}
+                >
+                  {wordLexicon.surahName}: {toArabicDigits(wordLexicon.ayahNumber)}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setWordLexicon(null)}
+                aria-label="إغلاق معجم الكلمة"
+                className={`p-2 rounded-full cursor-pointer ${
+                  isDark ? 'hover:bg-white/10' : 'hover:bg-black/5'
+                }`}
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            {wordLexicon.entry ? (
+              <div className="mt-3 space-y-2.5 text-[16px] leading-relaxed">
+                <p>{wordLexicon.entry.meaning}</p>
+                {wordLexicon.entry.explanation && (
+                  <p className={isDark ? 'text-neutral-300' : 'text-[#4a4d48]'}>
+                    {wordLexicon.entry.explanation}
+                  </p>
+                )}
+                <p
+                  className={`text-[13.5px] ${
+                    isDark ? 'text-neutral-400' : 'text-[#7a7d78]'
+                  }`}
+                >
+                  الجذر: {wordLexicon.entry.root} · {wordLexicon.entry.partOfSpeech}
+                </p>
+                <p
+                  className={`text-[13.5px] border-t pt-2.5 ${
+                    isDark ? 'border-white/10 text-neutral-400' : 'border-[#e2e0d8] text-[#7a7d78]'
+                  }`}
+                >
+                  المصدر: {wordLexicon.entry.source}
+                </p>
+              </div>
+            ) : (
+              <p className="mt-3 text-[16px] leading-relaxed" role="status">
+                {NO_DOCUMENTED_WORD_MEANING_MESSAGE}
+              </p>
+            )}
           </div>
         </div>
       )}

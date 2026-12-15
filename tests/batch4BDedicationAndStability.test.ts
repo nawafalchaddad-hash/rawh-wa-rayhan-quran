@@ -31,6 +31,10 @@ import {
   saveColorTheme,
   saveNightMode,
 } from '../src/utils/themeSystem';
+import {
+  getWordMeaning,
+  NO_DOCUMENTED_WORD_MEANING_MESSAGE,
+} from '../src/utils/quranLexicon';
 
 const ROOT = process.cwd();
 
@@ -897,6 +901,26 @@ async function runTests() {
   assert.ok(recitersDataText.includes('RECITERS_LIST.push(...added)'), 'New reciters merge into the live catalog itself');
   assert.equal(recitersDataText.includes("schoolId: 'asim'"), false, 'Old default Hafs attribution for synced reciters must be gone');
   console.log('  \u2713 Controlled live reciters sync verified.');
+
+  // الخطوة 23: نقر كلمة من الآية لفتح معجمها مع إلغاء
+  // التخمين؛ معنى موثق بمصدره أو إعلان صريح بغيابه
+  console.log('Test: Verifying word lexicon tap without guessing...');
+  const lexiconText = readText('src/utils/quranLexicon.ts');
+  assert.equal(lexiconText.includes('extractArabicRoot'), false, 'Root extraction guessing must be gone');
+  assert.equal(lexiconText.includes('مشتقة من أصل الجذر'), false, 'Invented root meaning must be gone');
+  assert.equal(lexiconText.includes('clean.includes(key)'), false, 'Loose substring matching must be gone');
+  const documentedWord = await getWordMeaning('رَيْبَ', 2, 2, 'البقرة');
+  assert.ok(documentedWord, 'Documented word ريب must resolve');
+  assert.ok(documentedWord.meaning.includes('الشَّكُّ'), 'Documented meaning shown as recorded');
+  assert.ok(documentedWord.source && documentedWord.source.includes('للراغب الأصفهاني'), 'Meaning carries its documented source');
+  const undocumentedWord = await getWordMeaning('ٱلْحَمْدُ', 1, 2, 'الفاتحة');
+  assert.equal(undocumentedWord, null, 'Undocumented word must not get an invented meaning');
+  assert.ok(NO_DOCUMENTED_WORD_MEANING_MESSAGE.includes('لا معنى موثقاً'), 'Absence announced explicitly');
+  assert.ok(mushafViewText.includes('معجم كلمة من الآية'), 'Word lexicon card must be in ayah sheet');
+  assert.ok(mushafViewText.includes('openWordLexicon(word)'), 'Tapping a word opens its lexicon');
+  assert.ok(mushafViewText.includes('NO_DOCUMENTED_WORD_MEANING_MESSAGE'), 'Explicit absence message rendered in Mushaf');
+  assert.ok(mushafViewText.includes('wordLexicon.entry.source'), 'Source rendered with the meaning');
+  console.log('  \u2713 Word lexicon tap verified for documented and undocumented words.');
 
   console.log('\n=== ALL BATCH 4B/C & DEDICATION TESTS PASSED SUCCESSFULLY ===');
 }
