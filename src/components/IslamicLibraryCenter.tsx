@@ -9,7 +9,7 @@
  * 5. نسخ ومشاركة النصوص مع عزو المصدر بدقة
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   X,
   BookOpen,
@@ -26,11 +26,15 @@ import {
   ZoomIn,
   ZoomOut,
   RotateCcw,
-  ArrowRight
+  ArrowRight,
+  Search,
+  Calendar
 } from 'lucide-react';
 import { LibraryTab, BookProgress } from '../types/library';
 import { RuhCardEmblem } from './RuhCardEmblem';
-import { CANONICAL_BOOKS, CANONICAL_HADITHS, CanonicalHadith } from '../data/canonicalHadiths';
+import { CANONICAL_BOOKS, CANONICAL_HADITHS, CanonicalHadith, getHadithOfTheDay, getFavoriteHadithIds, toggleFavoriteHadith } from '../data/canonicalHadiths';
+import { normalizeArabic } from '../utils/quranStorage';
+import { toArabicDigits } from '../utils/arabicNumbers';
 import { QURAN_LEXICON_DATABASE, QuranWordEntry } from '../utils/quranLexicon';
 import { AZKAR_DATA } from '../data/azkar';
 import { SEERAH_DATA } from '../data/seerah';
@@ -71,6 +75,15 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
   // حالة مختارات الأحاديث
   const [selectedBookFilter, setSelectedBookFilter] = useState<string>('all');
   const [activeHadithIndex, setActiveHadithIndex] = useState<number>(0);
+  // دمج نافذة الحديث (الخطوة 23): بحث عابر للكتب يشمل الشرح،
+  // فلتر موضوعات، مفضلة موحدة المفتاح مع مساحة المستخدم، حديث اليوم، مشاركة.
+  const [hadithSearch, setHadithSearch] = useState<string>('');
+  const [selectedTopic, setSelectedTopic] = useState<string>('all');
+  const [showFavoritesOnly, setShowFavoritesOnly] = useState<boolean>(false);
+  const [favoriteHadithIds, setFavoriteHadithIds] = useState<string[]>(() => getFavoriteHadithIds());
+  const [sharedId, setSharedId] = useState<string | null>(null);
+  const hadithOfTheDay = useMemo(() => getHadithOfTheDay(), []);
+  const hadithTopics = ['all', 'عقيدة وإيمان', 'عبادات', 'معاملات', 'أخلاق وآداب', 'دعاء وذكر', 'شمائل ونبوة'];
 
   // حالة معجم الغريب
   const [lexiconSearch, setLexiconSearch] = useState<string>('');
@@ -87,6 +100,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
   useEffect(() => {
     if (isOpen) {
       setFontScale(getLibraryFontScale());
+      setFavoriteHadithIds(getFavoriteHadithIds());
 
       // استعادة موضع القراءة لتبويب السيرة
       const seerahProg = getBookProgress('seerah');
@@ -114,6 +128,9 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
       const idx = CANONICAL_HADITHS.findIndex((h) => h.id === initialHadithId);
       if (idx >= 0) {
         setSelectedBookFilter('all');
+        setSelectedTopic('all');
+        setHadithSearch('');
+        setShowFavoritesOnly(false);
         setActiveHadithIndex(idx);
       }
     }
@@ -151,9 +168,35 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
   ];
 
   // تصفية الأحاديث
-  const filteredHadiths = selectedBookFilter === 'all'
-    ? CANONICAL_HADITHS
-    : CANONICAL_HADITHS.filter((h) => h.bookId === selectedBookFilter);
+  const filteredHadiths = CANONICAL_HADITHS.filter((h) => {
+    if (showFavoritesOnly && !favoriteHadithIds.includes(h.id)) return false;
+    if (selectedBookFilter !== 'all' && h.bookId !== selectedBookFilter) return false;
+    if (selectedTopic !== 'all' && h.topic !== selectedTopic) return false;
+    if (!hadithSearch.trim()) return true;
+    const q = normalizeArabic(hadithSearch);
+    return (
+      normalizeArabic(h.matn).includes(q) ||
+      normalizeArabic(h.narrator).includes(q) ||
+      normalizeArabic(h.bookNameAr).includes(q) ||
+      normalizeArabic(h.chapter).includes(q) ||
+      normalizeArabic(h.explanation).includes(q)
+    );
+  });
+  const formatHadithText = (h: CanonicalHadith) => `قال رسول الله ﷺ:\n« ${h.matn} »\n\nالراوي: ${h.narrator}\nالمصدر: ${h.bookNameAr} (${h.chapter}${typeof h.hadithNumber === 'number' ? ` - حديث رقم ${toArabicDigits(h.hadithNumber)}` : ''})\nالدرجة: ${h.grading}\nالتخريج: ${h.takhrij}\n\n— تطبيق رَوْحٌ وَرَيْحَانٌ: منظومة إسلامية متكاملة`;
+  const shareHadith = async (h: CanonicalHadith) => {
+    const text = formatHadithText(h);
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: `حديث شريف — ${h.bookNameAr}`, text });
+        setSharedId(h.id);
+        setTimeout(() => setSharedId(null), 2500);
+        return;
+      } catch { /* fallback to copy */ }
+    }
+    navigator.clipboard?.writeText(text);
+    setCopiedId(h.id);
+    setTimeout(() => setCopiedId(null), 2500);
+  };
   const currentHadith = filteredHadiths[activeHadithIndex] || filteredHadiths[0];
 
   // تصفية معجم الغريب
@@ -278,8 +321,64 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
 
         <div>
           {/* 1. تبويب السنة النبوية */}
-          {activeTab === 'hadith' && currentHadith && (
+          {activeTab === 'hadith' && (
             <div className="space-y-4">
+              {/* بحث عابر للكتب يشمل الشرح وفلتر الموضوعات والمفضلة (دمج نافذة الحديث) */}
+              <div className="relative">
+                <Search className="w-4 h-4 text-[#C59B27] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={hadithSearch}
+                  onChange={(e) => { setHadithSearch(e.target.value); setActiveHadithIndex(0); }}
+                  placeholder="ابحث بالمتن، الراوي، الكتاب، الباب، أو الشرح..."
+                  className="w-full pl-14 pr-10 py-2.5 bg-[#142621] border border-[#4F936C]/40 rounded-xl text-xs sm:text-sm text-[#F6F2E9] placeholder-[#D1C7AC]/50 focus:outline-none focus:ring-1 focus:ring-[#C59B27]"
+                />
+                {hadithSearch && (
+                  <button type="button" onClick={() => setHadithSearch('')} className="absolute left-2.5 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded-lg bg-[#059669]/30 text-[#C59B27] text-xs font-bold">مسح</button>
+                )}
+              </div>
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px]">
+                <span className="font-bold text-[#B8B3A6] shrink-0">الموضوع:</span>
+                {hadithTopics.map((top) => (
+                  <button key={top} type="button" onClick={() => { setSelectedTopic(top); setActiveHadithIndex(0); }}
+                    className={`px-2.5 py-1 rounded-lg whitespace-nowrap font-bold border ${selectedTopic === top ? 'bg-[#C59B27] text-[#0F2E26] border-[#C59B27]' : 'bg-[#142621] text-[#B8B3A6] border-[#4F936C]/30'}`}>
+                    {top === 'all' ? 'الكل' : top}
+                  </button>
+                ))}
+                <button type="button" onClick={() => { setShowFavoritesOnly(!showFavoritesOnly); setActiveHadithIndex(0); }}
+                  className={`px-2.5 py-1 rounded-lg whitespace-nowrap font-bold border flex items-center gap-1 ${showFavoritesOnly ? 'bg-[#A82A2A] text-white border-[#C59B27]' : 'bg-[#142621] text-rose-300 border-[#A82A2A]/40'}`}>
+                  <Heart className={`w-3.5 h-3.5 ${showFavoritesOnly ? 'fill-current' : ''}`} />
+                  المفضلة ({toArabicDigits(favoriteHadithIds.length)})
+                </button>
+              </div>
+
+              {/* بطاقة حديث اليوم */}
+              {!hadithSearch && selectedBookFilter === 'all' && selectedTopic === 'all' && !showFavoritesOnly && (
+                <section className="rounded-3xl border-2 border-[#C59B27]/65 bg-gradient-to-br from-[#0F2E26] via-[#0E3124] to-[#0A261C] text-[#F6F2E9] p-4 sm:p-6 shadow-md space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C59B27]/20 text-[#C59B27] border border-[#C59B27]/55 text-xs font-bold">
+                      <Scroll className="w-3.5 h-3.5" /><span>حديث اليوم الشريف</span>
+                    </span>
+                    <span className="text-xs text-[#B8B3A6] font-bold flex items-center gap-1">
+                      <Calendar className="w-3.5 h-3.5 text-[#C59B27]" /><span>{hadithOfTheDay.bookNameAr}</span>
+                    </span>
+                  </div>
+                  <p className="text-base sm:text-lg font-arabic leading-[2.15] select-text bg-[#10201C]/75 p-4 rounded-2xl border border-[#D8D1C0]">« {hadithOfTheDay.matn} »</p>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="text-[#B8B3A6]">الراوي: <strong className="text-[#C59B27]">{hadithOfTheDay.narrator}</strong> • <span className="px-2 py-0.5 rounded-md bg-[#059669]/40 font-bold border border-[#D8D1C0]">{hadithOfTheDay.grading}</span></span>
+                    <span className="flex items-center gap-2">
+                      <button type="button" onClick={() => setFavoriteHadithIds(toggleFavoriteHadith(hadithOfTheDay.id))} className="min-h-[34px] px-3 py-1 rounded-xl bg-[#0F2E26] text-rose-300 text-xs font-bold flex items-center gap-1.5 border border-[#A82A2A]/40">
+                        <Heart className={`w-3.5 h-3.5 ${favoriteHadithIds.includes(hadithOfTheDay.id) ? 'fill-current' : ''}`} />المفضلة
+                      </button>
+                      <button type="button" onClick={() => shareHadith(hadithOfTheDay)} className="min-h-[34px] px-3 py-1 rounded-xl bg-[#059669] hover:bg-[#047857] text-[#F6F2E9] text-xs font-bold flex items-center gap-1.5 border border-[#C59B27]/55">
+                        {sharedId === hadithOfTheDay.id ? <Check className="w-3.5 h-3.5 text-[#C59B27]" /> : <Share2 className="w-3.5 h-3.5 text-[#C59B27]" />}
+                        <span>{sharedId === hadithOfTheDay.id ? 'تمت المشاركة' : 'مشاركة الحديث'}</span>
+                      </button>
+                    </span>
+                  </div>
+                </section>
+              )}
+
               {/* شريط اختيار الكتاب */}
               <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-[#4F936C]/20">
                 <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
@@ -319,6 +418,13 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                 </div>
               </div>
 
+              {filteredHadiths.length === 0 ? (
+                <div className="p-8 rounded-2xl bg-[#142621] border border-[#4F936C]/30 text-center space-y-3">
+                  <BookOpen className="w-10 h-10 text-[#C59B27] mx-auto" />
+                  <p className="text-sm font-bold text-[#F6F2E9]">لم يتم العثور على أحاديث تطابق بحثك</p>
+                  <button type="button" onClick={() => { setHadithSearch(''); setSelectedBookFilter('all'); setSelectedTopic('all'); setShowFavoritesOnly(false); setActiveHadithIndex(0); }} className="px-4 py-2 rounded-xl bg-[#059669] text-[#F6F2E9] text-xs font-bold">إعادة ضبط عوامل التصفية</button>
+                </div>
+              ) : currentHadith && (<>
               {/* بطاقة الحديث النشط */}
               <div className="bg-[#142621] border border-[#4F936C]/40 rounded-2xl p-4 sm:p-5 space-y-4 shadow-lg">
                 <div className="flex items-center justify-between">
@@ -368,6 +474,20 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                   </div>
                 )}
 
+                {currentHadith.vocabulary && currentHadith.vocabulary.length > 0 && (
+                  <div className="space-y-1.5">
+                    <h4 className="text-xs font-bold text-[#C59B27]">غريب المفردات:</h4>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {currentHadith.vocabulary.map((vocab, vIdx) => (
+                        <div key={vIdx} className="bg-[#0F2E26]/60 border border-[#4F936C]/30 p-2.5 rounded-xl text-xs">
+                          <span className="font-bold text-[#C59B27]">{vocab.word}: </span>
+                          <span className="text-[#F6F2E9]">{vocab.meaning}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 {/* أزرار الإجراءات والملاحة بين الأحاديث */}
                 <div className="pt-3 border-t border-[#4F936C]/20 flex items-center justify-between flex-wrap gap-2">
                   <div className="flex items-center space-x-1.5 space-x-reverse">
@@ -396,12 +516,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
 
                     <button
                       onClick={() => {
-                        toggleLibraryFavorite({
-                          domain: 'hadith',
-                          compoundId: `hadith:${currentHadith.bookId}:${currentHadith.hadithNumber}`,
-                          title: `${currentHadith.bookNameAr} • ${currentHadith.hadithNumber}`,
-                          excerpt: currentHadith.matn.slice(0, 80)
-                        });
+                        setFavoriteHadithIds(toggleFavoriteHadith(currentHadith.id));
                         // حفظ تقدم القراءة
                         saveBookProgress({
                           bookId: 'canonical_hadiths',
@@ -411,13 +526,21 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                         });
                       }}
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-colors min-h-[36px] ${
-                        isLibraryItemFavorite(`hadith:${currentHadith.bookId}:${currentHadith.hadithNumber}`)
+                        favoriteHadithIds.includes(currentHadith.id)
                           ? 'bg-rose-900/60 text-rose-200 border border-rose-500/50'
                           : 'bg-[#0F2E26] text-[#B8B3A6] hover:bg-[#059669]'
                       }`}
                     >
-                      <Heart className="w-3.5 h-3.5 ml-1" />
+                      <Heart className={`w-3.5 h-3.5 ml-1 ${favoriteHadithIds.includes(currentHadith.id) ? 'fill-current' : ''}`} />
                       المفضلة
+                    </button>
+
+                    <button
+                      onClick={() => shareHadith(currentHadith)}
+                      className="px-3 py-1.5 bg-[#0F2E26] hover:bg-[#059669] text-[#F6F2E9] rounded-lg text-xs font-semibold flex items-center transition-colors min-h-[36px]"
+                    >
+                      {sharedId === currentHadith.id ? <Check className="w-3.5 h-3.5 ml-1 text-emerald-400" /> : <Share2 className="w-3.5 h-3.5 ml-1" />}
+                      {sharedId === currentHadith.id ? 'تمت المشاركة' : 'مشاركة'}
                     </button>
                   </div>
 
@@ -459,6 +582,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                   </div>
                 </div>
               </div>
+              </>)}
             </div>
           )}
 
