@@ -3,6 +3,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { AZKAR_DATA } from '../src/data/azkar';
+import { HIZB_QUARTERS } from '../src/data/hizb-quarters';
+import {
+  MUSHAF_60_HIZBS,
+  deriveHizbQuarterSnippet,
+  getPageHizbInfo,
+  getQuartersForHizb,
+  resolveHizbQuarterSurahName,
+} from '../src/utils/hizbQuarters';
 import {
   shouldShowSplashOnLaunch,
   SPLASH_MAX_DURATION_MS,
@@ -468,10 +476,6 @@ async function runTests() {
     "e.key === 'Enter' && surahIndexDirectPage",
     'JUZ_OPENING_WORDS',
     'goToPage(startPage, hizbFirst?.ayah, hizbFirst?.surah)',
-    '{ hizb: 7, page: 62, surah: 3, ayah: 93, juz: 4 }',
-    '{ hizb: 13, page: 121, surah: 5, ayah: 82, juz: 7 }',
-    '{ hizb: 21, page: 201, surah: 9, ayah: 93, juz: 11 }',
-    '{ hizb: 51, page: 502, surah: 46, ayah: 1, juz: 26 }',
   ]) {
     assert.ok(mushafView.includes(token), `Connected indexes must carry transferred IndexModal feature: ${token}`);
   }
@@ -480,6 +484,20 @@ async function runTests() {
   }
   assert.ok(fs.existsSync(path.join(process.cwd(), 'src/data/surahs-list.ts')), 'surahs-list must remain for its connected consumers');
   assert.ok(fs.existsSync(path.join(process.cwd(), 'src/data/pages-meta.ts')), 'pages-meta must remain for its connected consumers');
+  // بدايات الأجزاء الأربعة المصححة قيماً فعلية في القائمة
+  // المشتقة من أرباع الأحزاب، لا نصوصاً في MushafView
+  for (const [juz, expected] of [
+    [4, { hizb: 7, page: 62, surah: 3, ayah: 93, juz: 4 }],
+    [7, { hizb: 13, page: 121, surah: 5, ayah: 82, juz: 7 }],
+    [11, { hizb: 21, page: 201, surah: 9, ayah: 93, juz: 11 }],
+    [26, { hizb: 51, page: 502, surah: 46, ayah: 1, juz: 26 }],
+  ] as const) {
+    assert.deepEqual(
+      MUSHAF_60_HIZBS[(juz - 1) * 2],
+      expected,
+      `Juz ${juz} start must remain corrected in derived hizb starts`
+    );
+  }
   console.log('  \u2713 Index modal transfer verified.');
 
   // الخطوة 23: لون شريط المتصفح يتبع السمة والوضع في النظام
@@ -596,6 +614,109 @@ async function runTests() {
     'Live tarteel recitation engine must remain after arabicSearch deletion'
   );
   console.log('  \u2713 Old arabicSearch deletion verified.');
+
+  // الخطوة 23: بيانات أرباع الأحزاب الـ240 مصدر محلي موثق
+  // معتمد، وبدايات الستين مشتقة منها، وخطأ الحزب 52 مصحح،
+  // وشارة الربع من البيانات الدقيقة لا تقديراً نسبياً،
+  // وhizbData والدالة المكررة في arabicNumbers محذوفان بعد
+  // توحيد واجهة PageHizbInfo واحدة في hizbQuarters.
+  assert.equal(HIZB_QUARTERS.length, 240, 'Hizb quarters must total 240 entries');
+  assert.deepEqual(
+    HIZB_QUARTERS.map((entry) => entry.index),
+    Array.from({ length: 240 }, (_, i) => i + 1),
+    'Hizb quarter indexes must run 1..240 without gaps'
+  );
+  assert.ok(
+    HIZB_QUARTERS.every(
+      (entry, i) =>
+        entry.hizb === Math.floor(i / 4) + 1 &&
+        entry.quarter === (i % 4) + 1 &&
+        entry.juz === Math.ceil(entry.hizb / 2) &&
+        entry.page >= 1 &&
+        entry.page <= 604 &&
+        (i === 0 || entry.page >= HIZB_QUARTERS[i - 1].page)
+    ),
+    'Every hizb quarter must carry consistent juz/hizb/quarter and monotonic page'
+  );
+  const hizbQuartersData = readText('src/data/hizb-quarters.ts');
+  assert.equal(
+    hizbQuartersData.includes('surahName'),
+    false,
+    'Surah names must not be stored duplicated in hizb quarters data'
+  );
+  assert.equal(
+    hizbQuartersData.includes('snippet'),
+    false,
+    'Ayah snippets must not be stored duplicated in hizb quarters data'
+  );
+  assert.equal(MUSHAF_60_HIZBS.length, 60, 'Derived hizb starts must total 60');
+  assert.deepEqual(
+    MUSHAF_60_HIZBS[51],
+    { hizb: 52, page: 511, surah: 48, ayah: 1, juz: 26 },
+    'Hizb 52 must start at Al-Fath 1 page 511, not Al-Fath 18 page 513'
+  );
+  assert.deepEqual(
+    getQuartersForHizb(52).map((entry) => [entry.quarter, entry.surahNumber, entry.ayahNumber, entry.page]),
+    [
+      [1, 48, 1, 511],
+      [2, 48, 18, 513],
+      [3, 49, 14, 517],
+      [4, 50, 27, 519],
+    ],
+    'Hizb 52 quarters must come from the documented quarters data'
+  );
+  for (const [page, hizb, quarter, fraction] of [
+    [510, 51, 4, '3/4'],
+    [511, 52, 1, null],
+    [512, 52, 1, null],
+    [513, 52, 2, '1/4'],
+    [514, 52, 2, '1/4'],
+  ] as const) {
+    const info = getPageHizbInfo(page);
+    assert.equal(info.hizb, hizb, `Page ${page} must belong to hizb ${hizb}`);
+    assert.equal(info.quarter, quarter, `Page ${page} must be quarter ${quarter}`);
+    assert.equal(info.quarterFraction, fraction, `Page ${page} quarter fraction must be exact, not estimated`);
+  }
+  assert.equal(getPageHizbInfo(511).startsOnThisPage, true, 'Hizb 52 starts on page 511');
+  assert.equal(getPageHizbInfo(512).startsOnThisPage, false, 'No quarter starts on page 512');
+  assert.equal(
+    resolveHizbQuarterSurahName(HIZB_QUARTERS[204], [{ number: 48, name: 'الفتح' }]),
+    'الفتح',
+    'Quarter surah name must derive by surah number when needed'
+  );
+  assert.equal(
+    deriveHizbQuarterSnippet('۞ إِنَّا فَتَحْنَا لَكَ فَتْحًۭا مُّبِينًۭا'),
+    'إِنَّا فَتَحْنَا لَكَ فَتْحًۭا مُّبِينًۭا',
+    'Quarter snippet must derive from authenticated ayah text when needed'
+  );
+  assert.ok(
+    mushafView.includes('getPageHizbInfo(currentPage)'),
+    'Quarter badge fallback must read exact local quarters data'
+  );
+  assert.equal(
+    mushafView.includes('approxRem'),
+    false,
+    'Proportional quarter estimate must be gone from MushafView'
+  );
+  assert.equal(
+    mushafView.includes('{ hizb: 52, page: 513'),
+    false,
+    'Wrong handwritten hizb 52 start must be gone from MushafView'
+  );
+  assert.equal(
+    fs.existsSync(path.join(process.cwd(), 'src/utils/hizbData.ts')),
+    false,
+    'Old hizbData must be deleted after unifying one interface'
+  );
+  const arabicNumbers = readText('src/utils/arabicNumbers.ts');
+  for (const token of ['PageHizbInfo', 'getPageHizbInfo', 'getQuarterArabicLabel', 'hizb-quarters']) {
+    assert.equal(
+      arabicNumbers.includes(token),
+      false,
+      `Duplicate hizb interface/function must be gone from arabicNumbers: ${token}`
+    );
+  }
+  console.log('  \u2713 Documented hizb quarters and hizb 52 correction verified.');
 
   console.log('\n=== ALL BATCH 4B/C & DEDICATION TESTS PASSED SUCCESSFULLY ===');
 }

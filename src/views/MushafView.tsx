@@ -80,6 +80,10 @@ import {
 import { Reciter, RiwayahItem, Theme } from '../types';
 import { sanitizeQuranText, sanitizeIslamicText } from '../utils/arabicTextSanitizer';
 import { toWesternDigits } from '../utils/arabicNumbers';
+import {
+  MUSHAF_60_HIZBS,
+  getPageHizbInfo,
+} from '../utils/hizbQuarters';
 import { AyahImageCardModal, SharedAyahItem } from '../components/AyahImageCardModal';
 import { QiraatTreeModal } from '../components/QiraatTreeModal';
 import { AudioRecitersBottomSheet } from '../components/AudioRecitersBottomSheet';
@@ -432,9 +436,10 @@ function normalizeSurahSearchText(text: string): string {
 }
 
 // الكلمة الافتتاحية التقليدية لكل جزء، منقولة من نافذة الفهرس القديمة
-// (الخطوة 23)؛ أما سورة البدء وآيتها وصفحتها فمن بيانات الأحزاب
-// الموصولة MUSHAF_60_HIZBS المطابقة للمصدّق، لا من بيانات الأجزاء
-// القديمة الخاطئة في أربعة مواضع
+// (الخطوة 23)؛ أما سورة البدء وآيتها وصفحتها فمن MUSHAF_60_HIZBS
+// المشتقة من بيانات أرباع الأحزاب الـ240 الموثقة المقابلة للمصدّق
+// (src/data/hizb-quarters.ts)، لا من بيانات الأجزاء القديمة
+// الخاطئة في أربعة مواضع ولا من قائمة أحزاب مكتوبة يدوياً
 export const JUZ_OPENING_WORDS: string[] = [
   'الم',
   'سيقول',
@@ -468,75 +473,11 @@ export const JUZ_OPENING_WORDS: string[] = [
   'عم يتساءلون'
 ];
 
-// Canonical 60 Hizbs of the Madinah Mushaf (exact Surah, Ayah, Page, and Juz for each Hizb 1..60)
-const MUSHAF_60_HIZBS: Array<{
-  hizb: number;
-  page: number;
-  surah: number;
-  ayah: number;
-  juz: number;
-}> = [
-  { hizb: 1, page: 1, surah: 1, ayah: 1, juz: 1 },
-  { hizb: 2, page: 11, surah: 2, ayah: 75, juz: 1 },
-  { hizb: 3, page: 22, surah: 2, ayah: 142, juz: 2 },
-  { hizb: 4, page: 32, surah: 2, ayah: 203, juz: 2 },
-  { hizb: 5, page: 42, surah: 2, ayah: 253, juz: 3 },
-  { hizb: 6, page: 51, surah: 3, ayah: 15, juz: 3 },
-  { hizb: 7, page: 62, surah: 3, ayah: 93, juz: 4 },
-  { hizb: 8, page: 72, surah: 3, ayah: 171, juz: 4 },
-  { hizb: 9, page: 82, surah: 4, ayah: 24, juz: 5 },
-  { hizb: 10, page: 92, surah: 4, ayah: 88, juz: 5 },
-  { hizb: 11, page: 102, surah: 4, ayah: 148, juz: 6 },
-  { hizb: 12, page: 112, surah: 5, ayah: 27, juz: 6 },
-  { hizb: 13, page: 121, surah: 5, ayah: 82, juz: 7 },
-  { hizb: 14, page: 132, surah: 6, ayah: 36, juz: 7 },
-  { hizb: 15, page: 142, surah: 6, ayah: 111, juz: 8 },
-  { hizb: 16, page: 151, surah: 7, ayah: 1, juz: 8 },
-  { hizb: 17, page: 162, surah: 7, ayah: 88, juz: 9 },
-  { hizb: 18, page: 173, surah: 7, ayah: 171, juz: 9 },
-  { hizb: 19, page: 182, surah: 8, ayah: 41, juz: 10 },
-  { hizb: 20, page: 192, surah: 9, ayah: 34, juz: 10 },
-  { hizb: 21, page: 201, surah: 9, ayah: 93, juz: 11 },
-  { hizb: 22, page: 212, surah: 10, ayah: 26, juz: 11 },
-  { hizb: 23, page: 222, surah: 11, ayah: 6, juz: 12 },
-  { hizb: 24, page: 231, surah: 11, ayah: 84, juz: 12 },
-  { hizb: 25, page: 242, surah: 12, ayah: 53, juz: 13 },
-  { hizb: 26, page: 252, surah: 13, ayah: 19, juz: 13 },
-  { hizb: 27, page: 262, surah: 15, ayah: 1, juz: 14 },
-  { hizb: 28, page: 272, surah: 16, ayah: 51, juz: 14 },
-  { hizb: 29, page: 282, surah: 17, ayah: 1, juz: 15 },
-  { hizb: 30, page: 292, surah: 17, ayah: 99, juz: 15 },
-  { hizb: 31, page: 302, surah: 18, ayah: 75, juz: 16 },
-  { hizb: 32, page: 312, surah: 20, ayah: 1, juz: 16 },
-  { hizb: 33, page: 322, surah: 21, ayah: 1, juz: 17 },
-  { hizb: 34, page: 332, surah: 22, ayah: 1, juz: 17 },
-  { hizb: 35, page: 342, surah: 23, ayah: 1, juz: 18 },
-  { hizb: 36, page: 352, surah: 24, ayah: 21, juz: 18 },
-  { hizb: 37, page: 362, surah: 25, ayah: 21, juz: 19 },
-  { hizb: 38, page: 371, surah: 26, ayah: 111, juz: 19 },
-  { hizb: 39, page: 382, surah: 27, ayah: 56, juz: 20 },
-  { hizb: 40, page: 392, surah: 28, ayah: 51, juz: 20 },
-  { hizb: 41, page: 402, surah: 29, ayah: 46, juz: 21 },
-  { hizb: 42, page: 413, surah: 31, ayah: 22, juz: 21 },
-  { hizb: 43, page: 422, surah: 33, ayah: 31, juz: 22 },
-  { hizb: 44, page: 431, surah: 34, ayah: 24, juz: 22 },
-  { hizb: 45, page: 442, surah: 36, ayah: 28, juz: 23 },
-  { hizb: 46, page: 451, surah: 37, ayah: 145, juz: 23 },
-  { hizb: 47, page: 462, surah: 39, ayah: 32, juz: 24 },
-  { hizb: 48, page: 472, surah: 40, ayah: 41, juz: 24 },
-  { hizb: 49, page: 482, surah: 41, ayah: 47, juz: 25 },
-  { hizb: 50, page: 491, surah: 43, ayah: 24, juz: 25 },
-  { hizb: 51, page: 502, surah: 46, ayah: 1, juz: 26 },
-  { hizb: 52, page: 513, surah: 48, ayah: 18, juz: 26 },
-  { hizb: 53, page: 522, surah: 51, ayah: 31, juz: 27 },
-  { hizb: 54, page: 531, surah: 55, ayah: 1, juz: 27 },
-  { hizb: 55, page: 542, surah: 58, ayah: 1, juz: 28 },
-  { hizb: 56, page: 553, surah: 62, ayah: 1, juz: 28 },
-  { hizb: 57, page: 562, surah: 67, ayah: 1, juz: 29 },
-  { hizb: 58, page: 572, surah: 72, ayah: 1, juz: 29 },
-  { hizb: 59, page: 582, surah: 78, ayah: 1, juz: 30 },
-  { hizb: 60, page: 591, surah: 87, ayah: 1, juz: 30 }
-];
+// بدايات الأحزاب الستين MUSHAF_60_HIZBS مستوردة مشتقة من
+// بيانات أرباع الأحزاب الموثقة (src/utils/hizbQuarters.ts)؛
+// كانت قائمة مكتوبة يدوياً هنا أخطأت بداية الحزب 52 فجعلتها
+// الفتح 18 صفحة 513، وهي الربع الثاني، وبدايتها الصحيحة
+// الفتح 1 صفحة 511 (الخطوة 23)
 
 function getArabicDate(): string {
   try {
@@ -2105,7 +2046,8 @@ export const MushafView: React.FC<MushafViewProps> = ({
   // فريد نافذة الفهرس القديمة منقولاً إلى فهرس السور الموصول
   // (الخطوة 23): بحث مطبّع عربياً، وبطاقة انتقال مباشر برقم
   // الصفحة بالأرقام المشرقية أو الغربية، مشتقة من بيانات الموصول
-  // نفسها (SURAHS_LIST وMUSHAF_60_HIZBS) لا من بيانات قديمة
+  // نفسها (SURAHS_LIST وMUSHAF_60_HIZBS المشتقة من أرباع الأحزاب
+  // الموثقة) لا من بيانات قديمة
   const surahIndexDirectPage = useMemo(() => {
     const western = toWesternDigits(surahSearchText.trim());
     if (!/^\d+$/.test(western)) return null;
@@ -2486,26 +2428,22 @@ export const MushafView: React.FC<MushafViewProps> = ({
       };
     }
 
-    // Synchronous fallback while pageAyahs is loading
-    const hizbIdx = MUSHAF_60_HIZBS.findIndex((h) => h.hizb === currentHizbMeta.hizb);
-    const nextHizb = MUSHAF_60_HIZBS[hizbIdx + 1];
-    const startP = currentHizbMeta.page;
-    const endP = nextHizb ? nextHizb.page : 605;
-    const span = Math.max(1, endP - startP);
-    const rel = Math.max(0, currentPage - startP);
-    const approxRem = Math.min(3, Math.floor((rel / span) * 4));
-    const quarterFraction =
-      approxRem === 1 ? '1/4' : approxRem === 2 ? '1/2' : approxRem === 3 ? '3/4' : '';
-    const englishHizbStr = toEnglishHizbNumber(currentHizbMeta.hizb);
+    // عند غياب آيات الصفحة (أثناء التحميل أو دون إنترنت):
+    // ربع الصفحة من بيانات أرباع الأحزاب الدقيقة المحلية،
+    // لا تقديراً نسبياً بموضع الصفحة داخل مدى الحزب
+    // (الخطوة 23)
+    const pageHizbInfo = getPageHizbInfo(currentPage);
+    const quarterFraction = pageHizbInfo.quarterFraction ?? '';
+    const englishHizbStr = toEnglishHizbNumber(pageHizbInfo.hizb);
 
     return {
-      hizbNum: currentHizbMeta.hizb,
+      hizbNum: pageHizbInfo.hizb,
       englishHizbStr,
       quarterFraction,
       fullLabel: quarterFraction
         ? `${quarterFraction} الحزب ${englishHizbStr}`
         : `الحزب ${englishHizbStr}`,
-      hizbMeta: currentHizbMeta
+      hizbMeta: MUSHAF_60_HIZBS[pageHizbInfo.hizb - 1] || currentHizbMeta
     };
   }, [currentPage, selectedAyah, pageAyahs, pageAyahsPageNum, currentHizbMeta]);
 
