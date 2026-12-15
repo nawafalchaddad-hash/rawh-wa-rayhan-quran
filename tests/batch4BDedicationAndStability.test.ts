@@ -200,6 +200,16 @@ async function runTests() {
   assert.ok(appTsx.includes('<AudioSharePage'), 'App must render the audio share page');
   assert.ok(mushafView.includes('بطاقة مقطع صوتي فورية'), 'Mushaf share dialog must expose the audio segment card');
   assert.ok(mushafView.includes('resolveAudioShareSegment'), 'Mushaf must validate the segment before generating the link');
+  // بطاقة نص المقطع: آية أو سورة أو صفحة بحسب النطاق، في الصفحة
+  // والمضمّن وصورة المعاينة، بنص quran.json وخط المصحف وإبراز الجارية
+  assert.ok(audioShare.includes('determineAudioShareDisplayKind'), 'Audio card must classify its text card as ayah, surah, or page by segment range');
+  assert.ok(audioShare.includes('audioShareDisplayLabel'), 'Audio card text card must be labelled by its kind and mushaf page');
+  assert.ok(audioPage.includes('SegmentTextCard'), 'Audio card must render a visual text card with the segment');
+  assert.ok(audioPage.includes('compact'), 'Embedded player must carry the compact text card too');
+  assert.ok(audioPage.includes('data-share-ayah'), 'Current ayah must be highlighted and scrolled into view during playback');
+  assert.ok(audioPage.includes('font-quran'), 'Segment text must render in the mushaf font');
+  assert.ok(audioPage.includes("document.fonts.load('44px UthmanicHafs')"), 'Preview image must await the mushaf font before drawing ayah text');
+  assert.ok(audioPage.includes('النص الكامل يظهر في بطاقة الرابط'), 'Truncated preview text must honestly say the full text is in the link card');
   console.log('  ✓ Instant Audio Share Card verified.');
 
   console.log('\n=== ALL BATCH 4B/C & DEDICATION TESTS PASSED SUCCESSFULLY ===');

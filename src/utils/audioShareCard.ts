@@ -209,3 +209,69 @@ export function formatAudioShareText(segment: AudioShareSegment, url: string): s
     url,
   ].join('\n');
 }
+
+/**
+ * بطاقة نص المقطع المرئية (بتوجيه صاحب المشروع 2026-12-15):
+ * مع المقطع بطاقة بالآية أو السورة أو الصفحة تظهر بها، بنصها من
+ * quran.json المصدّق بخط المصحف. نوع البطاقة بحسب نطاق المقطع:
+ * آية واحدة، أو السورة كاملة، أو صفحة مصحف كاملة إن طابق النطاق
+ * آيات صفحة واحدة كلها، أو نطاق آيات مجمّعاً بفواصل صفحاته.
+ * هذا تصنيف عرض فقط؛ لا يغيّر البث من المصدر ولا حدود الآيات
+ * الكاملة ولا حارس توفر السورة.
+ */
+export type AudioShareDisplayKind = 'ayah' | 'ayahs' | 'surah' | 'page';
+
+export interface AudioSharePageAyahRef {
+  surahNumber: number;
+  ayahNumber: number;
+}
+
+/**
+ * حسم نوع بطاقة النص من نطاق المقطع وصفحات آياته في quran.json.
+ * `pageAyahs` آيات الصفحة الواحدة كلها من بيانات المصحف إن وقع
+ * النطاق في صفحة واحدة؛ لا تُسمّى البطاقة «صفحة» إلا إن طابق
+ * النطاق آيات الصفحة كلها حرفياً، فلا يُدّعى عرض صفحة كاملة
+ * لنطاق جزئي منها.
+ */
+export function determineAudioShareDisplayKind(
+  segment: AudioShareSegment,
+  segmentPages: number[],
+  pageAyahs?: AudioSharePageAyahRef[] | null
+): AudioShareDisplayKind {
+  if (segment.mode === 'surah') return 'surah';
+  const { fromAyah, toAyah } = segment.params;
+  if (fromAyah === toAyah) return 'ayah';
+  const uniquePages = [...new Set(segmentPages)];
+  if (uniquePages.length === 1 && pageAyahs && pageAyahs.length === toAyah - fromAyah + 1) {
+    const exactPage = pageAyahs.every(
+      (ref, i) => ref.surahNumber === segment.params.surahNumber && ref.ayahNumber === fromAyah + i
+    );
+    if (exactPage) return 'page';
+  }
+  return 'ayahs';
+}
+
+/** عنوان بطاقة النص بحسب نوعها وصفحاتها في المصحف */
+export function audioShareDisplayLabel(
+  kind: AudioShareDisplayKind,
+  segment: AudioShareSegment,
+  segmentPages: number[]
+): string {
+  const uniquePages = [...new Set(segmentPages)].sort((a, b) => a - b);
+  const pageLabel =
+    uniquePages.length === 1
+      ? `صفحة ${toArabicDigits(uniquePages[0])} من المصحف`
+      : uniquePages.length > 1
+        ? `الصفحات ${toArabicDigits(uniquePages[0])}–${toArabicDigits(uniquePages[uniquePages.length - 1])} من المصحف`
+        : '';
+  switch (kind) {
+    case 'ayah':
+      return `بطاقة آية — ${audioShareRangeLabel(segment)}${pageLabel ? ` — ${pageLabel}` : ''}`;
+    case 'page':
+      return `بطاقة صفحة — ${pageLabel} — ${audioShareRangeLabel(segment)}`;
+    case 'surah':
+      return `بطاقة سورة — ${audioShareRangeLabel(segment)}${pageLabel ? ` — ${pageLabel}` : ''}`;
+    default:
+      return `بطاقة آيات — ${audioShareRangeLabel(segment)}${pageLabel ? ` — ${pageLabel}` : ''}`;
+  }
+}

@@ -2,7 +2,10 @@
  * صفحة بطاقة المشاركة الصوتية الفورية (/listen) — الخطوة 23.
  *
  * تفتح البطاقة مباشرة عند فتح الرابط: شعار التطبيق واسمه، واسم
- * القارئ وروايته، والسورة والآيات ونصها من quran.json المصدّق،
+ * القارئ وروايته، وبطاقة نص مرئية بالآية أو السورة أو الصفحة
+ * بحسب نطاق المقطع، بنصها من quran.json المصدّق بخط المصحف
+ * مع إبراز الآية الجارية، في الصفحة والمشغل المضمّن وصورة
+ * المعاينة المنزّلة،
  * ومحاولة تشغيل فوري للمقطع من مصدره الأصلي على حدود آيات كاملة،
  * وزر تشغيل كبير ظاهر إن منع المتصفح التشغيل التلقائي بصوت.
  * يقف المشغل عند نهاية المقطع بدقة ولا يتجاوز آخر آية مختارة.
@@ -20,9 +23,12 @@ import { Play, Pause, RotateCcw, Share2, Download, Home, AlertTriangle } from 'l
 import {
   AUDIO_SHARE_APP_NAME,
   AUDIO_SHARE_LOGO_SRC,
+  AudioShareDisplayKind,
   AudioShareSegment,
+  audioShareDisplayLabel,
   audioShareRangeLabel,
   buildAudioShareUrl,
+  determineAudioShareDisplayKind,
   formatAudioShareText,
   parseAudioShareParams,
   resolveAudioShareSegment,
@@ -33,6 +39,8 @@ import { toArabicDigits } from '../utils/arabicNumbers';
 interface AyahText {
   number: number;
   text: string;
+  /** صفحة الآية في المصحف من quran.json المصدّق */
+  page: number;
 }
 
 type PlayerState = 'idle' | 'playing' | 'paused' | 'finished' | 'error';
@@ -72,6 +80,118 @@ function applyPreviewMeta(segment: AudioShareSegment, pageUrl: string) {
   setMetaTag('meta[name="twitter:player:stream:content_type"]', 'name', 'twitter:player:stream:content_type', 'audio/mpeg');
 }
 
+
+/**
+ * بطاقة نص المقطع المرئية: الآية أو السورة أو الصفحة بحسب نطاق
+ * المقطع، بنصها من quran.json المصدّق بخط المصحف، مع شعار
+ * التطبيق واسمه واسم القارئ وروايته، وإبراز الآية الجارية أثناء
+ * التشغيل وتمريرها إلى مرمى النظر. تظهر في صفحة البطاقة والمشغل
+ * المضمّن؛ وصورة المعاينة المنزّلة تحمل النص نفسه مرسوماً.
+ * في وضع السورة كاملة لا بيانات توقيت حدود آيات، فلا تُبرز آية
+ * جارية ادعاءً؛ الإبراز في وضع ملفات الآيات حيث الحد معلوم.
+ */
+function SegmentTextCard({
+  segment,
+  ayahTexts,
+  displayKind,
+  textError,
+  onRetry,
+  currentAyahNumber,
+  playerState,
+  compact = false,
+}: {
+  segment: AudioShareSegment;
+  ayahTexts: AyahText[] | null;
+  displayKind: AudioShareDisplayKind | null;
+  textError: boolean;
+  onRetry: () => void;
+  currentAyahNumber: number;
+  playerState: PlayerState;
+  compact?: boolean;
+}) {
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const pages = ayahTexts ? ayahTexts.map((a) => a.page) : [];
+  const isCurrent = (a: AyahText) =>
+    segment.mode === 'ayahs' &&
+    (playerState === 'playing' || playerState === 'paused') &&
+    a.number === currentAyahNumber;
+
+  // تمرير الآية الجارية إلى مرمى النظر داخل بطاقة النص
+  useEffect(() => {
+    if (segment.mode !== 'ayahs' || playerState !== 'playing') return;
+    const el = scrollRef.current?.querySelector<HTMLElement>(`[data-share-ayah="${currentAyahNumber}"]`);
+    el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [currentAyahNumber, playerState, segment.mode]);
+
+  // تجميع الآيات بفواصل صفحات المصحف عند امتداد النطاق عبر صفحات
+  const groups: { page: number; ayahs: AyahText[] }[] = [];
+  for (const a of ayahTexts ?? []) {
+    const last = groups[groups.length - 1];
+    if (last && last.page === a.page) last.ayahs.push(a);
+    else groups.push({ page: a.page, ayahs: [a] });
+  }
+  const showPageSeparators = groups.length > 1;
+
+  return (
+    <section
+      aria-label={displayKind ? audioShareDisplayLabel(displayKind, segment, pages) : 'نص المقطع'}
+      className="rounded-2xl border border-[#c9a45c]/60 bg-[#fffaf0] overflow-hidden text-right"
+    >
+      <div className="flex items-center gap-2.5 px-4 py-2.5 bg-[#0f2e26] text-[#f5f0df]">
+        <img src={AUDIO_SHARE_LOGO_SRC} alt="" className="w-8 h-8 rounded-full object-cover border border-[#c9a45c] shrink-0" />
+        <div className="min-w-0">
+          <div className="text-[13px] font-extrabold leading-5 truncate">
+            {displayKind ? audioShareDisplayLabel(displayKind, segment, pages) : audioShareRangeLabel(segment)}
+          </div>
+          <div className="text-[11px] leading-4 text-[#d8c690] truncate">
+            {AUDIO_SHARE_APP_NAME} — بصوت {segment.reciter.name} — {segment.riwayahName}
+          </div>
+        </div>
+      </div>
+      {displayKind === 'surah' && (
+        <div className="mx-4 mt-3 rounded-xl border border-[#c9a45c]/70 bg-[#f7ecd2] py-2 text-center">
+          <span className="font-quran text-xl text-[#7a5c1e]">﴿ سورة {segment.surahName} ﴾</span>
+        </div>
+      )}
+      <div ref={scrollRef} className={`px-4 py-3 overflow-y-auto ${compact ? 'max-h-44' : 'max-h-80'}`}>
+        {textError ? (
+          <div className="text-center space-y-3">
+            <p className="leading-8">تعذّر تحميل بيانات المصحف حالياً. اذكر الله وصلِّ على النبي ﷺ، ثم أعد المحاولة</p>
+            <button type="button" onClick={onRetry} className="px-4 py-2 rounded-xl bg-[#1b8a4e] text-white font-bold cursor-pointer">
+              إعادة المحاولة
+            </button>
+          </div>
+        ) : ayahTexts ? (
+          groups.map((group) => (
+            <div key={group.page}>
+              {showPageSeparators && (
+                <div className="flex items-center gap-2 my-2 text-[11px] font-bold text-[#8b734b]">
+                  <span className="flex-1 border-t border-[#c9a45c]/50" />
+                  صفحة {toArabicDigits(group.page)} من المصحف
+                  <span className="flex-1 border-t border-[#c9a45c]/50" />
+                </div>
+              )}
+              <p className={`font-quran text-center ${compact ? 'text-[19px] leading-[2.1]' : 'text-[23px] leading-[2.25]'}`}>
+                {group.ayahs.map((a) => (
+                  <span
+                    key={a.number}
+                    data-share-ayah={a.number}
+                    className={isCurrent(a) ? 'bg-[#c4ae78]/35 rounded-md px-0.5 text-[#145c34]' : undefined}
+                  >
+                    {a.text} <span className="text-[#8b734b]">﴿{toArabicDigits(a.number)}﴾</span>{' '}
+                  </span>
+                ))}
+              </p>
+            </div>
+          ))
+        ) : (
+          <p className="text-center text-[#6e716c]">جارٍ تحميل نص المقطع من المصحف المصدّق…</p>
+        )}
+      </div>
+    </section>
+  );
+}
+
 export function AudioSharePage({ onOpenApp }: { onOpenApp: () => void }) {
   const params = useMemo(
     () => (typeof window !== 'undefined' ? parseAudioShareParams(window.location.search) : null),
@@ -87,6 +207,7 @@ export function AudioSharePage({ onOpenApp }: { onOpenApp: () => void }) {
   const segment = resolution.ok ? resolution.segment : null;
 
   const [ayahTexts, setAyahTexts] = useState<AyahText[] | null>(null);
+  const [displayKind, setDisplayKind] = useState<AudioShareDisplayKind | null>(null);
   const [textError, setTextError] = useState(false);
   const [playerState, setPlayerState] = useState<PlayerState>('idle');
   const [autoplayBlocked, setAutoplayBlocked] = useState(false);
@@ -118,9 +239,22 @@ export function AudioSharePage({ onOpenApp }: { onOpenApp: () => void }) {
         if (!surah) throw new Error('surah missing');
         const texts = surah.ayahs
           .filter((a) => a.number >= segment.params.fromAyah && a.number <= segment.params.toAyah)
-          .map((a) => ({ number: a.number, text: a.text }));
+          .map((a) => ({ number: a.number, text: a.text, page: a.page }));
         if (texts.length === 0) throw new Error('ayahs missing');
         setAyahTexts(texts);
+        // نوع بطاقة النص: آية أو سورة أو صفحة كاملة إن طابق النطاق
+        // آيات صفحة واحدة كلها في بيانات المصحف المصدّقة
+        const segmentPages = texts.map((t) => t.page);
+        const uniquePages = [...new Set(segmentPages)];
+        let pageAyahs = null;
+        if (uniquePages.length === 1) {
+          pageAyahs = surahs.flatMap((s) =>
+            s.ayahs
+              .filter((a) => a.page === uniquePages[0])
+              .map((a) => ({ surahNumber: s.number, ayahNumber: a.number }))
+          );
+        }
+        setDisplayKind(determineAudioShareDisplayKind(segment, segmentPages, pageAyahs));
       })
       .catch(() => setTextError(true));
   }, [segment]);
@@ -255,44 +389,126 @@ export function AudioSharePage({ onOpenApp }: { onOpenApp: () => void }) {
     }
   };
 
-  /** صورة معاينة خاصة بالمقطع: الشعار والقارئ والسورة والآيات */
+  /**
+   * صورة معاينة خاصة بالمقطع تحمل بطاقة النص نفسها: الشعار واسم
+   * التطبيق والقارئ وروايته، ونص الآية أو السورة أو الصفحة من
+   * quran.json المصدّق مرسوماً بخط المصحف UthmanicHafs بعد
+   * انتظار جاهزيته. النص الطويل يُصغَّر حتى يسع، فإن فاض عن
+   * سقف الصورة ظهر ما يسع مع تنبيه صريح أن النص الكامل في
+   * بطاقة الرابط، فلا يُقدَّم جزء على أنه الكل.
+   */
   const handleDownloadPreviewImage = async () => {
     if (!segment) return;
+    if (!ayahTexts || !displayKind) {
+      setNotice('نص المقطع لم يكتمل تحميله بعد؛ انتظر ظهوره في البطاقة ثم نزّل الصورة.');
+      return;
+    }
     try {
+      const fontReady = await document.fonts.load('44px UthmanicHafs').then(
+        (faces) => faces.length > 0,
+        () => false
+      );
+      if (!fontReady) throw new Error('mushaf font unavailable');
+
+      const width = 1200;
+      const textWidth = width - 160;
+      const pages = ayahTexts.map((a) => a.page);
+      const fullText = ayahTexts
+        .map((a) => `${a.text} ﴿${toArabicDigits(a.number)}﴾`)
+        .join(' ');
+
+      // لفّ النص على أسطر بعرض البطاقة عند حجم خط معيّن
+      const measure = document.createElement('canvas').getContext('2d');
+      if (!measure) throw new Error('no canvas');
+      const wrap = (fontSize: number): string[] => {
+        measure.font = `${fontSize}px UthmanicHafs, serif`;
+        const lines: string[] = [];
+        let line = '';
+        for (const word of fullText.split(' ')) {
+          const candidate = line ? `${line} ${word}` : word;
+          if (measure.measureText(candidate).width <= textWidth || !line) line = candidate;
+          else {
+            lines.push(line);
+            line = word;
+          }
+        }
+        if (line) lines.push(line);
+        return lines;
+      };
+
+      const headerHeight = 470;
+      const footerHeight = 170;
+      const maxHeight = 2400;
+      let fontSize = 46;
+      let lines = wrap(fontSize);
+      while (fontSize > 30 && headerHeight + lines.length * fontSize * 1.9 + footerHeight > maxHeight) {
+        fontSize -= 2;
+        lines = wrap(fontSize);
+      }
+      const lineHeight = fontSize * 1.9;
+      const maxLines = Math.max(
+        1,
+        Math.floor((maxHeight - headerHeight - footerHeight) / lineHeight)
+      );
+      const truncated = lines.length > maxLines;
+      const shownLines = truncated ? lines.slice(0, maxLines) : lines;
+      const height = Math.ceil(headerHeight + shownLines.length * lineHeight + footerHeight);
+
       const canvas = document.createElement('canvas');
-      canvas.width = 1200;
-      canvas.height = 630;
+      canvas.width = width;
+      canvas.height = height;
       const ctx = canvas.getContext('2d');
       if (!ctx) throw new Error('no canvas');
       ctx.fillStyle = '#0f2e26';
-      ctx.fillRect(0, 0, 1200, 630);
+      ctx.fillRect(0, 0, width, height);
       ctx.strokeStyle = '#c9a45c';
       ctx.lineWidth = 6;
-      ctx.strokeRect(24, 24, 1152, 582);
+      ctx.strokeRect(24, 24, width - 48, height - 48);
 
       const logo = new Image();
       logo.src = AUDIO_SHARE_LOGO_SRC;
       await logo.decode();
       ctx.save();
       ctx.beginPath();
-      ctx.arc(600, 150, 84, 0, Math.PI * 2);
+      ctx.arc(600, 130, 72, 0, Math.PI * 2);
       ctx.clip();
-      ctx.drawImage(logo, 516, 66, 168, 168);
+      ctx.drawImage(logo, 528, 58, 144, 144);
       ctx.restore();
 
       ctx.fillStyle = '#f5f0df';
       ctx.textAlign = 'center';
-      ctx.font = 'bold 54px Cairo, sans-serif';
-      ctx.fillText(AUDIO_SHARE_APP_NAME, 600, 300);
-      ctx.font = 'bold 46px Cairo, sans-serif';
-      ctx.fillText(audioShareRangeLabel(segment), 600, 382);
-      ctx.font = '40px Cairo, sans-serif';
-      ctx.fillText(`بصوت ${segment.reciter.name} — ${segment.riwayahName}`, 600, 452);
-      ctx.font = '30px Cairo, sans-serif';
+      ctx.font = 'bold 50px Cairo, sans-serif';
+      ctx.fillText(AUDIO_SHARE_APP_NAME, 600, 262);
+      ctx.font = 'bold 40px Cairo, sans-serif';
+      ctx.fillText(audioShareDisplayLabel(displayKind, segment, pages), 600, 330);
+      ctx.font = '36px Cairo, sans-serif';
+      ctx.fillText(`بصوت ${segment.reciter.name} — ${segment.riwayahName}`, 600, 392);
+      ctx.strokeStyle = '#c9a45c';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(120, 428);
+      ctx.lineTo(width - 120, 428);
+      ctx.stroke();
+
+      // نص الآية أو السورة أو الصفحة بخط المصحف
+      ctx.fillStyle = '#fffaf0';
+      ctx.font = `${fontSize}px UthmanicHafs, serif`;
+      shownLines.forEach((line, i) => {
+        ctx.fillText(line, 600, headerHeight + (i + 1) * lineHeight - fontSize * 0.55);
+      });
+
+      const footerY = height - footerHeight + 56;
       ctx.fillStyle = '#c9a45c';
-      ctx.fillText('استمع إلى المقطع فوراً عند فتح الرابط — صدقة جارية', 600, 530);
-      ctx.font = '26px monospace';
-      ctx.fillText(pageUrl, 600, 578);
+      ctx.font = '30px Cairo, sans-serif';
+      ctx.fillText(
+        truncated
+          ? 'النص الكامل يظهر في بطاقة الرابط — استمع إلى المقطع فوراً عند فتحه'
+          : 'استمع إلى المقطع فوراً عند فتح الرابط — صدقة جارية',
+        600,
+        footerY
+      );
+      ctx.font = '25px monospace';
+      ctx.fillText(pageUrl, 600, footerY + 48);
 
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
       if (!blob) throw new Error('no blob');
@@ -302,9 +518,9 @@ export function AudioSharePage({ onOpenApp }: { onOpenApp: () => void }) {
       a.download = `ruh-wa-rayhan-listen-${segment.params.surahNumber}-${segment.params.fromAyah}-${segment.params.toAyah}.png`;
       a.click();
       URL.revokeObjectURL(url);
-      setNotice('نُزّلت صورة معاينة المقطع بشعار التطبيق.');
+      setNotice('نُزّلت صورة معاينة المقطع ببطاقة نصه وشعار التطبيق.');
     } catch {
-      setNotice('تعذّر توليد صورة المعاينة حالياً.');
+      setNotice('تعذّر توليد صورة المعاينة حالياً؛ تحقق من تحميل خط المصحف ثم أعد المحاولة.');
     }
   };
 
@@ -340,6 +556,16 @@ export function AudioSharePage({ onOpenApp }: { onOpenApp: () => void }) {
           <div className="font-extrabold">{AUDIO_SHARE_APP_NAME}</div>
           <h1 className="text-lg font-extrabold">{audioShareRangeLabel(segment)}</h1>
           <p className="text-sm font-bold text-[#1b8a4e]">بصوت {segment.reciter.name} — {segment.riwayahName}</p>
+          <SegmentTextCard
+            segment={segment}
+            ayahTexts={ayahTexts}
+            displayKind={displayKind}
+            textError={textError}
+            onRetry={loadTexts}
+            currentAyahNumber={currentAyahNumber}
+            playerState={playerState}
+            compact
+          />
           <button
             type="button"
             onClick={handleToggle}
@@ -408,26 +634,15 @@ export function AudioSharePage({ onOpenApp }: { onOpenApp: () => void }) {
           )}
         </div>
 
-        <div className="rounded-2xl bg-[#f4f3ee] border border-[#e2e0d8] p-4 max-h-72 overflow-y-auto">
-          {textError ? (
-            <div className="text-center space-y-3">
-              <p className="leading-8">تعذّر تحميل بيانات المصحف حالياً. اذكر الله وصلِّ على النبي ﷺ، ثم أعد المحاولة</p>
-              <button type="button" onClick={loadTexts} className="px-4 py-2 rounded-xl bg-[#1b8a4e] text-white font-bold cursor-pointer">
-                إعادة المحاولة
-              </button>
-            </div>
-          ) : ayahTexts ? (
-            <p className="font-quran text-[22px] leading-[2.2] text-center">
-              {ayahTexts.map((a) => (
-                <span key={a.number} className={segment.mode === 'ayahs' && playerState === 'playing' && a.number === currentAyahNumber ? 'text-[#1b8a4e]' : undefined}>
-                  {a.text} <span className="text-[#8b734b]">﴿{toArabicDigits(a.number)}﴾</span>{' '}
-                </span>
-              ))}
-            </p>
-          ) : (
-            <p className="text-center text-[#6e716c]">جارٍ تحميل نص الآيات من المصحف المصدّق…</p>
-          )}
-        </div>
+        <SegmentTextCard
+          segment={segment}
+          ayahTexts={ayahTexts}
+          displayKind={displayKind}
+          textError={textError}
+          onRetry={loadTexts}
+          currentAyahNumber={currentAyahNumber}
+          playerState={playerState}
+        />
 
         <p className="text-center text-xs leading-6 text-[#6e716c]">
           يُبثّ المقطع من مصدره الأصلي{' '}
