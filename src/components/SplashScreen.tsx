@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { RuhSvgDefs, RuhCardEmblem } from './RuhCardEmblem';
 
 // شاشة البداية (الخطوة 23): لحظة إهداء افتتاحية عند كل فتح
 // للتطبيق من الجذر العادي فقط، بالصيغة المعتمدة حرفياً وحدها
@@ -77,8 +76,6 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onDismiss }) => {
         color: 'var(--theme-text)',
       }}
     >
-      <RuhSvgDefs />
-
       {/* بطاقة الإهداء الافتتاحية بألوان السمة المختارة نهاراً وليلاً */}
       <div
         className="relative z-10 w-full max-w-md rounded-3xl border p-6 sm:p-7 text-center shadow-lg"
@@ -98,7 +95,17 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onDismiss }) => {
                 'linear-gradient(to left, transparent, var(--theme-accent))',
             }}
           />
-          <RuhCardEmblem variant="mushaf-rayhan" size="lg" />
+          {/* شعار التطبيق الدائري الشفاف نفسه المستعمل في الشريط
+              العلوي، بحجم واحد ثابت من أول لحظة فلا يظهر
+              الشعار مرحلتين ولا يختلف شكله عند الاستقرار */}
+          <img
+            src="/brand/logo.png"
+            alt="شعار روح وريحان"
+            width={112}
+            height={112}
+            referrerPolicy="no-referrer"
+            className="w-28 h-28 object-contain shrink-0"
+          />
           <span
             className="h-[1px] w-12"
             style={{

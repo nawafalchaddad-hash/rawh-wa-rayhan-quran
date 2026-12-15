@@ -118,6 +118,9 @@ async function runTests() {
   assert.ok(splash.includes('prefers-reduced-motion'), 'Splash must respect reduced motion');
   assert.ok(splash.includes('var(--theme-bg)'), 'Splash must follow the selected theme colors');
   assert.ok(splash.includes('onClick={dismissNow}'), 'Splash must dismiss immediately on tap');
+  assert.ok(splash.includes('src="/brand/logo.png"'), 'Splash must use the same transparent circular app logo as the header');
+  assert.ok(splash.includes('w-28 h-28 object-contain'), 'Splash logo must have one fixed size from the first moment');
+  assert.equal(splash.includes('RuhCardEmblem'), false, 'Splash must not use a second symbolic emblem above the dedication');
   const appForSplash = readText('src/App.tsx');
   assert.ok(appForSplash.includes('<SplashScreen'), 'App must mount the splash screen');
   assert.ok(appForSplash.includes('shouldShowSplashOnLaunch(window.location.pathname, window.location.search)'), 'App must gate splash to ordinary root launch');
