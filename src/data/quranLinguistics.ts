@@ -7,6 +7,10 @@
  */
 
 import { sanitizeIslamicText, sanitizeQuranText } from '../utils/arabicTextSanitizer';
+import {
+  getTafsirCenterText,
+  getTafsirCenterWordMeanings,
+} from '../services/tafsirCenterService';
 
 export type LinguisticOptionId =
   | 'maani'
@@ -432,6 +436,16 @@ export async function fetchWordMeanings(
   surahName: string,
   pageNumber?: number
 ): Promise<string> {
+  // معاني الكلمات من قاعدة مركز تفسير للدراسات القرآنية (CC BY 4.0) أولاً
+  try {
+    const meanings = await getTafsirCenterWordMeanings(surahNumber, ayahNumberInSurah);
+    if (meanings && meanings.length > 0) {
+      return meanings.map(([word, meaning]) => `• ${word}: ${meaning}`).join('\n');
+    }
+  } catch {
+    // ينتقل للمسار السابق عند تعذر الجلب
+  }
+
   const syncHit = getCachedWordMeaningsSync(surahNumber, ayahNumberInSurah, ayahText, surahName);
   if (syncHit) return syncHit;
 
@@ -511,6 +525,29 @@ export async function fetchClassicalTafsir(
   pageNumber?: number
 ): Promise<string> {
   const cacheKey = `${type}:${surahNumber}:${ayahNumberInSurah}`;
+
+  // 0. السعدي وابن كثير والطبري والبغوي من قاعدة مركز تفسير المخزنة في
+  // مستودعنا (CC BY 4.0). القرطبي والميسر ليسا في هذا المسار: القرطبي غير
+  // موجود في قاعدة المركز المنشورة، والميسر المحلي يختلف عن نص المركز
+  // وبانتظار قرار نواف، فيبقيان على مسارهما الحالي موثقين في سجل المصادر.
+  const centerMap: Partial<Record<ClassicalTafsirType, 'saadi' | 'ibnkathir' | 'tabari' | 'baghawi'>> = {
+    saddi: 'saadi',
+    ibnkathir: 'ibnkathir',
+    tabari: 'tabari',
+    baghawi: 'baghawi',
+  };
+  const centerSource = centerMap[type];
+  if (centerSource) {
+    try {
+      const centerText = await getTafsirCenterText(centerSource, surahNumber, ayahNumberInSurah);
+      if (centerText) {
+        saveToStorageCache(cacheKey, centerText);
+        return centerText;
+      }
+    } catch {
+      // ينتقل للمسار السابق عند تعذر الجلب، والاحتياطي الأخير ميسر باسمه
+    }
+  }
 
   // 1. Instant 0ms Cache Hit (RAM or localStorage)
   const cached = getFromStorageCache(cacheKey);

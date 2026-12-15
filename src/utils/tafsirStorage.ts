@@ -30,22 +30,8 @@ export async function getPageTafsir(pageNumber: number): Promise<PageTafsirItem[
     console.warn('Local tafsir load error:', err);
   }
 
-  // 2. احتياطي عبر API المباشر إن كان متصلاً
-  try {
-    const res = await fetch(`https://api.alquran.cloud/v1/page/${pageNumber}/ar.muyassar`);
-    if (res.ok) {
-      const data = await res.json();
-      if (data && data.data && data.data.ayahs) {
-        return data.data.ayahs.map((a: any) => ({
-          surahNumber: a.surah ? a.surah.number : 1,
-          surahName: a.surah ? a.surah.name : '',
-          ayahNumber: a.numberInSurah || a.number,
-          ayahText: a.text,
-          tafsir: a.text
-        }));
-      }
-    }
-  } catch {}
-
+  // لا احتياطي خارجي هنا: الاحتياطي السابق كان يعرض نص الآية نفسه بوصفه
+  // تفسيراً، وهو نسبة غير صحيحة. عند تعذر الملف المحلي تعود قائمة فارغة
+  // ويعرض المستدعي رسالة تعذر صريحة.
   return [];
 }
