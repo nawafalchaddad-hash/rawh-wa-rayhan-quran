@@ -66,6 +66,7 @@ import { MushafNotesModal, MushafFavoritesModal } from '../src/views/mushafNotes
 import { MushafLibraryModal } from '../src/views/mushafLibraryModal';
 import { MushafPageFrame } from '../src/views/mushafPageFrame';
 import { MushafPlayerBar } from '../src/views/mushafPlayerBar';
+import { MushafTopBar } from '../src/views/mushafTopBar';
 import { LINGUISTIC_OPTIONS } from '../src/data/quranLinguistics';
 import { normalizeSurahSearchText } from '../src/views/mushafData';
 import {
@@ -1291,7 +1292,7 @@ async function runTests() {
   // mushafPageFrame، نقل حرفي والحالة والمراجع ومعالجات
   // الإيماءات في الأب
   const mushafPageFrame = readText('src/views/mushafPageFrame.tsx');
-  for (const token of ['MushafPageFrame', 'Floating Feedback Toast', 'Top Mushaf Controls Bar', 'MAIN AUTHENTIC MADINAH MUSHAF VIEWPORT', 'mushaf-side-progress', 'نافذة تفاصيل تقدم السورة', 'TOP HEADER OF EVERY MUSHAF PAGE', 'Hanging Colored Bookmark Ribbons', 'data-testid="mushaf-page-box"', 'Authentic King Fahd Complex Madinah Mushaf Page Image', 'DEDICATED BOTTOM FOOTER ROW', 'onTouchStart={handleTouchStart}', 'onPointerDown={handlePointerDown}', 'onWheel={handleViewportWheel}', 'ref={viewportRef}', 'ref={pageBoxRef}', 'ref={pageImgRef}']) {
+  for (const token of ['MushafPageFrame', 'Floating Feedback Toast', 'MAIN AUTHENTIC MADINAH MUSHAF VIEWPORT', 'mushaf-side-progress', 'نافذة تفاصيل تقدم السورة', 'TOP HEADER OF EVERY MUSHAF PAGE', 'Hanging Colored Bookmark Ribbons', 'data-testid="mushaf-page-box"', 'Authentic King Fahd Complex Madinah Mushaf Page Image', 'DEDICATED BOTTOM FOOTER ROW', 'onTouchStart={handleTouchStart}', 'onPointerDown={handlePointerDown}', 'onWheel={handleViewportWheel}', 'ref={viewportRef}', 'ref={pageBoxRef}', 'ref={pageImgRef}']) {
     assert.ok(mushafPageFrame.includes(token), `mushafPageFrame must carry ${token}`);
   }
   assert.ok(mushafView.includes("from './mushafPageFrame'"), 'MushafView must import its page frame module');
@@ -1515,6 +1516,50 @@ async function runTests() {
   const playerHiddenTree: any = MushafPlayerBar({ ...frameProps, hasAudioTrack: false });
   assert.ok(!JSON.stringify(playerHiddenTree).includes('التمرير الزمني'), 'Player bar must hide without an audio track');
   console.log('  \\u2713 Step 24 phase 6 frame decomposition step 1 player bar verified.');
+
+  // الخطوة 24 المرحلة السادسة، تفكيك الإطار الخطوة
+  // الثانية: شريط التحكم العلوي في mushafTopBar، نقل
+  // حرفي وحالات فتح النوافذ وظهور الأشرطة في الأب
+  const mushafTopBar = readText('src/views/mushafTopBar.tsx');
+  for (const token of ['MushafTopBar', 'Top Mushaf Controls Bar', 'الفواصل الملونة', 'الآيات المفضلة', 'القراء', 'الانتقال إلى صفحة', 'فهرس السور', 'setIsSurahModalOpen(true)', 'setIsBookmarksSheetOpen(true)', 'setIsFavoritesModalOpen(true)', 'setIsAudioRecitersOpen(true)', 'setIsJumpModalOpen(true)', "setJuzModalTab('juz')", 'setIsJuzModalOpen(true)', '-translate-y-full opacity-0 pointer-events-none', 'translate-y-0 opacity-100 pointer-events-auto']) {
+    assert.ok(mushafTopBar.includes(token), `mushafTopBar must carry ${token}`);
+  }
+  assert.ok(mushafPageFrame.includes("from './mushafTopBar'"), 'Page frame must import its top bar module');
+  assert.ok(!mushafPageFrame.includes('Top Mushaf Controls Bar'), 'Top controls bar must leave the page frame');
+  const topBarTree: any = MushafTopBar(frameProps);
+  const topBarEls = walkElements(topBarTree);
+  const topBarOuter = topBarEls.find((el) => el.type === 'div' && String(el.props.className).includes('fixed top-0'));
+  assert.ok(topBarOuter && String(topBarOuter.props.className).includes('translate-y-0 opacity-100 pointer-events-auto'), 'Visible top bar must slide in as before');
+  const topBarHiddenTree: any = MushafTopBar({ ...frameProps, isControlsVisible: false });
+  const topBarHiddenOuter = walkElements(topBarHiddenTree).find((el) => el.type === 'div' && String(el.props.className).includes('fixed top-0'));
+  assert.ok(topBarHiddenOuter && String(topBarHiddenOuter.props.className).includes('-translate-y-full opacity-0 pointer-events-none'), 'Hidden top bar must slide out as before');
+  // النقر داخل الشريط يوقف الانتشار فلا يقلب صفحة
+  const topBarInner = topBarEls.find((el) => el.type === 'div' && typeof el.props.onClick === 'function');
+  let topBarStopped = false;
+  topBarInner.props.onClick({ stopPropagation: () => { topBarStopped = true; } });
+  assert.equal(topBarStopped, true, 'Top bar click must stop propagation so it cannot flip the page');
+  assert.deepEqual(frameCalls.splice(0), [], 'Top bar click must not call any page gesture or navigation');
+  const topBarSurah = topBarEls.find((el) => el.type === 'button' && JSON.stringify(el.props.children).includes('سورة ') && JSON.stringify(el.props.children).includes('البقرة'));
+  assert.ok(topBarSurah, 'Top bar surah button must render');
+  topBarSurah.props.onClick();
+  assert.deepEqual(frameCalls.splice(0), [['controls', false], ['surahModal', true]], 'Surah button must hide controls and open surah index through parent');
+  for (const [title, name] of [['الفواصل الملونة', 'bookmarksSheet'], ['الآيات المفضلة', 'favoritesModal'], ['القراء', 'reciters'], ['الانتقال إلى صفحة', 'jumpModal']] as const) {
+    const btn = topBarEls.find((el) => el.type === 'button' && el.props.title === title);
+    assert.ok(btn, `Top bar button must render: ${title}`);
+    btn.props.onClick();
+    assert.deepEqual(frameCalls.splice(0), [['controls', false], [name, true]], `${title} must hide controls and open its window through parent`);
+  }
+  const topBarJuz = topBarEls.find((el) => el.type === 'button' && JSON.stringify(el.props.children).includes('ج ') && JSON.stringify(el.props.children).includes('ح '));
+  assert.ok(topBarJuz, 'Top bar juz/hizb button must render');
+  topBarJuz.props.onClick();
+  assert.deepEqual(frameCalls.splice(0), [['controls', false], ['juzTab', 'juz'], ['juzModal', true]], 'Juz button must hide controls, select juz tab, and open index through parent');
+  const topBarBack = topBarEls.find((el) => el.type === 'button' && el.props.title === 'فهرس السور');
+  assert.ok(topBarBack, 'Top bar surah list button must render');
+  topBarBack.props.onClick();
+  assert.deepEqual(frameCalls.splice(0), [['back']], 'Surah list button must call parent back handler');
+  const frameTopBar = frameEls.find((el) => el.type && el.type.name === 'MushafTopBar');
+  assert.ok(frameTopBar && frameTopBar.props.isControlsVisible === true, 'Page frame must render the top bar component');
+  console.log('  \\u2713 Step 24 phase 6 frame decomposition step 2 top bar verified.');
 
 
   // تصحيح فروق الصفحات الخمس المضمّنة الستة بموافقة نواف
