@@ -853,7 +853,6 @@ async function runTests() {
     'src/utils/quranLexicon.ts': ['getWordMeaning'],
     'src/utils/tarteelRecitationEngine.ts': ['getLastTarteelPage'],
     'src/utils/hizbQuarters.ts': ['getQuartersForJuz'],
-    'vite.config.ts': ['DISABLE_HMR'],
     'src/components/IslamicIcons.tsx': ['IslamicFrame'],
   };
   for (const [file, tokens] of Object.entries(deadBatchSurvivors)) {
@@ -862,8 +861,10 @@ async function runTests() {
       assert.ok(text.includes(token), `Live alternative / excluded item must remain in ${file}: ${token}`);
     }
   }
-  assert.ok(fs.existsSync(path.join(ROOT, 'metadata.json')), 'AI Studio metadata.json must remain pending its conscious decision');
-  assert.ok(fs.existsSync(path.join(ROOT, '.env.example')), '.env.example must remain pending its conscious decision');
+  // بقايا المنصة الثلاثة حُذفت لاحقاً بقرار واعٍ؛ تأكيد
+  // غيابها المفصل في قسمها أدناه
+  assert.equal(fs.existsSync(path.join(ROOT, 'metadata.json')), false, 'AI Studio metadata.json removed by conscious decision');
+  assert.equal(fs.existsSync(path.join(ROOT, '.env.example')), false, '.env.example removed by conscious decision');
   console.log('  ✓ Revised safe dead-code batch removal verified.');
 
   // الخطوة 23: وصل نافذة فضل السورة وسبب نزولها بمدخل
@@ -1051,6 +1052,21 @@ async function runTests() {
   const manifestText = readText('data/manifest.json');
   assert.ok(manifestText.includes('علي بن أحمد ملا') && manifestText.includes('أعاد الرابطان 403'), 'Registry documents both voices and link check result');
   console.log('  \u2713 Undocumented adhan voices documented, not displayed, explicitly announced.');
+
+  // الخطوة 23: حذف بقايا منصة AI Studio الثلاثة بوعي؛
+  // لا مستهلك لها في التطبيق، وحذفها يفقد بيانات إعادة
+  // الاستيراد للمنصة فقط
+  console.log('Test: Verifying conscious removal of AI Studio platform leftovers...');
+  assert.equal(fs.existsSync(path.join(ROOT, 'metadata.json')), false, 'AI Studio metadata.json must be gone');
+  assert.equal(fs.existsSync(path.join(ROOT, '.env.example')), false, 'AI Studio .env.example must be gone');
+  const viteConfigText = readText('vite.config.ts');
+  assert.equal(viteConfigText.includes('DISABLE_HMR'), false, 'DISABLE_HMR block must be gone from Vite config');
+  assert.equal(viteConfigText.includes('AI Studio'), false, 'AI Studio dev comment must be gone from Vite config');
+  assert.ok(viteConfigText.includes('dedication/index.html') && viteConfigText.includes('listen/index.html'), 'Vite multi-page inputs remain intact');
+  assert.equal(readText('.gitignore').includes('!.env.example'), false, 'Orphan .env.example gitignore exception must be gone');
+  assert.ok(manifestText.includes('حُذفت بقايا منصة AI Studio الثلاثة بوعي'), 'Registry documents conscious platform-leftover removal');
+  assert.ok(readText('docs/SOURCES.md').includes('حذف بقايا منصة AI Studio الثلاثة بوعي'), 'Sources doc documents conscious platform-leftover removal');
+  console.log('  \u2713 AI Studio platform leftovers removed consciously, app inputs intact.');
 
   console.log('\n=== ALL BATCH 4B/C & DEDICATION TESTS PASSED SUCCESSFULLY ===');
 }
