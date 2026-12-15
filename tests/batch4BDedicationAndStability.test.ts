@@ -35,6 +35,14 @@ import {
   getWordMeaning,
   NO_DOCUMENTED_WORD_MEANING_MESSAGE,
 } from '../src/utils/quranLexicon';
+import {
+  getLibraryFavorites,
+  toggleLibraryFavorite,
+  isLibraryItemFavorite,
+  getLibraryBookmarks,
+  addLibraryBookmark,
+  removeLibraryBookmark,
+} from '../src/repositories/libraryRepository';
 
 const ROOT = process.cwd();
 
@@ -936,6 +944,47 @@ async function runTests() {
     assert.equal(surah.ayahs[surah.ayahs.length - 1].number, ayahCount, `Surah ${surahNumber} must end at its last ayah`);
   }
   console.log('  \u2713 Partial duplicated Quran text removed; its surahs complete in certified Quran.');
+
+  // الخطوة 23: وصل مفضلة وعلامات المكتبة بواجهتها؛
+  // أذكار وسيرة ومعجم بمصدر تخزين واحد، وقائمة تفتح
+  // العنصر، دون مساس بالمفضلة الموحدة للأحاديث والقراء
+  console.log('Test: Verifying library favorites/bookmarks wiring...');
+  const libraryCenterText = readText('src/components/IslamicLibraryCenter.tsx');
+  assert.ok(libraryCenterText.includes("id: 'favorites'"), 'Library favorites tab must exist');
+  assert.ok(libraryCenterText.includes('مفضلة المكتبة'), 'Library favorites list must be labeled');
+  assert.ok(libraryCenterText.includes('renderLibraryFavoriteButton({'), 'Favorite button must render on library items');
+  assert.ok(libraryCenterText.includes("domain: 'zikr'"), 'Azkar favorites wired');
+  assert.ok(libraryCenterText.includes("domain: 'seerah'"), 'Seerah favorites wired');
+  assert.ok(libraryCenterText.includes("domain: 'lexicon'"), 'Lexicon favorites wired');
+  assert.ok(libraryCenterText.includes('renderLibraryBookmarkButton({'), 'Bookmark button must render on library items');
+  assert.ok(libraryCenterText.includes('openLibraryFavorite(favorite)'), 'Favorites list must open the item');
+  assert.ok(libraryCenterText.includes('openLibraryBookmark(bookmark)'), 'Bookmarks list must open the item');
+  assert.ok(libraryCenterText.includes("f.domain !== 'hadith'"), 'Hadith favorites stay on their unified key, not copied here');
+  assert.ok(libraryCenterText.includes('getLibraryFavorites()') && libraryCenterText.includes('getLibraryBookmarks()'), 'Favorites/bookmarks re-read on every open so they persist');
+  // تحقق وظيفي بمحاكاة التخزين: إضافة وبقاء بعد إعادة
+  // القراءة (إعادة الفتح) ثم إزالة، وعلامة وإزالتها
+  const libraryMockStorage: Record<string, string> = {};
+  (globalThis as any).localStorage = {
+    getItem: (key: string) => libraryMockStorage[key] ?? null,
+    setItem: (key: string, value: string) => { libraryMockStorage[key] = String(value); },
+    removeItem: (key: string) => { delete libraryMockStorage[key]; },
+  };
+  toggleLibraryFavorite({ domain: 'zikr', compoundId: 'zikr:m1', title: 'آية الكرسي', excerpt: 'الله لا إله إلا هو' });
+  toggleLibraryFavorite({ domain: 'seerah', compoundId: 'seerah:birth', title: 'المولد', excerpt: 'ملخص' });
+  toggleLibraryFavorite({ domain: 'lexicon', compoundId: 'lexicon:ريب', title: 'ريب', excerpt: 'الشك' });
+  assert.equal(getLibraryFavorites().length, 3, 'Three library favorites stored in the single library source');
+  assert.ok(isLibraryItemFavorite('zikr:m1') && isLibraryItemFavorite('seerah:birth') && isLibraryItemFavorite('lexicon:ريب'), 'Favorites persist on re-read (reopen)');
+  assert.ok('rwr_library_favorites_v1' in libraryMockStorage, 'Single library favorites storage key used');
+  assert.equal('rwr_favorite_hadiths_v1' in libraryMockStorage, false, 'Unified hadith favorites key untouched');
+  assert.equal('rwr_favorite_reciters_v1' in libraryMockStorage, false, 'Unified reciters favorites key untouched');
+  toggleLibraryFavorite({ domain: 'zikr', compoundId: 'zikr:m1', title: 'آية الكرسي', excerpt: 'الله لا إله إلا هو' });
+  assert.equal(isLibraryItemFavorite('zikr:m1'), false, 'Favorite removed on second toggle');
+  assert.equal(getLibraryFavorites().length, 2, 'Removal persists on re-read');
+  const addedBookmarks = addLibraryBookmark({ bookId: 'seerah', sectionId: 'birth:0', title: 'المولد — فقرة ١', snippet: 'فقرة' });
+  assert.equal(getLibraryBookmarks().length, 1, 'Library bookmark stored and re-read');
+  removeLibraryBookmark(addedBookmarks[0].id);
+  assert.equal(getLibraryBookmarks().length, 0, 'Library bookmark removed');
+  console.log('  \u2713 Library favorites/bookmarks wiring verified.');
 
   console.log('\n=== ALL BATCH 4B/C & DEDICATION TESTS PASSED SUCCESSFULLY ===');
 }

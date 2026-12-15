@@ -32,4 +32,4 @@ export interface LibraryFavoriteItem {
   readonly addedAt: number;
 }
 
-export type LibraryTab = 'tafsir' | 'hadith' | 'lexicon' | 'azkar' | 'seerah';
+export type LibraryTab = 'tafsir' | 'hadith' | 'lexicon' | 'azkar' | 'seerah' | 'favorites';
