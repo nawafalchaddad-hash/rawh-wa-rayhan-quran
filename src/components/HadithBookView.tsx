@@ -526,6 +526,19 @@ export const HadithBookView: React.FC<HadithBookViewProps> = ({
                     </div>
                   )}
 
+                  {/* التخريج الظاهر دائماً: الكتاب والرقم والباب والحكم كما في المصدر */}
+                  <p
+                    className="text-xs sm:text-[13px] font-bold leading-relaxed"
+                    style={{ color: 'var(--theme-text-muted)' }}
+                  >
+                    التخريج: أخرجه {loadedBook?.bookTitleAr || activeBookMeta.nameAr}، حديث رقم{' '}
+                    {rec.idInBook}
+                    {chapterTitle ? `، ${chapterTitle}` : ''}
+                    {gradeLabel
+                      ? ` — الحكم: ${gradeLabel}`
+                      : ' — لم يتحدد حكمه بعد، ولا يُنسب إليه حكم غير موثّق'}
+                  </p>
+
                   {/* التفاصيل القابلة للتوسيع: الأسانيد وأقوال العلماء من ملف الكتاب */}
                   {isExpanded && hasDetails && (
                     <div
@@ -574,10 +587,28 @@ export const HadithBookView: React.FC<HadithBookViewProps> = ({
                                   {sr.scholar}:
                                 </strong>{' '}
                                 {cleanHadithDisplayText(sr.rulingAr)}
+                                {sr.source && (
+                                  <span style={{ color: 'var(--theme-text-muted)' }}>
+                                    {' '}
+                                    ({cleanHadithDisplayText(sr.source)})
+                                  </span>
+                                )}
                               </li>
                             ))}
                           </ul>
                         </div>
+                      )}
+
+                      {rec.gradeReasonAr && (
+                        <p
+                          className="pt-2 border-t leading-relaxed"
+                          style={{
+                            borderColor: 'var(--theme-border)',
+                            color: 'var(--theme-text-muted)',
+                          }}
+                        >
+                          {cleanHadithDisplayText(rec.gradeReasonAr)}
+                        </p>
                       )}
                     </div>
                   )}
