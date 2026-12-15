@@ -67,6 +67,7 @@ import { AudioRecitersBottomSheet } from '../components/AudioRecitersBottomSheet
 import { SurahScholarlyModal } from '../components/SurahScholarlyModal';
 import { ScholarlyEntryType } from '../data/surahVirtuesAndReasonsDb';
 import { apiUrl } from '../utils/apiBase';
+import { getTafsirCenterText } from '../services/tafsirCenterService';
 import {
   preloadMushafFont,
   useMushafFontReady,
@@ -2400,18 +2401,57 @@ export const MushafView: React.FC<MushafViewProps> = ({
     async (ayah: PageAyah, option: LinguisticOption) => {
       // 1. Check Synchronous Local Cache First (0ms — no spinner if already cached!)
       if (option.id === 'asbab') {
+        // الخطوة 15: أسباب النزول من مركز تفسير أولاً (CC BY 4.0، 201 آية)،
+        // فإن لم تغطِّ الآية فالنص المحلي مع مصدره ودرجته ظاهرين،
+        // وإن لم يوجد شيء قيل صراحة إنه لا سبب خاص ثابت.
+        setIsLoadingLibrary(true);
+        setLibraryIrabData(null);
+        try {
+          const centerAsbab = await getTafsirCenterText(
+            'asbab',
+            ayah.surah.number,
+            ayah.numberInSurah
+          );
+          if (centerAsbab) {
+            setLibraryContent(
+              `${centerAsbab}\n\n【المصدر: مركز تفسير للدراسات القرآنية (tafsir.net) بترخيص CC BY 4.0】`
+            );
+            setIsLoadingLibrary(false);
+            return;
+          }
+        } catch {
+          // ينتقل للنص المحلي الموثق بمصدره ودرجته
+        }
         const asbabText = getAsbabAlNuzul(
           ayah.surah.number,
           ayah.numberInSurah,
           ayah.surah.name
         );
-        setLibraryIrabData(null);
         setLibraryContent(asbabText);
         setIsLoadingLibrary(false);
         return;
       }
 
       if (option.id === 'irab') {
+        // الخطوة 15: إعراب مركز تفسير أولاً، والمحلي احتياطي معلن
+        setIsLoadingLibrary(true);
+        try {
+          const centerIrab = await getTafsirCenterText(
+            'irab',
+            ayah.surah.number,
+            ayah.numberInSurah
+          );
+          if (centerIrab) {
+            setLibraryIrabData(null);
+            setLibraryContent(
+              `${centerIrab}\n\n【المصدر: مركز تفسير للدراسات القرآنية (tafsir.net) بترخيص CC BY 4.0】`
+            );
+            setIsLoadingLibrary(false);
+            return;
+          }
+        } catch {
+          // ينتقل للإعراب المحلي
+        }
         const irabObj = getAyahIrab(
           ayah.surah.number,
           ayah.numberInSurah,

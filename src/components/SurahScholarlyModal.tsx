@@ -363,6 +363,12 @@ const ScholarlyRecordCard: React.FC<{
           <span className="font-semibold">{record.gradingScholarAndRef}</span>
         </div>
 
+        {record.note && (
+          <div className="rounded-lg border border-amber-500/50 bg-amber-500/10 p-2.5 font-semibold leading-relaxed">
+            {record.note}
+          </div>
+        )}
+
         <div className="pt-1 border-t border-black/10 dark:border-white/10 flex items-center gap-1.5 text-[11px] opacity-85">
           <BookOpen className="w-3.5 h-3.5 text-amber-500 shrink-0" />
           <span>مرجع التوثيق والتحقق: {record.verificationReference}</span>

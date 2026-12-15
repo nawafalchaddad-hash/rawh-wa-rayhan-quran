@@ -43,6 +43,8 @@ export interface SurahScholarlyRecord {
   verificationReference: string;
   /** حالة اعتماد المشرف (لا يُعرض للمستخدم إلا المعتمد approved) */
   status: ScholarlyApprovalStatus;
+  /** تنبيه علمي صريح عند الحاجة (اختلاف/ضعف/تصحيح عزو) — الخطوة 15 */
+  note?: string;
   /** تاريخ التوثيق أو المراجعة */
   updatedAt: string;
 }
@@ -180,6 +182,7 @@ export const INITIAL_VERIFIED_SURAH_RECORDS: SurahScholarlyRecord[] = [
     gradingScholarAndRef: 'الإمام البخاري في الجامع الصحيح (1/89) و(6/21)',
     verificationReference: 'صحيح البخاري — كتاب التفسير، باب قوله واتخذوا من مقام إبراهيم مصلى، رقم 4483',
     status: 'approved',
+    note: 'تنبيه: من موافقات عمر رضي الله عنه، والآية نزلت موافقة لاقتراحه كما في الحديث.',
     updatedAt: '2026-01-01T00:00:00.000Z'
   },
   {
@@ -416,6 +419,7 @@ export const INITIAL_VERIFIED_SURAH_RECORDS: SurahScholarlyRecord[] = [
     gradingScholarAndRef: 'الإمام مسلم بن الحجاج في المسند الصحيح (4/1877)',
     verificationReference: 'صحيح مسلم — كتاب فضائل الصحابة، باب فضل سعد بن أبي وقاص، رقم 2413',
     status: 'approved',
+    note: 'تنبيه تصحيح عزو (الخطوة 15): الآية المذكورة في نص الحديث هي ﴿وَلَا تَطْرُدِ الَّذِينَ يَدْعُونَ رَبَّهُم بِالْغَدَاةِ وَالْعَشِيِّ﴾ وهي الآية 52 من سورة الأنعام، لا الآية 28 من الكهف؛ وآية الكهف قريبة المعنى. أبقينا السجل كما هو مع هذا التنبيه دون حذف.',
     updatedAt: '2026-01-01T00:00:00.000Z'
   },
 
@@ -576,6 +580,7 @@ export const INITIAL_VERIFIED_SURAH_RECORDS: SurahScholarlyRecord[] = [
     gradingScholarAndRef: 'الحافظ ابن حجر في فتح الباري (13/372)، والألباني في إرواء الغليل (7/175 رقم 2091)',
     verificationReference: 'صحيح البخاري — كتاب التوحيد، وسنن النسائي كتاب الطلاق رقم 3460',
     status: 'approved',
+    note: 'تنبيه: رواية البخاري هنا تعليق مجزوم به في كتاب التوحيد لا حديث مسند في الصحيح، والمسند منها عند النسائي وابن ماجه وصححها الألباني.',
     updatedAt: '2026-01-01T00:00:00.000Z'
   },
 
@@ -661,6 +666,7 @@ export const INITIAL_VERIFIED_SURAH_RECORDS: SurahScholarlyRecord[] = [
       'الإمام الترمذي في جامعه (5/164 قال: هذا حديث حسن)، وحسنه الألباني في صحيح الترمذي (2891) وصحيح أبي داود (1400)',
     verificationReference: 'جامع الترمذي — أبواب فضائل القرآن، باب ما جاء في فضل سورة الملك، رقم 2891',
     status: 'approved',
+    note: 'تنبيه درجة: الحديث حسن لا صحيح، حسّنه الترمذي والألباني، فلا يُقدَّم على أنه في الصحيحين.',
     updatedAt: '2026-01-01T00:00:00.000Z'
   },
 
@@ -745,6 +751,7 @@ export const INITIAL_VERIFIED_SURAH_RECORDS: SurahScholarlyRecord[] = [
     gradingScholarAndRef: 'الإمام مسلم بن الحجاج في المسند الصحيح (1/300)',
     verificationReference: 'صحيح مسلم — كتاب الصلاة، باب حجة من قال البسملة آية من أول كل سورة، رقم 400',
     status: 'approved',
+    note: 'تنبيه: الحديث إخبار بنزول السورة آنذاك، لا ذكر لسبب أو سؤال نزلت لأجله؛ فهو توقيت نزول لا سبب صريح.',
     updatedAt: '2026-01-01T00:00:00.000Z'
   },
 
@@ -767,6 +774,7 @@ export const INITIAL_VERIFIED_SURAH_RECORDS: SurahScholarlyRecord[] = [
       'صححه الحافظ ابن حجر في نتائج الأفكار (3/62)، والألباني في صحيح أبي داود (5055)',
     verificationReference: 'سنن أبي داود — كتاب الأدب، باب ما يقال عند النوم، رقم 5055',
     status: 'approved',
+    note: 'تنبيه: الراوي نوفل الأشجعي رضي الله عنه، وصحح الحديث ابن حجر والألباني، وحسّنه آخرون؛ فالدرجة المعروضة قول من صححه.',
     updatedAt: '2026-01-01T00:00:00.000Z'
   },
 
@@ -788,6 +796,7 @@ export const INITIAL_VERIFIED_SURAH_RECORDS: SurahScholarlyRecord[] = [
     gradingScholarAndRef: 'الإمام البخاري في الجامع الصحيح (6/180)',
     verificationReference: 'صحيح البخاري — كتاب التفسير، سورة إذا جاء نصر الله والفتح، رقم 4970',
     status: 'approved',
+    note: 'تنبيه: هذا تفسير ابن عباس للسورة وإعلام بدنو الأجل، لا رواية سبب نزول صريحة بحدث؛ أبقيناه مع بيان طبيعته.',
     updatedAt: '2026-01-01T00:00:00.000Z'
   },
 
@@ -902,7 +911,8 @@ function sanitizeScholarlyRecord(rec: SurahScholarlyRecord): SurahScholarlyRecor
     sourceBook: sanitizeIslamicText(rec.sourceBook),
     hadithOrPageNumber: sanitizeIslamicText(rec.hadithOrPageNumber),
     gradingScholarAndRef: sanitizeIslamicText(rec.gradingScholarAndRef),
-    verificationReference: sanitizeIslamicText(rec.verificationReference)
+    verificationReference: sanitizeIslamicText(rec.verificationReference),
+    note: rec.note ? sanitizeIslamicText(rec.note) : undefined
   };
 }
 

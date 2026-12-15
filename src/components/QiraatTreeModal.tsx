@@ -53,7 +53,7 @@ export const QiraatTreeModal: React.FC<QiraatTreeModalProps> = ({
                 قائمة القراءات والروايات القرآنية
               </h3>
               <p className="text-[11px] text-stone-500 dark:text-stone-400">
-                شجرة الروايات المتواترة عن أئمة القراء السبعة
+                شجرة الروايات المتواترة عن أئمة القراء العشرة، لكل قارئ راويان
               </p>
             </div>
           </div>
@@ -192,7 +192,7 @@ export const QiraatTreeModal: React.FC<QiraatTreeModalProps> = ({
         {/* Footer */}
         <div className="pt-2 border-t border-stone-200 dark:border-white/10 flex items-center justify-between">
           <span className="text-[11px] text-stone-500 font-mono">
-            القراءات السبع المتواترة · طريق الشاطبية
+            القراءات العشر المتواترة · الشاطبية والدرة، والنشر لابن الجزري مرجعاً
           </span>
           <button
             onClick={onClose}
