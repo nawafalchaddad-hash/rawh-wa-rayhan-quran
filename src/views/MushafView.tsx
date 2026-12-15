@@ -11,25 +11,14 @@ import {
 } from '../data/quranData';
 import { useMushafAudio, MushafGoToPage } from './useMushafAudio';
 import { useMushafNavigationGestures } from './useMushafNavigationGestures';
+import { useMushafLibrary } from './useMushafLibrary';
 import {
   buildAudioShareUrl,
   formatAudioShareText,
   resolveAudioShareSegment,
 } from '../utils/audioShareCard';
 
-import {
-  LinguisticOption,
-  ClassicalTafsirType,
-  fetchClassicalTafsirResult,
-  ClassicalTafsirResult,
-  fetchWordMeanings,
-  getCachedTafsirSync,
-  getCachedWordMeaningsSync,
-  preloadPageTafsir,
-  getAsbabAlNuzul,
-  getAyahIrab,
-  stripArabicTashkeel
-} from '../data/quranLinguistics';
+import { stripArabicTashkeel } from '../data/quranLinguistics';
 import {
   RECITERS_LIST,
   QIRAAT_TREE
@@ -53,7 +42,6 @@ import {
   computePageLineSegments,
   MushafDisplayPrefs,
   readMushafDisplayPrefs,
-  defaultTafsirOption,
 } from './mushafLogic';
 import {
   SurahIndexModal,
@@ -80,7 +68,6 @@ import {
   NO_DOCUMENTED_WORD_MEANING_MESSAGE,
   QuranWordEntry
 } from '../utils/quranLexicon';
-import { getTafsirCenterText } from '../services/tafsirCenterService';
 import {
   preloadMushafFont,
   useMushafFontReady
@@ -383,75 +370,31 @@ export const MushafView: React.FC<MushafViewProps> = ({
     () => QIRAAT_TREE[0].riwayahs[0]
   );
 
-  // Library (المكتبة: التفسير ومعاني الكلمات) State
-  const [activeLibraryTab, setActiveLibraryTab] = useState<LinguisticOption>(() =>
-    defaultTafsirOption(readMushafDisplayPrefs().defaultTafsirId)
-  );
-  // التفسير الافتراضي يطبق عند فتح المكتبة ما لم تكن مفتوحة أصلاً
-  useEffect(() => {
-    if (!isLibraryOpen) setActiveLibraryTab(defaultTafsirOption(mushafPrefs.defaultTafsirId));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mushafPrefs.defaultTafsirId]);
-  const [libraryContent, setLibraryContent] = useState<string>('');
-  // إسناد التفسير المعروض فعلاً؛ قد يكون بديل الميسر عند تعذر جلب المطلوب
-  const [libraryTafsirResult, setLibraryTafsirResult] =
-    useState<ClassicalTafsirResult | null>(null);
-  const [libraryIrabData, setLibraryIrabData] = useState<{
-    summary: string;
-    wordsAnalysis: string;
-    sentencesGrammar: string;
-  } | null>(null);
-  const [isLoadingLibrary, setIsLoadingLibrary] = useState<boolean>(false);
-  const [readerFontSize, setReaderFontSize] = useState<number>(20);
-  // وضع «تفسير الصفحة كاملة» في المكتبة نفسها: آيات الصفحة الحالية كلها
-  // بالميسر من الملف المحلي نفسه، بإسناد صادق دون نسبة قطعية للمجمع
-  const [libraryMode, setLibraryMode] = useState<'ayah' | 'page'>('ayah');
-  const [pageTafsirItems, setPageTafsirItems] = useState<
-    Array<{
-      surahNumber: number;
-      surahName: string;
-      ayahNumber: number;
-      ayahText: string;
-      tafsir: string;
-    }>
-  >([]);
-  const [isLoadingPageTafsir, setIsLoadingPageTafsir] = useState<boolean>(false);
-  const [pageTafsirError, setPageTafsirError] = useState<string | null>(null);
-  const [pageTafsirRetryNonce, setPageTafsirRetryNonce] = useState<number>(0);
-  const [copiedPageAyahKey, setCopiedPageAyahKey] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!isLibraryOpen || libraryMode !== 'page') return;
-    let isMounted = true;
-    setIsLoadingPageTafsir(true);
-    setPageTafsirError(null);
-    // جلب جديد عند كل فتح أو إعادة محاولة؛ لا وعد فاشل محفوظ يمنع النجاح
-    fetch('/data/tafsir-by-page.json')
-      .then((res) => {
-        if (!res.ok) throw new Error('Failed to fetch tafsir');
-        return res.json();
-      })
-      .then((allPages) => {
-        if (!isMounted) return;
-        const items = allPages?.[String(currentPage)];
-        if (!Array.isArray(items) || items.length === 0) {
-          throw new Error('Page tafsir missing');
-        }
-        setPageTafsirItems(items);
-        setIsLoadingPageTafsir(false);
-      })
-      .catch(() => {
-        if (!isMounted) return;
-        setPageTafsirItems([]);
-        setIsLoadingPageTafsir(false);
-        setPageTafsirError(
-          'تعذّر تحميل تفسير هذه الصفحة حالياً، فلا نص معروضاً بلا مصدر. تحقق من الاتصال ثم أعد المحاولة.'
-        );
-      });
-    return () => {
-      isMounted = false;
-    };
-  }, [isLibraryOpen, libraryMode, currentPage, pageTafsirRetryNonce]);
+  // خطاف تحميل مكتبة الآية وتفسير الصفحة كاملة
+  // (الخطوة 24 المرحلة السابعة آخرها)
+  const {
+    activeLibraryTab,
+    setActiveLibraryTab,
+    libraryContent,
+    libraryTafsirResult,
+    libraryIrabData,
+    isLoadingLibrary,
+    readerFontSize,
+    setReaderFontSize,
+    libraryMode,
+    setLibraryMode,
+    pageTafsirItems,
+    isLoadingPageTafsir,
+    pageTafsirError,
+    setPageTafsirRetryNonce,
+    copiedPageAyahKey,
+    setCopiedPageAyahKey,
+    loadLibraryData,
+  } = useMushafLibrary({
+    isLibraryOpen,
+    currentPage,
+    mushafPrefs,
+  });
 
   // Modals for Surahs / Ajzaa & Hizbs / Page Jump
   const [isSurahModalOpen, setIsSurahModalOpen] = useState(false);
@@ -880,142 +823,6 @@ export const MushafView: React.FC<MushafViewProps> = ({
   }, [currentPage, selectedAyah, pageAyahs, pageAyahsPageNum, currentHizbMeta]);
 
 
-  // ============================================================================
-  // 3. INSTANT LIBRARY & TAFSIR LOADER (0ms Synchronous Cache Hit + On-Demand Fetch)
-  // ============================================================================
-  const loadLibraryData = useCallback(
-    async (ayah: PageAyah, option: LinguisticOption) => {
-      setLibraryTafsirResult(null);
-      // 1. Check Synchronous Local Cache First (0ms — no spinner if already cached!)
-      if (option.id === 'asbab') {
-        // الخطوة 15: أسباب النزول من مركز تفسير أولاً (CC BY 4.0، 201 آية)،
-        // فإن لم تغطِّ الآية فالنص المحلي مع مصدره ودرجته ظاهرين،
-        // وإن لم يوجد شيء قيل صراحة إنه لا سبب خاص ثابت.
-        setIsLoadingLibrary(true);
-        setLibraryIrabData(null);
-        try {
-          const centerAsbab = await getTafsirCenterText(
-            'asbab',
-            ayah.surah.number,
-            ayah.numberInSurah
-          );
-          if (centerAsbab) {
-            setLibraryContent(
-              `${centerAsbab}\n\n【المصدر: مركز تفسير للدراسات القرآنية (tafsir.net) بترخيص CC BY 4.0】`
-            );
-            setIsLoadingLibrary(false);
-            return;
-          }
-        } catch {
-          // ينتقل للنص المحلي الموثق بمصدره ودرجته
-        }
-        const asbabText = getAsbabAlNuzul(
-          ayah.surah.number,
-          ayah.numberInSurah,
-          ayah.surah.name
-        );
-        setLibraryContent(asbabText);
-        setIsLoadingLibrary(false);
-        return;
-      }
-
-      if (option.id === 'irab') {
-        // الخطوة 15: إعراب مركز تفسير أولاً، والمحلي احتياطي معلن
-        setIsLoadingLibrary(true);
-        try {
-          const centerIrab = await getTafsirCenterText(
-            'irab',
-            ayah.surah.number,
-            ayah.numberInSurah
-          );
-          if (centerIrab) {
-            setLibraryIrabData(null);
-            setLibraryContent(
-              `${centerIrab}\n\n【المصدر: مركز تفسير للدراسات القرآنية (tafsir.net) بترخيص CC BY 4.0】`
-            );
-            setIsLoadingLibrary(false);
-            return;
-          }
-        } catch {
-          // ينتقل للإعراب المحلي
-        }
-        const irabObj = getAyahIrab(
-          ayah.surah.number,
-          ayah.numberInSurah,
-          ayah.text,
-          ayah.surah.name
-        );
-        setLibraryContent('');
-        setLibraryIrabData(irabObj);
-        setIsLoadingLibrary(false);
-        return;
-      }
-
-      if (option.id === 'maani') {
-        const syncMaani = getCachedWordMeaningsSync(
-          ayah.surah.number,
-          ayah.numberInSurah,
-          ayah.text,
-          ayah.surah.name
-        );
-        if (syncMaani) {
-          setLibraryIrabData(null);
-          setLibraryContent(syncMaani);
-          setIsLoadingLibrary(false);
-          return;
-        }
-        setIsLoadingLibrary(true);
-        setLibraryIrabData(null);
-        const text = await fetchWordMeanings(
-          ayah.surah.number,
-          ayah.numberInSurah,
-          ayah.number,
-          ayah.text,
-          ayah.surah.name,
-          currentPage
-        );
-        setLibraryContent(text);
-        setIsLoadingLibrary(false);
-        return;
-      }
-
-      const tafsirType = option.id as ClassicalTafsirType;
-      const syncTafsir = getCachedTafsirSync(
-        tafsirType,
-        ayah.surah.number,
-        ayah.numberInSurah
-      );
-      if (syncTafsir) {
-        setLibraryIrabData(null);
-        setLibraryContent(syncTafsir);
-        setLibraryTafsirResult({
-          text: syncTafsir,
-          requestedSource: tafsirType,
-          actualSource: tafsirType,
-          isFallback: false,
-        });
-        setIsLoadingLibrary(false);
-        // Ensure rest of currentPage is preloaded in background for this Tafsir
-        void preloadPageTafsir(tafsirType, currentPage);
-        return;
-      }
-
-      // 2. Not in local cache yet -> fetch on-demand & cache page batch
-      setIsLoadingLibrary(true);
-      setLibraryIrabData(null);
-      const tafsirResult = await fetchClassicalTafsirResult(
-        tafsirType,
-        ayah.surah.number,
-        ayah.numberInSurah,
-        ayah.number,
-        currentPage
-      );
-      setLibraryContent(tafsirResult.text);
-      setLibraryTafsirResult(tafsirResult);
-      setIsLoadingLibrary(false);
-    },
-    [currentPage]
-  );
 
   useEffect(() => {
     if (isLibraryOpen && selectedAyah) {

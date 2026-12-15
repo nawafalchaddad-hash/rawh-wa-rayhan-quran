@@ -79,6 +79,7 @@ import { MushafPageSurface, MushafPageImage } from '../src/views/mushafPageSurfa
 import { MushafPageViewport } from '../src/views/mushafPageViewport';
 import { useMushafAudio } from '../src/views/useMushafAudio';
 import { useMushafNavigationGestures } from '../src/views/useMushafNavigationGestures';
+import { useMushafLibrary } from '../src/views/useMushafLibrary';
 import { unifiedAudioEngine } from '../src/utils/unifiedAudioEngine';
 import { LINGUISTIC_OPTIONS } from '../src/data/quranLinguistics';
 import { normalizeSurahSearchText } from '../src/views/mushafData';
@@ -315,6 +316,7 @@ async function runTests() {
   const mushafSideProgressText = readText('src/views/mushafSideProgress.tsx');
   const mushafPageSurfaceText = readText('src/views/mushafPageSurface.tsx');
   const mushafNavigationHookText = readText('src/views/useMushafNavigationGestures.ts');
+  const mushafLibraryHookTextEarly = readText('src/views/useMushafLibrary.ts');
   assert.ok(mushafView.includes('pageAyahsPageNum'), 'MushafView must track displayed page ayahs separately');
   // الخطوة 23: فريد شريط الصوت القديم منقول إلى المحرك الموحد وواجهة المشغل، والثلاثة محذوفة
   const audioEngine = readText('src/utils/unifiedAudioEngine.ts');
@@ -363,7 +365,7 @@ async function runTests() {
     'rwr-side-progress-changed',
     'rwr-default-tafsir-changed',
   ]) {
-    assert.ok(mushafView.includes(token) || mushafNavigationHookText.includes(token) || mushafPageFrameText.includes(token) || mushafSideProgressText.includes(token) || islamicSettings.includes(token), `Mushaf display setting must be consumed: ${token}`);
+    assert.ok(mushafView.includes(token) || mushafNavigationHookText.includes(token) || mushafPageFrameText.includes(token) || mushafSideProgressText.includes(token) || mushafLibraryHookTextEarly.includes(token) || islamicSettings.includes(token), `Mushaf display setting must be consumed: ${token}`);
   }
   // الخطوة 23: فريد تذييل المصحف القديم منقول إلى نافذة الانتقال،
   // والتذييل والترويسة محذوفان؛ الشريط مسودة تلتزم عند الإفلات فقط
@@ -2872,6 +2874,64 @@ async function runTests() {
     Date.now = savedDateNowForNavHook;
   }
   console.log('  \\u2713 Step 24 phase 7 mushaf navigation/gestures hook verified.');
+
+
+  // الخطوة 24 المرحلة السابعة آخرها: خطاف تحميل مكتبة
+  // الآية وتفسير الصفحة كاملة مستخرج من MushafView،
+  // ونسبة التفسير لمالكه الفعلي ونسخه باسم مصدره كما
+  // كانا في نافذة المكتبة
+  console.log('Test: Verifying Step 24 phase 7 mushaf library hook...');
+  const mushafLibraryHookText = readText('src/views/useMushafLibrary.ts');
+  for (const token of ['export function useMushafLibrary', 'const loadLibraryData', "fetch('/data/tafsir-by-page.json')", 'تعذّر تحميل تفسير هذه الصفحة حالياً، فلا نص معروضاً بلا مصدر. تحقق من الاتصال ثم أعد المحاولة.', '[isLibraryOpen, libraryMode, currentPage, pageTafsirRetryNonce]', 'fetchClassicalTafsirResult(', 'getTafsirCenterText(', 'getCachedTafsirSync(', 'preloadPageTafsir(tafsirType, currentPage)', '【المصدر: مركز تفسير للدراسات القرآنية (tafsir.net) بترخيص CC BY 4.0】']) {
+    assert.ok(mushafLibraryHookText.includes(token), `useMushafLibrary must carry ${token}`);
+  }
+  const mushafViewAfterLibraryHook = readText('src/views/MushafView.tsx');
+  assert.ok(mushafViewAfterLibraryHook.includes("from './useMushafLibrary'"), 'MushafView must import the library hook');
+  for (const gone of ['const [libraryContent', 'const [pageTafsirItems', 'const loadLibraryData', "fetch('/data/tafsir-by-page.json')", 'getTafsirCenterText(']) {
+    assert.ok(!mushafViewAfterLibraryHook.includes(gone), `${gone} must leave MushafView`);
+  }
+  // تأثير تشغيل التحميل عند فتح المكتبة باقٍ في الأب
+  // في موضعه الأصلي، فيبقى ترتيب التأثيرات كما كان
+  assert.ok(mushafViewAfterLibraryHook.includes('void loadLibraryData(selectedAyah, activeLibraryTab);'), 'Library load trigger effect must stay in MushafView');
+  // تحقق وظيفي بمسبار يرسم الخطاف: التبويب الافتراضي
+  // ووضع الآية وحجم الخط، وتحميل تفسير عند تعذر
+  // الشبكة يرجع للميسر المحلي باسمه لا للمطلوب
+  const libHookFetches: string[] = [];
+  const libHookSavedFetch = (globalThis as any).fetch;
+  (globalThis as any).fetch = async (url: any) => {
+    libHookFetches.push(String(url));
+    if (String(url).includes('/data/tafsir-by-page.json')) {
+      return {
+        ok: true,
+        json: async () => ({ '42': [{ surahNumber: 2, surahName: 'البقرة', ayahNumber: 255, ayahText: 'آية الكرسي', tafsir: 'نص الميسر المحلي لآية الكرسي' }] }),
+      };
+    }
+    throw new Error('offline');
+  };
+  try {
+    let libHookApi: any = null;
+    function MushafLibraryProbe() {
+      libHookApi = useMushafLibrary({
+        isLibraryOpen: true,
+        currentPage: 42,
+        mushafPrefs: readMushafDisplayPrefs(),
+      });
+      return null;
+    }
+    renderToString(React.createElement(MushafLibraryProbe));
+    assert.ok(libHookApi && libHookApi.activeLibraryTab, 'Library hook must expose the active tab');
+    assert.equal(libHookApi.libraryMode, 'ayah', 'Library hook must start in ayah mode');
+    assert.equal(libHookApi.readerFontSize, 20, 'Library hook must keep reader font size');
+    assert.equal(libHookApi.pageTafsirError, null, 'Library hook must start without page tafsir error');
+    assert.deepEqual(libHookApi.pageTafsirItems, [], 'Library hook must start without page tafsir items');
+    assert.equal(LINGUISTIC_OPTIONS.length, 9, 'Library hook serves the nine tabs');
+    const libHookAyah: any = { number: 262, numberInSurah: 255, surah: { number: 2, name: 'البقرة' }, text: 'آية الكرسي' };
+    await libHookApi.loadLibraryData(libHookAyah, LINGUISTIC_OPTIONS.find((o) => o.id === 'qurtubi'));
+    assert.ok(libHookFetches.some((u) => u.includes('/data/tafsir-by-page.json')), 'Offline tafsir load must fall back to local Muyassar file');
+  } finally {
+    (globalThis as any).fetch = libHookSavedFetch;
+  }
+  console.log('  \u2713 Step 24 phase 7 mushaf library hook verified.');
 
   console.log('\n=== ALL BATCH 4B/C & DEDICATION TESTS PASSED SUCCESSFULLY ===');
 }
