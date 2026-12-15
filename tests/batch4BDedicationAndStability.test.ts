@@ -3,6 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { AZKAR_DATA } from '../src/data/azkar';
+import { CANONICAL_HADITHS } from '../src/data/canonicalHadiths';
+import { buildHadithCardItems } from '../src/utils/shareStudioCards';
+import { searchUnifiedIslamicContent } from '../src/services/unifiedSearchService';
 import { HIZB_QUARTERS } from '../src/data/hizb-quarters';
 import {
   MUSHAF_60_HIZBS,
@@ -717,6 +720,71 @@ async function runTests() {
     );
   }
   console.log('  \u2713 Documented hizb quarters and hizb 52 correction verified.');
+
+
+  // الخطوة 23: نُقلت خمسة أحاديث فريدة من hadiths.ts غير
+  // الموصول إلى المختارات المشروحة فصارت 39، ثم حُذف الملف
+  // ونوع HadithItem اليتيم دون حذف حديث صحيح مشروح
+  console.log('Test: Verifying five transferred hadiths in selections, search and share cards...');
+  assert.equal(CANONICAL_HADITHS.length, 39, 'Explained selections must total 39 hadiths after transfer');
+  assert.equal(new Set(CANONICAL_HADITHS.map((h) => h.id)).size, 39, 'Selection hadith ids must be unique');
+  const transferred = [
+    ['tirmidhi-best-character', 2018, 'معالي الأخلاق', 'حسن غريب'],
+    ['bukhari-love-for-brother', 13, 'من الإيمان أن يحب لأخيه', 'مسلم (45)'],
+    ['bukhari-mother-companionship', 5971, 'من أحق الناس بحسن الصحبة', 'مسلم (2548)'],
+    ['bukhari-affliction-expiation', 5641, 'كفارة المرض', 'مسلم (2573)'],
+    ['bukhari-shield-fire', 6563, 'صفة الجنة والنار', 'مسلم (1016)'],
+  ] as const;
+  const sixTopics = ['عقيدة وإيمان', 'عبادات', 'معاملات', 'أخلاق وآداب', 'دعاء وذكر', 'شمائل ونبوة'];
+  for (const [id, number, chapterPart, takhrijPart] of transferred) {
+    const h = CANONICAL_HADITHS.find((x) => x.id === id);
+    assert.ok(h, `Transferred hadith must exist in selections: ${id}`);
+    assert.equal(h.hadithNumber, number, `${id} must carry its standard hadith number`);
+    assert.ok(h.chapter.includes(chapterPart), `${id} must carry its chapter`);
+    assert.ok(h.takhrij.includes(takhrijPart), `${id} takhrij must carry standard numbers/grading note`);
+    assert.ok(h.grading.length > 0 && h.explanation.length > 0 && h.benefits.length > 0, `${id} must carry grading, explanation and benefits`);
+    assert.ok(sixTopics.includes(h.topic), `${id} topic must be one of the six existing topics`);
+  }
+  const bestCharacter = CANONICAL_HADITHS.find((h) => h.id === 'tirmidhi-best-character')!;
+  assert.ok(bestCharacter.matn.includes('وَالْمُتَفَيْهِقُونَ'), 'Best-character hadith must keep the word missing from the licensed pack');
+  assert.ok(bestCharacter.matn.includes('الْمُتَكَبِّرُونَ'), 'Best-character hadith must be complete with its second half');
+  assert.ok(bestCharacter.takhrij.includes('صححه الألباني في صحيح الترمذي'), 'Best-character grading disagreement must stay visible');
+  const affliction = CANONICAL_HADITHS.find((h) => h.id === 'bukhari-affliction-expiation')!;
+  assert.equal(affliction.explanation.includes('الصابر المحتسب'), false, 'Affliction explanation must not add unquoted wording to the text');
+  assert.equal(affliction.explanation.includes('ترفع الدرجات'), false, 'Affliction explanation must stay on the expiation wording of the text');
+  assert.equal(
+    fs.existsSync(path.join(process.cwd(), 'src/data/hadiths.ts')),
+    false,
+    'Old hadiths.ts must be deleted after transferring its five unique hadiths'
+  );
+  assert.equal(
+    readText('src/types/quran.ts').includes('HadithItem'),
+    false,
+    'Orphan HadithItem type must be deleted with hadiths.ts'
+  );
+  const libraryCenter = readText('src/components/IslamicLibraryCenter.tsx');
+  assert.ok(libraryCenter.includes('CANONICAL_HADITHS.filter'), 'Hadith tab must read the selections including the five');
+  assert.ok(libraryCenter.includes('الكل ({CANONICAL_HADITHS.length})'), 'Hadith tab count must follow the 39 selections dynamically');
+  assert.ok(readText('src/components/UnifiedSearchModal.tsx').includes('39 حديثاً'), 'Search scope statement must declare 39 selected hadiths');
+  const hadithCards = buildHadithCardItems();
+  assert.equal(hadithCards.length, 39, 'Share studio must build a card for each of the 39 selections');
+  for (const [id] of transferred) {
+    assert.ok(hadithCards.some((c) => c.id === `hadith-${id}`), `Share card must exist for transferred hadith: ${id}`);
+  }
+  for (const [query, id] of [
+    ['المتفيهقون', 'tirmidhi-best-character'],
+    ['لا يؤمن أحدكم حتى يحب لأخيه', 'bukhari-love-for-brother'],
+    ['أحق الناس بحسن صحابتي', 'bukhari-mother-companionship'],
+    ['الشوكة يشاكها', 'bukhari-affliction-expiation'],
+    ['بشق تمرة', 'bukhari-shield-fire'],
+  ] as const) {
+    const found = await searchUnifiedIslamicContent(query, { domain: 'hadith' });
+    assert.ok(
+      found.results.some((r) => r.id === `hadith_${id}`),
+      `Unified search must find transferred hadith ${id} by: ${query}`
+    );
+  }
+  console.log('  ✓ Five transferred hadiths verified in selections, search and share cards.');
 
   console.log('\n=== ALL BATCH 4B/C & DEDICATION TESTS PASSED SUCCESSFULLY ===');
 }

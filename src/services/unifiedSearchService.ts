@@ -331,7 +331,7 @@ export async function searchUnifiedIslamicContent(
     }
   }
 
-  // 3. البحث في السنة النبوية (34 حديثاً تأسيسياً مختاراً، لا كتب الحديث كاملة)
+  // 3. البحث في السنة النبوية (39 حديثاً تأسيسياً مختاراً، لا كتب الحديث كاملة)
   if ((activeDomain === 'all' || activeDomain === 'hadith') && !reachedQuota('hadith')) {
     for (const h of CANONICAL_HADITHS) {
       if (reachedQuota('hadith')) break;

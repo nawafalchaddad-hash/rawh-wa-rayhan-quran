@@ -92,15 +92,6 @@ export interface DhikrItem {
   note?: string;
 }
 
-export interface HadithItem {
-  id: string;
-  category: string;
-  text: string;
-  rawi: string;
-  source: string;
-  explanation?: string;
-}
-
 export interface SeerahChapter {
   id: string;
   title: string;
