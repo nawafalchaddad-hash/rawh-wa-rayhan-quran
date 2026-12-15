@@ -40,6 +40,7 @@ import { QURAN_LEXICON_DATABASE, QuranWordEntry } from '../utils/quranLexicon';
 import { AZKAR_DATA } from '../data/azkar';
 import { SEERAH_DATA } from '../data/seerah';
 import { formatSeerahChapterForShare } from '../utils/seerahChapter';
+import { searchUnifiedIslamicContent } from '../services/unifiedSearchService';
 import {
   getLibraryFontScale,
   setLibraryFontScale,
@@ -92,6 +93,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
   // حالة معجم الغريب
   const [lexiconSearch, setLexiconSearch] = useState<string>('');
   const [selectedLexiconWord, setSelectedLexiconWord] = useState<QuranWordEntry | null>(null);
+  const [lexiconNavigateMessage, setLexiconNavigateMessage] = useState<string>('');
 
   // حالة الأذكار
   const [selectedAzkarCategory, setSelectedAzkarCategory] = useState<string>('morning');
@@ -206,6 +208,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
       scrollToLibraryElement(`library-zikr-${zikr.id}`);
     } else if (favorite.domain === 'lexicon') {
       setLexiconSearch(itemId);
+      setSelectedLexiconWord(Object.values(QURAN_LEXICON_DATABASE).find((e) => e.word === itemId) || null);
       setActiveTab('lexicon');
       scrollToLibraryElement(`library-lexicon-${itemId}`);
     } else if (favorite.domain === 'seerah') {
@@ -224,6 +227,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
       scrollToLibraryElement(`library-zikr-${zikr.id}`);
     } else if (bookmark.bookId === 'lexicon') {
       setLexiconSearch(bookmark.sectionId);
+      setSelectedLexiconWord(Object.values(QURAN_LEXICON_DATABASE).find((e) => e.word === bookmark.sectionId) || null);
       setActiveTab('lexicon');
       scrollToLibraryElement(`library-lexicon-${bookmark.sectionId}`);
     } else if (bookmark.bookId === 'seerah') {
@@ -236,6 +240,29 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
           ? `library-seerah-${chapterId}-${paragraphIndex}`
           : `library-seerah-${chapterId}`,
       );
+    }
+  };
+  // خاصية الانتقال لصفحة المصحف من المكتبة (الخطوة 23):
+  // كانت تمررها App ولا تستعملها المكتبة؛ تُستعمل الآن من
+  // بطاقة كلمة المعجم ببحث محلي عن أول موضع للكلمة في
+  // القرآن المصدّق، والفشل أو الغياب يعلن صريحاً
+  const handleOpenLexiconWordInMushaf = async (entry: QuranWordEntry) => {
+    setSelectedLexiconWord(entry);
+    if (!onNavigateToMushafPage) {
+      setLexiconNavigateMessage('الانتقال إلى المصحف غير متاح من هذا الموضع.');
+      return;
+    }
+    setLexiconNavigateMessage('');
+    const res = await searchUnifiedIslamicContent(entry.cleanWord, {
+      domain: 'quran',
+      allowFlexible: false,
+      maxResults: 5
+    });
+    const first = res.results.find((r) => r.navigationPayload.domain === 'quran');
+    if (first && first.navigationPayload.domain === 'quran') {
+      onNavigateToMushafPage(first.navigationPayload.pageNumber);
+    } else {
+      setLexiconNavigateMessage(`لم يُعثر على موضع «${entry.word}» في بحث المصحف المحلي، فلا انتقال بصفحة مخترعة.`);
     }
   };
   const renderLibraryFavoriteButton = (item: Omit<LibraryFavoriteItem, 'id' | 'addedAt'>) => {
@@ -748,19 +775,33 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                 />
               </div>
 
+              {lexiconNavigateMessage && (
+                <p role="alert" className="text-xs rounded-xl border border-amber-600/40 bg-amber-900/20 px-3 py-2 text-amber-200">
+                  {lexiconNavigateMessage}
+                </p>
+              )}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {filteredLexicon.map((entry) => (
                   <div
                     key={entry.word}
                     id={`library-lexicon-${entry.word}`}
+                    data-selected={selectedLexiconWord?.word === entry.word ? 'true' : undefined}
+                    onClick={() => setSelectedLexiconWord(entry)}
                     className={`p-3.5 bg-[#142621] border rounded-xl space-y-2 transition-all ${
-                      highlightedLibraryId === `library-lexicon-${entry.word}`
-                        ? 'border-[#C59B27] ring-2 ring-[#C59B27]/50'
-                        : 'border-[#4F936C]/30 hover:border-[#C59B27]/55'
+                      selectedLexiconWord?.word === entry.word
+                        ? 'border-[#C59B27] ring-2 ring-[#C59B27]/60'
+                        : highlightedLibraryId === `library-lexicon-${entry.word}`
+                          ? 'border-[#C59B27] ring-2 ring-[#C59B27]/50'
+                          : 'border-[#4F936C]/30 hover:border-[#C59B27]/55'
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-base font-arabic font-bold text-[#C59B27]">{entry.word}</span>
+                      <span className="text-base font-arabic font-bold text-[#C59B27]">
+                        {entry.word}
+                        {selectedLexiconWord?.word === entry.word && (
+                          <span className="mr-2 text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#C59B27] text-[#142621]">الكلمة المختارة</span>
+                        )}
+                      </span>
                       <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#059669]/40 text-[#F6F2E9]">
                         الجذر: {entry.root}
                       </span>
@@ -789,6 +830,18 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                           title: entry.word,
                           snippet: entry.meaning
                         })}
+                      <button
+                        type="button"
+                        data-testid="lexicon-open-in-mushaf"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          void handleOpenLexiconWordInMushaf(entry);
+                        }}
+                        className="text-[#C59B27] hover:underline flex items-center"
+                      >
+                        <BookOpen className="w-3 h-3 ml-1" />
+                        فتح أول موضع لها في المصحف
+                      </button>
                       <button
                         onClick={() =>
                           handleCopyText(

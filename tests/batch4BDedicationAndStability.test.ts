@@ -36,6 +36,10 @@ import {
   NO_DOCUMENTED_WORD_MEANING_MESSAGE,
 } from '../src/utils/quranLexicon';
 import {
+  getLastTarteelPage,
+  saveLastTarteelPage,
+} from '../src/utils/tarteelRecitationEngine';
+import {
   getLibraryFavorites,
   toggleLibraryFavorite,
   isLibraryItemFavorite,
@@ -985,6 +989,52 @@ async function runTests() {
   removeLibraryBookmark(addedBookmarks[0].id);
   assert.equal(getLibraryBookmarks().length, 0, 'Library bookmark removed');
   console.log('  \u2713 Library favorites/bookmarks wiring verified.');
+
+
+  // الخطوة 23: عرض الحالات المكتوبة غير المقروءة بدل
+  // حذفها: نص التسميع المسموع، كلمة المعجم المختارة،
+  // مؤشر البحث، الانتقال لصفحة المصحف من المكتبة،
+  // وآخر صفحة تسميع
+  console.log('Test: Verifying written-but-unread states are now displayed...');
+  const tarteelText = readText('src/components/TarteelTrainingOverlay.tsx');
+  assert.ok(tarteelText.includes('data-testid="tarteel-last-heard"') && tarteelText.includes('آخر ما سُمع'), 'Last heard recitation text must be displayed in its place');
+  assert.ok(tarteelText.includes('aria-live="polite"'), 'Last heard text announced politely');
+  assert.ok(tarteelText.includes('getLastTarteelPage()'), 'Last tarteel page must be read, not only written');
+  assert.ok(tarteelText.includes('data-testid="tarteel-last-page"') && tarteelText.includes('آخر صفحة درّبتها قبل هذه الجلسة'), 'Last tarteel page displayed honestly as previous session');
+  assert.ok(tarteelText.includes('onGoToPage(previousTarteelPage)'), 'Last tarteel page usable via go button');
+  // تحقق وظيفي: حفظ آخر صفحة وقراءتها ورفض الفاسد
+  const tarteelStore: Record<string, string> = {};
+  (globalThis as any).localStorage = {
+    getItem: (key: string) => tarteelStore[key] ?? null,
+    setItem: (key: string, value: string) => { tarteelStore[key] = String(value); },
+    removeItem: (key: string) => { delete tarteelStore[key]; },
+  };
+  assert.equal(getLastTarteelPage(), null, 'No last tarteel page before any training');
+  saveLastTarteelPage(42);
+  assert.equal(getLastTarteelPage(), 42, 'Last tarteel page read back after save');
+  saveLastTarteelPage(999);
+  assert.equal(getLastTarteelPage(), 42, 'Invalid page ignored, saved page kept');
+  const searchModalText = readText('src/components/UnifiedSearchModal.tsx');
+  assert.ok(searchModalText.includes('data-testid="unified-search-pending"') && searchModalText.includes('جاري البحث'), 'Search pending indicator must show during search');
+  assert.ok(searchModalText.includes('aria-busy={isPending || isLoading}'), 'Results region marked busy while searching');
+  assert.ok(libraryCenterText.includes('الكلمة المختارة') && libraryCenterText.includes("selectedLexiconWord?.word === entry.word"), 'Selected lexicon word must be highlighted');
+  assert.ok(libraryCenterText.includes('handleOpenLexiconWordInMushaf') && libraryCenterText.includes('onNavigateToMushafPage(first.navigationPayload.pageNumber)'), 'Library must actually use navigate-to-mushaf-page prop');
+  assert.ok(libraryCenterText.includes('فتح أول موضع لها في المصحف'), 'Navigate button labeled honestly as first occurrence');
+  assert.ok(libraryCenterText.includes('فلا انتقال بصفحة مخترعة'), 'No occurrence announced, no invented page');
+  // تحقق وظيفي: أول موضع «ريب» البقرة 2 صفحة 2 ببحث
+  // محلي على المصحف المصدّق، وكلمة غائبة صفر نتيجة
+  (globalThis as any).fetch = async () => ({
+    ok: true,
+    json: async () => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/data/quran.json'), 'utf8')),
+  });
+  const raybSearch = await searchUnifiedIslamicContent('ريب', { domain: 'quran', allowFlexible: false, maxResults: 5 });
+  const raybFirst = raybSearch.results.find((r) => r.navigationPayload.domain === 'quran');
+  assert.ok(raybFirst && raybFirst.navigationPayload.domain === 'quran', 'Lexicon word occurrence found in certified Quran');
+  assert.equal((raybFirst!.navigationPayload as any).pageNumber, 2, 'First occurrence of ريب is Baqara 2 page 2');
+  assert.equal((raybFirst!.navigationPayload as any).surahNumber, 2, 'First occurrence surah is Baqara');
+  const absentSearch = await searchUnifiedIslamicContent('كلمةغيرموجودةابدا', { domain: 'quran', allowFlexible: false, maxResults: 5 });
+  assert.equal(absentSearch.results.length, 0, 'Absent word yields no invented page');
+  console.log('  \u2713 Written-but-unread states displayed and verified.');
 
   console.log('\n=== ALL BATCH 4B/C & DEDICATION TESTS PASSED SUCCESSFULLY ===');
 }

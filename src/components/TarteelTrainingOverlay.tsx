@@ -15,6 +15,7 @@ import {
   tokenizeAyahWords,
   evaluateRecitationAgainstAyah,
   saveLastTarteelPage,
+  getLastTarteelPage,
   getTarteelColorMode,
   saveTarteelColorMode,
   TarteelColorMode
@@ -214,6 +215,10 @@ export const TarteelTrainingOverlay: React.FC<TarteelTrainingOverlayProps> = ({
   const [isListening, setIsListening] = useState<boolean>(false);
   const [micStatusMessage, setMicStatusMessage] = useState<string>('');
   const [lastHeardText, setLastHeardText] = useState<string>('');
+  // آخر صفحة دُرّبت قبل هذه الجلسة: تُقرأ عند التركيب قبل
+  // أن يكتب أثر الحفظ صفحة الجلسة الحالية فوقها، فتُعرض
+  // للمستخدم مع زر انتقال إليها إن اختلفت عن الحالية
+  const [previousTarteelPage] = useState<number | null>(() => getLastTarteelPage());
   const [speechSupported] = useState<boolean>(() => Boolean(getSpeechRecognitionCtor()));
 
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
@@ -769,6 +774,46 @@ export const TarteelTrainingOverlay: React.FC<TarteelTrainingOverlayProps> = ({
         النص المسموع يبقى في ذاكرة الجلسة فقط، والمحفوظ على جهازك
         آخر صفحة درّبتها ولون التلاوة فقط.
       </div>
+
+      {/* آخر ما سُمع وآخر صفحة تسميع (الخطوة 23): حالتان
+          كانتا تُكتبان ولا تُعرضان، فصارتا ظاهرتين بصدق */}
+      {(lastHeardText || previousTarteelPage !== null) && (
+        <div
+          className={`px-3 py-2 border-b text-[11.5px] leading-relaxed shrink-0 flex flex-wrap items-center gap-x-3 gap-y-1 ${
+            isDark
+              ? 'bg-white/[0.04] border-white/10 text-neutral-300'
+              : 'bg-white/60 border-[#dfd1b2] text-[#5c492b]'
+          }`}
+        >
+          {lastHeardText && (
+            <span data-testid="tarteel-last-heard" aria-live="polite">
+              آخر ما سُمع: <strong>{lastHeardText}</strong>
+            </span>
+          )}
+          {previousTarteelPage !== null && (
+            <span data-testid="tarteel-last-page" className="inline-flex items-center gap-1.5">
+              آخر صفحة درّبتها قبل هذه الجلسة: {toArabicDigitsLocal(previousTarteelPage)}
+              {previousTarteelPage !== currentPage && (
+                <button
+                  type="button"
+                  data-testid="tarteel-last-page-go"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onGoToPage(previousTarteelPage);
+                  }}
+                  className={`px-2 py-0.5 rounded-lg text-[11px] font-extrabold border cursor-pointer ${
+                    isDark
+                      ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200'
+                      : 'bg-emerald-50 border-emerald-600 text-emerald-900'
+                  }`}
+                >
+                  الانتقال إليها
+                </button>
+              )}
+            </span>
+          )}
+        </div>
+      )}
 
       {/* Main Mushaf Training Canvas — Displays Exact-Length Blank Dashes & Ayah End Markers, Revealing Ayahs In Place */}
       <div

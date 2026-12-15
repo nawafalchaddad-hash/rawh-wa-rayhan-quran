@@ -233,7 +233,18 @@ export const UnifiedSearchModal: React.FC<UnifiedSearchModalProps> = ({
               />
               <span>تفعيل المطابقة المرنة التقريبية (ة ↔ ه، ى ↔ ي)</span>
             </label>
-            {executionTime !== null && (
+            {(isPending || isLoading) && (
+              <span
+                data-testid="unified-search-pending"
+                role="status"
+                aria-live="polite"
+                className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#C59B27]"
+              >
+                <span className="w-3.5 h-3.5 border-2 border-[#C59B27] border-t-transparent rounded-full animate-spin" aria-hidden="true" />
+                جاري البحث…
+              </span>
+            )}
+            {executionTime !== null && !isPending && !isLoading && (
               <span className="text-[11px] text-[#B8B3A6]/70">
                 استغرق البحث {executionTime} م.ث • {results.length} نتيجة
               </span>
@@ -258,15 +269,15 @@ export const UnifiedSearchModal: React.FC<UnifiedSearchModalProps> = ({
         )}
 
         {/* جسم النافذة: النتائج أو سجل البحث */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">
-          {isLoading && (
+        <div className="flex-1 overflow-y-auto p-4 space-y-4" aria-busy={isPending || isLoading}>
+          {(isLoading || isPending) && (
             <div className="py-12 flex flex-col items-center justify-center text-[#B8B3A6] space-y-3">
               <div className="w-7 h-7 border-2 border-[#C59B27] border-t-transparent rounded-full animate-spin" />
               <p className="text-xs">جاري الفهرسة والتصفية المجدولة للنصوص...</p>
             </div>
           )}
 
-          {!isLoading && query.trim().length >= 2 && results.length === 0 && (
+          {!isLoading && !isPending && query.trim().length >= 2 && results.length === 0 && (
             <div className="py-12 flex flex-col items-center justify-center text-center text-[#B8B3A6] space-y-2">
               <AlertCircle className="w-8 h-8 text-[#C59B27]/80" />
               <p className="font-semibold text-sm text-[#F6F2E9]">لم يتم العثور على نتائج مطابقة لـ «{query}»</p>
@@ -279,7 +290,7 @@ export const UnifiedSearchModal: React.FC<UnifiedSearchModalProps> = ({
           )}
 
           {/* عرض نتائج المطابقة المحافظة (الأساسية) */}
-          {!isLoading && conservativeList.length > 0 && (
+          {!isLoading && !isPending && conservativeList.length > 0 && (
             <div className="space-y-2.5">
               <div className="flex items-center justify-between text-xs text-[#C59B27] font-bold pb-1 border-b border-[#4F936C]/20">
                 <span>نتائج مطابقة تامة ومحافظة ({conservativeList.length})</span>
@@ -317,7 +328,7 @@ export const UnifiedSearchModal: React.FC<UnifiedSearchModalProps> = ({
           )}
 
           {/* عرض نتائج المطابقة المرنة التقريبية (منفصلة وموسومة) */}
-          {!isLoading && allowFlexible && flexibleList.length > 0 && (
+          {!isLoading && !isPending && allowFlexible && flexibleList.length > 0 && (
             <div className="space-y-2.5 pt-4">
               <div className="flex items-center justify-between text-xs text-[#C59B27] font-bold pb-1 border-b border-[#4F936C]/20">
                 <span>نتائج مطابقة تقريبية مرنة ({flexibleList.length})</span>
