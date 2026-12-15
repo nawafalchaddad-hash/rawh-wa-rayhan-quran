@@ -67,6 +67,7 @@ import { MushafLibraryModal } from '../src/views/mushafLibraryModal';
 import { MushafPageFrame } from '../src/views/mushafPageFrame';
 import { MushafPlayerBar } from '../src/views/mushafPlayerBar';
 import { MushafTopBar } from '../src/views/mushafTopBar';
+import { MushafPageHeader } from '../src/views/mushafPageHeader';
 import { LINGUISTIC_OPTIONS } from '../src/data/quranLinguistics';
 import { normalizeSurahSearchText } from '../src/views/mushafData';
 import {
@@ -1292,7 +1293,7 @@ async function runTests() {
   // mushafPageFrame، نقل حرفي والحالة والمراجع ومعالجات
   // الإيماءات في الأب
   const mushafPageFrame = readText('src/views/mushafPageFrame.tsx');
-  for (const token of ['MushafPageFrame', 'Floating Feedback Toast', 'MAIN AUTHENTIC MADINAH MUSHAF VIEWPORT', 'mushaf-side-progress', 'نافذة تفاصيل تقدم السورة', 'TOP HEADER OF EVERY MUSHAF PAGE', 'Hanging Colored Bookmark Ribbons', 'data-testid="mushaf-page-box"', 'Authentic King Fahd Complex Madinah Mushaf Page Image', 'DEDICATED BOTTOM FOOTER ROW', 'onTouchStart={handleTouchStart}', 'onPointerDown={handlePointerDown}', 'onWheel={handleViewportWheel}', 'ref={viewportRef}', 'ref={pageBoxRef}', 'ref={pageImgRef}']) {
+  for (const token of ['MushafPageFrame', 'Floating Feedback Toast', 'MAIN AUTHENTIC MADINAH MUSHAF VIEWPORT', 'mushaf-side-progress', 'نافذة تفاصيل تقدم السورة', 'data-testid="mushaf-page-box"', 'Authentic King Fahd Complex Madinah Mushaf Page Image', 'DEDICATED BOTTOM FOOTER ROW', 'onTouchStart={handleTouchStart}', 'onPointerDown={handlePointerDown}', 'onWheel={handleViewportWheel}', 'ref={viewportRef}', 'ref={pageBoxRef}', 'ref={pageImgRef}']) {
     assert.ok(mushafPageFrame.includes(token), `mushafPageFrame must carry ${token}`);
   }
   assert.ok(mushafView.includes("from './mushafPageFrame'"), 'MushafView must import its page frame module');
@@ -1409,9 +1410,16 @@ async function runTests() {
   const frameEls = walkElements(frameTree);
   const frameText = JSON.stringify(frameTree);
   // الترويسة ودائرتا ف وس ومؤشر التقدم وأشرطة الفواصل
-  assert.ok(frameText.includes('سورة البقرة') && frameText.includes('الجزء الثالث'), 'Frame header must show surah and juz');
+  // (الترويسة في mushafPageHeader منذ تفكيك الإطار الخطوة
+  // الثالثة، وتقرأ هنا من موضعها الجديد بنفس التأكيدات)
+  const frameHeader = frameEls.find((el) => el.type && el.type.name === 'MushafPageHeader');
+  assert.ok(frameHeader && frameHeader.props.currentSurahNumber === 2 && frameHeader.props.currentJuzVerbal === 'الجزء الثالث', 'Page frame must render the page header component');
+  const headerTree0: any = MushafPageHeader(frameProps);
+  const headerEls0 = walkElements(headerTree0);
+  const headerText0 = JSON.stringify(headerTree0);
+  assert.ok(headerText0.includes('سورة البقرة') && headerText0.includes('الجزء الثالث'), 'Frame header must show surah and juz');
   assert.ok(frameText.includes('تنبيه الإطار'), 'Frame toast must render');
-  const frameCircles = frameEls.filter((el) => el.type && el.type.name === 'OrnateSurahInfoCircle');
+  const frameCircles = headerEls0.filter((el) => el.type && el.type.name === 'OrnateSurahInfoCircle');
   assert.equal(frameCircles.length, 2, 'Frame must render both scholarly circles');
   frameCircles[0].props.onClick();
   frameCircles[1].props.onClick();
@@ -1425,7 +1433,7 @@ async function runTests() {
   assert.deepEqual(frameCalls.splice(0), [['confirmReset', false], ['progressDetails', true]], 'Side progress must open details through parent');
   assert.ok(frameText.includes('تفاصيل تقدم سورة البقرة') || frameText.includes('تقدم سورة البقرة'), 'Progress details window must render inside frame');
   for (const title of ['الفاصل الأحمر محفوظ في هذه الصفحة', 'الفاصل الأخضر محفوظ في هذه الصفحة', 'الفاصل الأزرق محفوظ في هذه الصفحة']) {
-    const ribbon = frameEls.find((el) => el.type === 'button' && el.props.title === title);
+    const ribbon = headerEls0.find((el) => el.type === 'button' && el.props.title === title);
     assert.ok(ribbon, `Ribbon must render: ${title}`);
     ribbon.props.onClick({ stopPropagation: () => {} });
   }
@@ -1560,6 +1568,54 @@ async function runTests() {
   const frameTopBar = frameEls.find((el) => el.type && el.type.name === 'MushafTopBar');
   assert.ok(frameTopBar && frameTopBar.props.isControlsVisible === true, 'Page frame must render the top bar component');
   console.log('  \\u2713 Step 24 phase 6 frame decomposition step 2 top bar verified.');
+
+  // الخطوة 24 المرحلة السادسة، تفكيك الإطار الخطوة
+  // الثالثة: شريط السورة والجزء ودائرتا ف وس والأشرطة
+  // الملونة المعلقة في mushafPageHeader، نقل حرفي وفتح
+  // النافذة العلمية والانتقال للفاصل في الأب
+  const mushafPageHeader = readText('src/views/mushafPageHeader.tsx');
+  for (const token of ['MushafPageHeader', 'TOP HEADER OF EVERY MUSHAF PAGE', 'Hanging Colored Bookmark Ribbons', 'OrnateSurahInfoCircle', "openSurahScholarlyModal(currentSurahNumber, 'virtue')", "openSurahScholarlyModal(currentSurahNumber, 'reason')", 'setIsSurahModalOpen(true)', "setJuzModalTab('juz')", 'setIsJuzModalOpen(true)', 'hasRedRibbon', 'hasGreenRibbon', 'hasBlueRibbon', 'الفاصل الأحمر محفوظ في هذه الصفحة', 'الفاصل الأخضر محفوظ في هذه الصفحة', 'الفاصل الأزرق محفوظ في هذه الصفحة', 'setIsBookmarksSheetOpen(true)']) {
+    assert.ok(mushafPageHeader.includes(token), `mushafPageHeader must carry ${token}`);
+  }
+  assert.ok(mushafPageFrame.includes("from './mushafPageHeader'"), 'Page frame must import its page header module');
+  assert.ok(!mushafPageFrame.includes('TOP HEADER OF EVERY MUSHAF PAGE'), 'Page header must leave the page frame');
+  assert.ok(!mushafPageFrame.includes('Hanging Colored Bookmark Ribbons'), 'Hanging ribbons must leave the page frame');
+  const pageHeaderTree: any = MushafPageHeader(frameProps);
+  const pageHeaderEls = walkElements(pageHeaderTree);
+  const pageHeaderText = JSON.stringify(pageHeaderTree);
+  assert.ok(pageHeaderText.includes('سورة البقرة') && pageHeaderText.includes('الجزء الثالث'), 'Page header must show current surah and juz');
+  const pageHeaderCircles = pageHeaderEls.filter((el) => el.type && el.type.name === 'OrnateSurahInfoCircle');
+  assert.equal(pageHeaderCircles.length, 2, 'Page header must render both scholarly circles');
+  assert.deepEqual(pageHeaderCircles.map((el) => el.props.side), ['right', 'left'], 'Circle (ف) right and circle (س) left as before');
+  pageHeaderCircles[0].props.onClick();
+  assert.deepEqual(frameCalls.splice(0), [['controls', false], ['scholarly', 2, 'virtue']], 'Circle (ف) must open virtues for the current surah through parent');
+  pageHeaderCircles[1].props.onClick();
+  assert.deepEqual(frameCalls.splice(0), [['controls', false], ['scholarly', 2, 'reason']], 'Circle (س) must open reasons for the current surah through parent');
+  const pageHeaderSurah = pageHeaderEls.find((el) => el.type === 'button' && String(el.props.title).includes('اضغط لفتح فهرس السور'));
+  assert.ok(pageHeaderSurah, 'Page header surah button must render');
+  let pageHeaderStopped = false;
+  pageHeaderSurah.props.onClick({ stopPropagation: () => { pageHeaderStopped = true; } });
+  assert.equal(pageHeaderStopped, true, 'Surah button click must stop propagation so it cannot flip the page');
+  assert.deepEqual(frameCalls.splice(0), [['controls', false], ['surahModal', true]], 'Surah button must hide controls and open surah index through parent');
+  const pageHeaderJuz = pageHeaderEls.find((el) => el.type === 'button' && String(el.props.title).includes('اضغط لفتح فهرس الأجزاء الثلاثين'));
+  assert.ok(pageHeaderJuz, 'Page header juz button must render');
+  pageHeaderJuz.props.onClick({ stopPropagation: () => {} });
+  assert.deepEqual(frameCalls.splice(0), [['controls', false], ['juzTab', 'juz'], ['juzModal', true]], 'Juz button must hide controls, select juz tab, and open index through parent');
+  // شريط فاصل غير محفوظ لا يظهر، والمحفوظ وحده يظهر
+  // ونقره يفتح ورقة الفواصل في الأب للانتقال لموضعه
+  const noRibbonTree: any = MushafPageHeader({ ...frameProps, hasRedRibbon: false, hasGreenRibbon: false, hasBlueRibbon: false });
+  assert.ok(!JSON.stringify(noRibbonTree).includes('محفوظ في هذه الصفحة'), 'Unsaved bookmark ribbons must not render');
+  const greenOnlyTree: any = MushafPageHeader({ ...frameProps, hasRedRibbon: false, hasGreenRibbon: true, hasBlueRibbon: false });
+  const greenOnlyEls = walkElements(greenOnlyTree);
+  const greenRibbon = greenOnlyEls.find((el) => el.type === 'button' && el.props.title === 'الفاصل الأخضر محفوظ في هذه الصفحة');
+  assert.ok(greenRibbon, 'Saved green ribbon must render');
+  assert.ok(!greenOnlyEls.some((el) => el.type === 'button' && String(el.props.title).includes('الأحمر')), 'Unsaved red ribbon must not render beside saved green');
+  assert.ok(!greenOnlyEls.some((el) => el.type === 'button' && String(el.props.title).includes('الأزرق')), 'Unsaved blue ribbon must not render beside saved green');
+  let ribbonStopped = false;
+  greenRibbon.props.onClick({ stopPropagation: () => { ribbonStopped = true; } });
+  assert.equal(ribbonStopped, true, 'Ribbon click must stop propagation so it cannot flip the page');
+  assert.deepEqual(frameCalls.splice(0), [['controls', false], ['bookmarksSheet', true]], 'Saved ribbon must hide controls and open bookmarks sheet through parent');
+  console.log('  \\u2713 Step 24 phase 6 frame decomposition step 3 page header verified.');
 
 
   // تصحيح فروق الصفحات الخمس المضمّنة الستة بموافقة نواف
@@ -1939,9 +1995,10 @@ async function runTests() {
   // الإطار العلوي تفتحان النافذة الموثقة للسورة الحالية
   console.log('Test: Verifying surah virtues/reasons modal entry in Mushaf...');
   const mushafViewText = readText('src/views/MushafView.tsx');
-  assert.ok(mushafPageFrameText.includes('<OrnateSurahInfoCircle'), 'Mushaf header must render the ornate surah info circles');
-  assert.ok(mushafPageFrameText.includes("openSurahScholarlyModal(currentSurahNumber, 'virtue')"), 'Circle (ف) must open virtues for the current surah');
-  assert.ok(mushafPageFrameText.includes("openSurahScholarlyModal(currentSurahNumber, 'reason')"), 'Circle (س) must open reasons for the current surah');
+  const mushafPageHeaderText = readText('src/views/mushafPageHeader.tsx');
+  assert.ok(mushafPageHeaderText.includes('<OrnateSurahInfoCircle'), 'Mushaf header must render the ornate surah info circles');
+  assert.ok(mushafPageHeaderText.includes("openSurahScholarlyModal(currentSurahNumber, 'virtue')"), 'Circle (ف) must open virtues for the current surah');
+  assert.ok(mushafPageHeaderText.includes("openSurahScholarlyModal(currentSurahNumber, 'reason')"), 'Circle (س) must open reasons for the current surah');
   assert.ok(mushafViewText.includes('<SurahScholarlyModal'), 'Scholarly modal must stay mounted in Mushaf');
   const scholarlyModalText = readText('src/components/SurahScholarlyModal.tsx');
   assert.ok(scholarlyModalText.includes("e.key === 'Escape'"), 'Scholarly modal must close on Escape returning to Mushaf');
