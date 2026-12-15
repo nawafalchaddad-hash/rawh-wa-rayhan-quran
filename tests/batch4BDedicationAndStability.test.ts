@@ -59,6 +59,7 @@ import {
   JuzHizbIndexModal,
   JumpToPageModal,
 } from '../src/views/mushafIndexes';
+import { AyahBottomSheet } from '../src/views/mushafAyahSheet';
 import { normalizeSurahSearchText } from '../src/views/mushafData';
 import {
   getLibraryFavorites,
@@ -283,6 +284,7 @@ async function runTests() {
   // الخطوة 20: لا ملف MushafViewer؛ المصحف الفعلي src/views/MushafView.tsx
   const mushafView = readText('src/views/MushafView.tsx');
   const mushafIndexes = readText('src/views/mushafIndexes.tsx');
+  const mushafAyahSheet = readText('src/views/mushafAyahSheet.tsx');
   assert.ok(mushafView.includes('pageAyahsPageNum'), 'MushafView must track displayed page ayahs separately');
   // الخطوة 23: فريد شريط الصوت القديم منقول إلى المحرك الموحد وواجهة المشغل، والثلاثة محذوفة
   const audioEngine = readText('src/utils/unifiedAudioEngine.ts');
@@ -767,6 +769,95 @@ async function runTests() {
   assert.equal(byTestId(jumpAt(604), 'mushaf-jump-previous').props.disabled, false, 'Previous enabled at page 604');
   console.log('  \u2713 Step 24 phase 4 mushaf indexes split verified.');
 
+  // الخطوة 24 المرحلة الخامسة أولها: ورقة الآية في
+  // mushafAyahSheet، نقل حرفي والحالة في الأب
+  for (const token of ['AyahBottomSheet', 'AYAH DRAGGABLE BOTTOM SHEET', 'handleSheetDragStart', 'نسخ الآية بالتشكيل', 'معجم كلمة من الآية', 'تمييز الآية بلون محفوظ']) {
+    assert.ok(mushafAyahSheet.includes(token), `mushafAyahSheet must carry ${token}`);
+  }
+  assert.ok(mushafView.includes("from './mushafAyahSheet'"), 'MushafView must import its ayah sheet module');
+  assert.ok(!mushafView.includes('AYAH DRAGGABLE BOTTOM SHEET'), 'Ayah sheet must leave MushafView');
+  assert.ok(!mushafView.includes('CARD 5: نسخ الآية'), 'Ayah copy card must leave MushafView');
+  // فتح الورقة وسحبها ونسخ الآية: نداءات الأب كما هي
+  const sheetCalls: any[] = [];
+  const sheetAyah: any = {
+    number: 262, numberInSurah: 255, text: 'ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ',
+    juz: 3, hizbQuarter: 17,
+    surah: { number: 2, name: 'البقرة', englishName: 'Al-Baqara' },
+  };
+  const sheetBookmark: any = { id: 'red', page: 42, ayahNumberInSurah: 255, surahNumber: 2, surahName: 'البقرة', dateStr: 'اليوم' };
+  const sheetTree: any = AyahBottomSheet({
+    isAyahSheetOpen: true,
+    selectedAyah: sheetAyah,
+    sheetDragOffsetY: 0,
+    isDark: false,
+    sheetExpanded: false,
+    handleSheetDragStart: (y: number) => sheetCalls.push(['dragStart', y]),
+    handleSheetDragMove: (y: number) => sheetCalls.push(['dragMove', y]),
+    handleSheetDragEnd: () => sheetCalls.push(['dragEnd']),
+    sheetDragStartYRef: { current: 500 },
+    setSheetExpanded: (v: any) => sheetCalls.push(['expand', typeof v]),
+    handleStepAyah: (d: string) => sheetCalls.push(['step', d]),
+    handleToggleFavoriteAyah: (a: any) => sheetCalls.push(['fav', a.numberInSurah]),
+    isSelectedAyahFavorited: false,
+    handleOpenShareDialog: () => sheetCalls.push(['share']),
+    handleSetColoredBookmark: (c: string) => sheetCalls.push(['bookmark', c]),
+    bookmarks: { red: sheetBookmark, green: { ...sheetBookmark, id: 'green' }, blue: { ...sheetBookmark, id: 'blue' } },
+    currentPage: 42,
+    handleJumpToBookmark: (bm: any) => sheetCalls.push(['jump', bm.page]),
+    setIsBookmarksSheetOpen: (v: any) => sheetCalls.push(['bookmarksOpen', v]),
+    handlePlayAyahAudio: (a: any) => sheetCalls.push(['play', a.numberInSurah]),
+    isPlayingAyahAudio: false,
+    playingAyahNumber: null,
+    selectedReciter: { name: 'قارئ' } as any,
+    setIsAudioRecitersOpen: (v: any) => sheetCalls.push(['recitersOpen', v]),
+    currentSurahAyahsOnPage: [sheetAyah],
+    setPlayUntilEndAyahNum: (v: any) => sheetCalls.push(['playUntilNum', v]),
+    setIsPlayUntilOpen: (v: any) => sheetCalls.push(['playUntilOpen', v]),
+    openWordLexicon: async (w: string) => { sheetCalls.push(['lexicon', w]); },
+    setActiveLibraryTab: (v: any) => sheetCalls.push(['libraryTab', v && v.id]),
+    mushafPrefs: { defaultTafsirId: 'saddi' } as any,
+    setIsLibraryOpen: (v: any) => sheetCalls.push(['libraryOpen', v]),
+    setNoteDraftText: (v: any) => sheetCalls.push(['noteDraft', v]),
+    selectedAyahSavedNote: undefined,
+    setIsNotesOpen: (v: any) => sheetCalls.push(['notesOpen', v]),
+    ayahNotes: {},
+    handleCopyAyah: (a: any, withTashkeel: boolean) => sheetCalls.push(['copyAyah', a.numberInSurah, withTashkeel]),
+    handleCopyFullPage: () => sheetCalls.push(['copyPage']),
+    ayahHighlights: {},
+    handleSetAyahHighlight: (c: any) => sheetCalls.push(['highlight', c]),
+  });
+  const sheetEls = walkElements(sheetTree);
+  const sheetText = JSON.stringify(sheetTree);
+  assert.ok(sheetText.includes('البقرة'), 'Ayah sheet must open on selected ayah surah');
+  assert.ok(sheetText.includes('٢٥٥'), 'Ayah sheet must show ayah number in Arabic digits');
+  const dragHeader = sheetEls.find((el) => el.props && typeof el.props.onTouchStart === 'function' && typeof el.props.onMouseDown === 'function');
+  assert.ok(dragHeader, 'Ayah sheet drag header must render');
+  dragHeader.props.onTouchStart({ touches: [{ clientY: 500 }] });
+  dragHeader.props.onTouchMove({ touches: [{ clientY: 430 }] });
+  dragHeader.props.onTouchEnd();
+  dragHeader.props.onMouseDown({ clientY: 500 });
+  dragHeader.props.onMouseMove({ clientY: 560 });
+  dragHeader.props.onMouseUp();
+  assert.deepEqual(sheetCalls.slice(0, 6), [['dragStart', 500], ['dragMove', 430], ['dragEnd'], ['dragStart', 500], ['dragMove', 560], ['dragEnd']], 'Sheet drag handlers must fire in order');
+  const grabPill = sheetEls.find((el) => el.props && el.props.title === 'اسحب لأعلى أو لأسفل');
+  assert.ok(grabPill, 'Sheet grab pill must render');
+  grabPill.props.onClick();
+  assert.ok(sheetCalls.some((c) => c[0] === 'expand'), 'Grab pill must toggle sheet expansion');
+  const sheetButtonByText = (label: string) =>
+    sheetEls.find((el) => el.type === 'button' && JSON.stringify(el.props.children).includes(label));
+  sheetCalls.length = 0;
+  sheetButtonByText('نسخ الآية بالتشكيل').props.onClick();
+  sheetButtonByText('نسخ الآية بدون تشكيل').props.onClick();
+  sheetButtonByText('نسخ نص الصفحة كاملة').props.onClick();
+  assert.deepEqual(sheetCalls, [['copyAyah', 255, true], ['copyAyah', 255, false], ['copyPage']], 'Ayah copy buttons must call parent copy handlers');
+  // نسخ الآية في الأب باسم السورة ورقمها، ونسخ التفسير في
+  // المكتبة باسم مصدره الفعلي لا المطلوب عند البديل الاحتياطي
+  assert.ok(mushafView.includes('[${ayah.surah.name}: ${toArabicDigits(ayah.numberInSurah)}]'), 'Ayah copy must carry surah name and ayah number');
+  assert.ok(mushafView.includes('نسخ باسم المصدر الفعلي'), 'Library copy must name actual source');
+  assert.ok(mushafView.includes("'التفسير الميسر (بديل احتياطي)'"), 'Fallback tafsir must be attributed to Muyassar by name');
+  assert.ok(mushafView.includes('libraryTafsirResult?.actualSource'), 'Library attribution must read actualSource');
+  console.log('  \u2713 Step 24 phase 5 ayah sheet split verified.');
+
 
   // تصحيح فروق الصفحات الخمس المضمّنة الستة بموافقة نواف
   // الصريحة (2026-12-15): مقابلة الآيات 46 كلها بالمصحف
@@ -1202,8 +1293,8 @@ async function runTests() {
   const undocumentedWord = await getWordMeaning('ٱلْحَمْدُ', 1, 2, 'الفاتحة');
   assert.equal(undocumentedWord, null, 'Undocumented word must not get an invented meaning');
   assert.ok(NO_DOCUMENTED_WORD_MEANING_MESSAGE.includes('لا معنى موثقاً'), 'Absence announced explicitly');
-  assert.ok(mushafViewText.includes('معجم كلمة من الآية'), 'Word lexicon card must be in ayah sheet');
-  assert.ok(mushafViewText.includes('openWordLexicon(word)'), 'Tapping a word opens its lexicon');
+  assert.ok(mushafAyahSheet.includes('معجم كلمة من الآية'), 'Word lexicon card must be in ayah sheet');
+  assert.ok(mushafAyahSheet.includes('openWordLexicon(word)'), 'Tapping a word opens its lexicon');
   assert.ok(mushafViewText.includes('NO_DOCUMENTED_WORD_MEANING_MESSAGE'), 'Explicit absence message rendered in Mushaf');
   assert.ok(mushafViewText.includes('wordLexicon.entry.source'), 'Source rendered with the meaning');
   console.log('  \u2713 Word lexicon tap verified for documented and undocumented words.');
