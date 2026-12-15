@@ -449,6 +449,31 @@ async function runTests() {
   }
   console.log('  \u2713 PWA install invitation verified.');
 
+  // الخطوة 23: فريد نافذة الفهرس القديمة منقول إلى الفهارس
+  // الموصولة، والنافذة وبيانات أجزائها الخاطئة محذوفتان
+  for (const token of [
+    'normalizeSurahSearchText(s.name)',
+    'toWesternDigits(surahSearchText.trim())',
+    'surahIndexDirectPage',
+    'filteredSurahsForIndex',
+    'surah-index-direct-page',
+    "e.key === 'Enter' && surahIndexDirectPage",
+    'JUZ_OPENING_WORDS',
+    'goToPage(startPage, hizbFirst?.ayah, hizbFirst?.surah)',
+    '{ hizb: 7, page: 62, surah: 3, ayah: 93, juz: 4 }',
+    '{ hizb: 13, page: 121, surah: 5, ayah: 82, juz: 7 }',
+    '{ hizb: 21, page: 201, surah: 9, ayah: 93, juz: 11 }',
+    '{ hizb: 51, page: 502, surah: 46, ayah: 1, juz: 26 }',
+  ]) {
+    assert.ok(mushafView.includes(token), `Connected indexes must carry transferred IndexModal feature: ${token}`);
+  }
+  for (const gone of ['src/components/IndexModal.tsx', 'src/data/juzs-meta.ts']) {
+    assert.equal(fs.existsSync(path.join(process.cwd(), gone)), false, `${gone} must be deleted after transfer`);
+  }
+  assert.ok(fs.existsSync(path.join(process.cwd(), 'src/data/surahs-list.ts')), 'surahs-list must remain for its connected consumers');
+  assert.ok(fs.existsSync(path.join(process.cwd(), 'src/data/pages-meta.ts')), 'pages-meta must remain for its connected consumers');
+  console.log('  \u2713 Index modal transfer verified.');
+
   console.log('\n=== ALL BATCH 4B/C & DEDICATION TESTS PASSED SUCCESSFULLY ===');
 }
 

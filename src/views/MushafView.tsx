@@ -79,6 +79,7 @@ import {
 } from '../data/recitersData';
 import { Reciter, RiwayahItem, Theme } from '../types';
 import { sanitizeQuranText, sanitizeIslamicText } from '../utils/arabicTextSanitizer';
+import { toWesternDigits } from '../utils/arabicNumbers';
 import { AyahImageCardModal, SharedAyahItem } from '../components/AyahImageCardModal';
 import { QiraatTreeModal } from '../components/QiraatTreeModal';
 import { AudioRecitersBottomSheet } from '../components/AudioRecitersBottomSheet';
@@ -413,6 +414,58 @@ export const ARABIC_JUZ_NAMES: string[] = [
   'الجزء الثامن والعشرون',
   'الجزء التاسع والعشرون',
   'الجزء الثلاثون'
+];
+
+// تطبيع بحث فهرس السور فقط (الخطوة 23): يزيل التشكيل ويوحد
+// الهمزات والألف والياء والتاء المربوطة لمطابقة اسم السورة، ولا
+// يستعمل في نسخ أي نص قرآني أو تفسيري، فالنسخ يبقى حرفياً كاملاً
+function normalizeSurahSearchText(text: string): string {
+  if (!text) return '';
+  return text
+    .replace(/[\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E8\u06EA-\u06ED]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+// الكلمة الافتتاحية التقليدية لكل جزء، منقولة من نافذة الفهرس القديمة
+// (الخطوة 23)؛ أما سورة البدء وآيتها وصفحتها فمن بيانات الأحزاب
+// الموصولة MUSHAF_60_HIZBS المطابقة للمصدّق، لا من بيانات الأجزاء
+// القديمة الخاطئة في أربعة مواضع
+export const JUZ_OPENING_WORDS: string[] = [
+  'الم',
+  'سيقول',
+  'تلك الرسل',
+  'لن تنالوا',
+  'والمحصنات',
+  'لا يحب الله',
+  'وإذا سمعوا',
+  'ولو أننا',
+  'قال الملأ',
+  'واعلموا',
+  'يعتذرون',
+  'وما من دابة',
+  'وما أبرئ',
+  'ربما',
+  'سبحان',
+  'قال ألم',
+  'اقترب',
+  'قد أفلح',
+  'وقال الذين',
+  'أمن خلق',
+  'اتل ما أوحي',
+  'ومن يقنت',
+  'وما أنزلنا',
+  'فمن أظلم',
+  'إليه يرد',
+  'حم',
+  'قال فما خطبكم',
+  'قد سمع',
+  'تبارك',
+  'عم يتساءلون'
 ];
 
 // Canonical 60 Hizbs of the Madinah Mushaf (exact Surah, Ayah, Page, and Juz for each Hizb 1..60)
@@ -2048,6 +2101,44 @@ export const MushafView: React.FC<MushafViewProps> = ({
     }
   }, [isJumpModalOpen, currentPage]);
   const [surahSearchText, setSurahSearchText] = useState('');
+
+  // فريد نافذة الفهرس القديمة منقولاً إلى فهرس السور الموصول
+  // (الخطوة 23): بحث مطبّع عربياً، وبطاقة انتقال مباشر برقم
+  // الصفحة بالأرقام المشرقية أو الغربية، مشتقة من بيانات الموصول
+  // نفسها (SURAHS_LIST وMUSHAF_60_HIZBS) لا من بيانات قديمة
+  const surahIndexDirectPage = useMemo(() => {
+    const western = toWesternDigits(surahSearchText.trim());
+    if (!/^\d+$/.test(western)) return null;
+    const page = parseInt(western, 10);
+    if (page < 1 || page > 604) return null;
+    const surah =
+      [...SURAHS_LIST].reverse().find((s) => s.pageStart <= page) ||
+      SURAHS_LIST[0];
+    const hizb =
+      [...MUSHAF_60_HIZBS].reverse().find((h) => h.page <= page) ||
+      MUSHAF_60_HIZBS[0];
+    return { page, surahName: surah.name, juz: hizb.juz };
+  }, [surahSearchText]);
+
+  const filteredSurahsForIndex = useMemo(() => {
+    const rawTrimmed = surahSearchText.trim();
+    if (!rawTrimmed) return SURAHS_LIST;
+    const queryNorm = normalizeSurahSearchText(rawTrimmed);
+    const western = toWesternDigits(rawTrimmed);
+    const queryNum = /^\d+$/.test(western) ? parseInt(western, 10) : NaN;
+    return SURAHS_LIST.filter((s, idx) => {
+      if (!Number.isNaN(queryNum)) {
+        const nextSurahStart = SURAHS_LIST[idx + 1]?.pageStart ?? 605;
+        if (s.number === queryNum) return true;
+        if (queryNum >= s.pageStart && queryNum < nextSurahStart) return true;
+      }
+      if (normalizeSurahSearchText(s.name).includes(queryNorm)) return true;
+      if (normalizeSurahSearchText(`سورة ${s.name}`).includes(queryNorm)) return true;
+      if (s.englishName.toLowerCase().includes(rawTrimmed.toLowerCase())) return true;
+      if (s.englishNameTranslation.toLowerCase().includes(rawTrimmed.toLowerCase())) return true;
+      return false;
+    });
+  }, [surahSearchText]);
 
   // Toast feedback
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -6715,9 +6806,16 @@ export const MushafView: React.FC<MushafViewProps> = ({
             <div className="relative">
               <input
                 type="text"
-                placeholder="ابحث عن اسم السورة أو رقمها..."
+                placeholder="ابحث باسم السورة أو رقمها أو رقم الصفحة (١ - ٦٠٤)..."
                 value={surahSearchText}
                 onChange={(e) => setSurahSearchText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && surahIndexDirectPage) {
+                    goToPage(surahIndexDirectPage.page);
+                    setSurahSearchText('');
+                    setIsSurahModalOpen(false);
+                  }
+                }}
                 className={`w-full pr-9 pl-3 py-2.5 rounded-xl border text-[13.5px] focus:outline-none focus:border-amber-500 ${
                   isDark
                     ? 'bg-[#221f1a] border-white/10 text-white'
@@ -6727,13 +6825,39 @@ export const MushafView: React.FC<MushafViewProps> = ({
               <Search className="w-4 h-4 text-stone-400 absolute right-3 top-3" />
             </div>
 
+            {surahIndexDirectPage && (
+              <button
+                type="button"
+                data-testid="surah-index-direct-page"
+                onClick={() => {
+                  goToPage(surahIndexDirectPage.page);
+                  setSurahSearchText('');
+                  setIsSurahModalOpen(false);
+                }}
+                className="w-full p-3 rounded-xl bg-[#1b8a4e] hover:bg-[#157347] text-white border border-amber-500/60 flex items-center justify-between gap-2 text-right shadow-xs transition active:scale-[0.99] shrink-0 cursor-pointer"
+              >
+                <div className="min-w-0">
+                  <div className="font-bold text-sm sm:text-base truncate">
+                    الانتقال إلى صفحة {toArabicDigits(surahIndexDirectPage.page)} — سورة{' '}
+                    {surahIndexDirectPage.surahName}
+                  </div>
+                  <div className="text-[11px] text-emerald-100 mt-0.5">
+                    {ARABIC_JUZ_NAMES[surahIndexDirectPage.juz - 1]} · اضغط أو Enter للفتح مباشرة
+                  </div>
+                </div>
+                <span className="px-2.5 py-1 rounded-lg bg-white/15 text-xs font-bold shrink-0">
+                  فتح
+                </span>
+              </button>
+            )}
+
+            {filteredSurahsForIndex.length === 0 && !surahIndexDirectPage ? (
+              <div className="text-center py-12 text-xs text-stone-500">
+                لم يتم العثور على سورة أو صفحة مطابقة لـ «{surahSearchText}»
+              </div>
+            ) : (
             <VirtualList
-              items={SURAHS_LIST.filter(
-                (s) =>
-                  s.name.includes(surahSearchText) ||
-                  s.englishName.toLowerCase().includes(surahSearchText.toLowerCase()) ||
-                  String(s.number).includes(surahSearchText)
-              )}
+              items={filteredSurahsForIndex}
               itemHeight={64}
               maxHeight="60dvh"
               className="pr-1 flex-1"
@@ -6781,6 +6905,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
                 </div>
               )}
             />
+            )}
           </div>
         </div>
       )}
@@ -6856,18 +6981,20 @@ export const MushafView: React.FC<MushafViewProps> = ({
               <VirtualList
                 items={ALL_30_JUZS}
                 columns={2}
-                itemHeight={84}
+                itemHeight={96}
                 maxHeight="58dvh"
                 className="pr-1 flex-1"
                 getKey={(jNum) => jNum}
                 renderItem={(jNum) => {
                   const hizbFirst = MUSHAF_60_HIZBS[(jNum - 1) * 2];
                   const startPage = hizbFirst ? hizbFirst.page : (jNum - 1) * 20 + 2;
+                  const startSurahName =
+                    SURAHS_LIST.find((s) => s.number === hizbFirst?.surah)?.name || '';
                   const isSelected = currentJuz === jNum;
                   return (
                     <button
                       onClick={() => {
-                        goToPage(startPage);
+                        goToPage(startPage, hizbFirst?.ayah, hizbFirst?.surah);
                         setIsJuzModalOpen(false);
                       }}
                       className={`h-full p-3 rounded-2xl border text-right flex flex-col justify-between cursor-pointer ${
@@ -6881,6 +7008,10 @@ export const MushafView: React.FC<MushafViewProps> = ({
                       }`}
                     >
                       <span className="text-[13.5px] font-bold truncate">{ARABIC_JUZ_NAMES[jNum - 1]}</span>
+                      <div className="text-[12px] opacity-85 mt-1 truncate">
+                        ({JUZ_OPENING_WORDS[jNum - 1]}) · سورة {startSurahName}: الآية{' '}
+                        {toArabicDigits(hizbFirst?.ayah ?? 1)}
+                      </div>
                       <div className="flex items-center justify-between text-[11.5px] text-stone-500 font-mono mt-1.5">
                         <span>
                           الحزبان {toEnglishHizbNumber((jNum - 1) * 2 + 1)}-
