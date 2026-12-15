@@ -39,6 +39,7 @@ import {
   getLastTarteelPage,
   saveLastTarteelPage,
 } from '../src/utils/tarteelRecitationEngine';
+import { PREBUNDLED_MUSHAF_PAGES } from '../src/views/mushafData';
 import {
   getLibraryFavorites,
   toggleLibraryFavorite,
@@ -538,6 +539,35 @@ async function runTests() {
     assert.ok(!text.includes("from '../views/MushafView'"), `${f} must not import digits from MushafView`);
   }
   console.log('  \u2713 Step 24 phase 1 mushaf data split verified.');
+
+  // تصحيح فروق الصفحات الخمس المضمّنة الستة بموافقة نواف
+  // الصريحة (2026-12-15): مقابلة الآيات 46 كلها بالمصحف
+  // المصدّق، صفر اختلاف متبقٍ بعد تطبيع الترميز الموثق
+  // (ترتيب الشدة والحركة بالتفكيك القياسي، التطويل قبل
+  // الألف الخنجرية، وعلامة المد في صورتها المفككة)
+  const authenticatedQuran = JSON.parse(readText('public/data/quran.json'));
+  const normalizeEncoding = (text: string) =>
+    text.replace(/\u0640(?=\u0670)/g, '').normalize('NFD');
+  let prebundledCount = 0;
+  let prebundledExact = 0;
+  for (const [page, ayahs] of Object.entries(PREBUNDLED_MUSHAF_PAGES)) {
+    for (const ayah of ayahs) {
+      prebundledCount += 1;
+      const authenticated =
+        authenticatedQuran[ayah.surah.number - 1].ayahs[ayah.numberInSurah - 1];
+      assert.equal(ayah.juz, authenticated.juz, `Prebundled ${ayah.surah.number}:${ayah.numberInSurah} juz must match authenticated mushaf`);
+      assert.equal(Number(page), authenticated.page, `Prebundled ${ayah.surah.number}:${ayah.numberInSurah} page must match authenticated mushaf`);
+      if (ayah.text === authenticated.text) prebundledExact += 1;
+      assert.equal(
+        normalizeEncoding(ayah.text),
+        normalizeEncoding(authenticated.text),
+        `Prebundled ${ayah.surah.number}:${ayah.numberInSurah} must match authenticated mushaf after documented encoding normalization`
+      );
+    }
+  }
+  assert.equal(prebundledCount, 46, 'Prebundled pages must carry 46 ayahs');
+  assert.equal(prebundledExact, 1, 'One prebundled ayah matches literally, the rest after encoding normalization');
+  console.log('  \u2713 Prebundled pages corrected to authenticated mushaf, zero residual differences.');
 
   // الخطوة 23: لون شريط المتصفح يتبع السمة والوضع في النظام
   // الموصول، وشريط تبديل السمة ومديرها القديم محذوفان
