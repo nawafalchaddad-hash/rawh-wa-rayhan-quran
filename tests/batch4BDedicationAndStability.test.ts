@@ -62,6 +62,7 @@ import {
 import { AyahBottomSheet } from '../src/views/mushafAyahSheet';
 import { MushafShareDialog } from '../src/views/mushafShareDialog';
 import { MushafBookmarksSheet } from '../src/views/mushafBookmarksSheet';
+import { MushafNotesModal, MushafFavoritesModal } from '../src/views/mushafNotesFavorites';
 import { normalizeSurahSearchText } from '../src/views/mushafData';
 import {
   getLibraryFavorites,
@@ -289,6 +290,7 @@ async function runTests() {
   const mushafAyahSheet = readText('src/views/mushafAyahSheet.tsx');
   const mushafShareDialog = readText('src/views/mushafShareDialog.tsx');
   const mushafBookmarksSheet = readText('src/views/mushafBookmarksSheet.tsx');
+  const mushafNotesFavorites = readText('src/views/mushafNotesFavorites.tsx');
   assert.ok(mushafView.includes('pageAyahsPageNum'), 'MushafView must track displayed page ayahs separately');
   // الخطوة 23: فريد شريط الصوت القديم منقول إلى المحرك الموحد وواجهة المشغل، والثلاثة محذوفة
   const audioEngine = readText('src/utils/unifiedAudioEngine.ts');
@@ -1011,6 +1013,119 @@ async function runTests() {
   assert.deepEqual(bmCalls.splice(0), [['create'], ['set', 'red'], ['open', false]], 'Create, set-position and backdrop close must call parent handlers');
   assert.equal(bmStopped, true, 'Inner sheet click must stop propagation');
   console.log('  \u2713 Step 24 phase 5 bookmarks sheet split verified.');
+
+  // الخطوة 24 المرحلة الخامسة تاليها: نافذتا الملاحظات
+  // والآيات المفضلة في mushafNotesFavorites، نقل حرفي
+  // والحالة في الأب
+  for (const token of ['MushafNotesModal', 'MushafFavoritesModal', 'NOTES MODAL', 'FAVORITE AYAHS MODAL', 'حفظ الملاحظة', 'الآيات المفضلة', 'handleSaveAyahNote', 'nur_favorite_ayahs']) {
+    assert.ok(mushafNotesFavorites.includes(token), `mushafNotesFavorites must carry ${token}`);
+  }
+  assert.ok(mushafView.includes("from './mushafNotesFavorites'"), 'MushafView must import its notes/favorites module');
+  assert.ok(!mushafView.includes('NOTES MODAL'), 'Notes modal must leave MushafView');
+  assert.ok(!mushafView.includes('FAVORITE AYAHS MODAL'), 'Favorites modal must leave MushafView');
+  // فتح النافذتين وعرضهما والانتقال منهما وحفظ ملاحظة
+  // وحذف مفضلة: نداءات الأب كما هي
+  const nfCalls: any[] = [];
+  const nfNote: any = {
+    id: '2:255', key: '2:255', surahNumber: 2, surahName: 'البقرة',
+    ayahNumberInSurah: 255, page: 42, ayahText: 'نص', noteText: 'فائدة تدبرية',
+    updatedAt: '٢٠٢٦/١٢/١٥',
+  };
+  const nfFav: any = {
+    key: '2:255', surahNumber: 2, surahName: 'البقرة',
+    ayahNumberInSurah: 255, page: 42, text: 'نص', dateStr: '٢٠٢٦/١٢/١٥',
+  };
+  const nfNotesProps: any = {
+    isNotesOpen: true,
+    setIsNotesOpen: (v: any) => nfCalls.push(['notesOpen', v]),
+    selectedAyah: shareAyahs[2],
+    currentPage: 42,
+    noteDraftText: 'مسودة',
+    setNoteDraftText: (v: any) => nfCalls.push(['draft', v]),
+    selectedAyahSavedNote: nfNote,
+    handleDeleteAyahNote: (k: string) => nfCalls.push(['deleteNote', k]),
+    handleSaveAyahNote: () => nfCalls.push(['saveNote']),
+    getAyahKey: (a: any) => `${a.surah.number}:${a.numberInSurah}`,
+    ayahNotes: { '2:255': nfNote },
+    setIsAyahSheetOpen: (v: any) => nfCalls.push(['sheetOpen', v]),
+    goToPage: (page: number, ayah?: number, surah?: number) => nfCalls.push(['go', page, ayah, surah]),
+  };
+  const nfNotesClosed: any = MushafNotesModal({ ...nfNotesProps, isNotesOpen: false });
+  assert.ok(!JSON.stringify(nfNotesClosed).includes('حفظ الملاحظة'), 'Closed notes modal must render no modal');
+  const nfNotesTree: any = MushafNotesModal(nfNotesProps);
+  const nfNotesEls = walkElements(nfNotesTree);
+  const nfNotesText = JSON.stringify(nfNotesTree);
+  assert.ok(nfNotesText.includes('الملاحظات'), 'Notes modal must open with its title');
+  assert.ok(nfNotesText.includes('فائدة تدبرية'), 'Saved note must render in the list');
+  assert.ok(nfNotesText.includes('جميع ملاحظاتك المحفوظة'), 'All-notes list heading must render');
+  const nfNotesButtonByText = (label: string) =>
+    nfNotesEls.find((el) => el.type === 'button' && JSON.stringify(el.props.children).includes(label));
+  const nfTextarea = nfNotesEls.find((el) => el.type === 'textarea');
+  nfTextarea.props.onChange({ target: { value: 'ملاحظة جديدة' } });
+  nfNotesButtonByText('حفظ الملاحظة').props.onClick();
+  nfNotesButtonByText('انتقال').props.onClick();
+  assert.deepEqual(
+    nfCalls.splice(0),
+    [['draft', 'ملاحظة جديدة'], ['saveNote'], ['notesOpen', false], ['sheetOpen', false], ['go', 42, 255, 2]],
+    'Note draft, save and jump must call parent handlers as before'
+  );
+  nfNotesButtonByText('حذف الملاحظة').props.onClick();
+  assert.deepEqual(nfCalls.splice(0), [['deleteNote', '2:255']], 'Delete note must call parent handler with ayah key');
+  const nfNotesBackdrop = nfNotesEls.find((el) => el.type === 'div' && String(el.props.className).includes('fixed inset-0'));
+  nfNotesBackdrop.props.onClick();
+  let nfNotesStopped = false;
+  nfNotesEls[nfNotesEls.indexOf(nfNotesBackdrop) + 1].props.onClick({ stopPropagation: () => { nfNotesStopped = true; } });
+  assert.deepEqual(nfCalls.splice(0), [['notesOpen', false]], 'Notes backdrop click must close through parent setter');
+  assert.equal(nfNotesStopped, true, 'Inner notes click must stop propagation');
+
+  const nfFavProps: any = {
+    isFavoritesModalOpen: true,
+    setIsFavoritesModalOpen: (v: any) => nfCalls.push(['favOpen', v]),
+    favoriteAyahs: { '2:255': nfFav },
+    setFavoriteAyahs: (v: any) => nfCalls.push(['setFavs', v]),
+    setIsAyahSheetOpen: (v: any) => nfCalls.push(['sheetOpen', v]),
+    goToPage: (page: number, ayah?: number, surah?: number) => nfCalls.push(['go', page, ayah, surah]),
+  };
+  const nfFavClosed: any = MushafFavoritesModal({ ...nfFavProps, isFavoritesModalOpen: false });
+  assert.ok(!JSON.stringify(nfFavClosed).includes('الآيات المفضلة'), 'Closed favorites modal must render no modal');
+  const nfFavEmpty: any = MushafFavoritesModal({ ...nfFavProps, favoriteAyahs: {} });
+  assert.ok(JSON.stringify(nfFavEmpty).includes('لم تقم بإضافة آيات إلى المفضلة بعد'), 'Empty favorites state must render honestly');
+  const nfFavTree: any = MushafFavoritesModal(nfFavProps);
+  const nfFavEls = walkElements(nfFavTree);
+  const nfFavText = JSON.stringify(nfFavTree);
+  assert.ok(nfFavText.includes('الآيات المفضلة'), 'Favorites modal must open with its title');
+  assert.ok(nfFavText.includes('سورة') && nfFavText.includes('البقرة'), 'Favorite ayah must render with its surah');
+  const nfFavButtonByText = (label: string) =>
+    nfFavEls.find((el) => el.type === 'button' && JSON.stringify(el.props.children).includes(label));
+  nfFavButtonByText('انتقال').props.onClick();
+  assert.deepEqual(
+    nfCalls.splice(0),
+    [['favOpen', false], ['sheetOpen', false], ['go', 42, 255, 2]],
+    'Favorite jump must close and call parent goToPage as before'
+  );
+  // حذف مفضلة: حالة الأب والتخزين المحلي بمفتاحه كما هما
+  const nfStorage = new Map<string, string>();
+  const nfSavedLocalStorage = (globalThis as any).localStorage;
+  (globalThis as any).localStorage = {
+    getItem: (k: string) => nfStorage.get(k) ?? null,
+    setItem: (k: string, v: string) => { nfStorage.set(k, v); },
+    removeItem: (k: string) => { nfStorage.delete(k); },
+  };
+  try {
+    const nfTrash = nfFavEls.filter((el) => el.type === 'button').pop();
+    nfTrash.props.onClick();
+  } finally {
+    (globalThis as any).localStorage = nfSavedLocalStorage;
+  }
+  assert.deepEqual(nfCalls.splice(0), [['setFavs', {}]], 'Favorite delete must set parent state without the ayah');
+  assert.equal(nfStorage.get('nur_favorite_ayahs'), '{}', 'Favorite delete must persist under its storage key');
+  const nfFavBackdrop = nfFavEls.find((el) => el.type === 'div' && String(el.props.className).includes('fixed inset-0'));
+  nfFavBackdrop.props.onClick();
+  let nfFavStopped = false;
+  nfFavEls[nfFavEls.indexOf(nfFavBackdrop) + 1].props.onClick({ stopPropagation: () => { nfFavStopped = true; } });
+  assert.deepEqual(nfCalls.splice(0), [['favOpen', false]], 'Favorites backdrop click must close through parent setter');
+  assert.equal(nfFavStopped, true, 'Inner favorites click must stop propagation');
+  console.log('  \u2713 Step 24 phase 5 notes/favorites split verified.');
 
 
   // تصحيح فروق الصفحات الخمس المضمّنة الستة بموافقة نواف
