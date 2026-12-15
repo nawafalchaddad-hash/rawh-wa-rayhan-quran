@@ -9,16 +9,15 @@ import { MushafTopBar } from './mushafTopBar';
 import { MushafPageHeader } from './mushafPageHeader';
 import { MushafSideProgress } from './mushafSideProgress';
 import { MushafBottomBar } from './mushafBottomBar';
+import { MushafTextLayer, MushafAyahHighlightSegments } from './mushafTextHighlightLayers';
 import { AudioResumeBanner } from '../components/AudioResumeBanner';
 import {
   PageAyah,
   AyahLineSegment,
 } from './mushafData';
 import { loadedPageImagesCache, MushafDisplayPrefs } from './mushafLogic';
-import { renderTextWithOrnateMedallions } from './mushafOrnaments';
 import { HizbStart } from '../utils/hizbQuarters';
 import { ScholarlyEntryType } from '../data/surahVirtuesAndReasonsDb';
-import { MUSHAF_FAST_FALLBACK_FONT } from '../utils/mushafFontLoader';
 import { TarteelTrainingOverlay } from '../components/TarteelTrainingOverlay';
 import { getSurahAudioProgress } from '../utils/surahProgress';
 import { MushafSettings, getInkPreset } from '../utils/mushafSettings';
@@ -409,62 +408,21 @@ export const MushafPageFrame: React.FC<{
                 />
               )}
 
-              {/* 0ms Instant Progressive & Offline 15-Line Vector Layer (immediate fallback Arabic font -> seamless swap to UthmanicHafs, NEVER fake «آية» text) */}
-              {!isTarteelMode && (showTajweedTextLayer || !pageImageLoaded || pageImageError) && pageAyahsPageNum === currentPage && (
-                <div
-                  data-quran-preserve="true"
-                  dir="rtl"
-                  style={{ backgroundColor: pagePaperColor, color: pageInkColor }}
-                  className="absolute inset-0 flex flex-col justify-between py-[1.4%] px-[3.2%] pointer-events-none z-10"
-                >
-                  {pageAyahs.length > 0 ? (
-                    Array.from({ length: 15 }, (_, idx) => {
-                      const lineNum = idx + 1;
-                      const segs = grouped15Lines.get(lineNum) || [];
-                      return (
-                        <div
-                          key={lineNum}
-                          className={`w-full flex items-center justify-between text-[24.5px] sm:text-[27.5px] leading-[1.75] whitespace-nowrap overflow-visible ${
-                            isUthmaniFontReady ? 'font-mushaf-uthmani' : ''
-                          }`}
-                          style={{
-                            height: '6.45%',
-                            color: pageInkColor,
-                            fontFamily: isUthmaniFontReady ? undefined : MUSHAF_FAST_FALLBACK_FONT
-                          }}
-                        >
-                          <div
-                            className="w-full text-justify"
-                            style={{ textAlignLast: 'justify', wordSpacing: '0.04em' }}
-                          >
-                            {segs.map((s) => (
-                              <span key={s.key}>
-                                {renderTextWithOrnateMedallions(s.textUthmani, mushafPrefs.tajweedEnabled)}{' '}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      );
-                    })
-                  ) : (
-                    /* Subtle clean shimmer lines during brief initial fetch — NEVER displays fake «آية» text */
-                    Array.from({ length: 15 }, (_, idx) => (
-                      <div
-                        key={`skel-${idx}`}
-                        className="w-full flex items-center"
-                        style={{ height: '6.45%' }}
-                      >
-                        <div
-                          className={`h-3.5 rounded-full animate-pulse ${
-                            isDark ? 'bg-[#2a251d]' : 'bg-[#d6e2cc]'
-                          }`}
-                          style={{ width: idx === 0 || idx === 14 ? '72%' : '96%' }}
-                        />
-                      </div>
-                    ))
-                  )}
-                </div>
-              )}
+              <MushafTextLayer
+                isTarteelMode={isTarteelMode}
+                showTajweedTextLayer={showTajweedTextLayer}
+                pageImageLoaded={pageImageLoaded}
+                pageImageError={pageImageError}
+                pageAyahsPageNum={pageAyahsPageNum}
+                currentPage={currentPage}
+                pagePaperColor={pagePaperColor}
+                pageInkColor={pageInkColor}
+                pageAyahs={pageAyahs}
+                grouped15Lines={grouped15Lines}
+                isUthmaniFontReady={isUthmaniFontReady}
+                mushafPrefs={mushafPrefs}
+                isDark={isDark}
+              />
 
               {mushafLoadError && pageAyahs.length === 0 && (pageImageError || !pageImageLoaded) && (
                 <div
@@ -520,47 +478,14 @@ export const MushafPageFrame: React.FC<{
                 />
               )}
 
-              {/* EXACT PER-LINE, PER-AYAH BOUNDING SEGMENTS (AyahLineSegment[])
-                  CRITICAL: pointer-events-none ensures these dynamic overlays NEVER capture touchstart e.target
-                  or abort browser touch streams when unmounted on page flip! */}
-              {!isTarteelMode && pageLineSegments.map((seg) => {
-                const isThisAyahSelected =
-                  isHighlightVisible && seg.verseKey === selectedVerseKey;
-                const savedHighlight = ayahHighlights[seg.verseKey]?.color;
-                if (!isThisAyahSelected && !savedHighlight) return null;
-                const highlightRgba = savedHighlight === 'yellow'
-                  ? (isDark ? 'rgba(234, 179, 8, 0.30)' : 'rgba(253, 224, 71, 0.48)')
-                  : savedHighlight === 'green'
-                    ? (isDark ? 'rgba(16, 185, 129, 0.30)' : 'rgba(52, 211, 153, 0.40)')
-                    : savedHighlight === 'blue'
-                      ? (isDark ? 'rgba(14, 165, 233, 0.30)' : 'rgba(56, 189, 248, 0.36)')
-                      : null;
-                return (
-                  <div
-                    key={seg.key}
-                    data-verse-key={seg.verseKey}
-                    data-surah={seg.surahNumber}
-                    data-ayah={seg.ayahNumberInSurah}
-                    data-ayah-highlight={savedHighlight || undefined}
-                    style={{
-                      top: `${seg.topPct}%`,
-                      height: `${seg.heightPct}%`,
-                      right: `${seg.rightPct}%`,
-                      width: `${seg.widthPct}%`,
-                      backgroundColor: isThisAyahSelected
-                        ? (isDark ? 'rgba(214, 180, 98, 0.24)' : 'rgba(196, 174, 120, 0.34)')
-                        : (highlightRgba as string),
-                      mixBlendMode: isDark ? 'normal' : 'multiply',
-                      boxShadow: isThisAyahSelected
-                        ? (isDark
-                          ? 'inset 0 0 0 1px rgba(214, 180, 98, 0.36)'
-                          : 'inset 0 0 0 1px rgba(168, 142, 85, 0.32)')
-                        : `inset 0 0 0 1px ${highlightRgba}`
-                    }}
-                    className={`absolute rounded-[5px] transition-colors duration-100 pointer-events-none ${isThisAyahSelected ? 'z-20' : 'z-10'}`}
-                  />
-                );
-              })}
+              <MushafAyahHighlightSegments
+                isTarteelMode={isTarteelMode}
+                pageLineSegments={pageLineSegments}
+                isHighlightVisible={isHighlightVisible}
+                selectedVerseKey={selectedVerseKey}
+                ayahHighlights={ayahHighlights}
+                isDark={isDark}
+              />
             </div>
           </div>
         </div>

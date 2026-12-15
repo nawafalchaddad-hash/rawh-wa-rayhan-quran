@@ -70,6 +70,7 @@ import { MushafTopBar } from '../src/views/mushafTopBar';
 import { MushafPageHeader } from '../src/views/mushafPageHeader';
 import { MushafSideProgress } from '../src/views/mushafSideProgress';
 import { MushafBottomBar } from '../src/views/mushafBottomBar';
+import { MushafTextLayer, MushafAyahHighlightSegments } from '../src/views/mushafTextHighlightLayers';
 import { LINGUISTIC_OPTIONS } from '../src/data/quranLinguistics';
 import { normalizeSurahSearchText } from '../src/views/mushafData';
 import {
@@ -641,7 +642,7 @@ async function runTests() {
   for (const token of ['OrnateSurahInfoCircle', 'MushafPageNumberBadge', 'UthmaniAyahMedallion', 'renderTextWithOrnateMedallions']) {
     assert.ok(mushafOrnaments.includes(token), `mushafOrnaments must carry ${token}`);
   }
-  assert.ok(mushafPageFrameText.includes("from './mushafOrnaments'"), 'Mushaf page frame must import its ornaments module');
+  assert.ok(readText('src/views/mushafTextHighlightLayers.tsx').includes("from './mushafOrnaments'"), 'Mushaf text layer must import its ornaments module');
   assert.ok(!mushafView.includes('export const OrnateSurahInfoCircle'), 'Ornate circles must leave MushafView');
   assert.ok(!mushafView.includes('export const MushafPageNumberBadge'), 'Page badge must leave MushafView');
   assert.ok(!mushafView.includes('export const UthmaniAyahMedallion'), 'Ayah medallion must leave MushafView');
@@ -1463,7 +1464,9 @@ async function runTests() {
   const frameFallbackImg: any = { src: 'page042.png' };
   frameImg.props.onError({ currentTarget: frameFallbackImg });
   assert.equal(frameFallbackImg.src, 'page042-fallback.png', 'Image error must fall back as before');
-  assert.ok(frameEls.some((el) => el.props && el.props['data-verse-key'] === '2:255'), 'Selected ayah highlight segment must render');
+  const frameHighlightSegs = frameEls.find((el) => el.type && el.type.name === 'MushafAyahHighlightSegments');
+  assert.ok(frameHighlightSegs && frameHighlightSegs.props.selectedVerseKey === '2:255' && frameHighlightSegs.props.isHighlightVisible === true, 'Page frame must render highlight segments component for selected ayah');
+  assert.ok(walkElements(MushafAyahHighlightSegments(frameProps)).some((el) => el.props && el.props['data-verse-key'] === '2:255'), 'Selected ayah highlight segment must render');
   // طبقة النص الخمسة عشر سطراً عند غياب الصورة، ورسالة
   // فشل التحميل بصيغتها المعتمدة مع إعادة المحاولة
   const frameTextTree: any = MushafPageFrame({ ...frameProps, pageImageLoaded: false, pageImageError: true, mushafLoadError: true, pageAyahs: [] });
@@ -1769,6 +1772,68 @@ async function runTests() {
   assert.deepEqual(frameCalls.splice(0), [['tarteel', false], ['back']], 'Back button must stop tarteel then go back through parent');
   console.log('  \\u2713 Step 24 phase 6 frame decomposition step 5 bottom bar verified.');
 
+
+
+  // الخطوة 24 المرحلة السادسة، سطح الصفحة المرحلة
+  // الثانية: طبقة النص العثماني ومقاطع تمييز الآيات في
+  // mushafTextHighlightLayers بمكوّنين يستدعى كل منهما
+  // في موضعه الحالي حتى لا يتغير ترتيب الطبقات، نقل
+  // حرفي والحالة والمقاطع في الأب
+  const mushafTextHighlightLayers = readText('src/views/mushafTextHighlightLayers.tsx');
+  for (const token of ['MushafTextLayer', 'MushafAyahHighlightSegments', '0ms Instant Progressive', 'data-quran-preserve="true"', 'renderTextWithOrnateMedallions(s.textUthmani, mushafPrefs.tajweedEnabled)', 'MUSHAF_FAST_FALLBACK_FONT', 'EXACT PER-LINE, PER-AYAH BOUNDING SEGMENTS', 'data-verse-key={seg.verseKey}', 'data-ayah-highlight={savedHighlight || undefined}']) {
+    assert.ok(mushafTextHighlightLayers.includes(token), `mushafTextHighlightLayers must carry ${token}`);
+  }
+  assert.ok(mushafPageFrame.includes("from './mushafTextHighlightLayers'"), 'Page frame must import its text/highlight layers module');
+  for (const gone of ['0ms Instant Progressive', 'EXACT PER-LINE', 'data-quran-preserve', 'data-verse-key']) {
+    assert.ok(!mushafPageFrame.includes(gone), `${gone} must leave the page frame`);
+  }
+  // ترتيب الطبقات كما كان: النص قبل رسالة الفشل وصورة
+  // الصفحة، ومقاطع التمييز بعدهما أخيراً
+  const layerOrder = ['<MushafTextLayer', 'mushafLoadError &&', 'Authentic King Fahd Complex Madinah Mushaf Page Image', '<MushafAyahHighlightSegments'].map((t) => mushafPageFrame.indexOf(t));
+  assert.ok(layerOrder.every((v, i) => v >= 0 && (i === 0 || v > layerOrder[i - 1])), 'Text layer, load error, page image, highlight segments must keep their layer order');
+  // طبقة التجويد: تظهر عند تفعيلها بخمسة عشر سطراً
+  // ونصها العثماني وتلوين علاماتها، وتختفي بلا تجويد
+  // مع صورة محملة، وفي التسميع، ولصفحة غير الحالية
+  const tajweedProps: any = { ...frameProps, showTajweedTextLayer: true, mushafPrefs: { ...frameProps.mushafPrefs, tajweedEnabled: true }, grouped15Lines: new Map([[1, [{ key: '2:253:1', textUthmani: 'قَدْ أَفْلَحَ' }]]]) };
+  const tajweedTree: any = MushafTextLayer(tajweedProps);
+  const tajweedEls = walkElements(tajweedTree);
+  assert.ok(tajweedEls.some((el) => el.props && el.props['data-quran-preserve'] === 'true'), 'Tajweed text layer must render');
+  assert.equal(tajweedEls.filter((el) => el.props && el.props.style && el.props.style.height === '6.45%').length, 15, 'Text layer must render fifteen lines');
+  assert.ok(JSON.stringify(tajweedTree).includes('#C0392B'), 'Tajweed coloring must mark qalqalah as before');
+  assert.ok(tajweedEls.some((el) => el.props && String(el.props.className || '').includes('font-mushaf-uthmani')), 'Ready Uthmani font class must apply');
+  const fallbackFontTree: any = MushafTextLayer({ ...tajweedProps, isUthmaniFontReady: false });
+  assert.ok(walkElements(fallbackFontTree).some((el) => el.props && el.props.style && el.props.style.fontFamily), 'Fallback font must apply before Uthmani font is ready');
+  for (const hiddenProps of [{ ...frameProps }, { ...tajweedProps, isTarteelMode: true }, { ...tajweedProps, pageAyahsPageNum: 41 }]) {
+    assert.ok(!JSON.stringify(MushafTextLayer(hiddenProps)).includes('data-quran-preserve'), 'Text layer must stay hidden as before');
+  }
+  // هيكل التحميل: خمسة عشر خطاً نابضاً بلا نص بديل
+  const skeletonTree: any = MushafTextLayer({ ...frameProps, pageImageLoaded: false, pageAyahs: [] });
+  const skeletonEls = walkElements(skeletonTree);
+  assert.equal(skeletonEls.filter((el) => el.props && String(el.props.className || '').includes('animate-pulse')).length, 15, 'Loading skeleton must render fifteen shimmer lines');
+  assert.ok(!JSON.stringify(skeletonTree).includes('آية'), 'Loading skeleton must never show placeholder ayah text');
+  // تمييز الآية المحددة والمسموعة: مقطعها وحده بلونه
+  // وطبقته، ويختفي بإخفاء التمييز أو في التسميع
+  const selectedSeg = walkElements(MushafAyahHighlightSegments(frameProps)).find((el) => el.props && el.props['data-verse-key'] === '2:255');
+  assert.ok(selectedSeg, 'Selected/heard ayah segment must render');
+  assert.equal(selectedSeg.props.style.backgroundColor, 'rgba(196, 174, 120, 0.34)', 'Selected ayah highlight color as before');
+  assert.ok(String(selectedSeg.props.className).includes('z-20') && String(selectedSeg.props.className).includes('pointer-events-none'), 'Selected segment layer and pointer behavior as before');
+  assert.ok(!JSON.stringify(MushafAyahHighlightSegments({ ...frameProps, isHighlightVisible: false })).includes('data-verse-key'), 'Hidden highlight must not render');
+  assert.ok(!JSON.stringify(MushafAyahHighlightSegments({ ...frameProps, isTarteelMode: true })).includes('data-verse-key'), 'Highlight must not render in tarteel mode');
+  // الألوان المحفوظة الثلاثة ترسم بمقاطعها وألوانها
+  const savedSegsProps: any = {
+    ...frameProps,
+    isHighlightVisible: false,
+    pageLineSegments: [
+      { key: 's1', verseKey: '2:253', surahNumber: 2, ayahNumberInSurah: 253, topPct: 1, heightPct: 6, rightPct: 5, widthPct: 90 },
+      { key: 's2', verseKey: '2:254', surahNumber: 2, ayahNumberInSurah: 254, topPct: 8, heightPct: 6, rightPct: 5, widthPct: 90 },
+      { key: 's3', verseKey: '2:256', surahNumber: 2, ayahNumberInSurah: 256, topPct: 15, heightPct: 6, rightPct: 5, widthPct: 90 },
+    ],
+    ayahHighlights: { '2:253': { color: 'yellow' }, '2:254': { color: 'green' }, '2:256': { color: 'blue' } },
+  };
+  const savedSegEls = walkElements(MushafAyahHighlightSegments(savedSegsProps)).filter((el) => el.props && el.props['data-verse-key']);
+  assert.deepEqual(savedSegEls.map((el) => el.props['data-ayah-highlight']), ['yellow', 'green', 'blue'], 'Saved highlight colors must render in order');
+  assert.deepEqual(savedSegEls.map((el) => el.props.style.backgroundColor), ['rgba(253, 224, 71, 0.48)', 'rgba(52, 211, 153, 0.40)', 'rgba(56, 189, 248, 0.36)'], 'Saved highlight colors as before');
+  console.log('  \\u2713 Step 24 phase 6 page surface phase 2 text/highlight layers verified.');
 
   // تصحيح فروق الصفحات الخمس المضمّنة الستة بموافقة نواف
   // الصريحة (2026-12-15): مقابلة الآيات 46 كلها بالمصحف
