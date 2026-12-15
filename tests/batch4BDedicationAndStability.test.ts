@@ -3,6 +3,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { AZKAR_DATA } from '../src/data/azkar';
+import {
+  shouldShowSplashOnLaunch,
+  SPLASH_MAX_DURATION_MS,
+} from '../src/components/SplashScreen';
 
 const ROOT = process.cwd();
 
@@ -91,6 +95,34 @@ async function runTests() {
     assert.ok(text.includes('whitespace-nowrap'), `${comp} must enforce single-line rendering with whitespace-nowrap`);
   }
   console.log('  ✓ Name components enforce single-line rendering; Dashboard exposes dedication entry.');
+
+  // 4ب. شاشة البداية (الخطوة 23): موصولة كل فتح من الجذر العادي
+  // فقط، بالصيغة المعتمدة حرفياً وحدها، ثانية ونصف كحد أقصى
+  console.log('Test 4b: Verifying splash dedication screen wiring and wording...');
+  assert.equal(shouldShowSplashOnLaunch('/', ''), true, 'Splash must show on ordinary root launch');
+  assert.equal(shouldShowSplashOnLaunch('/', '?adhan_prayer=fajr'), false, 'Splash must not show from adhan notification link');
+  assert.equal(shouldShowSplashOnLaunch('/dedication', ''), false, 'Splash must not show on /dedication');
+  assert.equal(shouldShowSplashOnLaunch('/dedication/', ''), false, 'Splash must not show on /dedication/');
+  assert.equal(shouldShowSplashOnLaunch('/listen', ''), false, 'Splash must not show on /listen');
+  assert.equal(SPLASH_MAX_DURATION_MS, 1500, 'Splash duration must be capped at 1.5 seconds');
+  const splash = readText('src/components/SplashScreen.tsx');
+  assert.ok(splash.includes('إهداء ثواب هذا العمل، بإذن الله تعالى، إلى روح'), 'Splash must carry the approved wording opening verbatim');
+  assert.ok(splash.includes('اللهم ارحمه واغفر له، واجعل قبره روضة من رياض الجنة، واجمعنا به في مستقر رحمتك، وجميع موتى المسلمين'), 'Splash must carry the approved wording closing verbatim');
+  assert.ok(splash.includes('clamp('), 'Splash endowment name must be responsive with clamp');
+  assert.equal(splash.includes('نواف'), false, 'Splash must not name Nawaf as giver or recipient');
+  assert.equal(splash.includes('جاري فتح المصحف'), false, 'Splash must not claim a loading state');
+  assert.equal(splash.includes('صَدَقَةٌ جَارِيَةٌ عَنْ رُوحِ المَرْحُومِ'), false, 'Splash must not carry a second unapproved wording');
+  assert.ok(splash.includes('type="button"'), 'Splash continue control must be a real button');
+  assert.ok(splash.includes('autoFocus'), 'Splash continue button must be keyboard reachable on open');
+  assert.ok(splash.includes('role="dialog"'), 'Splash must expose dialog semantics to screen readers');
+  assert.ok(splash.includes('prefers-reduced-motion'), 'Splash must respect reduced motion');
+  assert.ok(splash.includes('var(--theme-bg)'), 'Splash must follow the selected theme colors');
+  assert.ok(splash.includes('onClick={dismissNow}'), 'Splash must dismiss immediately on tap');
+  const appForSplash = readText('src/App.tsx');
+  assert.ok(appForSplash.includes('<SplashScreen'), 'App must mount the splash screen');
+  assert.ok(appForSplash.includes('shouldShowSplashOnLaunch(window.location.pathname, window.location.search)'), 'App must gate splash to ordinary root launch');
+  assert.ok(appForSplash.includes('if (activeAdhanAlert) setIsSplashVisible(false)'), 'Splash must yield permanently to the adhan overlay');
+  console.log('  ✓ Splash dedication screen verified.');
 
   // 5. Verify Publishing Studio (ShareStudioModal) — الخطوة 23: موصول
   // ببطاقة لوحة وفتح سياقي، ونصوصه من مصادر التطبيق الموثقة حصراً

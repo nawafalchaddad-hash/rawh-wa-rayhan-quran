@@ -61,6 +61,7 @@ import { DedicationPage } from './components/DedicationPage';
 import { MushafView } from './views/MushafView';
 import { AudioSharePage } from './components/AudioSharePage';
 import { isAudioSharePathname } from './utils/audioShareCard';
+import { SplashScreen, shouldShowSplashOnLaunch } from './components/SplashScreen';
 
 type AppView =
   | 'dashboard'
@@ -156,6 +157,13 @@ export default function App() {
         ? 'dedication'
         : 'dashboard'
   );
+  // شاشة البداية (الخطوة 23): لحظة إهداء عند كل فتح من الجذر
+  // العادي فقط، لا في /dedication ولا /listen ولا رابط إشعار
+  // الأذان. طبقة فوق التطبيق المهيأ خلفها فلا تحجب تهيئته.
+  const [isSplashVisible, setIsSplashVisible] = useState<boolean>(() =>
+    typeof window !== 'undefined' &&
+    shouldShowSplashOnLaunch(window.location.pathname, window.location.search)
+  );
   const [selectedHadithBookId, setSelectedHadithBookId] = useState<HadithBookId>('bukhari');
   const [selectedHadithNumber, setSelectedHadithNumber] = useState<number | null>(null);
   const [currentPage, setCurrentPage] = useState<number>(() => getLastViewedPage());
@@ -211,6 +219,12 @@ export default function App() {
   useEffect(() => {
     saveLastViewedPage(currentPage);
   }, [currentPage]);
+
+  // إن دخل وقت الأذان أثناء شاشة البداية اختفت نهائياً، فلا
+  // تبقى حاجز تفاعل خلف طبقة الأذان الكاملة ولا تعود بعدها.
+  useEffect(() => {
+    if (activeAdhanAlert) setIsSplashVisible(false);
+  }, [activeAdhanAlert]);
 
   // مجدول تذكيرات أذكار الصباح والمساء (الخطوة 23): يعمل أثناء فتح
   // التطبيق فقط، وهو مستقل في إعداداته وأوقاته عن إشعارات الأذان.
@@ -1100,6 +1114,12 @@ export default function App() {
           onClose={handleClosePrayerTimes}
           isOnline={isOnline}
         />
+      )}
+
+      {/* شاشة البداية (الخطوة 23): طبقة إهداء افتتاحية فوق
+          التطبيق المهيأ خلفها، ثانية ونصف كحد أقصى أو نقرة */}
+      {isSplashVisible && (
+        <SplashScreen onDismiss={() => setIsSplashVisible(false)} />
       )}
     </div>
   );
