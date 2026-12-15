@@ -230,6 +230,21 @@ export const DuasNamesView: React.FC<DuasNamesViewProps> = ({ initialTab, onBack
                     الدرجة: {dua.grade}
                   </p>
                 )}
+                {(!dua.takhrij || !dua.grade) && (
+                  <p
+                    className="mt-2 rounded-lg border px-2.5 py-1.5 text-xs leading-6"
+                    style={{ borderColor: 'var(--theme-border)', color: 'var(--theme-text-muted)' }}
+                    role="note"
+                  >
+                    تنبيه توثيق: {!dua.takhrij && !dua.grade
+                      ? 'التخريج التفصيلي والدرجة لم يوثقا بعد'
+                      : !dua.takhrij
+                        ? 'التخريج التفصيلي لم يوثق بعد'
+                        : 'الدرجة لم توثق بعد'}{' '}
+                    لهذا الدعاء في البيانات؛ يُكتفى بالمصدر أعلاه كما ورد، ولا يُنسب إليه رقم
+                    أو حكم غير موثّق.
+                  </p>
+                )}
                 {dua.note && (
                   <p
                     className="mt-2 rounded-lg border px-2.5 py-1.5 text-xs leading-6"

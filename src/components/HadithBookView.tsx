@@ -163,11 +163,33 @@ export const HadithBookView: React.FC<HadithBookViewProps> = ({
       loadedBook?.bookTitleAr || activeBookMeta.nameAr,
       `حديث رقم ${rec.idInBook}`,
       rec.chapterTitleAr ? cleanHadithDisplayText(rec.chapterTitleAr) : null,
-      rec.primaryGradeLabelAr ? `الحكم: ${cleanHadithDisplayText(rec.primaryGradeLabelAr)}` : null,
+      rec.primaryGradeLabelAr
+        ? `الحكم: ${cleanHadithDisplayText(rec.primaryGradeLabelAr)}`
+        : 'الحكم: لم يتحدد حكمه بعد، ولا يُنسب إليه حكم غير موثّق',
     ]
       .filter(Boolean)
       .join(' · ');
     parts.push(`— ${sourceLine}`);
+    // الخطوة 8: لا ينفصل الحكم عن عزوه وخلافه عند النسخ؛
+    // تنسخ أقوال العلماء بمصادرها وسبب الحكم كما هي في البيانات.
+    if (rec.hasDisagreement) {
+      parts.push(
+        'تنبيه: في حكم هذا الحديث خلاف بين أهل العلم؛ انظر أقوالهم منسوبة إلى أصحابها أدناه.'
+      );
+    }
+    if (rec.scholarRulings && rec.scholarRulings.length > 0) {
+      parts.push('أقوال العلماء في الحكم:');
+      for (const ruling of rec.scholarRulings) {
+        parts.push(
+          `- ${ruling.scholar}: ${cleanHadithDisplayText(ruling.rulingAr)}${
+            ruling.source ? ` (${cleanHadithDisplayText(ruling.source)})` : ''
+          }`
+        );
+      }
+    }
+    if (rec.gradeReasonAr) {
+      parts.push(`بيان الحكم: ${cleanHadithDisplayText(rec.gradeReasonAr)}`);
+    }
 
     try {
       await navigator.clipboard.writeText(parts.join('\n'));
@@ -554,6 +576,31 @@ export const HadithBookView: React.FC<HadithBookViewProps> = ({
                       ? ` — الحكم: ${gradeLabel}`
                       : ' — لم يتحدد حكمه بعد، ولا يُنسب إليه حكم غير موثّق'}
                   </p>
+
+                  {/* الخطوة 8: عزو الحكم وخلافه ظاهران مع الحديث نفسه،
+                      لا مخفيان خلف التوسيع وحده؛ التفاصيل الكاملة أدناه. */}
+                  {rec.scholarRulings && rec.scholarRulings.length > 0 && (
+                    <p
+                      className="text-xs sm:text-[13px] leading-relaxed"
+                      style={{ color: 'var(--theme-text-muted)' }}
+                    >
+                      عزو الحكم إلى:{' '}
+                      {[...new Set(rec.scholarRulings.map((ruling) => ruling.scholar))].join('، ')}
+                    </p>
+                  )}
+                  {rec.hasDisagreement && (
+                    <p
+                      className="rounded-lg border px-2.5 py-1.5 text-xs leading-6 font-semibold"
+                      style={{
+                        borderColor: 'var(--theme-border)',
+                        color: 'var(--theme-accent-strong)',
+                      }}
+                      role="note"
+                    >
+                      تنبيه: في حكم هذا الحديث خلاف بين أهل العلم؛ افتح «السند وأقوال العلماء»
+                      لعرض أقوالهم منسوبة إلى أصحابها ومصادرها.
+                    </p>
+                  )}
 
                   {/* التفاصيل القابلة للتوسيع: الأسانيد وأقوال العلماء من ملف الكتاب */}
                   {isExpanded && hasDetails && (

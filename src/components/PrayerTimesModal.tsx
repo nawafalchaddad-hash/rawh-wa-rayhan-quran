@@ -134,6 +134,9 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
   });
 
   const qiblaInfo = calculateQibla(lat, lng);
+  // الخطوة 8: الحارس نفسه في شاشة القبلة؛ داخل مكة لا تُعرض زاوية
+  // اعتباطية من إحداثيات مركز المدينة القريبة من الكعبة.
+  const isInMakkah = qiblaInfo.distanceKm < 15;
   const currentMethodMeta = CALCULATION_METHODS.find((m) => m.id === calcMethod) || CALCULATION_METHODS[0];
 
   const handlePromptResolved = (choice: SavedLocationChoice) => {
@@ -572,7 +575,9 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
                   🕋 اتجاه القبلة نحو الكعبة المشرفة بمكة المكرمة
                 </span>
                 <p className="leading-relaxed">
-                  محسوبة فلكياً وهندسياً استناداً لإحداثيات {isUsingGPS ? 'موقعك الجغرافي الحالي' : selectedCity.name}. وجّه أعلى الهاتف نحو المؤشر الذهبي.
+                  {isInMakkah
+                    ? 'أنت داخل مكة المكرمة؛ لا تُعرض زاوية قبلة اعتباطية من إحداثيات مركز المدينة.'
+                    : `محسوبة فلكياً وهندسياً استناداً لإحداثيات ${isUsingGPS ? 'موقعك الجغرافي الحالي' : selectedCity.name}. وجّه أعلى الهاتف نحو المؤشر الذهبي.`}
                 </p>
               </div>
 
@@ -586,6 +591,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
                 <div className="w-44 h-44 sm:w-48 sm:h-48 rounded-full border border-[#D8D1C0] absolute" />
                 <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full border border-[#D8D1C0] absolute" />
 
+                {!isInMakkah && (
                 <div
                   className="w-full h-full absolute transition-transform duration-700 ease-out flex items-center justify-center"
                   style={{ transform: `rotate(${qiblaInfo.bearingDegrees}deg)` }}
@@ -596,6 +602,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
                     </div>
                   </div>
                 </div>
+                )}
 
                 <div className="w-10 h-10 rounded-full bg-[#0F2E26] border-2 border-[#C59B27] flex items-center justify-center shadow-md z-10">
                   <Compass className="w-5 h-5 text-[#7A5A12] dark:text-[#D4AF47]" />
@@ -607,21 +614,21 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
                 <div className="bg-[#FAF7F0] dark:bg-[#0F2E26]/70 border border-[#D8D1C0] dark:border-[#243B34] rounded-2xl p-2.5 min-w-0">
                   <span className="block text-[#545149] dark:text-[#B8B3A6] text-[11px]">زاوية القبلة</span>
                   <span className="font-bold text-base text-[#0F2E26] dark:text-[#D4AF47] font-mono">
-                    {toArabicDigits(qiblaInfo.bearingDegrees)}°
+                    {isInMakkah ? '—' : `${toArabicDigits(qiblaInfo.bearingDegrees)}°`}
                   </span>
                 </div>
 
                 <div className="bg-[#FAF7F0] dark:bg-[#0F2E26]/70 border border-[#D8D1C0] dark:border-[#243B34] rounded-2xl p-2.5 min-w-0">
                   <span className="block text-[#545149] dark:text-[#B8B3A6] text-[11px]">الاتجاه العام</span>
                   <span className="font-bold text-xs sm:text-sm text-[#047857] dark:text-[#F6F2E9] block truncate">
-                    {qiblaInfo.directionLabel}
+                    {isInMakkah ? 'داخل مكة المكرمة' : qiblaInfo.directionLabel}
                   </span>
                 </div>
 
                 <div className="bg-[#FAF7F0] dark:bg-[#0F2E26]/70 border border-[#D8D1C0] dark:border-[#243B34] rounded-2xl p-2.5 min-w-0">
                   <span className="block text-[#545149] dark:text-[#B8B3A6] text-[11px]">المسافة لمكة</span>
                   <span className="font-bold text-xs sm:text-sm text-[#0F2E26] dark:text-[#F6F2E9] font-mono">
-                    {toArabicDigits(qiblaInfo.distanceKm)} <span className="text-[10px]">كم</span>
+                    {isInMakkah ? '٠' : toArabicDigits(qiblaInfo.distanceKm)} <span className="text-[10px]">كم</span>
                   </span>
                 </div>
               </div>

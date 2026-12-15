@@ -351,6 +351,7 @@ export const QiblaView: React.FC<QiblaViewProps> = ({ onBack, onCitySynced }) =>
       ? Math.round((qibla.bearingDegrees - deviceHeading + 360) % 360)
       : qibla.bearingDegrees;
   const isAlignedLive =
+    !isInMakkah &&
     liveCompassActive &&
     deviceHeading !== null &&
     (relativeAngleToQibla <= 6 || relativeAngleToQibla >= 354);
@@ -617,7 +618,11 @@ export const QiblaView: React.FC<QiblaViewProps> = ({ onBack, onCitySynced }) =>
             className="w-full h-full overflow-visible transition-transform duration-300 ease-out"
             style={{ transform: `rotate(${dialRotation}deg)` }}
             role="img"
-            aria-label={`بوصلة القبلة تشير إلى ${qibla.bearingDegrees} درجة ${qibla.directionLabel}`}
+            aria-label={
+              isInMakkah
+                ? 'داخل مكة المكرمة؛ لا تُعرض زاوية قبلة اعتباطية'
+                : `بوصلة القبلة تشير إلى ${qibla.bearingDegrees} درجة ${qibla.directionLabel}`
+            }
           >
             {/* الدوائر الأساسية للبوصلة */}
             <circle
@@ -706,7 +711,9 @@ export const QiblaView: React.FC<QiblaViewProps> = ({ onBack, onCitySynced }) =>
               غرب
             </text>
 
-            {/* إبرة اتجاه القبلة مع رمز الكعبة المشرفة */}
+            {/* إبرة اتجاه القبلة مع رمز الكعبة المشرفة؛ داخل مكة
+                لا إبرة بزاوية اعتباطية من إحداثيات مركز المدينة */}
+            {!isInMakkah && (
             <g transform={`rotate(${qiblaNeedleAngle} 140 140)`}>
               {/* سهم الاتجاه */}
               <line
@@ -747,6 +754,7 @@ export const QiblaView: React.FC<QiblaViewProps> = ({ onBack, onCitySynced }) =>
                 <rect x="2" y="7" width="22" height="3.2" fill="#D4AF37" />
               </g>
             </g>
+            )}
 
             {/* المحور المركزي */}
             <circle

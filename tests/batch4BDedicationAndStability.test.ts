@@ -22,6 +22,7 @@ import {
 } from '../src/components/SplashScreen';
 import {
   getApprovedSurahScholarlyRecords,
+  INITIAL_VERIFIED_SURAH_RECORDS,
   NO_AUTHENTIC_VIRTUE_MESSAGE,
   NO_AUTHENTIC_REASON_MESSAGE,
 } from '../src/data/surahVirtuesAndReasonsDb';
@@ -93,7 +94,9 @@ import {
 import { getBookFileUrl, getBookIndexFileUrl } from '../src/services/roohHadithService';
 import { licensedHadithPackUrls } from '../src/services/licensedHadithService';
 import { OFFLINE_PACKS } from '../src/utils/downloadManager';
-import { ADHAN_VOICES_LIST } from '../src/utils/adhanManager';
+import { ADHAN_VOICES_LIST, DEFAULT_ADHAN_CONFIG, DEFAULT_ADHAN_VOICE_ID } from '../src/utils/adhanManager';
+import { SEERAH_DATA } from '../src/data/seerah';
+import { POPULAR_CITIES, calculatePrayerTimes, calculateQibla } from '../src/utils/prayerTimes';
 import { normalizeSurahSearchText } from '../src/views/mushafData';
 import {
   TANZIL_COPYRIGHT_NOTICE,
@@ -517,7 +520,7 @@ async function runTests() {
   assert.equal(duasByCategory.quranic, 26, 'Quranic duas chapter must contain 15 original and 11 additions');
   assert.equal(duasByCategory.forgiveness_afterlife, 3, 'Forgiveness/afterlife chapter must contain 3');
   assert.equal(duasByCategory.various || 0, 0, 'Original empty various chapter must remain');
-  const addedDuas = duasData.duas.filter((item: any) => item.takhrij && item.grade);
+  const addedDuas = duasData.duas.filter((item: any) => item.title && item.takhrij && item.grade);
   assert.equal(addedDuas.length, 26, 'Exactly 26 duas additions must carry takhrij and grade');
   assert.ok(addedDuas.every((item: any) => item.title && item.source), 'Every added dua must carry title and source');
   assert.ok(addedDuas.some((item: any) => item.note?.includes('جزء من حديث مسلم')), 'Partial Muslim hadith dua must carry its approved note');
@@ -549,7 +552,7 @@ async function runTests() {
   assert.ok(duasView.includes('dua.takhrij') && duasView.includes('dua.grade') && duasView.includes('dua.note'), 'Duas view must show takhrij, grade, and warnings');
   assert.ok(downloadManager.includes('AZKAR_DATA.length === 94'), 'Bundled download verification must expect 94 azkar');
   assert.ok(downloadManager.includes('duas.length === 123'), 'Bundled download verification must expect 123 duas');
-  assert.ok(downloadManager.includes('65715 + 82009 + 55926'), 'Bundled download size must match current data files');
+  assert.ok(downloadManager.includes('65715 + 88088 + 55926'), 'Bundled download size must match current data files');
   console.log('  ✓ Approved azkar/duas additions verified.');
 
   // PWA install invitation (step 23): early singleton capture, cleared
@@ -3415,6 +3418,145 @@ async function runTests() {
     'Mushaf top bar must wrap instead of clipping at 320px'
   );
   console.log('  ✓ Step 7 accessibility (zoom, dialogs, tabs, contrast, touch) verified.');
+
+  // الخطوة 8: المراجعة الشرعية (توثيق وفحص لا فتوى).
+  const shariaDoc = readText('docs/SHARIA_REVIEW_STEP8.md');
+  for (const token of [
+    'معيار القبول المكتوب قبل التنفيذ',
+    'لا تصحيح نص قرآني من الذاكرة أو بلا مرجع، ولا تصحيح صامت',
+    '5,932 آية مطابقة خاماً',
+    '304 آيات مطابقة بعد توحيد صورتي الترميز',
+    'قائمة الفروق المتبقية صفرية',
+    '63,035 حديثاً',
+    '2,643',
+    '3,404',
+    'الأنعام 52 لا الكهف 28',
+    'الأذان للصلوات الخمس فقط',
+    'القرار الشرعي النهائي',
+  ]) {
+    assert.ok(shariaDoc.includes(token), `Step 8 review must document: ${token}`);
+  }
+  const hadithView = readText('src/components/HadithBookView.tsx');
+  for (const token of [
+    'عزو الحكم إلى:',
+    'في حكم هذا الحديث خلاف بين أهل العلم',
+    'أقوال العلماء في الحكم:',
+    'بيان الحكم:',
+    'لم يتحدد حكمه بعد، ولا يُنسب إليه حكم غير موثّق',
+  ]) {
+    assert.ok(hadithView.includes(token), `Hadith attribution/disagreement must stay with item: ${token}`);
+  }
+  const step8Duas = JSON.parse(readText('data/duas.json')).duas;
+  const quranicDuas = step8Duas.filter((item: any) => item.category === 'quranic');
+  assert.equal(quranicDuas.length, 26, 'Quranic duas must remain 26');
+  assert.ok(
+    quranicDuas.every(
+      (item: any) =>
+        item.takhrij?.includes('quran.json') &&
+        item.grade === 'قرآن كريم — لا يوصف بدرجة حديثية'
+    ),
+    'Every Quranic dua must carry its certified position and non-hadith grade label'
+  );
+  assert.equal(
+    step8Duas.filter((item: any) => !item.takhrij && !item.grade).length,
+    82,
+    'Exactly 82 older duas remain without documented detailed takhrij/grade'
+  );
+  const duasNamesView = readText('src/components/DuasNamesView.tsx');
+  assert.ok(
+    duasNamesView.includes('تنبيه توثيق:') &&
+      duasNamesView.includes('ولا يُنسب إليه رقم') &&
+      duasNamesView.includes('لم يثبت اسماً مستقلاً') &&
+      duasNamesView.includes('فلا يدعى به على أنه اسم ثابت'),
+    'Dua documentation warning and unestablished-name warning must stay with each item'
+  );
+  const asma = JSON.parse(readText('data/asma-allah.json')).names;
+  assert.equal(asma.length, 99, 'Allah names list must remain 99');
+  assert.equal(asma.filter((item: any) => item.established).length, 73, 'Established names must remain 73');
+  assert.equal(asma.filter((item: any) => !item.established).length, 26, 'Unestablished names must remain 26');
+  assert.equal(SEERAH_DATA.length, 5, 'Seerah must remain five chapters');
+  assert.equal(
+    SEERAH_DATA.reduce((sum, chapter) => sum + chapter.content.length, 0),
+    20,
+    'Seerah must remain 20 paragraphs'
+  );
+  assert.equal(
+    SEERAH_DATA.reduce((sum, chapter) => sum + chapter.sources.filter(Boolean).length, 0),
+    20,
+    'Every seerah paragraph must carry a source'
+  );
+  assert.equal(
+    SEERAH_DATA.reduce((sum, chapter) => sum + chapter.notes.filter(Boolean).length, 0),
+    16,
+    'Seerah must retain 16 paragraph warnings'
+  );
+  assert.equal(INITIAL_VERIFIED_SURAH_RECORDS.length, 42, 'Virtues/reasons records must remain 42');
+  assert.ok(
+    INITIAL_VERIFIED_SURAH_RECORDS.every(
+      (record) =>
+        record.narrationText &&
+        record.companionNarrator &&
+        record.sourceBook &&
+        record.hadithOrPageNumber &&
+        record.grade &&
+        record.gradingScholarAndRef &&
+        record.verificationReference
+    ),
+    'Every virtues/reasons record must carry visible attribution'
+  );
+  assert.ok(
+    INITIAL_VERIFIED_SURAH_RECORDS.find(
+      (record) => record.id === 'r-surah-18-ayah-28-muslim-2413'
+    )?.note?.includes('الأنعام'),
+    'Kahf correction note must remain with its record'
+  );
+  const madaba = POPULAR_CITIES.find((city) => city.id === 'madaba')!;
+  const madabaJordan = calculatePrayerTimes(
+    madaba.lat,
+    madaba.lng,
+    new Date('2026-12-15T12:00:00Z'),
+    { methodId: 'jordan_awqaf', timeZone: madaba.timeZone }
+  );
+  assert.deepEqual(
+    madabaJordan.prayers.map((prayer) => `${prayer.id}:${prayer.timeStr}`),
+    ['fajr:06:02', 'sunrise:07:23', 'dhuhr:12:32', 'asr:15:16', 'maghrib:17:40', 'isha:19:02'],
+    'Madaba Jordan Awqaf sample must match Step 8 systematic sample'
+  );
+  const london = POPULAR_CITIES.find((city) => city.id === 'london')!;
+  const londonSummer = calculatePrayerTimes(
+    london.lat,
+    london.lng,
+    new Date('2026-06-21T12:00:00Z'),
+    { methodId: 'mwl', timeZone: london.timeZone }
+  );
+  assert.equal(londonSummer.highLatitudeAdjusted, true, 'London summer must declare high-latitude estimate');
+  assert.ok(
+    londonSummer.highLatitudeNoteAr?.includes('جدول مسجدك المحلي'),
+    'High-latitude estimate must direct user to local mosque table'
+  );
+  assert.deepEqual(calculateQibla(madaba.lat, madaba.lng), {
+    bearingDegrees: 160,
+    distanceKm: 1212,
+    directionLabel: 'جنوب',
+  });
+  const makkah = POPULAR_CITIES.find((city) => city.id === 'makkah')!;
+  assert.ok(calculateQibla(makkah.lat, makkah.lng).distanceKm < 15, 'Makkah guard sample must be inside guard');
+  for (const rel of ['src/components/PrayerTimesModal.tsx', 'src/components/QiblaView.tsx']) {
+    assert.ok(
+      readText(rel).includes('distanceKm < 15') && readText(rel).includes('داخل مكة المكرمة'),
+      `${rel} must apply the inside-Makkah qibla guard consistently`
+    );
+  }
+  assert.equal(DEFAULT_ADHAN_VOICE_ID, 'sham-syria', 'Default adhan voice must remain Sham/Syria');
+  assert.deepEqual(
+    ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].filter(
+      (key) => !(key in DEFAULT_ADHAN_CONFIG)
+    ),
+    [],
+    'Adhan config must contain the five prayers'
+  );
+  assert.ok(!('duha' in DEFAULT_ADHAN_CONFIG), 'Adhan config must not contain Duha');
+  console.log('  ✓ Step 8 Sharia review documentation and attribution fixes verified.');
 
   console.log('\n=== ALL BATCH 4B/C & DEDICATION TESTS PASSED SUCCESSFULLY ===');
 }
