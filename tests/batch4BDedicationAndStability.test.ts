@@ -96,6 +96,12 @@ import { OFFLINE_PACKS } from '../src/utils/downloadManager';
 import { ADHAN_VOICES_LIST } from '../src/utils/adhanManager';
 import { normalizeSurahSearchText } from '../src/views/mushafData';
 import {
+  TANZIL_COPYRIGHT_NOTICE,
+  TANZIL_SOURCE_URL,
+} from '../src/data/tanzilNotice';
+import { SourcesPage } from '../src/components/SourcesPage';
+import { sanitizeQuranText } from '../src/utils/arabicTextSanitizer';
+import {
   getLibraryFavorites,
   toggleLibraryFavorite,
   isLibraryItemFavorite,
@@ -3063,6 +3069,122 @@ async function runTests() {
   assert.ok(quranProviderText.includes("fetch('/data/quran.json')"), 'Quran text loads from the local file');
   assert.ok(!quranProviderText.includes('raw.githubusercontent.com'), 'Quran reading must not depend on repo data links');
   console.log('  ✓ Pinned repo data links verified.');
+
+  // إشعار Tanzil وتوثيق الترميز — الخطوة 5 من إصلاح موانع الدمج:
+  // الإشعار كامل حرفياً في المستودع والتطبيق، والترميز موثق بعدد
+  // مواضعه، والتحويل لا يغيّر النص المعروض
+  console.log('Test: Verifying full Tanzil notice and encoding documentation...');
+  const tanzilDoc = readText('docs/TANZIL_NOTICE_AND_ENCODING.md');
+  const licenseText = readText('LICENSE');
+  const sourcesPageText = readText('src/components/SourcesPage.tsx');
+  // الإشعار الكامل حرفياً في الوثيقة المستقلة وفي LICENSE،
+  // ومن ثابت واحد في صفحة المصادر داخل التطبيق
+  assert.ok(
+    tanzilDoc.includes(TANZIL_COPYRIGHT_NOTICE),
+    'Tanzil doc must carry the full copyright notice verbatim'
+  );
+  assert.ok(
+    licenseText.includes(TANZIL_COPYRIGHT_NOTICE),
+    'LICENSE must carry the full Tanzil copyright notice verbatim'
+  );
+  assert.ok(
+    sourcesPageText.includes('TANZIL_COPYRIGHT_NOTICE'),
+    'Sources page must render the Tanzil notice from the single constant'
+  );
+  assert.equal(TANZIL_SOURCE_URL, 'https://tanzil.net/download/');
+  for (const required of [
+    'Tanzil Quran Text (Uthmani, Version 1.1)',
+    'Copyright (C) 2007-2026 Tanzil Project',
+    'License: Creative Commons Attribution 3.0',
+    'CHANGING IT IS NOT ALLOWED',
+    'link is made to tanzil.net',
+    'Please check updates at: http://tanzil.net/updates/',
+  ]) {
+    assert.ok(
+      TANZIL_COPYRIGHT_NOTICE.includes(required),
+      `Tanzil notice must include: ${required}`
+    );
+  }
+  // الوثيقة تذكر المصدر والإصدار وتاريخ الوصول والرابط والترخيص
+  // والرسم والبصمتين وتصنيف الفروق الثلاثة
+  for (const required of [
+    '2026-12-15',
+    'https://tanzil.net/download/',
+    'CC BY 3.0',
+    'الرسم العثماني',
+    'cb8a9569407e4a3ad80d83e438edd63d9fb83b12f438215a60415a8640d5366f',
+    'b14e2a13eee81499f32f6b878d1f12d7c8a49fdec1b0eb864684f1f932fd843a',
+    'فرق ترميزي لا يغيّر النص',
+    'فرق رسم يحتاج مراجعة',
+    'فرق فعلي في الآية يوقف الإصدار',
+    'من الذاكرة أبداً',
+  ]) {
+    assert.ok(tanzilDoc.includes(required), `Tanzil doc must document: ${required}`);
+  }
+  // الإشعار ظاهر فعلاً في صفحة المصادر المرسومة، مع رابط المصدر
+  const sourcesHtml = renderToString(
+    React.createElement(SourcesPage, { onBack: () => undefined })
+  );
+  assert.ok(
+    sourcesHtml.includes('إشعار حقوق Tanzil الكامل'),
+    'Sources page must show the Tanzil notice heading in the app'
+  );
+  assert.ok(
+    sourcesHtml.includes('PLEASE DO NOT REMOVE OR CHANGE THIS COPYRIGHT BLOCK'),
+    'Sources page must show the full Tanzil notice in the app'
+  );
+  assert.ok(
+    sourcesHtml.includes('CHANGING IT IS NOT ALLOWED'),
+    'Sources page must show Tanzil verbatim-only term in the app'
+  );
+  assert.ok(
+    sourcesHtml.includes('href="https://tanzil.net/download/"'),
+    'Sources page must link to tanzil.net as Tanzil terms require'
+  );
+  // الترميز: عدد مواضع صورتي الترميز كما هو موثق، لا زيادة ولا نقص
+  const tanzilQuran = JSON.parse(readText('public/data/quran.json'));
+  const ayahTexts: string[] = tanzilQuran.flatMap((s: any) =>
+    s.ayahs.map((a: any) => a.text as string)
+  );
+  assert.equal(ayahTexts.length, 6236, 'Quran must hold 6,236 ayahs');
+  const countOccurrences = (needle: string) =>
+    ayahTexts.reduce((sum, t) => sum + t.split(needle).length - 1, 0);
+  assert.equal(countOccurrences('\u0621'), 3059, 'Hamza U+0621 count must match documentation');
+  assert.equal(
+    countOccurrences('\u0640\u0654'),
+    495,
+    'Tatweel+hamza U+0640+U+0654 count must match documentation'
+  );
+  assert.equal(countOccurrences('\u06E6'), 995, 'Small yeh U+06E6 count must match documentation');
+  assert.equal(
+    countOccurrences('\u0640\u06E7'),
+    0,
+    'Tatweel+small yeh U+0640+U+06E7 must be absent as documented'
+  );
+  // توحيد صورتي الترميز مفتاح مقارنة فقط: الصورتان تعطيان
+  // المفتاح نفسه، ولا يُكتب فوق النص المخزَّن أو المعروض
+  const encodingComparisonKey = (t: string) =>
+    t.replace(/\u0640\u0654/g, '\u0621').replace(/\u0640\u06E7/g, '\u06E6');
+  assert.equal(encodingComparisonKey('\u0640\u0654'), encodingComparisonKey('\u0621'));
+  assert.equal(encodingComparisonKey('\u0640\u06E7'), encodingComparisonKey('\u06E6'));
+  // التحويل لا يغيّر النص المعروض: منظّف عرض آيات الصفحة
+  // مطابق تماماً (هوية) على الآيات كلها، حرفاً وعلامة
+  let displayChanged = 0;
+  for (const text of ayahTexts) {
+    if (sanitizeQuranText(text) !== text) displayChanged++;
+  }
+  assert.equal(
+    displayChanged,
+    0,
+    'Display sanitizer must not change any ayah text (identity on all 6,236)'
+  );
+  // بصمة القرآن باقية كما هي بعد هذه الخطوة
+  assert.equal(
+    sha256File('public/data/quran.json'),
+    'b14e2a13eee81499f32f6b878d1f12d7c8a49fdec1b0eb864684f1f932fd843a',
+    'Quran hash must remain unchanged by the Tanzil notice step'
+  );
+  console.log('  ✓ Full Tanzil notice and encoding documentation verified.');
 
   console.log('\n=== ALL BATCH 4B/C & DEDICATION TESTS PASSED SUCCESSFULLY ===');
 }

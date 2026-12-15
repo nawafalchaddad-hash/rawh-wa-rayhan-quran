@@ -1,6 +1,10 @@
 import React from 'react';
 import { ArrowRight, BookOpenCheck, ShieldCheck } from 'lucide-react';
 import manifest from '../../data/manifest.json';
+import {
+  TANZIL_COPYRIGHT_NOTICE,
+  TANZIL_SOURCE_URL,
+} from '../data/tanzilNotice';
 
 interface SourcesPageProps {
   onBack: () => void;
@@ -140,6 +144,44 @@ export const SourcesPage: React.FC<SourcesPageProps> = ({ onBack }) => {
                 </div>
               )}
             </dl>
+
+            {section.id === 'quran' && (
+              <div className="mt-4">
+                <h4
+                  className="text-sm font-bold"
+                  style={{ color: 'var(--theme-text)' }}
+                >
+                  إشعار حقوق Tanzil الكامل
+                </h4>
+                <p
+                  className="mt-1 text-sm leading-7"
+                  style={{ color: 'var(--theme-muted, var(--theme-text))' }}
+                >
+                  نص القرآن من مشروع Tanzil، ويُعرض إشعار حقوقه كاملاً
+                  كما تشترط شروط استعماله، مع رابط مصدره الرسمي:{' '}
+                  <a
+                    href={TANZIL_SOURCE_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline"
+                    style={{ color: 'var(--theme-primary)' }}
+                  >
+                    tanzil.net
+                  </a>
+                </p>
+                <pre
+                  dir="ltr"
+                  className="mt-2 overflow-x-auto rounded-xl border p-3 text-left text-[11px] leading-5 whitespace-pre"
+                  style={{
+                    backgroundColor: 'var(--theme-surface)',
+                    borderColor: 'var(--theme-border)',
+                    color: 'var(--theme-text)',
+                  }}
+                >
+                  {TANZIL_COPYRIGHT_NOTICE}
+                </pre>
+              </div>
+            )}
           </article>
         ))}
       </div>
