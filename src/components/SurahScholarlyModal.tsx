@@ -36,6 +36,16 @@ export const SurahScholarlyModal: React.FC<SurahScholarlyModalProps> = ({
     setRecords(getApprovedSurahScholarlyRecords(surahNumber, activeTab));
   }, [isOpen, surahNumber, activeTab]);
 
+  // الإغلاق بـEscape يعيد للمصحف كما هو دون تغيير صفحة أو موضع
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const surahMeta =
@@ -55,6 +65,9 @@ export const SurahScholarlyModal: React.FC<SurahScholarlyModalProps> = ({
       dir="rtl"
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={activeTab === 'virtue' ? 'فضل السورة' : 'سبب نزول السورة'}
         onClick={(e) => e.stopPropagation()}
         className={`w-full max-w-xl max-h-[86dvh] rounded-3xl border shadow-2xl flex flex-col overflow-hidden transition-colors ${
           isDark

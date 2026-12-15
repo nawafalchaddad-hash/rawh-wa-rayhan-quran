@@ -4416,7 +4416,10 @@ export const MushafView: React.FC<MushafViewProps> = ({
           data-no-page-tap="true"
           className="relative w-full max-w-[568px] mx-auto px-3 sm:px-4 pt-1 pb-0.5 flex items-center justify-between gap-2 z-25 shrink-0"
         >
-          {/* جهة اليمين: اسم السورة ورقم ترتيبها (مثال: سورة الكهف 18) */}
+          {/* جهة اليمين: اسم السورة ورقم ترتيبها (مثال: سورة الكهف 18)
+              وبجواره دائرتا (ف) فضل السورة و(س) سبب نزولها تفتحان
+              نافذة السورة الحالية الموثقة — الخطوة 23 */}
+          <div className="inline-flex items-center gap-1.5">
           <button
             type="button"
             onClick={(e) => {
@@ -4444,6 +4447,23 @@ export const MushafView: React.FC<MushafViewProps> = ({
               {currentSurahNumber}
             </span>
           </button>
+          <OrnateSurahInfoCircle
+            side="right"
+            isDark={isDark}
+            onClick={() => {
+              if (isControlsVisible) toggleControls(false);
+              openSurahScholarlyModal(currentSurahNumber, 'virtue');
+            }}
+          />
+          <OrnateSurahInfoCircle
+            side="left"
+            isDark={isDark}
+            onClick={() => {
+              if (isControlsVisible) toggleControls(false);
+              openSurahScholarlyModal(currentSurahNumber, 'reason');
+            }}
+          />
+          </div>
 
           {/* جهة اليسار: رقم الجزء (مثال: الجزء الخامس عشر) */}
           <button

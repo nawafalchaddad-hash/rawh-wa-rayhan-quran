@@ -19,6 +19,11 @@ import {
   SPLASH_MAX_DURATION_MS,
 } from '../src/components/SplashScreen';
 import {
+  getApprovedSurahScholarlyRecords,
+  NO_AUTHENTIC_VIRTUE_MESSAGE,
+  NO_AUTHENTIC_REASON_MESSAGE,
+} from '../src/data/surahVirtuesAndReasonsDb';
+import {
   COLOR_THEMES,
   applyThemeToDocument,
   getSavedColorTheme,
@@ -844,6 +849,34 @@ async function runTests() {
   assert.ok(fs.existsSync(path.join(ROOT, 'metadata.json')), 'AI Studio metadata.json must remain pending its conscious decision');
   assert.ok(fs.existsSync(path.join(ROOT, '.env.example')), '.env.example must remain pending its conscious decision');
   console.log('  ✓ Revised safe dead-code batch removal verified.');
+
+  // الخطوة 23: وصل نافذة فضل السورة وسبب نزولها بمدخل
+  // ظاهر في المصحف: دائرتا (ف) و(س) بجوار اسم السورة في
+  // الإطار العلوي تفتحان النافذة الموثقة للسورة الحالية
+  console.log('Test: Verifying surah virtues/reasons modal entry in Mushaf...');
+  const mushafViewText = readText('src/views/MushafView.tsx');
+  assert.ok(mushafViewText.includes('<OrnateSurahInfoCircle'), 'Mushaf header must render the ornate surah info circles');
+  assert.ok(mushafViewText.includes("openSurahScholarlyModal(currentSurahNumber, 'virtue')"), 'Circle (ف) must open virtues for the current surah');
+  assert.ok(mushafViewText.includes("openSurahScholarlyModal(currentSurahNumber, 'reason')"), 'Circle (س) must open reasons for the current surah');
+  assert.ok(mushafViewText.includes('<SurahScholarlyModal'), 'Scholarly modal must stay mounted in Mushaf');
+  const scholarlyModalText = readText('src/components/SurahScholarlyModal.tsx');
+  assert.ok(scholarlyModalText.includes("e.key === 'Escape'"), 'Scholarly modal must close on Escape returning to Mushaf');
+  assert.ok(scholarlyModalText.includes('record.grade') && scholarlyModalText.includes('record.sourceBook') && scholarlyModalText.includes('record.note'), 'Modal must keep showing grade, source and note as documented');
+  // سورة لها فضل وسبب: الكهف 18 بسجل صحيح في كل تبويب
+  // وتنبيه تصحيح العزو باقٍ في سجل السبب
+  const kahfVirtue = getApprovedSurahScholarlyRecords(18, 'virtue');
+  const kahfReason = getApprovedSurahScholarlyRecords(18, 'reason');
+  assert.equal(kahfVirtue.length, 1, 'Al-Kahf must have one approved virtue record');
+  assert.equal(kahfReason.length, 1, 'Al-Kahf must have one approved reason record');
+  assert.ok(kahfVirtue[0].sourceBook.includes('مسلم') && kahfVirtue[0].grade === 'صحيح', 'Al-Kahf virtue keeps its source and grade');
+  assert.ok(Boolean(kahfReason[0].note), 'Al-Kahf reason keeps its attribution-correction note');
+  // سورة بلا سجل: الأنعام 6 صفر في التبويبين والعبارة
+  // العلمية الصادقة هي المعروضة لا نص مختلق
+  assert.equal(getApprovedSurahScholarlyRecords(6, 'virtue').length, 0, 'Al-Anam has no approved virtue record');
+  assert.equal(getApprovedSurahScholarlyRecords(6, 'reason').length, 0, 'Al-Anam has no approved reason record');
+  assert.ok(scholarlyModalText.includes('NO_AUTHENTIC_VIRTUE_MESSAGE') && scholarlyModalText.includes('NO_AUTHENTIC_REASON_MESSAGE'), 'Empty state must show the honest no-authentic-record messages');
+  assert.ok(NO_AUTHENTIC_VIRTUE_MESSAGE.includes('لم يثبت') && NO_AUTHENTIC_REASON_MESSAGE.includes('لم يثبت'), 'Honest messages unchanged');
+  console.log('  ✓ Surah virtues/reasons entry verified for documented and undocumented surahs.');
 
   console.log('\n=== ALL BATCH 4B/C & DEDICATION TESTS PASSED SUCCESSFULLY ===');
 }
