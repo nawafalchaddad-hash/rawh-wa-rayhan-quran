@@ -10,11 +10,21 @@ import { gunzipSync } from 'fflate';
 import { AZKAR_DATA } from '../data/azkar';
 import duasData from '../../data/duas.json';
 import asmaData from '../../data/asma-allah.json';
+import {
+  LICENSED_HADITH_CACHE_NAME,
+  licensedHadithPackUrl,
+} from '../services/licensedHadithService';
+
+export { LICENSED_HADITH_CACHE_NAME };
+
+/** إعلان صريح يظهر مع كل حزمة متون حديث مرخصة قبل التنزيل وبعده */
+export const HADITH_PACK_NOTICE =
+  'هذه الحزمة متون مرخصة بترقيم مصدرها بلا أبواب ولا درجات، وليست بديلاً مطابقاً لكتب التطبيق الحالية الباقية كما هي دون حذف. الدرجات والأبواب بانتظار إذن أصحابها أو مصدر مرخّص، والبنية جاهزة لإضافتها لاحقاً دون إعادة بناء. النسبة: Sanadset 650K (Mghari وBouras وEl Hibaoui)، DOI: 10.17632/5xth87zwb5.5، الإصدار 5، CC BY 4.0؛ والنسائي الصغرى من Open-Hadith-Data بترخيص ODbL 1.0 + DbCL 1.0 مع المشاركة بالمثل. التغييرات: استخراج الكتاب وحده وحذف وسوم المصدر دون تغيير لفظ أي حديث.';
 
 export type AppConnectivityMode = 'online' | 'offline' | 'auto';
 export type ConnectivityMode = AppConnectivityMode;
 
-export type OfflinePackCategory = 'quran' | 'tafsir' | 'adhkar' | 'tafsir-center';
+export type OfflinePackCategory = 'quran' | 'tafsir' | 'adhkar' | 'tafsir-center' | 'hadith-licensed';
 
 export interface OfflinePackAsset {
   url: string;
@@ -33,6 +43,8 @@ export interface OfflinePack {
   cacheName: string;
   /** مضمنة في كود التطبيق نفسه، فلا ملف منفصلاً يُنزَّل */
   bundled?: boolean;
+  /** إعلان مصدر وترخيص يظهر للمستخدم مع الحزمة */
+  notice?: string;
   /** لا تُحذف: جزء من التثبيت الأساسي أو من كود التطبيق */
   essential?: boolean;
 }
@@ -203,6 +215,86 @@ export const OFFLINE_PACKS: OfflinePack[] = [
     cacheName: TAFSIR_CENTER_CACHE_NAME,
     assets: centerAssets('asbab'),
   },
+  {
+    id: 'hadith-bukhari',
+    title: 'متون صحيح البخاري — حزمة مرخصة',
+    description: '6,977 حديثاً من Sanadset 650K بترخيص CC BY 4.0، بترقيم المصدر بلا أبواب ولا درجات',
+    category: 'hadith-licensed',
+    sizeBytes: 2136045,
+    cacheName: LICENSED_HADITH_CACHE_NAME,
+    notice: HADITH_PACK_NOTICE,
+    assets: [{ url: licensedHadithPackUrl('bukhari'), kind: 'b64-gz-json', sha256: '7edcbbbd1f60434f01f3a964a01c7075051af50e7e9564ae00bae47d542bab14' }],
+  },
+  {
+    id: 'hadith-muslim',
+    title: 'متون صحيح مسلم — حزمة مرخصة',
+    description: '5,348 حديثاً من Sanadset 650K بترخيص CC BY 4.0، بترقيم المصدر بلا أبواب ولا درجات',
+    category: 'hadith-licensed',
+    sizeBytes: 1750624,
+    cacheName: LICENSED_HADITH_CACHE_NAME,
+    notice: HADITH_PACK_NOTICE,
+    assets: [{ url: licensedHadithPackUrl('muslim'), kind: 'b64-gz-json', sha256: '0cffc23e5d181023d33a2d90418fb263ed53812c98e5146b7557a2c3eb8bfbdd' }],
+  },
+  {
+    id: 'hadith-abu-dawud',
+    title: 'متون سنن أبي داود — حزمة مرخصة',
+    description: '4,569 حديثاً من Sanadset 650K بترخيص CC BY 4.0، بترقيم المصدر بلا أبواب ولا درجات',
+    category: 'hadith-licensed',
+    sizeBytes: 1342791,
+    cacheName: LICENSED_HADITH_CACHE_NAME,
+    notice: HADITH_PACK_NOTICE,
+    assets: [{ url: licensedHadithPackUrl('abu-dawud'), kind: 'b64-gz-json', sha256: 'da57945007b2dfa65d9a32eb0d198407d9d6abf85eb9d50e3b1e515eaaec4f04' }],
+  },
+  {
+    id: 'hadith-tirmidhi',
+    title: 'متون جامع الترمذي — حزمة مرخصة',
+    description: '3,814 حديثاً من Sanadset 650K بترخيص CC BY 4.0، بترقيم المصدر بلا أبواب ولا درجات',
+    category: 'hadith-licensed',
+    sizeBytes: 1322208,
+    cacheName: LICENSED_HADITH_CACHE_NAME,
+    notice: HADITH_PACK_NOTICE,
+    assets: [{ url: licensedHadithPackUrl('tirmidhi'), kind: 'b64-gz-json', sha256: '65138496f79d0c35b54a647eb174cb46f25a529a4b5ef5d95d127bec19994fa8' }],
+  },
+  {
+    id: 'hadith-nasai',
+    title: 'متون سنن النسائي الصغرى — حزمة مرخصة',
+    description: '5,662 حديثاً من Open-Hadith-Data بترخيص ODbL 1.0 + DbCL 1.0، بترقيم المصدر بلا أبواب ولا درجات',
+    category: 'hadith-licensed',
+    sizeBytes: 715557,
+    cacheName: LICENSED_HADITH_CACHE_NAME,
+    notice: HADITH_PACK_NOTICE,
+    assets: [{ url: licensedHadithPackUrl('nasai'), kind: 'b64-gz-json', sha256: '6207910b2ba13ec10cb464b68c7643e7f0578873e34da998cd712fd1a8a88686' }],
+  },
+  {
+    id: 'hadith-ibn-majah',
+    title: 'متون سنن ابن ماجه — حزمة مرخصة',
+    description: '4,336 حديثاً من Sanadset 650K بترخيص CC BY 4.0، بترقيم المصدر بلا أبواب ولا درجات',
+    category: 'hadith-licensed',
+    sizeBytes: 935072,
+    cacheName: LICENSED_HADITH_CACHE_NAME,
+    notice: HADITH_PACK_NOTICE,
+    assets: [{ url: licensedHadithPackUrl('ibn-majah'), kind: 'b64-gz-json', sha256: 'a6c8b4e3bb4f2d02a3fc0582ce5a6628086896127174a1af5689c8ea27be0e65' }],
+  },
+  {
+    id: 'hadith-malik',
+    title: 'متون موطأ مالك — حزمة مرخصة',
+    description: '1,820 حديثاً من Sanadset 650K بترخيص CC BY 4.0، بترقيم المصدر بلا أبواب ولا درجات',
+    category: 'hadith-licensed',
+    sizeBytes: 488792,
+    cacheName: LICENSED_HADITH_CACHE_NAME,
+    notice: HADITH_PACK_NOTICE,
+    assets: [{ url: licensedHadithPackUrl('malik'), kind: 'b64-gz-json', sha256: 'ddb35b33610c3dfdde0ee99e22d818cb0d7acd4f21d4dd9bfa89231e38a2cbd9' }],
+  },
+  {
+    id: 'hadith-ahmad',
+    title: 'متون مسند أحمد — حزمة مرخصة',
+    description: '26,927 حديثاً من Sanadset 650K بترخيص CC BY 4.0، بترقيم المصدر بلا أبواب ولا درجات',
+    category: 'hadith-licensed',
+    sizeBytes: 6293510,
+    cacheName: LICENSED_HADITH_CACHE_NAME,
+    notice: HADITH_PACK_NOTICE,
+    assets: [{ url: licensedHadithPackUrl('ahmad'), kind: 'b64-gz-json', sha256: '9d83bcf771bd15307ed1ee7b02ad9da4d704df52ff5c19301b81d197d4922a6a' }],
+  },
 ];
 
 export function formatBytes(bytes: number): string {
@@ -286,9 +378,9 @@ export async function getOfflinePackStatuses(): Promise<OfflinePackStatus[]> {
       try {
         for (const asset of pack.assets) {
           // الحزم الأساسية قد تكون في كاش التثبيت، وحزم المركز في كاشها
-          const hit = pack.cacheName === TAFSIR_CENTER_CACHE_NAME
-            ? await (await window.caches.open(pack.cacheName)).match(asset.url)
-            : await window.caches.match(asset.url);
+          const hit = pack.cacheName === OFFLINE_PACK_CACHE_NAME
+            ? await window.caches.match(asset.url)
+            : await (await window.caches.open(pack.cacheName)).match(asset.url);
           if (hit && hit.ok) cachedFiles += 1;
         }
       } catch {
@@ -507,11 +599,12 @@ export async function getStorageEstimate(): Promise<{ usage: number; quota: numb
 
 /**
  * تفريغ حقيقي: حذف حزم التنزيل الاختيارية من الكاش (الميسر ومركز
- * تفسير) دون المساس بالمصحف والخط الأساسيين ولا ببيانات المستخدم.
+ * تفسير وحزم متون الحديث المرخصة) دون المساس بالمصحف والخط الأساسيين ولا ببيانات المستخدم.
  */
 export async function clearDownloadedData(): Promise<void> {
   if (typeof window !== 'undefined' && 'caches' in window) {
     await window.caches.delete(TAFSIR_CENTER_CACHE_NAME);
+    await window.caches.delete(LICENSED_HADITH_CACHE_NAME);
     const offlineCache = await window.caches.open(OFFLINE_PACK_CACHE_NAME);
     await offlineCache.delete('/data/tafsir-by-page.json');
   }

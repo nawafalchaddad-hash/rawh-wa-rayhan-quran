@@ -238,6 +238,22 @@ export const HadithBookView: React.FC<HadithBookViewProps> = ({
         })}
       </div>
 
+      {/* إعلان حزم المتون المرخصة القابلة للتنزيل */}
+      <p
+        className="rounded-2xl border px-4 py-3 text-xs leading-relaxed"
+        style={{
+          backgroundColor: 'var(--theme-surface)',
+          borderColor: 'var(--theme-border)',
+          color: 'var(--theme-text-muted)',
+        }}
+      >
+        كتب التطبيق الحالية باقية كما هي دون حذف. وتوجد في إعدادات الاتصال والتنزيلات حزم متون
+        مرخصة قابلة للتنزيل إلى جهازك والقراءة دون إنترنت: سبعة كتب من Sanadset 650K بترخيص
+        CC BY 4.0 (DOI: 10.17632/5xth87zwb5.5، الإصدار 5) وسنن النسائي الصغرى من
+        Open-Hadith-Data بترخيص ODbL 1.0 + DbCL 1.0. الحزم بترقيم مصدرها بلا أبواب ولا
+        درجات، والدرجات والأبواب بانتظار إذن أصحابها أو مصدر مرخّص وتضاف لاحقاً دون إعادة بناء.
+      </p>
+
       {/* بطاقة تعريف الكتاب + البحث والتصفية داخل الكتاب */}
       <section
         className="rounded-[24px] border p-4 sm:p-5 space-y-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)]"

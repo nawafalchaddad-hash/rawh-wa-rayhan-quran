@@ -35,6 +35,8 @@ import {
 } from '../utils/downloadManager';
 import { CALCULATION_METHODS, CalculationMethodId, AsrMethodId } from '../utils/prayerTimes';
 import { toArabicDigits } from '../utils/arabicNumbers';
+import { LicensedHadithReader } from './LicensedHadithReader';
+import { LicensedHadithBookId } from '../services/licensedHadithService';
 import { RuhSvgDefs, RuhCardEmblem } from './RuhCardEmblem';
 
 interface IslamicSettingsModalProps {
@@ -106,6 +108,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
   const [downloadingPackId, setDownloadingPackId] = useState<string | null>(null);
   const [downloadProgress, setDownloadProgress] = useState<Record<string, number>>({});
   const [confirmPackId, setConfirmPackId] = useState<string | null>(null);
+  const [readingPackId, setReadingPackId] = useState<string | null>(null);
   const [packError, setPackError] = useState<string | null>(null);
   const [storageEstimate, setStorageEstimate] = useState<{ usage: number; quota: number } | null>(null);
   const [showClearConfirm, setShowClearConfirm] = useState<boolean>(false);
@@ -661,6 +664,9 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                         <div className="min-w-0">
                           <div className="text-xs font-bold text-[#0F2E26] dark:text-[#F6F2E9]">{status.pack.title}</div>
                           <div className="text-[11px] text-[#4A5D52] dark:text-[#B8B3A6] mt-0.5">{status.pack.description}</div>
+                          {status.pack.notice && (
+                            <div className="text-[11px] leading-relaxed text-[#4A5D52] dark:text-[#B8B3A6] mt-1">{status.pack.notice}</div>
+                          )}
                         </div>
                         <span className="text-[11px] font-bold whitespace-nowrap text-[#059669] dark:text-[#D4AF47]">
                           {formatBytes(status.pack.sizeBytes)} · {stateLabel}
@@ -682,6 +688,14 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                           <button type="button" onClick={() => void handleDownloadPack(status.pack.id)} className="px-3 py-1.5 rounded-lg bg-[#059669] text-white font-bold">نعم، نزّل</button>
                           <button type="button" onClick={() => setConfirmPackId(null)} className="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 font-bold">إلغاء</button>
                         </div>
+                      )}
+                      {status.pack.category === 'hadith-licensed' && status.state === 'complete' && (
+                        <button type="button" onClick={() => setReadingPackId(readingPackId === status.pack.id ? null : status.pack.id)} className="h-9 px-3 rounded-lg bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold">
+                          {readingPackId === status.pack.id ? 'إغلاق القراءة' : 'قراءة المتون دون إنترنت'}
+                        </button>
+                      )}
+                      {readingPackId === status.pack.id && status.state === 'complete' && (
+                        <LicensedHadithReader bookId={status.pack.id.replace('hadith-', '') as LicensedHadithBookId} />
                       )}
                       {!status.pack.essential && (status.state === 'complete' || status.state === 'partial') && !isDownloading && (
                         <button type="button" onClick={() => void handleRemovePack(status.pack.id)} className="h-9 px-3 rounded-lg bg-rose-600/15 hover:bg-rose-600/25 border border-rose-500/40 text-rose-700 dark:text-rose-300 text-xs font-bold">
