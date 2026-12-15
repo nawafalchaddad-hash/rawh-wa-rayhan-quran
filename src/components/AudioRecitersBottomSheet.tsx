@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { 
   X, 
   Search, 
@@ -6,12 +6,14 @@ import {
   Pause, 
   Play, 
   Check, 
-  Layers
+  Layers,
+  Heart
 } from 'lucide-react';
 import { RECITERS_LIST } from '../data/recitersData';
 import { Reciter } from '../types';
 import { toArabicDigits } from '../views/MushafView';
 import { getRecentReciterIds, RECENT_RECITERS_EVENT } from '../utils/recentReciters';
+import { UserSpaceRepository, FAVORITE_RECITERS_EVENT } from '../repositories/userSpaceRepository';
 
 interface AudioRecitersBottomSheetProps {
   isOpen: boolean;
@@ -41,13 +43,56 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedStyle, setSelectedStyle] = useState<'all' | 'مرتل' | 'مجود' | 'معلم'>('all');
+  const [secondaryFilter, setSecondaryFilter] = useState<'all' | 'favorites' | 'ayah'>('all');
+  const [favoriteReciterIds, setFavoriteReciterIds] = useState<string[]>(() => UserSpaceRepository.getFavoriteReciterIds());
   const [recentReciterIds, setRecentReciterIds] = useState<string[]>(() => getRecentReciterIds());
   useEffect(() => {
-    if (isOpen) setRecentReciterIds(getRecentReciterIds());
+    if (isOpen) {
+      setRecentReciterIds(getRecentReciterIds());
+      setFavoriteReciterIds(UserSpaceRepository.getFavoriteReciterIds());
+    }
     const sync = () => setRecentReciterIds(getRecentReciterIds());
+    const syncFavorites = () => setFavoriteReciterIds(UserSpaceRepository.getFavoriteReciterIds());
     window.addEventListener(RECENT_RECITERS_EVENT, sync);
-    return () => window.removeEventListener(RECENT_RECITERS_EVENT, sync);
+    window.addEventListener(FAVORITE_RECITERS_EVENT, syncFavorites);
+    window.addEventListener('storage', syncFavorites);
+    return () => {
+      window.removeEventListener(RECENT_RECITERS_EVENT, sync);
+      window.removeEventListener(FAVORITE_RECITERS_EVENT, syncFavorites);
+      window.removeEventListener('storage', syncFavorites);
+    };
   }, [isOpen]);
+
+  // إغلاق الورقة عند الضغط على Escape (منقول من نافذة القراء القديمة)
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
+  // المفضلون بمعرفات كتالوج 245 فقط؛ المعرفات القديمة لا تُحلّ ولا تُعرض ولا تُعدّ
+  const favoriteReciters = useMemo(
+    () => favoriteReciterIds
+      .map((id) => RECITERS_LIST.find((r) => r.id === id))
+      .filter((r): r is Reciter => Boolean(r)),
+    [favoriteReciterIds]
+  );
+  const favoriteIdSet = useMemo(() => new Set(favoriteReciters.map((r) => r.id)), [favoriteReciters]);
+
+  const toggleFavoriteReciter = (reciterId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    // المفتاح والحدث الموحدان نفسهما في مساحة المستخدم
+    setFavoriteReciterIds(UserSpaceRepository.toggleFavoriteReciter(reciterId));
+  };
+
+  const resetAllFilters = () => {
+    setSearchQuery('');
+    setSelectedStyle('all');
+    setSecondaryFilter('all');
+  };
   // مؤخراً بمعرفات كتالوج 245 فقط؛ المعرفات القديمة لا تُحلّ ولا تُعرض
   const recentReciters = recentReciterIds
     .map((id) => RECITERS_LIST.find((r) => r.id === id))
@@ -55,14 +100,36 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
 
   if (!isOpen) return null;
 
-  // Filter reciters
+  // أعداد الفلاتر من الكتالوج نفسه
+  const styleCounts = {
+    all: RECITERS_LIST.length,
+    'مرتل': RECITERS_LIST.filter(r => r.style === 'مرتل').length,
+    'مجود': RECITERS_LIST.filter(r => r.style === 'مجود').length,
+    'معلم': RECITERS_LIST.filter(r => r.style === 'معلم').length,
+  };
+  const ayahRecitersCount = RECITERS_LIST.filter(r => Boolean(r.everyAyahFolder)).length;
+
+  // Filter reciters (المفضلون في الصدارة بترتيب تفضيلهم)
   const filteredReciters = RECITERS_LIST.filter(r => {
     const matchesSearch = 
       r.name.includes(searchQuery) || 
       (r.riwayahName && r.riwayahName.includes(searchQuery)) ||
       r.country.includes(searchQuery);
     const matchesStyle = selectedStyle === 'all' || r.style === selectedStyle;
-    return matchesSearch && matchesStyle;
+    const matchesSecondary =
+      secondaryFilter === 'all' ||
+      (secondaryFilter === 'favorites' && favoriteIdSet.has(r.id)) ||
+      (secondaryFilter === 'ayah' && Boolean(r.everyAyahFolder));
+    return matchesSearch && matchesStyle && matchesSecondary;
+  }).sort((a, b) => {
+    const aFavIdx = favoriteReciterIds.indexOf(a.id);
+    const bFavIdx = favoriteReciterIds.indexOf(b.id);
+    const aIsFav = aFavIdx !== -1 && favoriteIdSet.has(a.id);
+    const bIsFav = bFavIdx !== -1 && favoriteIdSet.has(b.id);
+    if (aIsFav && !bIsFav) return -1;
+    if (!aIsFav && bIsFav) return 1;
+    if (aIsFav && bIsFav) return aFavIdx - bFavIdx;
+    return 0;
   });
 
   return (
@@ -136,6 +203,33 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
           </button>
         </div>
 
+        {/* شريط الوصول السريع للمفضلين (بمعرفات الكتالوج وحارس توفر السورة) */}
+        {favoriteReciters.length > 0 && secondaryFilter !== 'favorites' && (
+          <div className="space-y-1.5">
+            <div className="text-[11px] font-extrabold text-stone-600 dark:text-neutral-400 flex items-center gap-1">
+              <Heart className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+              <span>المفضلون</span>
+            </div>
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+              {favoriteReciters.map((reciter) => {
+                const available = !reciter.surahNumbers || reciter.surahNumbers.includes(currentSurahNumber);
+                return (
+                  <button
+                    key={`fav-${reciter.id}`}
+                    type="button"
+                    disabled={!available}
+                    onClick={() => { if (available) onSelectReciter(reciter); }}
+                    title={available ? reciter.name : 'هذه السورة غير متوفرة في تسجيل هذا القارئ'}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 border transition-colors ${selectedReciter.id === reciter.id ? 'bg-amber-500 text-neutral-950 border-amber-400' : 'bg-stone-100 dark:bg-white/5 text-stone-700 dark:text-neutral-300 border-stone-200 dark:border-white/10 hover:border-amber-400'} ${available ? 'cursor-pointer' : 'opacity-45 cursor-not-allowed'}`}
+                  >
+                    {reciter.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* القراء المستخدمون مؤخراً (تُكتب عند التشغيل الفعلي في المحرك الموحد) */}
         {recentReciters.length > 0 && (
           <div className="space-y-1.5">
@@ -186,21 +280,66 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
                       : 'bg-stone-100 dark:bg-white/5 hover:bg-stone-200 dark:hover:bg-white/10 text-stone-700 dark:text-neutral-300'
                   }`}
                 >
-                  {style === 'all' ? 'جميع الأساليب' : style}
+                  {style === 'all' ? 'جميع الأساليب' : style} ({toArabicDigits(styleCounts[style])})
                 </button>
               ))}
             </div>
 
             <span className="text-[10px] text-stone-500 dark:text-neutral-400 font-mono shrink-0 mr-2">
-              ({filteredReciters.length} قارئ)
+              ({toArabicDigits(filteredReciters.length)} قارئ)
             </span>
+          </div>
+
+          {/* فلاتر ثانوية: المفضلون وتلاوة بالآيات */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+            <button
+              type="button"
+              onClick={() => setSecondaryFilter('all')}
+              className={`px-3 py-1 rounded-xl font-bold text-xs transition-colors shrink-0 ${secondaryFilter === 'all' ? 'bg-amber-500 text-neutral-950' : 'bg-stone-100 dark:bg-white/5 hover:bg-stone-200 dark:hover:bg-white/10 text-stone-700 dark:text-neutral-300'}`}
+            >
+              جميع القراء ({toArabicDigits(RECITERS_LIST.length)})
+            </button>
+            <button
+              type="button"
+              onClick={() => setSecondaryFilter('favorites')}
+              className={`px-3 py-1 rounded-xl font-bold text-xs transition-colors shrink-0 flex items-center gap-1 ${secondaryFilter === 'favorites' ? 'bg-amber-500 text-neutral-950' : 'bg-stone-100 dark:bg-white/5 hover:bg-stone-200 dark:hover:bg-white/10 text-stone-700 dark:text-neutral-300'}`}
+            >
+              <Heart className={`w-3.5 h-3.5 ${secondaryFilter === 'favorites' ? 'fill-neutral-950' : 'fill-amber-500 text-amber-500'}`} />
+              <span>المفضلون ({toArabicDigits(favoriteReciters.length)})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSecondaryFilter('ayah')}
+              className={`px-3 py-1 rounded-xl font-bold text-xs transition-colors shrink-0 ${secondaryFilter === 'ayah' ? 'bg-amber-500 text-neutral-950' : 'bg-stone-100 dark:bg-white/5 hover:bg-stone-200 dark:hover:bg-white/10 text-stone-700 dark:text-neutral-300'}`}
+            >
+              تلاوة بالآيات ({toArabicDigits(ayahRecitersCount)})
+            </button>
           </div>
         </div>
 
         {/* Reciters Scrollable List with Visible Scrollbar */}
         <div className="flex-1 overflow-y-scroll space-y-1.5 pr-2.5 max-h-[360px] custom-scrollbar">
-          {filteredReciters.map((reciter) => {
+          {filteredReciters.length === 0 ? (
+            <div className="text-center py-10 space-y-2.5 max-w-sm mx-auto">
+              <p className="text-sm font-bold text-stone-900 dark:text-white">
+                {secondaryFilter === 'favorites' ? 'لا يوجد قراء في قائمة المفضلين بعد' : 'لا يوجد قارئ يطابق معايير التصفية الحالية'}
+              </p>
+              <p className="text-xs text-stone-600 dark:text-neutral-400 leading-relaxed">
+                {secondaryFilter === 'favorites'
+                  ? 'اضغط على أيقونة القلب بجانب أي قارئ لإضافته إلى المفضلين والوصول إليه بسرعة.'
+                  : 'جرّب تغيير الأسلوب أو الفلتر أو مسح عبارة البحث لعرض بقية القراء.'}
+              </p>
+              <button
+                type="button"
+                onClick={resetAllFilters}
+                className="mt-1 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-neutral-950 text-xs font-bold transition-colors cursor-pointer"
+              >
+                عرض جميع القراء
+              </button>
+            </div>
+          ) : filteredReciters.map((reciter) => {
             const isSelected = selectedReciter.id === reciter.id;
+            const isFavorite = favoriteIdSet.has(reciter.id);
             const surahAvailable = !reciter.surahNumbers || reciter.surahNumbers.includes(currentSurahNumber);
 
             return (
@@ -247,6 +386,12 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
                       <span className="opacity-75">{reciter.country}</span>
                       <span>·</span>
                       <span className="opacity-75">المصدر: {reciter.sourceName || 'MP3Quran.net'}</span>
+                      {reciter.everyAyahFolder && (
+                        <>
+                          <span>·</span>
+                          <span className="font-bold text-amber-700 dark:text-amber-400">تلاوة بالآيات</span>
+                        </>
+                      )}
                       {!surahAvailable && (
                         <span className="font-bold text-red-600 dark:text-red-400">
                           · هذه السورة غير متوفرة في تسجيل هذا القارئ
@@ -256,8 +401,18 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
                   </div>
                 </div>
 
-                {/* Right Side: Checkmark & Action */}
+                {/* Right Side: Favorite, Checkmark & Action */}
                 <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={(e) => toggleFavoriteReciter(reciter.id, e)}
+                    aria-pressed={isFavorite}
+                    aria-label={isFavorite ? `إزالة ${reciter.name} من القراء المفضلين` : `إضافة ${reciter.name} إلى القراء المفضلين`}
+                    title={isFavorite ? 'إزالة من القراء المفضلين' : 'إضافة إلى القراء المفضلين'}
+                    className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors cursor-pointer ${isFavorite ? 'text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-500/15 hover:bg-amber-200 dark:hover:bg-amber-500/25' : 'text-stone-400 dark:text-neutral-500 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-stone-100 dark:hover:bg-white/10'}`}
+                  >
+                    <Heart className={`w-4 h-4 ${isFavorite ? 'fill-amber-500 text-amber-500' : ''}`} />
+                  </button>
                   {isSelected ? (
                     <div className="flex items-center gap-1.5">
                       <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 font-mono hidden sm:inline">
