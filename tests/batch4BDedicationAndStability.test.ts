@@ -47,6 +47,7 @@ import {
   computePageLineSegments,
   findAyahInSegments,
   readMushafDisplayPrefs,
+  loadedPageImagesCache,
 } from '../src/views/mushafLogic';
 import {
   OrnateSurahInfoCircle,
@@ -72,6 +73,7 @@ import { MushafSideProgress } from '../src/views/mushafSideProgress';
 import { MushafBottomBar } from '../src/views/mushafBottomBar';
 import { MushafTextLayer, MushafAyahHighlightSegments } from '../src/views/mushafTextHighlightLayers';
 import { MushafTarteelLayer, MushafLoadErrorLayer } from '../src/views/mushafTarteelLoadErrorLayers';
+import { MushafPageSurface, MushafPageImage } from '../src/views/mushafPageSurface';
 import { LINGUISTIC_OPTIONS } from '../src/data/quranLinguistics';
 import { normalizeSurahSearchText } from '../src/views/mushafData';
 import {
@@ -305,6 +307,7 @@ async function runTests() {
   const mushafPageFrameText = readText('src/views/mushafPageFrame.tsx');
   const mushafPlayerBarText = readText('src/views/mushafPlayerBar.tsx');
   const mushafSideProgressText = readText('src/views/mushafSideProgress.tsx');
+  const mushafPageSurfaceText = readText('src/views/mushafPageSurface.tsx');
   assert.ok(mushafView.includes('pageAyahsPageNum'), 'MushafView must track displayed page ayahs separately');
   // الخطوة 23: فريد شريط الصوت القديم منقول إلى المحرك الموحد وواجهة المشغل، والثلاثة محذوفة
   const audioEngine = readText('src/utils/unifiedAudioEngine.ts');
@@ -338,9 +341,9 @@ async function runTests() {
   assert.equal(mushafSettings.includes('quran.ksu.edu.sa'), false, 'Undocumented image mirror must not be wired');
   assert.equal(mushafSettings.includes('MUSHAF_FRAME_STYLES'), false, 'Unrendered frame styles must not be offered');
   assert.ok(mushafView.includes('getMushafSettings'), 'MushafView must consume appearance settings');
-  assert.ok(mushafPageFrameText.includes('inkPreset.nightImageFilter'), 'Mushaf page image must use ink filter at night');
-  assert.ok(mushafPageFrameText.includes('inkPreset.dayImageFilter'), 'Mushaf page image must use ink filter by day');
-  assert.ok(mushafPageFrameText.includes('mushaf-page-box'), 'Page box must carry paper, frame, and scale');
+  assert.ok(mushafPageSurfaceText.includes('inkPreset.nightImageFilter'), 'Mushaf page image must use ink filter at night');
+  assert.ok(mushafPageSurfaceText.includes('inkPreset.dayImageFilter'), 'Mushaf page image must use ink filter by day');
+  assert.ok(mushafPageSurfaceText.includes('mushaf-page-box'), 'Page box must carry paper, frame, and scale');
   for (const token of [
     'readMushafDisplayPrefs',
     'vertical-scroll',
@@ -1299,7 +1302,7 @@ async function runTests() {
   // mushafPageFrame، نقل حرفي والحالة والمراجع ومعالجات
   // الإيماءات في الأب
   const mushafPageFrame = readText('src/views/mushafPageFrame.tsx');
-  for (const token of ['MushafPageFrame', 'Floating Feedback Toast', 'MAIN AUTHENTIC MADINAH MUSHAF VIEWPORT', 'data-testid="mushaf-page-box"', 'Authentic King Fahd Complex Madinah Mushaf Page Image', 'onTouchStart={handleTouchStart}', 'onPointerDown={handlePointerDown}', 'onWheel={handleViewportWheel}', 'ref={viewportRef}', 'ref={pageBoxRef}', 'ref={pageImgRef}']) {
+  for (const token of ['MushafPageFrame', 'Floating Feedback Toast', 'MAIN AUTHENTIC MADINAH MUSHAF VIEWPORT', '<MushafPageSurface', '<MushafPageImage', 'onTouchStart={handleTouchStart}', 'onPointerDown={handlePointerDown}', 'onWheel={handleViewportWheel}', 'ref={viewportRef}', 'pageBoxRef={pageBoxRef}', 'pageImgRef={pageImgRef}']) {
     assert.ok(mushafPageFrame.includes(token), `mushafPageFrame must carry ${token}`);
   }
   assert.ok(mushafView.includes("from './mushafPageFrame'"), 'MushafView must import its page frame module');
@@ -1454,11 +1457,16 @@ async function runTests() {
     frameViewport.props[prop]({ type: name });
   }
   assert.deepEqual(frameCalls.splice(0).map((c) => c[1]), ['touchStart', 'touchMove', 'touchEnd', 'touchCancel', 'pointerDown', 'pointerMove', 'pointerUp', 'pointerCancel', 'wheel'], 'Viewport gestures must call parent handlers in order');
-  const framePageBox = byTestId(frameTree, 'mushaf-page-box');
+  const frameSurface = frameEls.find((el) => el.type && el.type.name === 'MushafPageSurface');
+  assert.ok(frameSurface && frameSurface.props.pageBoxRef === frameRefs.pageBoxRef, 'Page frame must render the page surface component with the parent box ref itself');
+  const frameSurfaceTree: any = MushafPageSurface(frameSurface.props);
+  const framePageBox = byTestId(frameSurfaceTree, 'mushaf-page-box');
   assert.equal(framePageBox.props.ref, frameRefs.pageBoxRef, 'Page box must carry the parent page box ref itself');
   framePageBox.props.onClick({ clientX: 100, clientY: 200 });
   assert.deepEqual(frameCalls.splice(0), [['pageTap', 100, 200]], 'Page box click must resolve tap through parent');
-  const frameImg = frameEls.find((el) => el.type === 'img');
+  const framePageImage = frameEls.find((el) => el.type && el.type.name === 'MushafPageImage');
+  assert.ok(framePageImage && framePageImage.props.pageImgRef === frameRefs.pageImgRef, 'Page frame must render the page image component with the parent image ref itself');
+  const frameImg = walkElements(MushafPageImage(framePageImage.props)).find((el) => el.type === 'img');
   assert.ok(frameImg && frameImg.props.src === 'page042.png', 'Page image must render with primary url');
   assert.equal(frameImg.props.ref, frameRefs.pageImgRef, 'Page image must carry the parent image ref itself');
   frameImg.props.onLoad();
@@ -1797,7 +1805,7 @@ async function runTests() {
   }
   // ترتيب الطبقات كما كان: النص قبل رسالة الفشل وصورة
   // الصفحة، ومقاطع التمييز بعدهما أخيراً
-  const layerOrder = ['<MushafTextLayer', '<MushafLoadErrorLayer', 'Authentic King Fahd Complex Madinah Mushaf Page Image', '<MushafAyahHighlightSegments'].map((t) => mushafPageFrame.indexOf(t));
+  const layerOrder = ['<MushafTextLayer', '<MushafLoadErrorLayer', '<MushafPageImage', '<MushafAyahHighlightSegments'].map((t) => mushafPageFrame.indexOf(t));
   assert.ok(layerOrder.every((v, i) => v >= 0 && (i === 0 || v > layerOrder[i - 1])), 'Text layer, load error, page image, highlight segments must keep their layer order');
   // طبقة التجويد: تظهر عند تفعيلها بخمسة عشر سطراً
   // ونصها العثماني وتلوين علاماتها، وتختفي بلا تجويد
@@ -1859,7 +1867,7 @@ async function runTests() {
   // ترتيب الطبقات كما كان: التسميع أول أبناء الصندوق
   // قبل النص، ورسالة الفشل بعد النص وقبل الصورة
   // ومقاطع التمييز أخيراً
-  const surfaceLayerOrder = ['<MushafTarteelLayer', '<MushafTextLayer', '<MushafLoadErrorLayer', 'Authentic King Fahd Complex Madinah Mushaf Page Image', '<MushafAyahHighlightSegments'].map((t) => mushafPageFrame.indexOf(t));
+  const surfaceLayerOrder = ['<MushafTarteelLayer', '<MushafTextLayer', '<MushafLoadErrorLayer', '<MushafPageImage', '<MushafAyahHighlightSegments'].map((t) => mushafPageFrame.indexOf(t));
   assert.ok(surfaceLayerOrder.every((v, i) => v >= 0 && (i === 0 || v > surfaceLayerOrder[i - 1])), 'Tarteel, text, load error, page image, highlight segments must keep their layer order');
   // فتح التسميع وخروجه: المغلق لا يرسم شيئاً، والمفتوح
   // يمرر الصفحة وآياتها وحالة التحميل كما هي، والخروج
@@ -1915,6 +1923,100 @@ async function runTests() {
   assert.equal(retryStopped, true, 'Retry button must stop propagation');
   assert.deepEqual(retryCalls, [['loadError', false], ['retryTick', 42]], 'Retry must clear error and increment the existing parent tick');
   console.log('  \u2713 Step 24 phase 6 page surface phase 3 tarteel/load-error layers verified.');
+
+  // الخطوة 24 المرحلة السادسة، سطح الصفحة المرحلة
+  // الرابعة أخيراً: الغلافان وصندوق الصفحة وصورة
+  // الصفحة في mushafPageSurface، والأبناء بترتيب
+  // طبقاتهم، ومرجعا الصندوق والصورة من الأب نفسيهما
+  const mushafPageSurface = readText('src/views/mushafPageSurface.tsx');
+  for (const token of ['MushafPageSurface', 'MushafPageImage', 'MUSHAF PAGE BODY', 'permanently mounted pageBoxRef', 'ref={pageBoxRef}', 'data-testid="mushaf-page-box"', 'now - lastSwipeTimeRef.current < 360', 'now - lastTouchTapTimeRef.current < 480', 'handlePageTapAtClientCoords(e.clientX, e.clientY)', '{children}', 'Authentic King Fahd Complex Madinah Mushaf Page Image', 'ref={pageImgRef}', 'loadedPageImagesCache.add(currentPage)', 'imgEl.src = fallbackImageUrl', 'setPageImageError(true)', 'inkPreset.nightImageFilter', 'inkPreset.dayImageFilter']) {
+    assert.ok(mushafPageSurface.includes(token), `mushafPageSurface must carry ${token}`);
+  }
+  assert.ok(mushafPageFrame.includes("from './mushafPageSurface'"), 'Page frame must import its page surface module');
+  for (const gone of ['MUSHAF PAGE BODY', 'mushaf-page-box', 'Authentic King Fahd Complex Madinah Mushaf Page Image', 'loadedPageImagesCache', 'ref={pageBoxRef}', 'ref={pageImgRef}']) {
+    assert.ok(!mushafPageFrame.includes(gone), `${gone} must leave the page frame`);
+  }
+  // الأبناء يمررون كما هم بترتيب طبقاتهم داخل السطح
+  const surfaceChildren = frameSurface.props.children;
+  assert.deepEqual(
+    (Array.isArray(surfaceChildren) ? surfaceChildren : [surfaceChildren]).filter(Boolean).map((el: any) => el.type && el.type.name),
+    ['MushafTarteelLayer', 'MushafTextLayer', 'MushafLoadErrorLayer', 'MushafPageImage', 'MushafAyahHighlightSegments'],
+    'Surface children must keep their layer order'
+  );
+  // تركيب الصندوق الدائم: حاضر في كل الحالات بمرجع
+  // الأب نفسه وبلا مفتاح متغير ولا شرط تركيب
+  assert.ok(!mushafPageSurface.includes('key='), 'Page surface must carry no variable key');
+  for (const variantProps of [frameProps, { ...frameProps, isTarteelMode: true }, { ...frameProps, pageImageError: true }, { ...frameProps, showTajweedTextLayer: true }]) {
+    const variantBox = byTestId(MushafPageSurface({ ...variantProps, children: null }), 'mushaf-page-box');
+    assert.ok(variantBox, 'Page box must stay mounted in every state');
+    assert.equal(variantBox.props.ref, frameRefs.pageBoxRef, 'Page box ref must stay the parent ref itself');
+    assert.equal(variantBox.key, null, 'Page box must carry no variable key');
+  }
+  // نقر الصندوق: يمرر الإحداثيات للأب، ويتجاهل النقر
+  // المصطنع بعد السحب أو اللمس، ولا يعمل في التسميع
+  const surfaceBox = byTestId(MushafPageSurface({ ...frameProps, children: null }), 'mushaf-page-box');
+  surfaceBox.props.onClick({ clientX: 111, clientY: 222 });
+  assert.deepEqual(frameCalls.splice(0), [['pageTap', 111, 222]], 'Surface box click must resolve through parent');
+  frameRefs.lastSwipeTimeRef.current = Date.now();
+  surfaceBox.props.onClick({ clientX: 111, clientY: 222 });
+  frameRefs.lastSwipeTimeRef.current = 0;
+  frameRefs.lastTouchTapTimeRef.current = Date.now();
+  surfaceBox.props.onClick({ clientX: 111, clientY: 222 });
+  frameRefs.lastTouchTapTimeRef.current = 0;
+  byTestId(MushafPageSurface({ ...frameProps, isTarteelMode: true, children: null }), 'mushaf-page-box').props.onClick({ clientX: 111, clientY: 222 });
+  assert.deepEqual(frameCalls.splice(0), [], 'Synthetic clicks after swipe/touch and tarteel clicks must be ignored as before');
+  // صفحات 1 و42 و604 صورة ونصاً، ونقر آية يحلها هي
+  // لا غيرها بمقاطع أسطرها
+  for (const [page, firstKey] of [[1, '1:1'], [42, '2:253'], [604, '112:1']] as const) {
+    const pageAyahsForSurface = logicPageAyahs(page);
+    const pageSegs = computePageLineSegments(page, pageAyahsForSurface);
+    const grouped = new Map<number, any[]>();
+    for (const seg of pageSegs) {
+      if (!grouped.has(seg.lineNumber)) grouped.set(seg.lineNumber, []);
+      grouped.get(seg.lineNumber)!.push(seg);
+    }
+    const surfaceTextTree: any = MushafTextLayer({ ...frameProps, currentPage: page, pageAyahsPageNum: page, pageAyahs: pageAyahsForSurface, grouped15Lines: grouped, showTajweedTextLayer: true, mushafPrefs: { ...frameProps.mushafPrefs, tajweedEnabled: true } });
+    assert.equal(walkElements(surfaceTextTree).filter((el) => el.props && el.props.style && el.props.style.height === '6.45%').length, 15, `Page ${page} text layer must render fifteen lines`);
+    assert.ok(pageSegs.length > 0 && pageSegs.every((seg: any) => seg.textUthmani), `Page ${page} segments must carry their Uthmani text`);
+    const urls = getOptimalMushafImageUrl(page);
+    const surfaceImg = walkElements(MushafPageImage({ ...frameProps, currentPage: page, primaryImageUrl: urls.primary, fallbackImageUrl: urls.fallback })).find((el) => el.type === 'img');
+    assert.ok(surfaceImg && surfaceImg.props.src === urls.primary && surfaceImg.props.src.includes(`page${String(page).padStart(3, '0')}.png`), `Page ${page} image must render its primary url`);
+    assert.equal(surfaceImg.props.alt, `مصحف المدينة المنورة - صفحة ${page}`, `Page ${page} image alt as before`);
+    assert.equal(surfaceImg.props.ref, frameRefs.pageImgRef, `Page ${page} image must carry the parent ref itself`);
+    const firstHit = findAyahInSegments(pageSegs, pageAyahsForSurface, 100 - (pageSegs[0].rightPct + pageSegs[0].widthPct / 2), pageSegs[0].topPct + pageSegs[0].heightPct / 2);
+    assert.equal(firstHit ? `${firstHit.surah.number}:${firstHit.numberInSurah}` : null, firstKey, `Page ${page} tap must hit its first ayah only`);
+  }
+  // نقر آية بعينها في صفحة 42 يحل البقرة 255 هي لا
+  // غيرها، فتفتح ورقتها هي
+  const page42Ayahs = logicPageAyahs(42);
+  const page42Segs = computePageLineSegments(42, page42Ayahs);
+  const seg255 = page42Segs.find((seg: any) => seg.verseKey === '2:255');
+  assert.ok(seg255, 'Page 42 must carry a 2:255 segment');
+  const hit255 = findAyahInSegments(page42Segs, page42Ayahs, 100 - (seg255.rightPct + seg255.widthPct / 2), seg255.topPct + seg255.heightPct / 2);
+  assert.equal(hit255 ? `${hit255.surah.number}:${hit255.numberInSurah}` : null, '2:255', 'Tap on 2:255 segment must resolve 2:255 only');
+  // رجوع الصورة للرابط البديل ثم الخطأ، واختفاؤها في
+  // التسميع والتجويد وعند الخطأ
+  const surfaceImgEl = walkElements(MushafPageImage(frameProps)).find((el) => el.type === 'img');
+  const fallbackEl: any = { src: 'page042.png' };
+  surfaceImgEl.props.onError({ currentTarget: fallbackEl });
+  assert.equal(fallbackEl.src, 'page042-fallback.png', 'Image error must fall back to the fallback url first');
+  assert.deepEqual(frameCalls.splice(0), [], 'Fallback switch must not set parent error yet');
+  surfaceImgEl.props.onError({ currentTarget: fallbackEl });
+  assert.deepEqual(frameCalls.splice(0), [['imageError', true], ['imageLoaded', true]], 'Fallback failure must set parent error and loaded as before');
+  for (const hiddenImgProps of [{ ...frameProps, isTarteelMode: true }, { ...frameProps, pageImageError: true }, { ...frameProps, showTajweedTextLayer: true }]) {
+    assert.ok(!walkElements(MushafPageImage(hiddenImgProps)).some((el) => el.type === 'img'), 'Page image must stay hidden as before');
+  }
+  // لا وميض عند القلب: الصورة شفافة حتى تتحمل ثم
+  // تظهر بانتقالها، وتحميلها يضيف الصفحة لذاكرة
+  // الصور المحملة المفردة
+  const loadingImg = walkElements(MushafPageImage({ ...frameProps, pageImageLoaded: false })).find((el) => el.type === 'img');
+  assert.ok(String(loadingImg.props.className).includes('opacity-0') && String(loadingImg.props.className).includes('transition-opacity duration-100') && String(loadingImg.props.className).includes('pointer-events-none'), 'Loading image must stay transparent with its transition');
+  assert.ok(String(surfaceImgEl.props.className).includes('opacity-100'), 'Loaded image must show as before');
+  loadedPageImagesCache.delete(42);
+  surfaceImgEl.props.onLoad();
+  assert.equal(loadedPageImagesCache.has(42), true, 'Image load must add the page to the single loaded-images cache');
+  assert.deepEqual(frameCalls.splice(0), [['imageLoaded', true]], 'Image load must set parent loaded state');
+  console.log('  \u2713 Step 24 phase 6 page surface phase 4 page surface/image verified.');
 
   // تصحيح فروق الصفحات الخمس المضمّنة الستة بموافقة نواف
   // الصريحة (2026-12-15): مقابلة الآيات 46 كلها بالمصحف

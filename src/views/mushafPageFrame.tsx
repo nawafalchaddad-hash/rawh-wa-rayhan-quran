@@ -11,12 +11,13 @@ import { MushafSideProgress } from './mushafSideProgress';
 import { MushafBottomBar } from './mushafBottomBar';
 import { MushafTextLayer, MushafAyahHighlightSegments } from './mushafTextHighlightLayers';
 import { MushafTarteelLayer, MushafLoadErrorLayer } from './mushafTarteelLoadErrorLayers';
+import { MushafPageSurface, MushafPageImage } from './mushafPageSurface';
 import { AudioResumeBanner } from '../components/AudioResumeBanner';
 import {
   PageAyah,
   AyahLineSegment,
 } from './mushafData';
-import { loadedPageImagesCache, MushafDisplayPrefs } from './mushafLogic';
+import { MushafDisplayPrefs } from './mushafLogic';
 import { HizbStart } from '../utils/hizbQuarters';
 import { ScholarlyEntryType } from '../data/surahVirtuesAndReasonsDb';
 import { getSurahAudioProgress } from '../utils/surahProgress';
@@ -358,44 +359,17 @@ export const MushafPageFrame: React.FC<{
           setIsBookmarksSheetOpen={setIsBookmarksSheetOpen}
         />
 
-        {/* =================================================================
-            MUSHAF PAGE BODY:
-            - Unified, permanently mounted pageBoxRef container so touchstart e.target is NEVER detached from the DOM!
-            - Enlarged by one step (+1 step) for optimal eye comfort and readability
-            - Uses proportional container sizing so ZERO words, verses, or page edges are ever clipped
-           ================================================================= */}
-        <div className="relative flex-1 min-h-0 w-full max-w-[568px] mx-auto px-1.5 sm:px-3 py-0.5 flex items-center justify-center overflow-hidden">
-          <div className="w-full h-full flex items-center justify-center overflow-hidden">
-            <div
-              ref={pageBoxRef}
-              onClick={(e) => {
-                if (isTarteelMode) return;
-                const now = Date.now();
-                // Ignore synthetic click immediately following a touch swipe or native touchEnd tap
-                if (
-                  now - lastSwipeTimeRef.current < 360 ||
-                  now - lastTouchTapTimeRef.current < 480
-                ) {
-                  return;
-                }
-                handlePageTapAtClientCoords(e.clientX, e.clientY);
-              }}
-              data-testid="mushaf-page-box"
-              style={{
-                backgroundColor: pagePaperColor,
-                transform: `scale(${mushafAppearance.displayScale})`,
-                transformOrigin: 'center center',
-                border: mushafAppearance.showFrame
-                  ? `3px solid ${frameColorValue}`
-                  : '3px solid transparent',
-                boxShadow: mushafAppearance.showFrame
-                  ? `inset 0 0 0 2px ${frameBandValue}`
-                  : 'none',
-                borderRadius: '6px',
-                transition: 'transform 200ms ease-out',
-              }}
-              className="relative w-full h-full max-w-[calc((100dvh-68px-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))*0.74)] mx-auto select-none cursor-pointer"
-            >
+        <MushafPageSurface
+          pageBoxRef={pageBoxRef}
+          isTarteelMode={isTarteelMode}
+          lastSwipeTimeRef={lastSwipeTimeRef}
+          lastTouchTapTimeRef={lastTouchTapTimeRef}
+          handlePageTapAtClientCoords={handlePageTapAtClientCoords}
+          pagePaperColor={pagePaperColor}
+          mushafAppearance={mushafAppearance}
+          frameColorValue={frameColorValue}
+          frameBandValue={frameBandValue}
+        >
               <MushafTarteelLayer
                 isTarteelMode={isTarteelMode}
                 currentPage={currentPage}
@@ -432,37 +406,20 @@ export const MushafPageFrame: React.FC<{
                 setMushafRetryTick={setMushafRetryTick}
               />
 
-              {/* Authentic King Fahd Complex Madinah Mushaf Page Image */}
-              {!isTarteelMode && !pageImageError && !showTajweedTextLayer && (
-                <img
-                  ref={pageImgRef}
-                  src={primaryImageUrl}
-                  alt={`مصحف المدينة المنورة - صفحة ${currentPage}`}
-                  referrerPolicy="no-referrer"
-                  onLoad={() => {
-                    loadedPageImagesCache.add(currentPage);
-                    setPageImageLoaded(true);
-                  }}
-                  onError={(e) => {
-                    const imgEl = e.currentTarget;
-                    if (imgEl.src !== fallbackImageUrl) {
-                      imgEl.src = fallbackImageUrl;
-                    } else {
-                      setPageImageError(true);
-                      setPageImageLoaded(true);
-                    }
-                  }}
-                  style={{
-                    filter: isDark ? inkPreset.nightImageFilter : inkPreset.dayImageFilter,
-                    mixBlendMode: isDark ? 'normal' : 'multiply'
-                  }}
-                  className={`w-full h-full block object-fill transition-opacity duration-100 pointer-events-none ${
-                    pageImageLoaded ? 'opacity-100' : 'opacity-0'
-                  }`}
-                  loading="eager"
-                  draggable={false}
-                />
-              )}
+              <MushafPageImage
+                isTarteelMode={isTarteelMode}
+                pageImageError={pageImageError}
+                showTajweedTextLayer={showTajweedTextLayer}
+                pageImgRef={pageImgRef}
+                primaryImageUrl={primaryImageUrl}
+                currentPage={currentPage}
+                setPageImageLoaded={setPageImageLoaded}
+                fallbackImageUrl={fallbackImageUrl}
+                setPageImageError={setPageImageError}
+                isDark={isDark}
+                inkPreset={inkPreset}
+                pageImageLoaded={pageImageLoaded}
+              />
 
               <MushafAyahHighlightSegments
                 isTarteelMode={isTarteelMode}
@@ -472,9 +429,7 @@ export const MushafPageFrame: React.FC<{
                 ayahHighlights={ayahHighlights}
                 isDark={isDark}
               />
-            </div>
-          </div>
-        </div>
+        </MushafPageSurface>
 
         <MushafBottomBar
           currentPage={currentPage}
