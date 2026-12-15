@@ -72,7 +72,7 @@
       "localFiles": [
         {
           "path": "src/utils/extendedTafsirStorage.ts",
-          "sha256": "def70e62cde0f5107d95cc86e29a6cc6a373ca29d0a1c858600ea81b226d306a"
+          "sha256": "f6dc5ea9ee5c7d2ad41a3aa440dac2040d8e85d8fbf6349fe4c840dbfe02fa31"
         },
         {
           "path": "src/utils/tafsirStorage.ts",
@@ -86,7 +86,7 @@
       "status": "غير مصدّق بعد",
       "approvedAt": null,
       "changesFromSource": null,
-      "notes": "إصلاح إسناد الاحتياطي في الخطوة 7، والربط في الخطوة 11."
+      "notes": "أُصلح إسناد الاحتياطي في الخطوة 7: عند تعذر جلب أي تفسير خارجي يُعرض التفسير الميسر باسمه الحقيقي مع تنبيه صريح أنه بديل احتياطي، ولا يُخزَّن الاحتياطي باسم التفسير المطلوب. الربط بالمصادر المعتمدة في الخطوة 11."
     },
     {
       "id": "hadith",

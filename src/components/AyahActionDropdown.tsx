@@ -28,7 +28,9 @@ import { toArabicDigits } from '../utils/arabicNumbers';
 import { saveBookmark } from '../utils/bookmarkStorage';
 import {
   TafsirSource,
-  getAyahTafsirContent
+  TAFSIR_SOURCES,
+  getAyahTafsirResult,
+  AyahTafsirResult
 } from '../utils/extendedTafsirStorage';
 
 interface AyahActionDropdownProps {
@@ -69,6 +71,7 @@ export const AyahActionDropdown: React.FC<AyahActionDropdownProps> = ({
   const [isReciterDropdownOpen, setIsReciterDropdownOpen] = useState<boolean>(false);
   const [reciterSearch, setReciterSearch] = useState<string>('');
   const [readingContent, setReadingContent] = useState<string>('');
+  const [readingResult, setReadingResult] = useState<AyahTafsirResult | null>(null);
   const [loadingContent, setLoadingContent] = useState<boolean>(false);
   const [copied, setCopied] = useState<boolean>(false);
   const [copiedTafsir, setCopiedTafsir] = useState<boolean>(false);
@@ -231,16 +234,18 @@ export const AyahActionDropdown: React.FC<AyahActionDropdownProps> = ({
 
     let isMounted = true;
     setLoadingContent(true);
-    getAyahTafsirContent(ayah.surahNumber, ayah.ayahNumber, expandedSource, ayah.text)
-      .then((content) => {
+    getAyahTafsirResult(ayah.surahNumber, ayah.ayahNumber, expandedSource, ayah.text)
+      .then((result) => {
         if (isMounted) {
-          setReadingContent(content);
+          setReadingContent(result.text);
+          setReadingResult(result);
           setLoadingContent(false);
         }
       })
       .catch(() => {
         if (isMounted) {
           setReadingContent('تعذر جلب التفسير حالياً، يرجى المحاولة لاحقاً.');
+          setReadingResult(null);
           setLoadingContent(false);
         }
       });
@@ -265,8 +270,16 @@ export const AyahActionDropdown: React.FC<AyahActionDropdownProps> = ({
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const actualTafsirTitle =
+    readingResult && readingResult.actualSource !== 'unavailable'
+      ? TAFSIR_SOURCES.find((src) => src.id === readingResult.actualSource)?.title || 'التفسير الميسر'
+      : null;
+
   const handleCopyWithTafsir = (title: string) => {
-    const text = `﴿ ${ayah.text} ﴾\n[سورة ${ayah.surahName}: ${toArabicDigits(ayah.ayahNumber)}]\n\n${title}:\n${readingContent}`;
+    const copyTitle = actualTafsirTitle || title;
+    const fallbackNote =
+      readingResult?.isFallback && readingResult.notice ? `\n[تنبيه: ${readingResult.notice}]` : '';
+    const text = `﴿ ${ayah.text} ﴾\n[سورة ${ayah.surahName}: ${toArabicDigits(ayah.ayahNumber)}]\n\n${copyTitle}:${fallbackNote}\n${readingContent}`;
     navigator.clipboard.writeText(text);
     setCopiedTafsir(true);
     setTimeout(() => setCopiedTafsir(false), 2000);
@@ -829,6 +842,12 @@ export const AyahActionDropdown: React.FC<AyahActionDropdownProps> = ({
                       </div>
                     ) : (
                       <div className="space-y-2.5">
+                        {readingResult?.isFallback && readingResult.notice && (
+                          <p className="text-[11px] font-semibold text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-2.5 py-1.5">
+                            {readingResult.notice}
+                            {actualTafsirTitle ? ` المعروض: ${actualTafsirTitle}.` : ''}
+                          </p>
+                        )}
                         <div className="whitespace-pre-line font-sans text-xs sm:text-sm leading-loose text-[#1C1B18] dark:text-[#F6F2E9] text-justify">
                           {readingContent}
                         </div>
@@ -841,12 +860,12 @@ export const AyahActionDropdown: React.FC<AyahActionDropdownProps> = ({
                             {copiedTafsir ? (
                               <>
                                 <Check className="w-3 h-3" />
-                                <span>تم نسخ الآية مع {opt.title}</span>
+                                <span>تم نسخ الآية مع {actualTafsirTitle || opt.title}</span>
                               </>
                             ) : (
                               <>
                                 <Copy className="w-3 h-3" />
-                                <span>نسخ الآية مع {opt.title}</span>
+                                <span>نسخ الآية مع {actualTafsirTitle || opt.title}</span>
                               </>
                             )}
                           </button>

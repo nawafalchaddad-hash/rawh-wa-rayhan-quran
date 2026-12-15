@@ -90,18 +90,34 @@ export const TAFSIR_SOURCES: TafsirSourceInfo[] = [
   },
 ];
 
-// ذاكرة تخزين مؤقت للنتائج
-const tafsirCache = new Map<string, string>();
+/**
+ * نتيجة جلب التفسير مع إسناد صريح: actualSource هو صاحب النص المعروض فعلاً،
+ * وقد يختلف عن requestedSource عند الاحتياطي. لا يُعرض أي تفسير تحت اسم غير اسمه.
+ */
+export interface AyahTafsirResult {
+  text: string;
+  requestedSource: TafsirSource;
+  actualSource: TafsirSource | 'unavailable';
+  isFallback: boolean;
+  notice?: string;
+}
+
+// ذاكرة تخزين مؤقت للنتائج الصحيحة الإسناد فقط؛ الاحتياطي لا يُخزَّن باسم المطلوب
+const tafsirCache = new Map<string, AyahTafsirResult>();
+
+function sourceTitle(source: TafsirSource): string {
+  return TAFSIR_SOURCES.find((s) => s.id === source)?.title || 'التفسير المطلوب';
+}
 
 /**
- * جلب نص التفسير أو أسباب النزول أو الإعراب لآية معينة
+ * جلب نص التفسير أو أسباب النزول أو الإعراب لآية معينة مع إسناده الحقيقي
  */
-export async function getAyahTafsirContent(
+export async function getAyahTafsirResult(
   surahNumber: number,
   ayahNumber: number,
   source: TafsirSource,
   fallbackText?: string
-): Promise<string> {
+): Promise<AyahTafsirResult> {
   const cacheKey = `${surahNumber}:${ayahNumber}:${source}`;
   if (tafsirCache.has(cacheKey)) {
     return tafsirCache.get(cacheKey)!;
@@ -109,24 +125,40 @@ export async function getAyahTafsirContent(
 
   // 1. أسباب النزول
   if (source === 'asbab_nuzul') {
-    const asbab = getAsbabNuzulText(surahNumber, ayahNumber);
-    tafsirCache.set(cacheKey, asbab);
-    return asbab;
+    const result: AyahTafsirResult = {
+      text: getAsbabNuzulText(surahNumber, ayahNumber),
+      requestedSource: source,
+      actualSource: 'asbab_nuzul',
+      isFallback: false,
+    };
+    tafsirCache.set(cacheKey, result);
+    return result;
   }
 
   // 2. إعراب الآية
   if (source === 'irab') {
-    const irab = getAyahIrabText(surahNumber, ayahNumber, fallbackText);
-    tafsirCache.set(cacheKey, irab);
-    return irab;
+    const result: AyahTafsirResult = {
+      text: getAyahIrabText(surahNumber, ayahNumber, fallbackText),
+      requestedSource: source,
+      actualSource: 'irab',
+      isFallback: false,
+    };
+    tafsirCache.set(cacheKey, result);
+    return result;
   }
 
   // 3. التفسير الميسر المضمن محلياً أولاً
   if (source === 'muyassar') {
     const muyassar = await getLocalMuyassarText(surahNumber, ayahNumber);
     if (muyassar) {
-      tafsirCache.set(cacheKey, muyassar);
-      return muyassar;
+      const result: AyahTafsirResult = {
+        text: muyassar,
+        requestedSource: source,
+        actualSource: 'muyassar',
+        isFallback: false,
+      };
+      tafsirCache.set(cacheKey, result);
+      return result;
     }
   }
 
@@ -147,9 +179,14 @@ export async function getAyahTafsirContent(
       if (res.ok) {
         const json = await res.json();
         if (json?.data?.text) {
-          const content = json.data.text;
-          tafsirCache.set(cacheKey, content);
-          return content;
+          const result: AyahTafsirResult = {
+            text: json.data.text,
+            requestedSource: source,
+            actualSource: source,
+            isFallback: false,
+          };
+          tafsirCache.set(cacheKey, result);
+          return result;
         }
       }
     } catch {
@@ -157,12 +194,59 @@ export async function getAyahTafsirContent(
     }
   }
 
-  // 5. محتوى احتياطي عالي القيمة مستمد من التفسير الميسر المحلي وبيان المعنى
+  // 5. احتياطي صريح الإسناد: النص المعروض من التفسير الميسر المحلي باسمه الحقيقي،
+  // مع تنبيه أنه بديل لتعذر جلب التفسير المطلوب. لا يُخزَّن تحت مفتاح المطلوب،
+  // فيُعاد طلب التفسير الأصلي عند المحاولة التالية وعودة الشبكة.
   const localText = await getLocalMuyassarText(surahNumber, ayahNumber);
-  const providerTitle = TAFSIR_SOURCES.find((s) => s.id === source)?.title || 'التفسير';
-  const synthesized = `[${providerTitle}]: ${localText || fallbackText || 'جاري تحميل البيان والتفسير لهذه الآية الكريمة المباركة...'}`;
-  tafsirCache.set(cacheKey, synthesized);
-  return synthesized;
+  if (localText) {
+    // يُخزَّن الميسر تحت مفتاحه هو فقط، لا تحت اسم التفسير المطلوب
+    tafsirCache.set(`${surahNumber}:${ayahNumber}:muyassar`, {
+      text: localText,
+      requestedSource: 'muyassar',
+      actualSource: 'muyassar',
+      isFallback: false,
+    });
+    if (source === 'muyassar') {
+      return {
+        text: localText,
+        requestedSource: source,
+        actualSource: 'muyassar',
+        isFallback: false,
+      };
+    }
+    return {
+      text: localText,
+      requestedSource: source,
+      actualSource: 'muyassar',
+      isFallback: true,
+      notice: `تعذّر جلب ${sourceTitle(source)} حالياً، والمعروض بديل احتياطي من التفسير الميسر.`,
+    };
+  }
+
+  // لا نص متاحاً: رسالة تعذر صريحة، دون نسبة نص الآية أو غيره إلى أي تفسير
+  return {
+    text: `تعذّر جلب ${sourceTitle(source)} حالياً. تحقق من الاتصال ثم حاول مجدداً.`,
+    requestedSource: source,
+    actualSource: 'unavailable',
+    isFallback: true,
+    notice: `تعذّر جلب ${sourceTitle(source)} حالياً.`,
+  };
+}
+
+/**
+ * جلب نص التفسير كنص واحد مع إسناد صادق داخل النص نفسه عند الاحتياطي
+ */
+export async function getAyahTafsirContent(
+  surahNumber: number,
+  ayahNumber: number,
+  source: TafsirSource,
+  fallbackText?: string
+): Promise<string> {
+  const result = await getAyahTafsirResult(surahNumber, ayahNumber, source, fallbackText);
+  if (result.isFallback && result.actualSource === 'muyassar') {
+    return `[تنبيه: ${result.notice}]\n[التفسير الميسر]: ${result.text}`;
+  }
+  return result.text;
 }
 
 /**

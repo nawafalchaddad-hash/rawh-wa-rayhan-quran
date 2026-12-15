@@ -26,7 +26,8 @@ import { getPageTafsir } from '../utils/tafsirStorage';
 import {
   TafsirSource,
   TAFSIR_SOURCES,
-  getAyahTafsirContent,
+  getAyahTafsirResult,
+  AyahTafsirResult,
 } from '../utils/extendedTafsirStorage';
 import {
   AyahHighlightColor,
@@ -79,6 +80,7 @@ export const PageActionModal: React.FC<PageActionModalProps> = ({
   const [isAyahTafsirVisible, setIsAyahTafsirVisible] = useState<boolean>(false);
   const [activeTafsirSource, setActiveTafsirSource] = useState<TafsirSource>('muyassar');
   const [ayahTafsirText, setAyahTafsirText] = useState<string>('');
+  const [ayahTafsirResult, setAyahTafsirResult] = useState<AyahTafsirResult | null>(null);
   const [isLoadingTafsir, setIsLoadingTafsir] = useState<boolean>(false);
   const [tafsirError, setTafsirError] = useState<string | null>(null);
   const [tafsirFontStep, setTafsirFontStep] = useState<number>(1);
@@ -172,6 +174,7 @@ export const PageActionModal: React.FC<PageActionModalProps> = ({
 
       try {
         let resolvedText = '';
+        let resolvedResult: AyahTafsirResult | null = null;
         if (source === 'muyassar') {
           const pageItems = await getPageTafsir(ayah.page || currentPage);
           const exactMatch = pageItems.find(
@@ -181,29 +184,39 @@ export const PageActionModal: React.FC<PageActionModalProps> = ({
           );
           if (exactMatch && exactMatch.tafsir) {
             resolvedText = exactMatch.tafsir;
+            resolvedResult = {
+              text: resolvedText,
+              requestedSource: 'muyassar',
+              actualSource: 'muyassar',
+              isFallback: false,
+            };
           } else {
-            resolvedText = await getAyahTafsirContent(
+            resolvedResult = await getAyahTafsirResult(
               ayah.surahNumber,
               ayah.ayahNumber,
               'muyassar',
               ayah.text
             );
+            resolvedText = resolvedResult.text;
           }
         } else {
-          resolvedText = await getAyahTafsirContent(
+          resolvedResult = await getAyahTafsirResult(
             ayah.surahNumber,
             ayah.ayahNumber,
             source,
             ayah.text
           );
+          resolvedText = resolvedResult.text;
         }
 
         if (reqId !== tafsirRequestIdRef.current) return;
 
         if (resolvedText && resolvedText.trim().length > 0) {
           setAyahTafsirText(resolvedText);
+          setAyahTafsirResult(resolvedResult);
         } else {
           setAyahTafsirText('');
+          setAyahTafsirResult(null);
           setTafsirError('لم يتم العثور على نص تفسير مسجل لهذه الآية الكريمة حالياً.');
         }
       } catch {
@@ -263,15 +276,21 @@ export const PageActionModal: React.FC<PageActionModalProps> = ({
     setPickedPageAyah(nextAyah);
   };
 
-  const activeSourceMeta =
+  const requestedSourceMeta =
     TAFSIR_SOURCES.find((s) => s.id === activeTafsirSource) ||
     TAFSIR_SOURCES.find((s) => s.id === 'muyassar');
+  // اسم صاحب النص المعروض فعلاً، لا اسم المصدر المطلوب عند الاحتياطي
+  const activeSourceMeta =
+    ayahTafsirResult && ayahTafsirResult.actualSource !== 'unavailable'
+      ? TAFSIR_SOURCES.find((s) => s.id === ayahTafsirResult.actualSource) || requestedSourceMeta
+      : requestedSourceMeta;
 
   const handleCopySelectedAyahTafsir = async () => {
     if (!targetTafsirAyah || !ayahTafsirText) return;
     const sourceLabel = activeSourceMeta?.title || 'التفسير الميسر';
     const sourceAuthor = activeSourceMeta?.author || 'مجمع الملك فهد لطباعة المصحف الشريف';
-    const formatted = `﴿ ${targetTafsirAyah.text} ﴾\n[سورة ${targetTafsirAyah.surahName}: ${targetTafsirAyah.ayahNumber}]\n\n${sourceLabel}:\n${ayahTafsirText}\n(المصدر: ${sourceLabel} — ${sourceAuthor})\n\n---\nرَوْحٌ وَرَيْحَانٌ | تطبيق إسلامي مجاني، دون إعلانات أو اشتراكات أو مقابل مالي`;
+    const fallbackNote = ayahTafsirResult?.isFallback && ayahTafsirResult.notice ? `\n[تنبيه: ${ayahTafsirResult.notice}]` : '';
+    const formatted = `﴿ ${targetTafsirAyah.text} ﴾\n[سورة ${targetTafsirAyah.surahName}: ${targetTafsirAyah.ayahNumber}]\n\n${sourceLabel}:${fallbackNote}\n${ayahTafsirText}\n(المصدر: ${sourceLabel} — ${sourceAuthor})\n\n---\nرَوْحٌ وَرَيْحَانٌ | تطبيق إسلامي مجاني، دون إعلانات أو اشتراكات أو مقابل مالي`;
     try {
       await navigator.clipboard.writeText(formatted);
       setShowTafsirCopyToast(true);
@@ -743,7 +762,7 @@ export const PageActionModal: React.FC<PageActionModalProps> = ({
                   <div className="py-6 flex flex-col items-center justify-center gap-2 text-[#059669] dark:text-[#D4AF47]">
                     <Loader2 className="w-5 h-5 animate-spin" />
                     <span className="text-xs font-bold">
-                      جاري جلب {activeSourceMeta?.title || 'التفسير'} للآية الكريمة...
+                      جاري جلب {requestedSourceMeta?.title || 'التفسير'} للآية الكريمة...
                     </span>
                   </div>
                 ) : tafsirError ? (
@@ -768,6 +787,11 @@ export const PageActionModal: React.FC<PageActionModalProps> = ({
                         {activeSourceMeta?.author}
                       </span>
                     </div>
+                    {ayahTafsirResult?.isFallback && ayahTafsirResult.notice && (
+                      <p className="text-[11px] font-semibold text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-2.5 py-1.5">
+                        {ayahTafsirResult.notice}
+                      </p>
+                    )}
                     <p
                       className={`text-[#1C1B18] dark:text-[#EAE3CF] leading-relaxed whitespace-pre-line select-text font-sans ${TAFSIR_FONT_SIZE_CLASSES[tafsirFontStep]}`}
                     >
