@@ -7,6 +7,14 @@ import {
   shouldShowSplashOnLaunch,
   SPLASH_MAX_DURATION_MS,
 } from '../src/components/SplashScreen';
+import {
+  COLOR_THEMES,
+  applyThemeToDocument,
+  getSavedColorTheme,
+  getSavedNightMode,
+  saveColorTheme,
+  saveNightMode,
+} from '../src/utils/themeSystem';
 
 const ROOT = process.cwd();
 
@@ -473,6 +481,91 @@ async function runTests() {
   assert.ok(fs.existsSync(path.join(process.cwd(), 'src/data/surahs-list.ts')), 'surahs-list must remain for its connected consumers');
   assert.ok(fs.existsSync(path.join(process.cwd(), 'src/data/pages-meta.ts')), 'pages-meta must remain for its connected consumers');
   console.log('  \u2713 Index modal transfer verified.');
+
+  // الخطوة 23: لون شريط المتصفح يتبع السمة والوضع في النظام
+  // الموصول، وشريط تبديل السمة ومديرها القديم محذوفان
+  const expectedMetaThemeColors: Record<string, [string, string]> = {
+    rose: ['#F6EEF0', '#171013'],
+    blue: ['#ECF2F7', '#0E151C'],
+    green: ['#E9F1E2', '#0E1612'],
+    purple: ['#F2EFF8', '#14101C'],
+    gold: ['#F4EFE2', '#16130E'],
+  };
+  assert.equal(COLOR_THEMES.length, 5, 'Connected theme system must keep five color themes');
+  const storage = new Map<string, string>();
+  const rootAttributes = new Map<string, string>();
+  const rootClasses = new Set<string>();
+  type MockMetaThemeColor = {
+    attributes: Map<string, string>;
+    setAttribute(name: string, value: string): void;
+  };
+  let metaThemeColor: MockMetaThemeColor | null = null;
+  (globalThis as any).localStorage = {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, value: string) => storage.set(key, value),
+  };
+  (globalThis as any).document = {
+    documentElement: {
+      setAttribute: (name: string, value: string) => rootAttributes.set(name, value),
+      classList: {
+        toggle: (name: string, force: boolean) => {
+          if (force) rootClasses.add(name);
+          else rootClasses.delete(name);
+        },
+      },
+    },
+    querySelector: (selector: string) =>
+      selector === 'meta[name="theme-color"]' ? metaThemeColor : null,
+    createElement: () => {
+      const attributes = new Map<string, string>();
+      return {
+        attributes,
+        setAttribute(name: string, value: string) {
+          attributes.set(name, value);
+        },
+      };
+    },
+    head: {
+      appendChild: (element: MockMetaThemeColor) => {
+        metaThemeColor = element;
+      },
+    },
+  };
+  for (const theme of COLOR_THEMES) {
+    assert.deepEqual(
+      [theme.metaThemeColorLight, theme.metaThemeColorDark],
+      expectedMetaThemeColors[theme.id],
+      `${theme.id} browser chrome colors must match its light/dark backgrounds`
+    );
+    for (const isNight of [false, true]) {
+      saveColorTheme(theme.id);
+      saveNightMode(isNight);
+      assert.equal(getSavedColorTheme(), theme.id, `${theme.id} must restore from storage`);
+      assert.equal(getSavedNightMode(), isNight, `${theme.id} night mode must restore from storage`);
+      applyThemeToDocument(getSavedColorTheme(), getSavedNightMode());
+      assert.equal(rootAttributes.get('data-color-theme'), theme.id);
+      assert.equal(rootClasses.has('dark'), isNight);
+      assert.equal(
+        (metaThemeColor as MockMetaThemeColor | null)?.attributes.get('content'),
+        isNight ? theme.metaThemeColorDark : theme.metaThemeColorLight,
+        `${theme.id} ${isNight ? 'dark' : 'light'} must update meta theme-color`
+      );
+    }
+  }
+  assert.equal(
+    (metaThemeColor as MockMetaThemeColor | null)?.attributes.get('name'),
+    'theme-color',
+    'Missing meta theme-color must be created'
+  );
+  assert.ok(
+    mainTsx.indexOf('applyThemeToDocument(getSavedColorTheme(), getSavedNightMode())') <
+      mainTsx.indexOf('createRoot('),
+    'Saved theme and browser chrome color must apply before React renders'
+  );
+  for (const gone of ['src/components/ThemeSwitcherBar.tsx', 'src/utils/themeManager.ts']) {
+    assert.equal(fs.existsSync(path.join(process.cwd(), gone)), false, `${gone} must be deleted after transfer`);
+  }
+  console.log('  \u2713 Browser chrome theme color transfer verified.');
 
   console.log('\n=== ALL BATCH 4B/C & DEDICATION TESTS PASSED SUCCESSFULLY ===');
 }
