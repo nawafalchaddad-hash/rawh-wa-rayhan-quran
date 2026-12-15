@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import React from 'react';
+import { renderToString } from 'react-dom/server';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -75,6 +77,8 @@ import { MushafTextLayer, MushafAyahHighlightSegments } from '../src/views/musha
 import { MushafTarteelLayer, MushafLoadErrorLayer } from '../src/views/mushafTarteelLoadErrorLayers';
 import { MushafPageSurface, MushafPageImage } from '../src/views/mushafPageSurface';
 import { MushafPageViewport } from '../src/views/mushafPageViewport';
+import { useMushafAudio } from '../src/views/useMushafAudio';
+import { unifiedAudioEngine } from '../src/utils/unifiedAudioEngine';
 import { LINGUISTIC_OPTIONS } from '../src/data/quranLinguistics';
 import { normalizeSurahSearchText } from '../src/views/mushafData';
 import {
@@ -2641,6 +2645,101 @@ async function runTests() {
   assert.ok(manifestText.includes('حُذفت بقايا منصة AI Studio الثلاثة بوعي'), 'Registry documents conscious platform-leftover removal');
   assert.ok(readText('docs/SOURCES.md').includes('حذف بقايا منصة AI Studio الثلاثة بوعي'), 'Sources doc documents conscious platform-leftover removal');
   console.log('  \u2713 AI Studio platform leftovers removed consciously, app inputs intact.');
+
+
+  // الخطوة 24 المرحلة السابعة أولها: خطاف صوت المصحف
+  // مستخرج من MushafView، ومحرك الصوت الموحد مفرد
+  // يستورد من موضعه لا يتكرر
+  console.log('Test: Verifying Step 24 phase 7 mushaf audio hook...');
+  const mushafAudioHookText = readText('src/views/useMushafAudio.ts');
+  for (const token of ['export function useMushafAudio', 'handlePlayAyahAudio', 'handleAyahAudioEnded', 'handleResumeAudio', 'handleStartPlayUntil', 'handleSelectReciterFromSheet', 'handleTogglePlayFromSheet', 'SLEEP_TIMER_CHANGED_EVENT', 'SLEEP_TIMER_EXPIRED_EVENT', "unifiedAudioEngine.stopSection('mushaf-ayah')", 'غير متوفرة في تسجيل', 'startAtSeconds: state.currentTime']) {
+    assert.ok(mushafAudioHookText.includes(token), `useMushafAudio must carry ${token}`);
+  }
+  const mushafViewAfterAudioHook = readText('src/views/MushafView.tsx');
+  assert.ok(mushafViewAfterAudioHook.includes("from './useMushafAudio'"), 'MushafView must import the audio hook');
+  for (const gone of ['const handlePlayAyahAudio', 'const handleResumeAudio', 'const handleStartPlayUntil', 'SLEEP_TIMER_CHANGED_EVENT']) {
+    assert.ok(!mushafViewAfterAudioHook.includes(gone), `${gone} must leave MushafView`);
+  }
+  assert.equal((readText('src/utils/unifiedAudioEngine.ts').match(/new UnifiedAudioEngine\(\)/g) || []).length, 1, 'Unified audio engine must stay a single instance');
+  // تحقق وظيفي بمسبار يرسم الخطاف وعنصر صوت وهمي:
+  // حارس توفر السورة، تشغيل، استئناف بالثانية الدقيقة،
+  // سرعة وتكرار ومؤقت نوم وإيقاف
+  const fakeAudioInstances: any[] = [];
+  class FakeAudioElement {
+    src = ''; currentTime = 0; duration = 300; paused = true;
+    playbackRate = 1; volume = 1; preload = ''; style: any = {};
+    onloadedmetadata: any; ontimeupdate: any; onended: any;
+    onerror: any; onplaying: any; onwaiting: any;
+    constructor() { fakeAudioInstances.push(this); }
+    setAttribute() {}
+    async play() { this.paused = false; }
+    pause() { this.paused = true; }
+  }
+  (globalThis as any).Audio = FakeAudioElement;
+  const savedDocumentForAudioHook = (globalThis as any).document;
+  const savedWindowForAudioHook = (globalThis as any).window;
+  (globalThis as any).document = undefined;
+  (globalThis as any).window = undefined;
+  const audioHookToasts: string[] = [];
+  const audioHookNav: any[] = [];
+  const audioHookAyah: any = { number: 262, numberInSurah: 255, surah: { number: 2, name: 'البقرة' }, text: 'آية الكرسي' };
+  let audioHookApi: any = null;
+  function MushafAudioProbe() {
+    audioHookApi = useMushafAudio({
+      currentPage: 42,
+      pageAyahs: [audioHookAyah],
+      pageAyahsPageNum: 42,
+      autoPlayNextPage: false,
+      selectedAyah: audioHookAyah,
+      setSelectedAyah: () => {},
+      setIsPlayUntilOpen: () => {},
+      showToastRef: { current: (msg: string) => audioHookToasts.push(msg) },
+      goToPageRef: { current: (...args: any[]) => audioHookNav.push(args) },
+      currentSurahRef: { current: { number: 2, name: 'البقرة' } },
+    });
+    return null;
+  }
+  renderToString(React.createElement(MushafAudioProbe));
+  assert.ok(audioHookApi && audioHookApi.selectedReciter, 'Audio hook must expose the selected reciter');
+  // حارس التوفر: سورة غير مسجلة للقارئ لا تشغّل شيئاً
+  audioHookApi.handlePlayAyahAudio(audioHookAyah, { id: 'partial-test', name: 'قارئ جزئي', server: 'https://example.com/', surahNumbers: [1] });
+  assert.ok(audioHookToasts.some((msg) => msg.includes('غير متوفرة في تسجيل')), 'Unavailable surah guard must announce explicitly');
+  assert.equal(fakeAudioInstances.length, 0, 'Unavailable surah guard must not create an audio element');
+  // تشغيل فعلي عبر المحرك الموحد
+  audioHookApi.handlePlayAyahAudio(audioHookAyah);
+  assert.equal(fakeAudioInstances.length, 1, 'Play must create the single engine audio element');
+  assert.ok(String(fakeAudioInstances[0].src).includes('.mp3'), 'Play must load an mp3 stream');
+  assert.equal(fakeAudioInstances[0].paused, false, 'Play must start playback');
+  fakeAudioInstances[0].onplaying();
+  // استئناف دقيق: تنقل لصفحة الآية وسرعة محفوظة
+  // وموضع بالثانية نفسها عند اكتمال البيانات
+  audioHookApi.handleResumeAudio({
+    reciterId: audioHookApi.selectedReciter.id,
+    reciterName: audioHookApi.selectedReciter.name,
+    pageNumber: 42, surahNumber: 2, surahName: 'البقرة', ayahNumber: 255,
+    trackKind: 'ayah', audioUrl: 'https://example.com/a.mp3',
+    currentTime: 37, duration: 300, playbackSpeed: 1.25, updatedAt: Date.now(),
+  });
+  assert.deepEqual(audioHookNav, [[42, 255, 2]], 'Resume must navigate to the saved ayah page');
+  assert.equal(unifiedAudioEngine.getPlaybackRate(), 1.25, 'Resume must restore the saved speed');
+  fakeAudioInstances[0].onloadedmetadata();
+  assert.equal(fakeAudioInstances[0].currentTime, 37, 'Resume must seek to the exact saved second');
+  // سرعة وتكرار ومؤقت نوم وإلغاؤه وإيقاف
+  unifiedAudioEngine.setPlaybackRate(1.5);
+  assert.equal(fakeAudioInstances[0].playbackRate, 1.5, 'Speed change must reach the audio element');
+  unifiedAudioEngine.setRepeatTrack(true);
+  assert.equal(unifiedAudioEngine.getRepeatTrack(), true, 'Repeat toggle must hold in the engine');
+  unifiedAudioEngine.setRepeatTrack(false);
+  const sleepStarted = unifiedAudioEngine.startSleepTimerMinutes(25);
+  assert.equal(sleepStarted.mode, 'minutes', 'Sleep timer must start in minutes mode');
+  assert.equal(sleepStarted.presetMinutes, 25, 'Sleep timer must keep the custom minutes');
+  assert.equal(unifiedAudioEngine.cancelSleepTimer().mode, null, 'Sleep timer cancel must clear the mode');
+  unifiedAudioEngine.setPlaybackRate(1);
+  unifiedAudioEngine.stopSection('mushaf-ayah');
+  assert.equal(fakeAudioInstances[0].paused, true, 'Stop must pause playback');
+  (globalThis as any).document = savedDocumentForAudioHook;
+  (globalThis as any).window = savedWindowForAudioHook;
+  console.log('  \u2713 Step 24 phase 7 mushaf audio hook verified.');
 
   console.log('\n=== ALL BATCH 4B/C & DEDICATION TESTS PASSED SUCCESSFULLY ===');
 }
