@@ -28,7 +28,7 @@ const SHELL_STATIC_ASSETS = [
   '/assets/emblems/ruh-emblems-sprite.svg',
   '/data/surahs.json',
   '/data/quran.json',
-  '/fonts/UthmanicHafs1Ver18.woff2',
+  '/fonts/UthmanicHafs_V22.ttf',
 ];
 
 function precacheManifestPlugin(): Plugin {

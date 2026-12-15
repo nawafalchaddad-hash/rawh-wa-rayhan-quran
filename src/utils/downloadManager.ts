@@ -124,7 +124,7 @@ export const OFFLINE_PACKS: OfflinePack[] = [
     title: 'نص القرآن وفهرس السور وخط المصحف',
     description: 'يُثبَّت مع التطبيق من أول تشغيل ويُتحقق من بصمته SHA-256',
     category: 'quran',
-    sizeBytes: 1648564 + 36970 + 87760,
+    sizeBytes: 1648564 + 36970 + 297700,
     cacheName: OFFLINE_PACK_CACHE_NAME,
     essential: true,
     assets: [
@@ -139,9 +139,9 @@ export const OFFLINE_PACKS: OfflinePack[] = [
         sha256: '96223975e0df61975110d3d7a95eb2b998da332775448e5ffd61be02a10c8ab2',
       },
       {
-        url: '/fonts/UthmanicHafs1Ver18.woff2',
+        url: '/fonts/UthmanicHafs_V22.ttf',
         kind: 'binary',
-        sha256: '8c00e7a7d5f773bcfb1642fdcfba505dbd81975fef39f14718827a32d075020c',
+        sha256: 'aa68bffce289b4c0ebac68e90502eb69e42356abcd1603cb2b8e99c2c723f145',
       },
     ],
   },
@@ -580,8 +580,8 @@ export async function downloadOfflinePack(
           new Response(bytes as BufferSource, {
             status: 200,
             headers: {
-              'Content-Type': asset.url.endsWith('.woff2')
-                ? 'font/woff2'
+              'Content-Type': asset.url.endsWith('.ttf')
+                ? 'font/ttf'
                 : asset.kind === 'b64-gz-json' || asset.kind === 'b64-gz-json-part'
                   ? 'text/plain; charset=utf-8'
                   : 'application/json; charset=utf-8',

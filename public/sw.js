@@ -6,7 +6,7 @@
  * - ذاكرة موثوقة متزامنة (Single-Flight In-Memory Cache) تمنع تكرار فحص SHA-256 وتحمي من التلاعب اللاحق
  */
 
-const SW_VERSION = '17';
+const SW_VERSION = '18';
 const CACHE_PREFIX = 'ruh-wa-rihan-v';
 const FIRST_INSTALL_MARKER = '/__sw_meta__/first-install';
 const VERIFIED_CACHE_SEAL = '/__sw_meta__/precache-verified';
@@ -65,13 +65,13 @@ const STATIC_PRECACHE = [
   '/assets/emblems/ruh-emblems-sprite.svg',
   '/data/surahs.json',
   '/data/quran.json',
-  '/fonts/UthmanicHafs1Ver18.woff2'
+  '/fonts/UthmanicHafs_V22.ttf'
 ];
 
 const TRUSTED_ASSET_SHA256 = {
   '/data/quran.json': 'b14e2a13eee81499f32f6b878d1f12d7c8a49fdec1b0eb864684f1f932fd843a',
   '/data/surahs.json': '96223975e0df61975110d3d7a95eb2b998da332775448e5ffd61be02a10c8ab2',
-  '/fonts/UthmanicHafs1Ver18.woff2': '8c00e7a7d5f773bcfb1642fdcfba505dbd81975fef39f14718827a32d075020c'
+  '/fonts/UthmanicHafs_V22.ttf': 'aa68bffce289b4c0ebac68e90502eb69e42356abcd1603cb2b8e99c2c723f145'
 };
 
 let swIdentityPromise = null;
@@ -127,7 +127,7 @@ async function validateAssetResponse(assetPath, response) {
       throw new Error(`SHA-256 mismatch for ${assetPath}: expected ${expectedHash}, got ${actualHash}`);
     }
 
-    if (assetPath === '/fonts/UthmanicHafs1Ver18.woff2') {
+    if (assetPath === '/fonts/UthmanicHafs_V22.ttf') {
       return true;
     }
 

@@ -224,7 +224,7 @@ assert.strictEqual(
   'تظليل الآية المحددة أو المسموعة مفقود'
 );
 assert.strictEqual(
-  indexCssContent.includes("url('/fonts/UthmanicHafs1Ver18.woff2')") &&
+  indexCssContent.includes("url('/fonts/UthmanicHafs_V22.ttf')") &&
     indexCssContent.includes('.font-quran'),
   true,
   'خط المصحف الشريف مفقود'

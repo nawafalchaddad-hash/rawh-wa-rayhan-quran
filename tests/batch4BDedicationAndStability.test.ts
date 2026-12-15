@@ -3207,7 +3207,7 @@ async function runTests() {
     'data/asma-allah.json',
     'public/audio/adhan/*.mp3',
     'رابط التحميل ليس ترخيصاً',
-    'UthmanicHafs1Ver18.woff2',
+    'UthmanicHafs_V22.ttf',
     'مصدّق جزئياً',
     'غير موثّق بعد',
   ]) {

@@ -29,7 +29,7 @@ async function ensureUthmaniMushafFontLoaded(): Promise<void> {
       try {
         const font = new FontFace(
           'UthmanicHafs',
-          'url(/fonts/UthmanicHafs1Ver18.woff2) format("woff2")'
+          'url(/fonts/UthmanicHafs_V22.ttf) format("truetype")'
         );
         const loaded = await font.load();
         document.fonts.add(loaded);

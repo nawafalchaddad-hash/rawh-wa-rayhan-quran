@@ -11,7 +11,7 @@ const manifest = JSON.parse(readFileSync(join(root, 'data/manifest.json'), 'utf8
 
 const targets = [
   { section: 'quran', path: 'public/data/quran.json', label: 'نص القرآن' },
-  { section: 'font', path: 'public/fonts/UthmanicHafs1Ver18.woff2', label: 'خط المصحف' },
+  { section: 'font', path: 'public/fonts/UthmanicHafs_V22.ttf', label: 'خط المصحف' },
 ];
 
 let failed = 0;

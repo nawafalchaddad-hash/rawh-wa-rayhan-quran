@@ -18,7 +18,7 @@ const iconSvgBytes = fs.readFileSync(path.join(rootDir, 'public/icon.svg'));
 const png192Bytes = fs.readFileSync(path.join(rootDir, 'public/pwa-192x192.png'));
 const png512Bytes = fs.readFileSync(path.join(rootDir, 'public/pwa-512x512.png'));
 const applePngBytes = fs.readFileSync(path.join(rootDir, 'public/apple-touch-icon.png'));
-const mushafFontBytes = fs.readFileSync(path.join(rootDir, 'public/fonts/UthmanicHafs1Ver18.woff2'));
+const mushafFontBytes = fs.readFileSync(path.join(rootDir, 'public/fonts/UthmanicHafs_V22.ttf'));
 const logo256Bytes = fs.readFileSync(path.join(rootDir, 'public/brand/logo-256.png'));
 const spriteBytes = fs.readFileSync(path.join(rootDir, 'public/assets/emblems/ruh-emblems-sprite.svg'));
 const muyassarBytes = fs.readFileSync(path.join(rootDir, 'public/data/tafsir-by-page.json'));
@@ -81,9 +81,9 @@ function createAssetResponse(assetPath: string, overrideBody?: Uint8Array, overr
         body = quranBytes;
         contentType = 'application/json; charset=utf-8';
         break;
-      case '/fonts/UthmanicHafs1Ver18.woff2':
+      case '/fonts/UthmanicHafs_V22.ttf':
         body = mushafFontBytes;
-        contentType = 'font/woff2';
+        contentType = 'font/ttf';
         break;
       default:
         body = new TextEncoder().encode('OK');
