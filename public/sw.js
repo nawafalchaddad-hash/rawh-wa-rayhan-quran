@@ -772,7 +772,7 @@ async function showAdhanLockScreenNotification(prayer, cityName) {
     tag: `rooh-adhan-${prayer.key}`,
     renotify: true,
     requireInteraction: true,
-    silent: false,
+    silent: prayer.mode === 'silent',
     vibrate: [400, 200, 400, 200, 400],
     actions: [
       { action: 'stop-adhan', title: 'إيقاف الأذان' },
@@ -804,6 +804,22 @@ async function showAdhanLockScreenNotification(prayer, cityName) {
   }
 }
 
+async function showPreAdhanReminder(prayer, cityName) {
+  const fireId = `pre_${prayer.key}_${prayer.timestamp}`;
+  if (await hasPrayerAlreadyFired(fireId)) return;
+  await markPrayerFired(fireId);
+  await self.registration.showNotification(`الاستعداد لصلاة ${prayer.nameAr}`, {
+    body: `بقي ${prayer.preReminderMinutes} دقائق على أذان ${prayer.nameAr} (${prayer.time12Ar || ''}) · ${cityName || ''}`,
+    icon: '/brand/logo.png',
+    badge: '/pwa-192x192.png',
+    dir: 'rtl',
+    lang: 'ar',
+    tag: `rooh-adhan-pre-${prayer.key}`,
+    vibrate: [200, 100, 200],
+    data: { url: '/', prayerKey: prayer.key }
+  });
+}
+
 async function evaluateAndScheduleNextAdhan(schedule) {
   if (scheduledAdhanTimer) {
     clearTimeout(scheduledAdhanTimer);
@@ -825,13 +841,23 @@ async function evaluateAndScheduleNextAdhan(schedule) {
     if (diff >= 0 && diff <= 90 * 1000) {
       await showAdhanLockScreenNotification(prayer, schedule.cityName);
     }
+    // تنبيه الاستعداد المسبق (إصلاح بقايا 18)
+    if (prayer.preReminderMinutes > 0) {
+      const preDiff = now - (prayer.timestamp - prayer.preReminderMinutes * 60000);
+      if (preDiff >= 0 && preDiff <= 90 * 1000) {
+        await showPreAdhanReminder(prayer, schedule.cityName);
+      }
+    }
   }
 
   // جدولة أقرب صلاة قادمة خلال الـ 24 ساعة المقبلة
   const nextPrayer = enabledPrayers.find((p) => p.timestamp > now);
   if (!nextPrayer) return;
 
-  const delayMs = nextPrayer.timestamp - now;
+  const preAt = nextPrayer.preReminderMinutes > 0
+    ? nextPrayer.timestamp - nextPrayer.preReminderMinutes * 60000
+    : Infinity;
+  const delayMs = Math.min(nextPrayer.timestamp, preAt > now ? preAt : Infinity) - now;
   // تجنب تخطي الحد الأقصى الآمن لـ setTimeout
   const safeDelay = Math.min(delayMs, 6 * 60 * 60 * 1000);
   scheduledAdhanTimer = setTimeout(() => {

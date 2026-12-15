@@ -20,6 +20,7 @@ import {
   CalculationMethodId,
   AsrMethodId,
   calculatePrayerTimes,
+  resolveCityTimeZone,
   calculateQibla,
   formatRemainingTime
 } from '../utils/prayerTimes';
@@ -126,9 +127,10 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
   const lat = customCoords ? customCoords.lat : selectedCity.lat;
   const lng = customCoords ? customCoords.lng : selectedCity.lng;
 
-  const { prayers, nextPrayer, remainingSeconds } = calculatePrayerTimes(lat, lng, now, {
+  const { prayers, nextPrayer, remainingSeconds, highLatitudeNoteAr } = calculatePrayerTimes(lat, lng, now, {
     methodId: calcMethod,
-    asrMethodId: asrMethod
+    asrMethodId: asrMethod,
+    timeZone: customCoords ? undefined : resolveCityTimeZone(selectedCity)
   });
 
   const qiblaInfo = calculateQibla(lat, lng);
@@ -467,6 +469,12 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
                   <span>العصر: {asrMethod === 'standard' ? 'الجمهور (ظل مثل)' : 'الحنفي (ظلان)'}</span>
                 </div>
               </div>
+
+              {highLatitudeNoteAr && (
+                <div className="rounded-2xl border border-amber-500/50 bg-amber-500/10 px-4 py-3 text-xs leading-relaxed">
+                  {highLatitudeNoteAr}
+                </div>
+              )}
 
               {/* شبكة مواقيت الصلوات الست (الفجر، الشروق، الظهر، العصر، المغرب، العشاء) */}
               <div className="space-y-2.5">

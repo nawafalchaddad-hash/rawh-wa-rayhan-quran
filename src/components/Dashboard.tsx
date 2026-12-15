@@ -33,6 +33,7 @@ import {
   CalculationMethodId,
   AsrMethodId,
   calculatePrayerTimes,
+  resolveCityTimeZone,
   calculateNightTimes,
   formatTime12HourAr,
   formatRemainingArabic,
@@ -228,7 +229,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   );
 
   const dateInfo = useMemo(() => {
-    const formatted = formatArabicDates(now);
+    const formatted = formatArabicDates(now, Number(localStorage.getItem('rwr_hijri_offset_days_v1') || 0));
     return {
       shortDay: formatted.dayName.replace(/^يوم\s+/, ''),
       hijriDate: formatted.hijriDate.replace(/هـ$/, ' هـ'),
@@ -241,6 +242,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       calculatePrayerTimes(prayerSettings.city.lat, prayerSettings.city.lng, now, {
         methodId: prayerSettings.methodId,
         asrMethodId: prayerSettings.asrMethodId,
+        timeZone: resolveCityTimeZone(prayerSettings.city),
       }),
     [prayerSettings, now]
   );
@@ -248,7 +250,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   // تحديد الصلاة الحالية (آخر وقت دخل بالفعل، أو العشاء بعد منتصف الليل قبل الفجر)
   const currentPrayer = useMemo(() => {
     const lastPastIndex = prayerSummary.prayers.reduce(
-      (acc, prayer, idx) => (prayer.isPast ? idx : acc),
+      (acc, prayer, idx) => (prayer.isPast && prayer.id !== 'sunrise' ? idx : acc),
       -1
     );
     if (lastPastIndex >= 0) {
@@ -262,6 +264,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       calculateNightTimes(prayerSettings.city.lat, prayerSettings.city.lng, now, {
         methodId: prayerSettings.methodId,
         asrMethodId: prayerSettings.asrMethodId,
+        timeZone: resolveCityTimeZone(prayerSettings.city),
       }),
     [prayerSettings, now.getFullYear(), now.getMonth(), now.getDate()]
   );

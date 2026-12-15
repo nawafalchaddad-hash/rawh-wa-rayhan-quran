@@ -36,6 +36,7 @@ import {
   AsrMethodId,
   calculatePrayerTimes,
   formatTime12HourAr,
+  resolveCityTimeZone,
 } from '../utils/prayerTimes';
 
 interface AdhanViewProps {
@@ -138,6 +139,7 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
       calculatePrayerTimes(prayerSettings.city.lat, prayerSettings.city.lng, new Date(), {
         methodId: prayerSettings.methodId,
         asrMethodId: prayerSettings.asrMethodId,
+        timeZone: resolveCityTimeZone(prayerSettings.city),
       }),
     [prayerSettings]
   );
@@ -808,6 +810,9 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
           data-testid="adhan-calc-method"
         >
           طريقة الحساب: {currentMethodMeta.nameAr} ({currentMethodMeta.subnameAr})
+          {todaySummary.highLatitudeNoteAr && (
+            <span className="block mt-1 text-amber-600 dark:text-amber-400">{todaySummary.highLatitudeNoteAr}</span>
+          )}
         </p>
 
         <div className="space-y-2">

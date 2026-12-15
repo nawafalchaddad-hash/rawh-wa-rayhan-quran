@@ -199,15 +199,17 @@ export function getAdhanConfig(): AdhanConfig {
       masterEnabled: parsed.masterEnabled !== false,
       selectedVoiceId,
       fajrVoiceId,
+      // إصلاح بقايا 18: صوت كل صلاة ووضعها مستقلان كما اختارهما
+      // المستخدم؛ كان التحميل يطمسهما بالصوت العام فلا يعمل الخيار.
       fajr: {
         ...DEFAULT_ADHAN_CONFIG.fajr,
         ...(parsed.fajr || {}),
-        voiceId: fajrVoiceId === 'same' ? selectedVoiceId : fajrVoiceId,
+        voiceId: sanitizeVoiceId(parsed.fajr?.voiceId || (fajrVoiceId === 'same' ? selectedVoiceId : fajrVoiceId)),
       },
-      dhuhr: { ...DEFAULT_ADHAN_CONFIG.dhuhr, ...(parsed.dhuhr || {}), voiceId: selectedVoiceId },
-      asr: { ...DEFAULT_ADHAN_CONFIG.asr, ...(parsed.asr || {}), voiceId: selectedVoiceId },
-      maghrib: { ...DEFAULT_ADHAN_CONFIG.maghrib, ...(parsed.maghrib || {}), voiceId: selectedVoiceId },
-      isha: { ...DEFAULT_ADHAN_CONFIG.isha, ...(parsed.isha || {}), voiceId: selectedVoiceId },
+      dhuhr: { ...DEFAULT_ADHAN_CONFIG.dhuhr, ...(parsed.dhuhr || {}), voiceId: sanitizeVoiceId(parsed.dhuhr?.voiceId || selectedVoiceId) },
+      asr: { ...DEFAULT_ADHAN_CONFIG.asr, ...(parsed.asr || {}), voiceId: sanitizeVoiceId(parsed.asr?.voiceId || selectedVoiceId) },
+      maghrib: { ...DEFAULT_ADHAN_CONFIG.maghrib, ...(parsed.maghrib || {}), voiceId: sanitizeVoiceId(parsed.maghrib?.voiceId || selectedVoiceId) },
+      isha: { ...DEFAULT_ADHAN_CONFIG.isha, ...(parsed.isha || {}), voiceId: sanitizeVoiceId(parsed.isha?.voiceId || selectedVoiceId) },
     };
   } catch {
     return {
@@ -228,10 +230,13 @@ export function saveAdhanConfig(config: AdhanConfig): void {
     console.error('Failed to save adhan config', err);
   }
   // تخزين ملفات الأذان المختارة مؤقتاً لسرعة التشغيل حتى في وضع السكون
-  void precacheAdhanVoice(config.selectedVoiceId);
-  if (config.fajrVoiceId && config.fajrVoiceId !== 'same') {
-    void precacheAdhanVoice(config.fajrVoiceId);
-  }
+  const voiceIds = new Set<string>([
+    config.selectedVoiceId,
+    config.fajr.voiceId, config.dhuhr.voiceId, config.asr.voiceId,
+    config.maghrib.voiceId, config.isha.voiceId,
+  ]);
+  if (config.fajrVoiceId && config.fajrVoiceId !== 'same') voiceIds.add(config.fajrVoiceId);
+  for (const id of voiceIds) void precacheAdhanVoice(id);
 }
 
 /**
@@ -244,7 +249,8 @@ export function resolveAdhanVoiceForPrayer(
   if (prayerKey === 'fajr' && config.fajrVoiceId && config.fajrVoiceId !== 'same') {
     return getAdhanVoiceById(config.fajrVoiceId);
   }
-  return getAdhanVoiceById(config.selectedVoiceId || config[prayerKey]?.voiceId);
+  // صوت هذه الصلاة المستقل أولاً، والعام احتياط فقط
+  return getAdhanVoiceById(config[prayerKey]?.voiceId || config.selectedVoiceId);
 }
 
 /**

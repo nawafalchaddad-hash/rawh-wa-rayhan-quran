@@ -18,6 +18,7 @@ import {
   AsrMethodId,
   calculatePrayerTimes,
   formatTime12HourAr,
+  resolveCityTimeZone,
 } from './utils/prayerTimes';
 import {
   PrayerKey,
@@ -187,6 +188,7 @@ export default function App() {
       const summary = calculatePrayerTimes(city.lat, city.lng, now, {
         methodId,
         asrMethodId,
+        timeZone: resolveCityTimeZone(city),
       });
       const matchedPrayer = summary.prayers.find((p) => p.id === prayerKey);
       const prayerName = matchedPrayer?.nameAr || PRAYER_NAMES_AR[prayerKey];
@@ -209,23 +211,35 @@ export default function App() {
       });
 
       setIsAutoplayBlocked(false);
-      setIsAlertAudioPlaying(true);
-
-      playAdhanPreview(
+      // إصلاح بقايا 18: وضع الصوت لكل صلاة منفذ فعلاً؛ الصامت لا
+      // يشغّل صوتاً (إشعار واهتزاز فقط)، والمختصر يقف بعد التكبيرتين.
+      const prayerMode = config[prayerKey]?.mode || 'full';
+      if (prayerMode === 'silent') {
+        setIsAlertAudioPlaying(false);
+      } else {
+        setIsAlertAudioPlaying(true);
+        if (prayerMode === 'short') {
+          window.setTimeout(() => {
+            stopAdhanPreview();
+            setIsAlertAudioPlaying(false);
+          }, 15000);
+        }
+        playAdhanPreview(
         voice.id,
         prayerKey === 'fajr',
         volume,
         () => {
           setIsAlertAudioPlaying(false);
         },
-        {
-          mediaTitle: `أذان ${prayerName} — ${prayerTimeAr}`,
-          onError: () => {
-            setIsAlertAudioPlaying(false);
-            setIsAutoplayBlocked(true);
-          },
-        }
-      );
+          {
+            mediaTitle: `أذان ${prayerName} — ${prayerTimeAr}`,
+            onError: () => {
+              setIsAlertAudioPlaying(false);
+              setIsAutoplayBlocked(true);
+            },
+          }
+        );
+      }
 
       // اهتزاز تنبيهي إن كان مفعّلاً ومدعوماً
       if (config.vibrationEnabled && typeof navigator !== 'undefined' && 'vibrate' in navigator) {
@@ -257,7 +271,7 @@ export default function App() {
                 lang: 'ar',
                 tag: `rooh-adhan-${prayerKey}`,
                 requireInteraction: true,
-                silent: false,
+                silent: prayerMode === 'silent',
                 actions: [
                   { action: 'stop-adhan', title: 'إيقاف الأذان' },
                   { action: 'open-adhan', title: 'فتح شاشة الأذان' },
@@ -339,10 +353,11 @@ export default function App() {
     const today = new Date();
     const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
 
-    const todaySummary = calculatePrayerTimes(city.lat, city.lng, today, { methodId, asrMethodId });
+    const todaySummary = calculatePrayerTimes(city.lat, city.lng, today, { methodId, asrMethodId, timeZone: resolveCityTimeZone(city) });
     const tomorrowSummary = calculatePrayerTimes(city.lat, city.lng, tomorrow, {
       methodId,
       asrMethodId,
+      timeZone: resolveCityTimeZone(city),
     });
 
     const mapDayPrayers = (dayDate: Date, summary: ReturnType<typeof calculatePrayerTimes>) =>
@@ -353,7 +368,9 @@ export default function App() {
           key,
           nameAr: prayer?.nameAr || PRAYER_NAMES_AR[key],
           time12Ar: prayer ? formatTime12HourAr(prayer.timeStr) : '',
-          timestamp: prayer ? buildPrayerDate(dayDate, prayer.timeStr) : 0,
+          timestamp: prayer ? prayer.timestamp : 0,
+          mode: config[key]?.mode || 'full',
+          preReminderMinutes: config.preAdhanReminderMinutes || 0,
           enabled: Boolean(config.masterEnabled && config[key]?.enabled),
           voiceName: voice.name,
         };
@@ -452,6 +469,7 @@ export default function App() {
         const summary = calculatePrayerTimes(city.lat, city.lng, now, {
           methodId,
           asrMethodId,
+          timeZone: resolveCityTimeZone(city),
         });
 
         const dateKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
@@ -462,7 +480,30 @@ export default function App() {
           const prayer = summary.prayers.find((p) => p.id === key);
           if (!prayer) continue;
 
-          const prayerMs = buildPrayerDate(now, prayer.timeStr);
+          const prayerMs = prayer.timestamp;
+          // تنبيه الاستعداد المسبق منفذ فعلاً (إصلاح بقايا 18)
+          const preMinutes = config.preAdhanReminderMinutes || 0;
+          if (preMinutes > 0) {
+            const preDiff = nowMs - (prayerMs - preMinutes * 60000);
+            if (preDiff >= 0 && preDiff <= 75 * 1000) {
+              const preKey = `rwr_adhan_pre_${dateKey}_${key}`;
+              if (!localStorage.getItem(preKey)) {
+                localStorage.setItem(preKey, '1');
+                if (config.vibrationEnabled && 'vibrate' in navigator) {
+                  try { navigator.vibrate([200, 100, 200]); } catch { /* ignore */ }
+                }
+                if ('Notification' in window && Notification.permission === 'granted') {
+                  try {
+                    new Notification(`الاستعداد لصلاة ${PRAYER_NAMES_AR[key]}`, {
+                      body: `بقي ${preMinutes} دقائق على أذان ${PRAYER_NAMES_AR[key]} (${formatTime12HourAr(prayer.timeStr)})`,
+                      icon: APP_LOGO_SRC,
+                      tag: `rooh-adhan-pre-${key}`,
+                    });
+                  } catch { /* ignore */ }
+                }
+              }
+            }
+          }
           const diffMs = nowMs - prayerMs;
           // نافذة 75 ثانية لضمان إطلاق الأذان حتى لو استيقظ الهاتف بعد ثوانٍ من دخول الوقت
           if (diffMs < 0 || diffMs > 75 * 1000) continue;
