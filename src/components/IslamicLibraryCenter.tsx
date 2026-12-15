@@ -38,7 +38,7 @@ import { toArabicDigits } from '../utils/arabicNumbers';
 import { QURAN_LEXICON_DATABASE, QuranWordEntry } from '../utils/quranLexicon';
 import { AZKAR_DATA } from '../data/azkar';
 import { SEERAH_DATA } from '../data/seerah';
-import { SeerahChapter } from '../types/quran';
+import { formatSeerahChapterForShare } from '../utils/seerahChapter';
 import {
   getLibraryFontScale,
   setLibraryFontScale,
@@ -94,7 +94,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
   const [azkarCounters, setAzkarCounters] = useState<Record<string, number>>({});
 
   // حالة السيرة
-  const [activeSeerahChapterId, setActiveSeerahChapterId] = useState<string>('s1');
+  const [activeSeerahChapterId, setActiveSeerahChapterId] = useState<string>(SEERAH_DATA[0].id);
 
   // تحميل التفضيلات وآخر تقدم عند الفتح
   useEffect(() => {
@@ -104,7 +104,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
 
       // استعادة موضع القراءة لتبويب السيرة
       const seerahProg = getBookProgress('seerah');
-      if (seerahProg?.sectionId) {
+      if (seerahProg?.sectionId && SEERAH_DATA.some((chapter) => chapter.id === seerahProg.sectionId)) {
         setActiveSeerahChapterId(seerahProg.sectionId);
       }
 
@@ -210,7 +210,19 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
   const filteredAzkar = AZKAR_DATA.filter((item) => item.category === selectedAzkarCategory);
 
   // السيرة
-  const currentSeerahChapter = SEERAH_DATA.find((c) => c.id === activeSeerahChapterId) || SEERAH_DATA[0];
+  const currentSeerahChapterIndex = Math.max(
+    0,
+    SEERAH_DATA.findIndex((c) => c.id === activeSeerahChapterId),
+  );
+  const currentSeerahChapter = SEERAH_DATA[currentSeerahChapterIndex] || SEERAH_DATA[0];
+
+  const handleCopySeerahChapter = () => {
+    navigator.clipboard?.writeText(
+      formatSeerahChapterForShare(currentSeerahChapter, currentSeerahChapterIndex),
+    );
+    setCopiedId(currentSeerahChapter.id);
+    setTimeout(() => setCopiedId(null), 2000);
+  };
 
   return (
     <div
@@ -765,6 +777,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                         saveBookProgress({
                           bookId: 'seerah',
                           sectionId: ch.id,
+                          pageNumber: idx + 1,
                           lastReadTimestamp: Date.now()
                         });
                       }}
@@ -830,13 +843,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                 <footer className="pt-4 border-t border-[#D8D1C0] flex flex-wrap items-center justify-between gap-2">
                   <button
                     type="button"
-                    onClick={() =>
-                      handleCopyText(
-                        `${currentSeerahChapter.title}\n\n${currentSeerahChapter.summary}\n\n${Array.isArray(currentSeerahChapter.content) ? currentSeerahChapter.content.join('\n\n') : currentSeerahChapter.content}`,
-                        'السيرة النبوية الشريفة • الرحيق المختوم',
-                        currentSeerahChapter.id
-                      )
-                    }
+                    onClick={handleCopySeerahChapter}
                     className="px-3.5 py-2 bg-[#059669] hover:bg-[#047857] text-[#F6F2E9] rounded-xl text-xs font-bold flex items-center gap-1.5 transition"
                   >
                     {copiedId === currentSeerahChapter.id ? (
@@ -844,13 +851,13 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                     ) : (
                       <>
                         <Copy className="w-3.5 h-3.5 ml-1" />
-                        <span>نسخ المحطة</span>
+                        <span>نسخ مع المصادر والتنبيهات</span>
                       </>
                     )}
                   </button>
 
                   <span className="text-xs text-[#B8B3A6]/80">
-                    مستخلص من أمهات كتب السيرة والرحيق المختوم
+                    مصدر كل فقرة وتنبيهها ظاهر تحتها ويشمله النسخ
                   </span>
                 </footer>
               </article>
