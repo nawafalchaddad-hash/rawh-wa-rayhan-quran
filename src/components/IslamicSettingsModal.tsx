@@ -38,6 +38,19 @@ import { toArabicDigits } from '../utils/arabicNumbers';
 import { LicensedHadithReader } from './LicensedHadithReader';
 import { LicensedHadithBookId } from '../services/licensedHadithService';
 import { RuhSvgDefs, RuhCardEmblem } from './RuhCardEmblem';
+import {
+  MUSHAF_PAPER_PRESETS,
+  MUSHAF_INK_PRESETS,
+  MUSHAF_FRAME_COLORS,
+  MushafSettings,
+  getMushafSettings,
+  saveMushafSettings,
+  resetMushafSettings,
+  getPaperPreset,
+  getInkPreset,
+  getFrameColorPreset,
+  MUSHAF_SETTINGS_CHANGED_EVENT,
+} from '../utils/mushafSettings';
 
 interface IslamicSettingsModalProps {
   isOpen: boolean;
@@ -68,8 +81,8 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
   // Mushaf settings (متزامن مع مفتاح المصحف ruh_tajweed_coloring_v1)
   const [tajweedEnabled, setTajweedEnabled] = useState<boolean>(() => {
     const primary = localStorage.getItem('ruh_tajweed_coloring_v1');
-    if (primary !== null) return primary !== 'false';
-    return localStorage.getItem('rwr_tajweed_enabled_v1') !== 'false';
+    if (primary !== null) return primary === 'true';
+    return localStorage.getItem('rwr_tajweed_enabled_v1') === 'true';
   });
   const [sideProgressEnabled, setSideProgressEnabled] = useState<boolean>(() => {
     return localStorage.getItem('rwr_side_progress_enabled_v1') !== 'false';
@@ -92,6 +105,8 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
       ? 'vertical-scroll'
       : 'page-flip';
   });
+  // مظهر صفحة المصحف (الخطوة 23): ورق وحبر وإطار ومقياس، محفوظ في mushafSettings
+  const [mushafAppearance, setMushafAppearance] = useState<MushafSettings>(() => getMushafSettings());
 
   // Prayer settings
   const [calcMethod, setCalcMethod] = useState<CalculationMethodId>(() => {
@@ -139,8 +154,16 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
       );
       const primary = localStorage.getItem('ruh_tajweed_coloring_v1');
       setTajweedEnabled(
-        primary !== null ? primary !== 'false' : localStorage.getItem('rwr_tajweed_enabled_v1') !== 'false'
+        primary !== null ? primary === 'true' : localStorage.getItem('rwr_tajweed_enabled_v1') === 'true'
       );
+      setSideProgressEnabled(localStorage.getItem('rwr_side_progress_enabled_v1') !== 'false');
+      const focusPrimary = localStorage.getItem('rwr_mushaf_focus_mode_v1');
+      const focusLegacy = localStorage.getItem('rwr_default_focus_mode_v1');
+      setFocusModePref(
+        focusPrimary !== null ? focusPrimary !== 'false' : focusLegacy !== null ? focusLegacy !== 'false' : true
+      );
+      setDefaultTafsir(localStorage.getItem('rwr_default_tafsir_source_v1') || 'saadi');
+      setMushafAppearance(getMushafSettings());
       setShowClearConfirm(false);
       setClearSuccessNotice(false);
     }
@@ -171,14 +194,20 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
         );
       }
     };
+    const syncAppearance = (e: Event) => {
+      const detail = (e as CustomEvent<MushafSettings>).detail;
+      setMushafAppearance(detail || getMushafSettings());
+    };
     window.addEventListener('rwr-auto-play-next-page-changed', syncAutoAdvance);
     window.addEventListener('rwr-focus-mode-changed', syncFocusMode);
     window.addEventListener('rwr-mushaf-scroll-mode-changed', syncScrollMode);
+    window.addEventListener(MUSHAF_SETTINGS_CHANGED_EVENT, syncAppearance);
     window.addEventListener('storage', syncAutoAdvance);
     return () => {
       window.removeEventListener('rwr-auto-play-next-page-changed', syncAutoAdvance);
       window.removeEventListener('rwr-focus-mode-changed', syncFocusMode);
       window.removeEventListener('rwr-mushaf-scroll-mode-changed', syncScrollMode);
+      window.removeEventListener(MUSHAF_SETTINGS_CHANGED_EVENT, syncAppearance);
       window.removeEventListener('storage', syncAutoAdvance);
     };
   }, []);
@@ -200,6 +229,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
   const handleToggleSideProgress = (enabled: boolean) => {
     setSideProgressEnabled(enabled);
     localStorage.setItem('rwr_side_progress_enabled_v1', String(enabled));
+    window.dispatchEvent(new CustomEvent('rwr-side-progress-changed', { detail: enabled }));
   };
 
   const handleToggleFocusMode = (enabled: boolean) => {
@@ -224,6 +254,11 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
   const handleDefaultTafsirChange = (val: string) => {
     setDefaultTafsir(val);
     localStorage.setItem('rwr_default_tafsir_source_v1', val);
+    window.dispatchEvent(new CustomEvent('rwr-default-tafsir-changed', { detail: val }));
+  };
+
+  const handleMushafAppearanceChange = (patch: Partial<MushafSettings>) => {
+    setMushafAppearance(saveMushafSettings({ ...mushafAppearance, ...patch }));
   };
 
   const handleSaveCalcMethod = (val: CalculationMethodId) => {
@@ -796,6 +831,156 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
               </div>
             </div>
 
+            {/* مظهر صفحة المصحف (الخطوة 23): ورق وحبر وإطار ومقياس مع معاينة */}
+            <div className="p-4 rounded-2xl bg-[#FFFDF8] dark:bg-[#0F2E26]/90 border border-[#D8D1C0] dark:border-[#243B34] space-y-4">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-xl bg-[#059669]/15 dark:bg-[#142621] text-[#059669] dark:text-[#D4AF47] flex items-center justify-center shrink-0 mt-0.5">
+                  <Palette className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-bold text-sm text-[#0F2E26] dark:text-[#F6F2E9]">مظهر صفحة المصحف</h3>
+                  <p className="text-xs text-[#4A5D52] dark:text-[#B8B3A6] mt-1 leading-relaxed">
+                    لون الورق والحبر والإطار ومقياس العرض، يطبق فوراً على صفحة المصحف نهاراً وليلاً ويحفظ على جهازك
+                  </p>
+                </div>
+              </div>
+
+              {/* معاينة حية */}
+              <div
+                data-testid="mushaf-appearance-preview"
+                className="mx-auto w-full max-w-[320px] rounded-md px-4 py-5 text-center transition-all"
+                style={{
+                  backgroundColor: isNightMode
+                    ? getPaperPreset(mushafAppearance.paperColor).nightBgHex
+                    : getPaperPreset(mushafAppearance.paperColor).bgHex,
+                  color: isNightMode
+                    ? getInkPreset(mushafAppearance.inkColor).nightHex
+                    : getInkPreset(mushafAppearance.inkColor).dayHex,
+                  border: mushafAppearance.showFrame
+                    ? `3px solid ${isNightMode ? getFrameColorPreset(mushafAppearance.frameColor).nightPrimary : getFrameColorPreset(mushafAppearance.frameColor).primary}`
+                    : '3px solid transparent',
+                  boxShadow: mushafAppearance.showFrame
+                    ? `inset 0 0 0 2px ${isNightMode ? getFrameColorPreset(mushafAppearance.frameColor).nightBand : getFrameColorPreset(mushafAppearance.frameColor).band}`
+                    : 'none',
+                }}
+              >
+                <div
+                  className="font-mushaf-uthmani leading-relaxed transition-all"
+                  style={{ fontSize: `${Math.round(26 * mushafAppearance.displayScale)}px` }}
+                >
+                  صفحة المصحف
+                </div>
+                <div className="text-[11px] mt-1 opacity-80">
+                  {getPaperPreset(mushafAppearance.paperColor).nameAr} · {getInkPreset(mushafAppearance.inkColor).nameAr}
+                </div>
+              </div>
+
+              <div>
+                <div className="text-xs font-bold text-[#0F2E26] dark:text-[#F6F2E9] mb-2">لون الورق</div>
+                <div className="grid grid-cols-3 gap-2">
+                  {MUSHAF_PAPER_PRESETS.map((preset) => (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      aria-pressed={mushafAppearance.paperColor === preset.id}
+                      onClick={() => handleMushafAppearanceChange({ paperColor: preset.id })}
+                      className={`p-2 rounded-xl border text-right transition rwr-focus ${mushafAppearance.paperColor === preset.id ? 'border-[#C59B27] ring-2 ring-[#C59B27]/40 font-bold' : 'border-[#D8D1C0] dark:border-[#243B34]'}`}
+                    >
+                      <span
+                        className="block h-7 rounded-lg border mb-1.5"
+                        style={{
+                          backgroundColor: isNightMode ? preset.nightBgHex : preset.bgHex,
+                          borderColor: preset.previewBorder,
+                        }}
+                      />
+                      <span className="text-[11px] text-[#0F2E26] dark:text-[#F6F2E9]">{preset.nameAr}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <div className="text-xs font-bold text-[#0F2E26] dark:text-[#F6F2E9] mb-2">لون الحبر</div>
+                <div className="grid grid-cols-4 gap-2">
+                  {MUSHAF_INK_PRESETS.map((preset) => (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      aria-pressed={mushafAppearance.inkColor === preset.id}
+                      onClick={() => handleMushafAppearanceChange({ inkColor: preset.id })}
+                      className={`p-2 rounded-xl border text-center transition rwr-focus ${mushafAppearance.inkColor === preset.id ? 'border-[#C59B27] ring-2 ring-[#C59B27]/40 font-bold' : 'border-[#D8D1C0] dark:border-[#243B34]'}`}
+                    >
+                      <span
+                        className="mx-auto block w-7 h-7 rounded-full border border-black/10 mb-1.5"
+                        style={{ backgroundColor: isNightMode ? preset.nightHex : preset.dayHex }}
+                      />
+                      <span className="text-[11px] text-[#0F2E26] dark:text-[#F6F2E9]">{preset.nameAr}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between gap-3 mb-2">
+                  <div className="text-xs font-bold text-[#0F2E26] dark:text-[#F6F2E9]">لون الإطار وإظهاره</div>
+                  {renderTechnicalSwitch(
+                    mushafAppearance.showFrame,
+                    (next) => handleMushafAppearanceChange({ showFrame: next }),
+                    'إظهار إطار صفحة المصحف'
+                  )}
+                </div>
+                <div className="grid grid-cols-5 gap-2">
+                  {MUSHAF_FRAME_COLORS.map((preset) => (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      aria-pressed={mushafAppearance.frameColor === preset.id}
+                      onClick={() => handleMushafAppearanceChange({ frameColor: preset.id, showFrame: true })}
+                      className={`p-2 rounded-xl border text-center transition rwr-focus ${mushafAppearance.frameColor === preset.id ? 'border-[#C59B27] ring-2 ring-[#C59B27]/40 font-bold' : 'border-[#D8D1C0] dark:border-[#243B34]'}`}
+                    >
+                      <span
+                        className="mx-auto block w-7 h-7 rounded-lg border-4 mb-1.5"
+                        style={{ borderColor: isNightMode ? preset.nightPrimary : preset.primary }}
+                      />
+                      <span className="text-[11px] text-[#0F2E26] dark:text-[#F6F2E9]">{preset.nameAr}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between gap-3">
+                  <label htmlFor="mushaf-display-scale" className="text-xs font-bold text-[#0F2E26] dark:text-[#F6F2E9]">
+                    مقياس عرض الصفحة
+                  </label>
+                  <span className="text-xs font-bold text-[#059669] dark:text-[#D4AF47]">
+                    {toArabicDigits(Math.round(mushafAppearance.displayScale * 100))}٪
+                  </span>
+                </div>
+                <input
+                  id="mushaf-display-scale"
+                  type="range"
+                  min={0.8}
+                  max={1.6}
+                  step={0.05}
+                  value={mushafAppearance.displayScale}
+                  onChange={(e) => handleMushafAppearanceChange({ displayScale: Number(e.target.value) })}
+                  aria-label="مقياس عرض صفحة المصحف"
+                  className="w-full accent-[#059669] cursor-pointer"
+                />
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] text-[#4A5D52] dark:text-[#B8B3A6]">٨٠٪ إلى ١٦٠٪</span>
+                  <button
+                    type="button"
+                    onClick={() => setMushafAppearance(resetMushafSettings())}
+                    className="text-[11px] font-bold text-[#059669] dark:text-[#D4AF47] inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <RotateCcw className="w-3 h-3" /> إعادة المظهر الافتراضي
+                  </button>
+                </div>
+              </div>
+            </div>
+
             {/* 1. القراءة بالوضع الشاشي الكامل (وضع التركيز) */}
             <div className="p-4 rounded-2xl bg-[#FFFDF8] dark:bg-[#0F2E26]/90 border border-[#D8D1C0] dark:border-[#D4AF47]/40 flex items-center justify-between gap-3">
               <div className="flex items-start gap-3 min-w-0">
@@ -827,14 +1012,14 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                 </div>
                 <div className="min-w-0">
                   <h3 className="font-bold text-sm text-[#0F2E26] dark:text-[#F6F2E9]">
-                    تلوين أحكام التجويد في صفحة المصحف
+                    تلوين علامات التجويد في طبقة النص
                   </h3>
                   <p className="text-xs text-[#4A5D52] dark:text-[#B8B3A6] mt-1 leading-relaxed">
-                    تلوين بصري متوازن للمدود، القلقلة، الغنة، والإخفاء على الرسم العثماني
+                    عند التفعيل تُعرض طبقة النص العثماني بدل صورة الصفحة، ملوّنة علامات المد والغنة والقلقلة الظاهرة في الرسم؛ تلوين عرض فقط لا قواعد نصية
                   </p>
                 </div>
               </div>
-              {renderTechnicalSwitch(tajweedEnabled, handleToggleTajweed, 'تفعيل تلوين أحكام التجويد')}
+              {renderTechnicalSwitch(tajweedEnabled, handleToggleTajweed, 'تفعيل تلوين علامات التجويد')}
             </div>
 
             {/* 3. التلاوة التلقائية للصفحة التالية */}

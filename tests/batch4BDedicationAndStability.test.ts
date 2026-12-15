@@ -170,6 +170,35 @@ async function runTests() {
   assert.ok(islamicSettings.includes('rwr-tajweed-changed'), 'IslamicSettingsModal must broadcast Tajweed toggle synchronization');
   assert.equal(islamicSettings.includes('confirm('), false, 'IslamicSettingsModal.tsx must not use blocking window.confirm()');
   assert.equal(islamicSettings.includes('alert('), false, 'IslamicSettingsModal.tsx must not use blocking window.alert()');
+  // الخطوة 23: مظهر صفحة المصحف موصول واستهلاك إعدادات العرض القائمة
+  assert.ok(islamicSettings.includes('مظهر صفحة المصحف'), 'Settings must expose mushaf page appearance section');
+  assert.ok(islamicSettings.includes('mushaf-appearance-preview'), 'Appearance section must carry a live preview');
+  assert.ok(islamicSettings.includes('MUSHAF_PAPER_PRESETS'), 'Appearance must offer paper presets');
+  assert.ok(islamicSettings.includes('MUSHAF_INK_PRESETS'), 'Appearance must offer ink presets');
+  assert.ok(islamicSettings.includes('MUSHAF_FRAME_COLORS'), 'Appearance must offer frame colors');
+  assert.ok(islamicSettings.includes('mushaf-display-scale'), 'Appearance must offer display scale');
+  const mushafSettings = readText('src/utils/mushafSettings.ts');
+  assert.equal(mushafSettings.includes('GovarJabbar'), false, 'Undocumented image mirror must not be wired');
+  assert.equal(mushafSettings.includes('quran.ksu.edu.sa'), false, 'Undocumented image mirror must not be wired');
+  assert.equal(mushafSettings.includes('MUSHAF_FRAME_STYLES'), false, 'Unrendered frame styles must not be offered');
+  assert.ok(mushafView.includes('getMushafSettings'), 'MushafView must consume appearance settings');
+  assert.ok(mushafView.includes('inkPreset.nightImageFilter'), 'Mushaf page image must use ink filter at night');
+  assert.ok(mushafView.includes('inkPreset.dayImageFilter'), 'Mushaf page image must use ink filter by day');
+  assert.ok(mushafView.includes('mushaf-page-box'), 'Page box must carry paper, frame, and scale');
+  for (const token of [
+    'readMushafDisplayPrefs',
+    'vertical-scroll',
+    'handleViewportWheel',
+    'lastPageTapRef',
+    'showTajweedTextLayer',
+    'mushaf-side-progress',
+    'pendingAutoPlayPageRef',
+    'defaultTafsirOption',
+    'rwr-side-progress-changed',
+    'rwr-default-tafsir-changed',
+  ]) {
+    assert.ok(mushafView.includes(token) || islamicSettings.includes(token), `Mushaf display setting must be consumed: ${token}`);
+  }
   console.log('  ✓ Batch B & C stability fixes verified.');
 
   // 7. Verify Instant Audio Share Card (/listen) — الخطوة 23:

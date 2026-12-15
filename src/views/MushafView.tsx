@@ -97,6 +97,14 @@ import {
 } from '../utils/mushafBookmarks';
 import { addListeningHistoryItem } from '../repositories/listeningHistoryRepository';
 import {
+  MushafSettings,
+  MUSHAF_SETTINGS_CHANGED_EVENT,
+  getMushafSettings,
+  getPaperPreset,
+  getInkPreset,
+  getFrameColorPreset,
+} from '../utils/mushafSettings';
+import {
   AYAH_HIGHLIGHT_COLORS,
   AyahHighlightColor,
   AyahHighlightRecord,
@@ -1041,7 +1049,30 @@ export const UthmaniAyahMedallion: React.FC<{
  * Replaces trailing Arabic-Indic verse numbers and Rub' al-Hizb markers (۞) inside a line segment
  * with compact, clearly bordered inline badges that never overlap adjacent letters or diacritics.
  */
-function renderTextWithOrnateMedallions(text: string): React.ReactNode {
+function renderTextWithOrnateMedallions(text: string, tajweedEnabled = false): React.ReactNode {
+  // تلوين عرض فقط لعلامات ظاهرة في الرسم العثماني نفسه: مدّ وغنة وقلقلة
+  // وعلامات وقف؛ لا قواعد نصية ولا تصنيف حكم غير مكتوب في النص
+  const renderToken = (tok: string): React.ReactNode => {
+    if (!tajweedEnabled) return tok;
+    const parts = tok.split(/([قطبجد]\u0652|[نم]\u0651|\u0653|[\u06D6-\u06ED])/g);
+    return parts.map((part, i) => {
+      if (!part) return null;
+      const color = /^[قطبجد]\u0652$/.test(part)
+        ? '#C0392B'
+        : /^[نم]\u0651$/.test(part)
+          ? '#1B8A4E'
+          : part === '\u0653'
+            ? '#2563EB'
+            : /^[\u06D6-\u06ED]$/.test(part)
+              ? '#7C3AED'
+              : undefined;
+      return color ? (
+        <span key={i} style={{ color }}>{part}</span>
+      ) : (
+        <React.Fragment key={i}>{part}</React.Fragment>
+      );
+    });
+  };
   const tokens = text.trim().split(/\s+/);
   return tokens.map((tok, i) => {
     const isLast = i === tokens.length - 1;
@@ -1072,7 +1103,7 @@ function renderTextWithOrnateMedallions(text: string): React.ReactNode {
     }
     return (
       <React.Fragment key={i}>
-        {tok}
+        {renderToken(tok)}
         {!isLast ? ' ' : ''}
       </React.Fragment>
     );
@@ -1638,6 +1669,62 @@ export function findAyahInSegments(
   return null;
 }
 
+interface MushafDisplayPrefs {
+  scrollMode: 'page-flip' | 'vertical-scroll';
+  focusEnabled: boolean;
+  tajweedEnabled: boolean;
+  sideProgressEnabled: boolean;
+  autoPlayNextPage: boolean;
+  defaultTafsirId: string;
+}
+
+// استهلاك إعدادات عرض المصحف الموصولة (الخطوة 23): كانت مفاتيحها تحفظ
+// وتبث أحداثها بلا مستهلك في المصحف، فصارت تقرأ هنا وتطبق فعلاً
+function readMushafDisplayPrefs(): MushafDisplayPrefs {
+  try {
+    const tajweedPrimary = localStorage.getItem('ruh_tajweed_coloring_v1');
+    const focusPrimary = localStorage.getItem('rwr_mushaf_focus_mode_v1');
+    const focusLegacy = localStorage.getItem('rwr_default_focus_mode_v1');
+    return {
+      scrollMode:
+        localStorage.getItem('rwr_mushaf_scroll_mode_v1') === 'vertical-scroll'
+          ? 'vertical-scroll'
+          : 'page-flip',
+      focusEnabled:
+        focusPrimary !== null ? focusPrimary !== 'false' : focusLegacy !== null ? focusLegacy !== 'false' : true,
+      // طبقة نص التجويد اختيار صريح فقط، فتبقى صورة الصفحة هي الافتراضية
+      tajweedEnabled:
+        tajweedPrimary !== null
+          ? tajweedPrimary === 'true'
+          : localStorage.getItem('rwr_tajweed_enabled_v1') === 'true',
+      sideProgressEnabled: localStorage.getItem('rwr_side_progress_enabled_v1') !== 'false',
+      autoPlayNextPage: localStorage.getItem('rwr_auto_play_next_page_v1') !== 'false',
+      // معرف الإعدادات saadi يقابل تبويب المكتبة saddi
+      defaultTafsirId: (() => {
+        const raw = localStorage.getItem('rwr_default_tafsir_source_v1') || 'saadi';
+        return raw === 'saadi' ? 'saddi' : raw;
+      })(),
+    };
+  } catch {
+    return {
+      scrollMode: 'page-flip',
+      focusEnabled: true,
+      tajweedEnabled: false,
+      sideProgressEnabled: true,
+      autoPlayNextPage: true,
+      defaultTafsirId: 'saddi',
+    };
+  }
+}
+
+function defaultTafsirOption(id: string): LinguisticOption {
+  return (
+    LINGUISTIC_OPTIONS.find((o) => o.id === id) ||
+    LINGUISTIC_OPTIONS.find((o) => o.id === 'saddi') ||
+    LINGUISTIC_OPTIONS[0]
+  );
+}
+
 export const MushafView: React.FC<MushafViewProps> = ({
   initialPage = 504,
   onBackToSurahList,
@@ -1673,6 +1760,32 @@ export const MushafView: React.FC<MushafViewProps> = ({
 
   const isDark = theme ? theme === 'dark' : domDark;
 
+  // مظهر صفحة المصحف وإعدادات عرضه (الخطوة 23)
+  const [mushafAppearance, setMushafAppearance] = useState<MushafSettings>(() => getMushafSettings());
+  const [mushafPrefs, setMushafPrefs] = useState<MushafDisplayPrefs>(() => readMushafDisplayPrefs());
+  useEffect(() => {
+    const syncPrefs = () => setMushafPrefs(readMushafDisplayPrefs());
+    const syncAppearance = (e: Event) => {
+      const detail = (e as CustomEvent<MushafSettings>).detail;
+      setMushafAppearance(detail || getMushafSettings());
+    };
+    const events = [
+      'rwr-mushaf-scroll-mode-changed',
+      'rwr-focus-mode-changed',
+      'rwr-tajweed-changed',
+      'rwr-side-progress-changed',
+      'rwr-auto-play-next-page-changed',
+      'rwr-default-tafsir-changed',
+      'storage',
+    ];
+    events.forEach((name) => window.addEventListener(name, syncPrefs));
+    window.addEventListener(MUSHAF_SETTINGS_CHANGED_EVENT, syncAppearance);
+    return () => {
+      events.forEach((name) => window.removeEventListener(name, syncPrefs));
+      window.removeEventListener(MUSHAF_SETTINGS_CHANGED_EVENT, syncAppearance);
+    };
+  }, []);
+
   // Current Page (1 - 604)
   const [currentPage, setCurrentPage] = useState<number>(() => {
     // الصفحة المطلوبة من الخارج (ختمة/مساحة مستخدم/بحث) تتقدم على
@@ -1690,7 +1803,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
   });
 
   // Top/Bottom Mushaf Navigation Bars visibility
-  const [internalControlsVisible, setInternalControlsVisible] = useState<boolean>(false);
+  const [internalControlsVisible, setInternalControlsVisible] = useState<boolean>(() => !readMushafDisplayPrefs().focusEnabled);
   const isControlsVisible =
     externalControlsVisible !== undefined ? externalControlsVisible : internalControlsVisible;
 
@@ -1704,6 +1817,12 @@ export const MushafView: React.FC<MushafViewProps> = ({
     },
     [isControlsVisible, onToggleControls]
   );
+
+  // وضع التركيز معطلاً يعني بقاء الأشرطة ظاهرة؛ مفعّلاً يخفيها النقر المزدوج
+  useEffect(() => {
+    if (!mushafPrefs.focusEnabled) toggleControls(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mushafPrefs.focusEnabled]);
 
   // Preload & track Mushaf font readiness so text displays immediately with fast fallback then swaps seamlessly
   const isUthmaniFontReady = useMushafFontReady();
@@ -1766,6 +1885,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
   const playRangeQueueRef = useRef<PageAyah[]>([]);
   const playRangeIndexRef = useRef<number>(0);
   const playRangeRemainingRepeatsRef = useRef<number>(1);
+  const pendingAutoPlayPageRef = useRef<number | null>(null);
 
   // Audio & Reciter State
   const [isAudioRecitersOpen, setIsAudioRecitersOpen] = useState(false);
@@ -1829,9 +1949,14 @@ export const MushafView: React.FC<MushafViewProps> = ({
   }, []);
 
   // Library (المكتبة: التفسير ومعاني الكلمات) State
-  const [activeLibraryTab, setActiveLibraryTab] = useState<LinguisticOption>(
-    () => LINGUISTIC_OPTIONS[0]
+  const [activeLibraryTab, setActiveLibraryTab] = useState<LinguisticOption>(() =>
+    defaultTafsirOption(readMushafDisplayPrefs().defaultTafsirId)
   );
+  // التفسير الافتراضي يطبق عند فتح المكتبة ما لم تكن مفتوحة أصلاً
+  useEffect(() => {
+    if (!isLibraryOpen) setActiveLibraryTab(defaultTafsirOption(mushafPrefs.defaultTafsirId));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mushafPrefs.defaultTafsirId]);
   const [libraryContent, setLibraryContent] = useState<string>('');
   // إسناد التفسير المعروض فعلاً؛ قد يكون بديل الميسر عند تعذر جلب المطلوب
   const [libraryTafsirResult, setLibraryTafsirResult] =
@@ -2078,6 +2203,22 @@ export const MushafView: React.FC<MushafViewProps> = ({
 
   const currentSurahName = canonicalSurahForPage.name;
   const currentSurahNumber = canonicalSurahForPage.number;
+  // تقدم السورة الحالية لمؤشر الهامش: بآخر آية منها في الصفحة إن حملتها،
+  // وإلا بموضع الصفحة في مدى صفحات السورة
+  const sideProgressPercent = useMemo(() => {
+    const total = Math.max(1, canonicalSurahForPage.numberOfAyahs);
+    if (pageAyahsPageNum === currentPage) {
+      const inSurah = pageAyahs.filter((a) => a.surah.number === canonicalSurahForPage.number);
+      if (inSurah.length > 0) {
+        return Math.max(0, Math.min(100, (Math.max(...inSurah.map((a) => a.numberInSurah)) / total) * 100));
+      }
+    }
+    const nextSurah = SURAHS_LIST.find((x) => x.number === canonicalSurahForPage.number + 1);
+    const start = canonicalSurahForPage.pageStart;
+    const end = nextSurah ? nextSurah.pageStart - 1 : 604;
+    const span = Math.max(1, end - start + 1);
+    return Math.max(0, Math.min(100, ((currentPage - start + 1) / span) * 100));
+  }, [canonicalSurahForPage, currentPage, pageAyahs, pageAyahsPageNum]);
   const currentSurahCirclesMeta = useMemo(
     () => getSurahBannerCirclesMeta(currentSurahNumber),
     [currentSurahNumber]
@@ -2621,6 +2762,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
       !customReciter &&
       !keepRange
     ) {
+      pendingAutoPlayPageRef.current = null;
       unifiedAudioEngine.stopSection('mushaf-ayah');
       setIsPlayingAyahAudio(false);
       return;
@@ -2787,10 +2929,38 @@ export const MushafView: React.FC<MushafViewProps> = ({
         return;
       }
     }
+    // التلاوة التلقائية للصفحة التالية: عند انتهاء آخر آية في الصفحة
+    // بملفات آية مفردة، ينتقل للصفحة التالية ويبدأ أول آياتها فور تحميلها
+    if (
+      mushafPrefs.autoPlayNextPage &&
+      endedAyah &&
+      selectedReciter.everyAyahFolder &&
+      pageAyahs.length > 0 &&
+      endedAyah.number === pageAyahs[pageAyahs.length - 1].number &&
+      currentPage < 604
+    ) {
+      const nextPage = currentPage + 1;
+      goToPage(nextPage, undefined, undefined, 'first');
+      pendingAutoPlayPageRef.current = nextPage;
+      return;
+    }
     setIsRangePlaying(false);
     setIsPlayingAyahAudio(false);
   };
   handleAyahEndedRef.current = handleAyahAudioEnded;
+
+  useEffect(() => {
+    const pending = pendingAutoPlayPageRef.current;
+    if (pending === null) return;
+    if (pending === currentPage && pageAyahsPageNum === currentPage && pageAyahs.length > 0) {
+      pendingAutoPlayPageRef.current = null;
+      handlePlayAyahAudio(pageAyahs[0], undefined, true);
+    } else if (pending !== currentPage && pageAyahsPageNum === currentPage) {
+      // تنقل يدوي بعيداً عن الصفحة المنتظرة يلغي التشغيل التلقائي
+      pendingAutoPlayPageRef.current = null;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentPage, pageAyahs, pageAyahsPageNum]);
 
   const handleResumeAudio = (state: AudioResumeState) => {
     const reciter = RECITERS_LIST.find((r) => r.id === state.reciterId);
@@ -3117,6 +3287,9 @@ export const MushafView: React.FC<MushafViewProps> = ({
   const lastFlipTimeRef = useRef<number>(0);
   const lastTouchTapTimeRef = useRef<number>(0);
   const activePointerIdRef = useRef<number | null>(null);
+  const lastPageTapRef = useRef<{ time: number; x: number; y: number } | null>(null);
+  const wheelAccumRef = useRef<number>(0);
+  const lastWheelFlipRef = useRef<number>(0);
 
   // Immediately mark pageImageLoaded = true if the browser already has the image complete in cache
   useEffect(() => {
@@ -3225,6 +3398,27 @@ export const MushafView: React.FC<MushafViewProps> = ({
 
       const activePage = currentPageRef.current;
 
+      // وضع التركيز: نقر مزدوج في متن الصفحة يخفي الأشرطة أو يظهرها
+      if (mushafPrefs.focusEnabled && rawXPct >= 5.5 && rawXPct <= 94.5) {
+        const nowTap = Date.now();
+        const lastTap = lastPageTapRef.current;
+        if (
+          lastTap &&
+          nowTap - lastTap.time < 380 &&
+          Math.hypot(clientX - lastTap.x, clientY - lastTap.y) < 56
+        ) {
+          lastPageTapRef.current = null;
+          toggleControls(!isControlsVisible);
+          if (isAyahSheetOpen) {
+            setIsAyahSheetOpen(false);
+            setSheetExpanded(false);
+            setSelectedAyah(null);
+          }
+          return;
+        }
+        lastPageTapRef.current = { time: nowTap, x: clientX, y: clientY };
+      }
+
       // Edge tap navigation (rightmost 5.5% = previous page, leftmost 5.5% = next page)
       if (rawXPct > 94.5) {
         if (activePage > 1) goToPage(activePage - 1);
@@ -3271,6 +3465,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
       handleSelectAyahAndOpenSheet,
       isAyahSheetOpen,
       isControlsVisible,
+      mushafPrefs.focusEnabled,
       pageAyahs.length,
       pageAyahsPageNum,
       selectedAyah,
@@ -3286,6 +3481,28 @@ export const MushafView: React.FC<MushafViewProps> = ({
     (deltaX: number, deltaY: number) => {
       const now = Date.now();
       const activePage = currentPageRef.current;
+
+      // التمرير العمودي المستمر: سحب عمودي ينتقل بين الصفحات،
+      // والسحب الأفقي لا يقلب صفحة في هذا النمط
+      if (mushafPrefs.scrollMode === 'vertical-scroll') {
+        if (Math.abs(deltaY) > 40 && Math.abs(deltaY) > Math.abs(deltaX) * 1.08) {
+          lastSwipeTimeRef.current = now;
+          if (now - lastFlipTimeRef.current < 50) return true;
+          lastFlipTimeRef.current = now;
+          pendingAutoPlayPageRef.current = null;
+          if (deltaY < 0) {
+            if (activePage < 604) goToPage(activePage + 1);
+          } else {
+            if (activePage > 1) goToPage(activePage - 1);
+          }
+          return true;
+        }
+        if (Math.abs(deltaX) > 26 && Math.abs(deltaX) > Math.abs(deltaY) * 1.08) {
+          lastSwipeTimeRef.current = now;
+          return true;
+        }
+        return false;
+      }
 
       // Horizontal swipe: Page Flip
       // deltaX > 0: finger moved to the RIGHT (السحب بالإصبع إلى اليمين: الانتقال من الصفحة 5 إلى الصفحة 6)
@@ -3317,7 +3534,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
           if (!isControlsVisible) {
             toggleControls(true);
           }
-        } else {
+        } else if (mushafPrefs.focusEnabled) {
           if (isControlsVisible) {
             toggleControls(false);
           }
@@ -3327,7 +3544,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
 
       return false;
     },
-    [goToPage, isAyahSheetOpen, isLibraryOpen, isControlsVisible, toggleControls]
+    [goToPage, isAyahSheetOpen, isLibraryOpen, isControlsVisible, mushafPrefs.focusEnabled, mushafPrefs.scrollMode, toggleControls]
   );
 
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -3487,6 +3704,22 @@ export const MushafView: React.FC<MushafViewProps> = ({
     touchLastY.current = null;
   };
 
+  // عجلة الفأرة في نمط التمرير العمودي: تجميع حتى عتبة ثم صفحة واحدة
+  const handleViewportWheel = (e: React.WheelEvent) => {
+    if (mushafPrefs.scrollMode !== 'vertical-scroll') return;
+    if (isTarteelMode || isLibraryOpen || isAyahSheetOpen || isSurahModalOpen || isJuzModalOpen || isJumpModalOpen) return;
+    wheelAccumRef.current += e.deltaY;
+    if (Math.abs(wheelAccumRef.current) < 60) return;
+    const now = Date.now();
+    if (now - lastWheelFlipRef.current < 350) return;
+    lastWheelFlipRef.current = now;
+    const direction = wheelAccumRef.current > 0 ? 1 : -1;
+    wheelAccumRef.current = 0;
+    pendingAutoPlayPageRef.current = null;
+    const target = currentPageRef.current + direction;
+    if (target >= 1 && target <= 604) goToPage(target);
+  };
+
   // Bottom Sheet Drag Handlers (سحب اللوحة لأعلى لتوسيعها أو لأسفل لإغلاقها بسلاسة)
   const handleSheetDragStart = (clientY: number) => {
     sheetDragStartYRef.current = clientY;
@@ -3559,6 +3792,20 @@ export const MushafView: React.FC<MushafViewProps> = ({
     : false;
   const selectedAyahSavedNote = selectedAyah ? ayahNotes[getAyahKey(selectedAyah)] : undefined;
 
+  // مظهر الصفحة المطبق فعلاً نهاراً وليلاً (الخطوة 23)
+  const paperPreset = getPaperPreset(mushafAppearance.paperColor);
+  const inkPreset = getInkPreset(mushafAppearance.inkColor);
+  const framePreset = getFrameColorPreset(mushafAppearance.frameColor);
+  const pagePaperColor = isDark ? paperPreset.nightBgHex : paperPreset.bgHex;
+  const pageInkColor = isDark ? inkPreset.nightHex : inkPreset.dayHex;
+  const frameColorValue = isDark ? framePreset.nightPrimary : framePreset.primary;
+  const frameBandValue = isDark ? framePreset.nightBand : framePreset.band;
+  const showTajweedTextLayer =
+    mushafPrefs.tajweedEnabled &&
+    !isTarteelMode &&
+    pageAyahsPageNum === currentPage &&
+    pageAyahs.length > 0;
+
   // Ayahs of the active Surah on the current page (for Share & Play Until selectors)
   const currentSurahAyahsOnPage = selectedAyah
     ? pageAyahs.filter((a) => a.surah.number === selectedAyah.surah.number)
@@ -3569,9 +3816,8 @@ export const MushafView: React.FC<MushafViewProps> = ({
       dir="rtl"
       data-preserve-dir="true"
       data-mushaf-root="true"
-      className={`fixed inset-0 z-30 flex flex-col justify-between overflow-hidden select-none transition-colors duration-200 ${
-        isDark ? 'bg-[#12110f] text-[#ece6d8]' : 'bg-[#E9F1E2] text-[#141210]'
-      }`}
+      style={{ backgroundColor: pagePaperColor, color: pageInkColor }}
+      className="fixed inset-0 z-30 flex flex-col justify-between overflow-hidden select-none transition-colors duration-200"
     >
       {/* Floating Feedback Toast */}
       {toastMessage && (
@@ -3798,20 +4044,48 @@ export const MushafView: React.FC<MushafViewProps> = ({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerCancel}
+        onWheel={handleViewportWheel}
         style={{
           touchAction: 'none',
           overscrollBehavior: 'none',
           WebkitUserSelect: 'none',
-          userSelect: 'none'
+          userSelect: 'none',
+          backgroundColor: pagePaperColor
         }}
         className={`relative flex-1 min-h-0 w-full h-[100dvh] flex flex-col items-center justify-between overflow-hidden transition-all duration-300 ease-out pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)] ${
-          isDark ? 'bg-[#12110f]' : 'bg-[#E9F1E2]'
-        } ${
           isControlsVisible
             ? 'pt-[calc(64px+env(safe-area-inset-top,0px))] pb-[calc(68px+env(safe-area-inset-bottom,0px))]'
             : 'pt-[calc(env(safe-area-inset-top,0px)+4px)] pb-[calc(env(safe-area-inset-bottom,0px)+6px)]'
         }`}
       >
+        {/* مؤشر تقدم السورة في الهامش الجانبي (إعداد موصول، الخطوة 23) */}
+        {mushafPrefs.sideProgressEnabled && (
+          <div
+            data-testid="mushaf-side-progress"
+            data-progress-percent={Math.round(sideProgressPercent)}
+            role="progressbar"
+            aria-label={`تقدم سورة ${currentSurahName}`}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(sideProgressPercent)}
+            title={`سورة ${currentSurahName}: ${toArabicDigits(Math.round(sideProgressPercent))}٪`}
+            className="absolute left-1.5 sm:left-3 top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-1 pointer-events-none"
+          >
+            <div
+              className="relative w-1.5 h-[38dvh] rounded-full overflow-hidden"
+              style={{ backgroundColor: isDark ? 'rgba(246,242,233,0.18)' : 'rgba(15,46,38,0.16)' }}
+            >
+              <div
+                className="absolute bottom-0 inset-x-0 rounded-full transition-all duration-300"
+                style={{ height: `${sideProgressPercent}%`, backgroundColor: frameColorValue }}
+              />
+            </div>
+            <span className="text-[10px] font-bold" style={{ color: frameColorValue }}>
+              {toArabicDigits(Math.round(sideProgressPercent))}٪
+            </span>
+          </div>
+        )}
+
         {/* =================================================================
             TOP HEADER OF EVERY MUSHAF PAGE (1..604 WITHOUT EXCEPTION):
             - Right side (جهة اليمين): اسم السورة ورقم ترتيبها (مثال: سورة الكهف 18)
@@ -3940,6 +4214,20 @@ export const MushafView: React.FC<MushafViewProps> = ({
                 }
                 handlePageTapAtClientCoords(e.clientX, e.clientY);
               }}
+              data-testid="mushaf-page-box"
+              style={{
+                backgroundColor: pagePaperColor,
+                transform: `scale(${mushafAppearance.displayScale})`,
+                transformOrigin: 'center center',
+                border: mushafAppearance.showFrame
+                  ? `3px solid ${frameColorValue}`
+                  : '3px solid transparent',
+                boxShadow: mushafAppearance.showFrame
+                  ? `inset 0 0 0 2px ${frameBandValue}`
+                  : 'none',
+                borderRadius: '6px',
+                transition: 'transform 200ms ease-out',
+              }}
               className="relative w-full h-full max-w-[calc((100dvh-68px-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))*0.74)] mx-auto select-none cursor-pointer"
             >
               {/* Free Tarteel Recitation Training Mode Overlay (blank page start -> voice reveals ayahs sequentially) */}
@@ -3955,13 +4243,12 @@ export const MushafView: React.FC<MushafViewProps> = ({
               )}
 
               {/* 0ms Instant Progressive & Offline 15-Line Vector Layer (immediate fallback Arabic font -> seamless swap to UthmanicHafs, NEVER fake «آية» text) */}
-              {!isTarteelMode && (!pageImageLoaded || pageImageError) && pageAyahsPageNum === currentPage && (
+              {!isTarteelMode && (showTajweedTextLayer || !pageImageLoaded || pageImageError) && pageAyahsPageNum === currentPage && (
                 <div
                   data-quran-preserve="true"
                   dir="rtl"
-                  className={`absolute inset-0 flex flex-col justify-between py-[1.4%] px-[3.2%] pointer-events-none z-10 ${
-                    isDark ? 'bg-[#12110f] text-[#ece6d8]' : 'bg-[#E9F1E2] text-[#141210]'
-                  }`}
+                  style={{ backgroundColor: pagePaperColor, color: pageInkColor }}
+                  className="absolute inset-0 flex flex-col justify-between py-[1.4%] px-[3.2%] pointer-events-none z-10"
                 >
                   {pageAyahs.length > 0 ? (
                     Array.from({ length: 15 }, (_, idx) => {
@@ -3972,9 +4259,10 @@ export const MushafView: React.FC<MushafViewProps> = ({
                           key={lineNum}
                           className={`w-full flex items-center justify-between text-[24.5px] sm:text-[27.5px] leading-[1.75] whitespace-nowrap overflow-visible ${
                             isUthmaniFontReady ? 'font-mushaf-uthmani' : ''
-                          } ${isDark ? 'text-[#ece6d8]' : 'text-[#141210]'}`}
+                          }`}
                           style={{
                             height: '6.45%',
+                            color: pageInkColor,
                             fontFamily: isUthmaniFontReady ? undefined : MUSHAF_FAST_FALLBACK_FONT
                           }}
                         >
@@ -3984,7 +4272,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
                           >
                             {segs.map((s) => (
                               <span key={s.key}>
-                                {renderTextWithOrnateMedallions(s.textUthmani)}{' '}
+                                {renderTextWithOrnateMedallions(s.textUthmani, mushafPrefs.tajweedEnabled)}{' '}
                               </span>
                             ))}
                           </div>
@@ -4034,7 +4322,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
               )}
 
               {/* Authentic King Fahd Complex Madinah Mushaf Page Image */}
-              {!isTarteelMode && !pageImageError && (
+              {!isTarteelMode && !pageImageError && !showTajweedTextLayer && (
                 <img
                   ref={pageImgRef}
                   src={primaryImageUrl}
@@ -4054,9 +4342,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
                     }
                   }}
                   style={{
-                    filter: isDark
-                      ? 'invert(0.92) hue-rotate(180deg) sepia(0.16) contrast(1.04)'
-                      : 'none',
+                    filter: isDark ? inkPreset.nightImageFilter : inkPreset.dayImageFilter,
                     mixBlendMode: isDark ? 'normal' : 'multiply'
                   }}
                   className={`w-full h-full block object-fill transition-opacity duration-100 pointer-events-none ${
@@ -4576,6 +4862,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
                 <button
                   type="button"
                   onClick={() => {
+                    setActiveLibraryTab(defaultTafsirOption(mushafPrefs.defaultTafsirId));
                     setIsLibraryOpen(true);
                   }}
                   className={`w-full px-4 py-3.5 flex items-center gap-3.5 text-right transition-colors cursor-pointer ${
