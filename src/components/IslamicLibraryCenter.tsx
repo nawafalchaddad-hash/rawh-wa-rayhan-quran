@@ -664,7 +664,19 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                         <span className="w-6 h-6 rounded-lg bg-[#059669]/25 text-[#D4AF47] text-xs font-mono font-bold flex items-center justify-center shrink-0 mt-1.5">
                           {idx + 1}
                         </span>
-                        <p className="flex-1 select-text">{paragraph}</p>
+                        <div className="flex-1 space-y-1.5">
+                          <p className="select-text">{paragraph}</p>
+                          {currentSeerahChapter.sources?.[idx] && (
+                            <p className="text-xs text-[#B8B3A6] leading-relaxed">
+                              المصدر: {currentSeerahChapter.sources[idx]}
+                            </p>
+                          )}
+                          {currentSeerahChapter.notes?.[idx] && (
+                            <p className="text-xs leading-relaxed rounded-xl border border-[#C59B27]/40 bg-[#0F2E26]/70 px-3 py-2">
+                              {currentSeerahChapter.notes[idx]}
+                            </p>
+                          )}
+                        </div>
                       </div>
                     ))
                   ) : (

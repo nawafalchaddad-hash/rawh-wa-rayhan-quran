@@ -99,6 +99,10 @@ export interface SeerahChapter {
   period: string;
   summary: string;
   content: string[];
+  /** مصدر كل فقرة، بموازاة content (الخطوة 16) */
+  sources: string[];
+  /** تنبيه صريح لما اختلف فيه أو لم يثبت، بموازاة content */
+  notes: (string | null)[];
 }
 
 export interface AyahData {

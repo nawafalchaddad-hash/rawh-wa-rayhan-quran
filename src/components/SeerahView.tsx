@@ -118,13 +118,34 @@ export const SeerahView: React.FC<SeerahViewProps> = ({ onBack }) => {
 
         <div className="space-y-4">
           {currentStage.content.map((paragraph, pIdx) => (
-            <p
-              key={`${currentStage.id}-${pIdx}`}
-              className="text-[16px] sm:text-[17.5px] leading-[2.05]"
-              style={{ color: 'var(--theme-text)' }}
-            >
-              {paragraph}
-            </p>
+            <div key={`${currentStage.id}-${pIdx}`} className="space-y-1.5">
+              <p
+                className="text-[16px] sm:text-[17.5px] leading-[2.05]"
+                style={{ color: 'var(--theme-text)' }}
+              >
+                {paragraph}
+              </p>
+              {currentStage.sources?.[pIdx] && (
+                <p
+                  className="text-xs sm:text-[13px] leading-relaxed"
+                  style={{ color: 'var(--theme-text-muted)' }}
+                >
+                  المصدر: {currentStage.sources[pIdx]}
+                </p>
+              )}
+              {currentStage.notes?.[pIdx] && (
+                <p
+                  className="text-xs sm:text-[13px] leading-relaxed rounded-xl border px-3 py-2"
+                  style={{
+                    color: 'var(--theme-text)',
+                    borderColor: 'var(--theme-border)',
+                    backgroundColor: 'var(--theme-surface-alt)',
+                  }}
+                >
+                  {currentStage.notes[pIdx]}
+                </p>
+              )}
+            </div>
           ))}
         </div>
 
