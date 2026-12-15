@@ -407,6 +407,11 @@ export const TarteelTrainingOverlay: React.FC<TarteelTrainingOverlayProps> = ({
         shouldKeepListeningRef.current = false;
         setIsListening(false);
         setMicStatusMessage('لم يتم العثور على ميكروفون متاح حالياً.');
+      } else if (event.error === 'network') {
+        // التعرف الصوتي في المتصفح خدمة شبكية غالباً؛ انقطاعها يُعلن ولا يُعاد بصمت
+        shouldKeepListeningRef.current = false;
+        setIsListening(false);
+        setMicStatusMessage('تعذّر الاتصال بخدمة التعرف الصوتي في المتصفح. تحقق من الإنترنت ثم اضغط الميكروفون.');
       } else if (event.error === 'no-speech' || event.error === 'aborted') {
         // Transient silence — auto-restart handled by onend
       }
@@ -436,17 +441,17 @@ export const TarteelTrainingOverlay: React.FC<TarteelTrainingOverlayProps> = ({
     }
   }, [processTranscript]);
 
-  // Start listening automatically when entering Tarteel training mode; clean up on unmount
+  // الخطوة 19 (الخصوصية): لا يبدأ الميكروفون تلقائياً عند دخول
+  // التدريب؛ يبدأ فقط بضغط المستخدم زر الميكروفون بعد بيان
+  // الخصوصية الظاهر أسفل الشريط. التنظيف عند الخروج كما هو.
   useEffect(() => {
-    if (speechSupported) {
-      startRecognition();
-    } else {
+    if (!speechSupported) {
       setMicStatusMessage('المتصفح الحالي لا يدعم التعرف الصوتي (SpeechRecognition).');
     }
     return () => {
       stopRecognition();
     };
-  }, [speechSupported, startRecognition, stopRecognition]);
+  }, [speechSupported, stopRecognition]);
 
   const handleToggleMic = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -747,6 +752,23 @@ export const TarteelTrainingOverlay: React.FC<TarteelTrainingOverlayProps> = ({
           <span>{micStatusMessage}</span>
         </div>
       )}
+
+      {/* بيان خصوصية التسميع (الخطوة 19) */}
+      <div
+        data-testid="tarteel-privacy-notice"
+        className={`px-3 py-2 border-b text-[11.5px] leading-relaxed shrink-0 ${
+          isDark
+            ? 'bg-white/[0.04] border-white/10 text-neutral-300'
+            : 'bg-white/60 border-[#dfd1b2] text-[#5c492b]'
+        }`}
+      >
+        خصوصية التسميع: لا يبدأ الميكروفون إلا بضغطك زرّه. التطبيق نفسه
+        لا يسجّل صوتك ولا يخزّنه ولا يرسله إلى خادم له؛ لكن التعرف
+        الصوتي في المتصفح (مثل Chrome) يعالج الصوت غالباً في خدمة
+        الشركة صاحبة المتصفح عبر الإنترنت، فلا يعمل دون اتصال.
+        النص المسموع يبقى في ذاكرة الجلسة فقط، والمحفوظ على جهازك
+        آخر صفحة درّبتها ولون التلاوة فقط.
+      </div>
 
       {/* Main Mushaf Training Canvas — Displays Exact-Length Blank Dashes & Ayah End Markers, Revealing Ayahs In Place */}
       <div

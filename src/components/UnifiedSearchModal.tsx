@@ -150,7 +150,7 @@ export const UnifiedSearchModal: React.FC<UnifiedSearchModalProps> = ({
             </div>
             <div>
               <h2 className="text-lg font-bold text-[#F6F2E9]">البحث الإسلامي الموحد</h2>
-              <p className="text-xs text-[#B8B3A6]">بحث شامل في القرآن والسنة والتفسير والأذكار والمعجم</p>
+              <p className="text-xs text-[#B8B3A6]">بحث في القرآن والتفسير الميسر وأحاديث مختارة والأذكار والمعجم والسيرة</p>
             </div>
           </div>
           <button
@@ -223,6 +223,16 @@ export const UnifiedSearchModal: React.FC<UnifiedSearchModalProps> = ({
               </span>
             )}
           </div>
+        </div>
+
+        {/* بيان نطاق البحث وخصوصيته (الخطوة 19) */}
+        <div className="mx-4 mt-3 rounded-xl border border-[#4F936C]/30 bg-[#142621] px-4 py-2.5 text-[11.5px] leading-relaxed text-[#B8B3A6]">
+          البحث يعمل على جهازك في بيانات التطبيق المحلية ولا تُرسل
+          كلماتك إلى خادم. نطاقه: القرآن كاملاً، التفسير الميسر،
+          34 حديثاً تأسيسياً مختاراً (لا كتب الحديث كاملة)، 56 مفردة
+          معجم، 53 ذكراً، وفصول السيرة الخمسة. سجل البحث يُحفظ على
+          جهازك فقط (آخر 15 استعلاماً اخترت نتيجته) ويمكن مسحه من
+          أسفل النافذة.
         </div>
 
         {quranLoadError && (
@@ -404,7 +414,7 @@ export const UnifiedSearchModal: React.FC<UnifiedSearchModalProps> = ({
         <div className="p-3 bg-[#142621] border-t border-[#4F936C]/20 flex items-center justify-between text-xs text-[#B8B3A6]">
           <span className="flex items-center">
             <CheckCircle2 className="w-3.5 h-3.5 ml-1 text-[#059669]" />
-            فهرسة موثقة للمصادر الإسلامية المعتمدة
+            بحث محلي على جهازك — مصادره موثقة في صفحة المصادر
           </span>
           <button
             onClick={onClose}

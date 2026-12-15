@@ -55,6 +55,34 @@ export function normalizeArabicFlexible(text: string): string {
 }
 
 /**
+ * الخطوة 19: الألف الخنجرية (ٰ) في الرسم العثماني تقوم مقام الألف
+ * (ٱلْعَٰلَمِينَ = العالمين) لكنها في مواضع أخرى زائدة رسماً
+ * (ٱلرَّحْمَٰنِ = الرحمن). لذلك تُطابَق الصيغتان معاً: حذفها
+ * وتحويلها ألفاً، فلا يفوت البحث لفظٌ بسببهما.
+ */
+export function normalizeArabicDaggerAlif(text: string): string {
+  if (!text) return '';
+  // وٰ في الرسم العثماني تقابل الألف (ٱلصَّلَوٰة = الصلاة)
+  return normalizeArabicConservative(
+    text.replace(/و\u0670/g, 'ا').replace(/\u0670/g, 'ا')
+  );
+}
+
+function matchesConservative(text: string, queryNorm: string, queryDaggerNorm: string): boolean {
+  return (
+    normalizeArabicConservative(text).includes(queryNorm) ||
+    normalizeArabicDaggerAlif(text).includes(queryDaggerNorm)
+  );
+}
+
+function matchesFlexible(text: string, queryFlexNorm: string, queryDaggerFlexNorm: string): boolean {
+  return (
+    normalizeArabicFlexible(text).includes(queryFlexNorm) ||
+    normalizeArabicFlexible(normalizeArabicDaggerAlif(text)).includes(queryDaggerFlexNorm)
+  );
+}
+
+/**
  * آلية التخلي عن المعالج الرئيسي (Yielding)
  * تسمح للواجهة بالاستجابة للأحداث والرسم بين دفعات المعالجة
  */
@@ -131,7 +159,30 @@ export async function searchUnifiedIslamicContent(
   const thisQuerySequenceId = ++currentSequenceId;
 
   const normConservativeQuery = normalizeArabicConservative(trimmed);
+  const normDaggerQuery = normalizeArabicDaggerAlif(trimmed);
   const normFlexibleQuery = allowFlexible ? normalizeArabicFlexible(trimmed) : '';
+  const normDaggerFlexibleQuery = allowFlexible
+    ? normalizeArabicFlexible(normDaggerQuery)
+    : '';
+
+  // الخطوة 19: حصص نطاقات عند البحث الشامل حتى لا يملأ القرآن
+  // وحده سقف النتائج فيحرم التفسير والحديث وبقية النطاقات.
+  const domainQuotas: Record<string, number> =
+    activeDomain === 'all'
+      ? {
+          quran: Math.max(1, Math.round(maxResults * 0.35)),
+          tafsir: Math.max(1, Math.round(maxResults * 0.2)),
+          hadith: Math.max(1, Math.round(maxResults * 0.15)),
+          lexicon: Math.max(1, Math.round(maxResults * 0.1)),
+          azkar: Math.max(1, Math.round(maxResults * 0.1)),
+          seerah: Math.max(1, Math.round(maxResults * 0.1))
+        }
+      : {};
+  const reachedQuota = (domain: string): boolean =>
+    activeDomain === 'all'
+      ? conservativeResults.filter((r) => r.domain === domain).length >=
+        (domainQuotas[domain] ?? maxResults)
+      : conservativeResults.length >= maxResults;
 
   const conservativeResults: UnifiedSearchResultItem[] = [];
   const flexibleResults: UnifiedSearchResultItem[] = [];
@@ -162,9 +213,7 @@ export async function searchUnifiedIslamicContent(
           }
         }
 
-        const normAyahConservative = normalizeArabicConservative(ayah.text);
-
-        if (normAyahConservative.includes(normConservativeQuery)) {
+        if (matchesConservative(ayah.text, normConservativeQuery, normDaggerQuery)) {
           conservativeResults.push({
             id: `quran_${surah.number}_${ayah.number}`,
             domain: 'quran',
@@ -183,8 +232,7 @@ export async function searchUnifiedIslamicContent(
             }
           });
         } else if (allowFlexible && normFlexibleQuery) {
-          const normAyahFlexible = normalizeArabicFlexible(ayah.text);
-          if (normAyahFlexible.includes(normFlexibleQuery)) {
+          if (matchesFlexible(ayah.text, normFlexibleQuery, normDaggerFlexibleQuery)) {
             flexibleResults.push({
               id: `quran_${surah.number}_${ayah.number}_flex`,
               domain: 'quran',
@@ -205,9 +253,9 @@ export async function searchUnifiedIslamicContent(
           }
         }
 
-        if (conservativeResults.length >= maxResults) break;
+        if (reachedQuota('quran')) break;
       }
-      if (conservativeResults.length >= maxResults) break;
+      if (reachedQuota('quran')) break;
     }
    } catch {
      // الخطوة 8: فشل تحميل المصحف يُعلن صراحة ولا يُعرض كبحث فارغ صامت
@@ -216,7 +264,7 @@ export async function searchUnifiedIslamicContent(
   }
 
   // 2. البحث في التفسير الميسر
-  if ((activeDomain === 'all' || activeDomain === 'tafsir') && conservativeResults.length < maxResults) {
+  if ((activeDomain === 'all' || activeDomain === 'tafsir') && !reachedQuota('tafsir')) {
     const tafsirPages = await getTafsirPages();
     if (thisQuerySequenceId !== currentSequenceId) {
       return { results: [], executionTimeMs: 0, isCancelled: true };
@@ -237,8 +285,7 @@ export async function searchUnifiedIslamicContent(
           }
         }
 
-        const normTafsirConservative = normalizeArabicConservative(item.tafsir);
-        if (normTafsirConservative.includes(normConservativeQuery)) {
+        if (matchesConservative(item.tafsir, normConservativeQuery, normDaggerQuery)) {
           conservativeResults.push({
             id: `tafsir_${item.surahNumber}_${item.ayahNumber}`,
             domain: 'tafsir',
@@ -257,8 +304,7 @@ export async function searchUnifiedIslamicContent(
             }
           });
         } else if (allowFlexible && normFlexibleQuery) {
-          const normTafsirFlexible = normalizeArabicFlexible(item.tafsir);
-          if (normTafsirFlexible.includes(normFlexibleQuery)) {
+          if (matchesFlexible(item.tafsir, normFlexibleQuery, normDaggerFlexibleQuery)) {
             flexibleResults.push({
               id: `tafsir_${item.surahNumber}_${item.ayahNumber}_flex`,
               domain: 'tafsir',
@@ -279,19 +325,18 @@ export async function searchUnifiedIslamicContent(
           }
         }
 
-        if (conservativeResults.length >= maxResults) break;
+        if (reachedQuota('tafsir')) break;
       }
-      if (conservativeResults.length >= maxResults) break;
+      if (reachedQuota('tafsir')) break;
     }
   }
 
-  // 3. البحث في السنة النبوية (12 حديثاً تأسيسياً)
-  if ((activeDomain === 'all' || activeDomain === 'hadith') && conservativeResults.length < maxResults) {
+  // 3. البحث في السنة النبوية (34 حديثاً تأسيسياً مختاراً، لا كتب الحديث كاملة)
+  if ((activeDomain === 'all' || activeDomain === 'hadith') && !reachedQuota('hadith')) {
     for (const h of CANONICAL_HADITHS) {
+      if (reachedQuota('hadith')) break;
       const searchTarget = `${h.bookNameAr} ${h.chapter} ${h.matn} ${h.narrator} ${h.explanation}`;
-      const normHadith = normalizeArabicConservative(searchTarget);
-
-      if (normHadith.includes(normConservativeQuery)) {
+      if (matchesConservative(searchTarget, normConservativeQuery, normDaggerQuery)) {
         conservativeResults.push({
           id: `hadith_${h.id}`,
           domain: 'hadith',
@@ -309,8 +354,7 @@ export async function searchUnifiedIslamicContent(
           }
         });
       } else if (allowFlexible && normFlexibleQuery) {
-        const normHadithFlex = normalizeArabicFlexible(searchTarget);
-        if (normHadithFlex.includes(normFlexibleQuery)) {
+        if (matchesFlexible(searchTarget, normFlexibleQuery, normDaggerFlexibleQuery)) {
           flexibleResults.push({
             id: `hadith_${h.id}_flex`,
             domain: 'hadith',
@@ -333,12 +377,11 @@ export async function searchUnifiedIslamicContent(
   }
 
   // 4. البحث في غريب القرآن ومعجم المفردات (56 مفردة موثقة)
-  if ((activeDomain === 'all' || activeDomain === 'lexicon') && conservativeResults.length < maxResults) {
+  if ((activeDomain === 'all' || activeDomain === 'lexicon') && !reachedQuota('lexicon')) {
     for (const entry of Object.values(QURAN_LEXICON_DATABASE)) {
+      if (reachedQuota('lexicon')) break;
       const searchTarget = `${entry.word} ${entry.cleanWord} ${entry.root} ${entry.meaning} ${entry.explanation || ''}`;
-      const normLexicon = normalizeArabicConservative(searchTarget);
-
-      if (normLexicon.includes(normConservativeQuery)) {
+      if (matchesConservative(searchTarget, normConservativeQuery, normDaggerQuery)) {
         conservativeResults.push({
           id: `lexicon_${entry.word}`,
           domain: 'lexicon',
@@ -355,8 +398,7 @@ export async function searchUnifiedIslamicContent(
           }
         });
       } else if (allowFlexible && normFlexibleQuery) {
-        const normLexiconFlex = normalizeArabicFlexible(searchTarget);
-        if (normLexiconFlex.includes(normFlexibleQuery)) {
+        if (matchesFlexible(searchTarget, normFlexibleQuery, normDaggerFlexibleQuery)) {
           flexibleResults.push({
             id: `lexicon_${entry.word}_flex`,
             domain: 'lexicon',
@@ -377,13 +419,12 @@ export async function searchUnifiedIslamicContent(
     }
   }
 
-  // 5. البحث في الأذكار والأدعية (24 ذكراً في 5 أبواب)
-  if ((activeDomain === 'all' || activeDomain === 'azkar') && conservativeResults.length < maxResults) {
+  // 5. البحث في الأذكار والأدعية (53 ذكراً)
+  if ((activeDomain === 'all' || activeDomain === 'azkar') && !reachedQuota('azkar')) {
     for (const z of AZKAR_DATA) {
+      if (reachedQuota('azkar')) break;
       const searchTarget = `${z.category} ${z.text} ${z.fadl || ''}`;
-      const normAzkar = normalizeArabicConservative(searchTarget);
-
-      if (normAzkar.includes(normConservativeQuery)) {
+      if (matchesConservative(searchTarget, normConservativeQuery, normDaggerQuery)) {
         conservativeResults.push({
           id: `azkar_${z.id}`,
           domain: 'azkar',
@@ -400,8 +441,7 @@ export async function searchUnifiedIslamicContent(
           }
         });
       } else if (allowFlexible && normFlexibleQuery) {
-        const normAzkarFlex = normalizeArabicFlexible(searchTarget);
-        if (normAzkarFlex.includes(normFlexibleQuery)) {
+        if (matchesFlexible(searchTarget, normFlexibleQuery, normDaggerFlexibleQuery)) {
           flexibleResults.push({
             id: `azkar_${z.id}_flex`,
             domain: 'azkar',
@@ -422,14 +462,13 @@ export async function searchUnifiedIslamicContent(
     }
   }
 
-  // 6. البحث في السيرة النبوية (7 فصول ومحطات)
-  if ((activeDomain === 'all' || activeDomain === 'seerah') && conservativeResults.length < maxResults) {
+  // 6. البحث في السيرة النبوية (5 فصول)
+  if ((activeDomain === 'all' || activeDomain === 'seerah') && !reachedQuota('seerah')) {
     for (const s of SEERAH_DATA) {
+      if (reachedQuota('seerah')) break;
       const combinedContent = Array.isArray(s.content) ? s.content.join(' ') : '';
       const searchTarget = `${s.title} ${s.period} ${s.summary} ${combinedContent}`;
-      const normSeerah = normalizeArabicConservative(searchTarget);
-
-      if (normSeerah.includes(normConservativeQuery)) {
+      if (matchesConservative(searchTarget, normConservativeQuery, normDaggerQuery)) {
         conservativeResults.push({
           id: `seerah_${s.id}`,
           domain: 'seerah',
@@ -445,8 +484,7 @@ export async function searchUnifiedIslamicContent(
           }
         });
       } else if (allowFlexible && normFlexibleQuery) {
-        const normSeerahFlex = normalizeArabicFlexible(searchTarget);
-        if (normSeerahFlex.includes(normFlexibleQuery)) {
+        if (matchesFlexible(searchTarget, normFlexibleQuery, normDaggerFlexibleQuery)) {
           flexibleResults.push({
             id: `seerah_${s.id}_flex`,
             domain: 'seerah',
