@@ -5,7 +5,7 @@ import { CANONICAL_BOOKS, HadithBookId, HadithBookMeta } from '../data/canonical
  * المصدر الرسمي الوحيد لبيانات كتب الحديث الثمانية — مستودع تطبيق «روح وريحان» فقط
  */
 const ROOH_HADITH_BASE_URL =
-  'https://raw.githubusercontent.com/namat4131-lgtm/rooh-wa-rayhan/main/data/hadith';
+  'https://raw.githubusercontent.com/nawafalchaddad-hash/rawh-wa-rayhan-quran/cleanup/public-release/data/hadith';
 
 const HADITH_CACHE_NAME = 'rooh-wa-rayhan-hadith-v1';
 

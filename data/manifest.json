@@ -91,7 +91,7 @@
     {
       "id": "hadith",
       "name": "الأحاديث — الكتب الثمانية",
-      "currentSource": "ملفات محلية في data/hadith لكن الجلب من مستودع المطور namat4131-lgtm/rooh-wa-rayhan",
+      "currentSource": "مستودع نواف nawafalchaddad-hash/rawh-wa-rayhan-quran فرع cleanup/public-release، ملفات data/hadith، والجلب منه مباشرة (الخطوة 5)",
       "plannedApprovedSource": "نصوص الكتب الثمانية بأرقامها، مقابلة مع sunnah.com والدرر السنية",
       "version": "غير مثبت بعد",
       "url": "https://sunnah.com/",
@@ -165,7 +165,7 @@
       "status": "غير مصدّق بعد",
       "approvedAt": null,
       "changesFromSource": null,
-      "notes": "الاستقلال في الخطوة 5، والتصديق في الخطوة 12."
+      "notes": "تم الاستقلال عن مستودع المطور في الخطوة 5 دون حذف أو تعديل أي حديث؛ التصديق والتخريج في الخطوة 12."
     },
     {
       "id": "duas",
