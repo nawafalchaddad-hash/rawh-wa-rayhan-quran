@@ -112,6 +112,16 @@ async function runTests() {
     'Dedication card must carry the approved wording verbatim'
   );
   assert.ok(!shareStudio.includes('نواف') && !shareCards.includes('نواف'), 'Share studio must not name Nawaf as giver or recipient');
+  // تذييل الهوية على الصورة نفسها: شعار واسم ورابط، محجوز من
+  // منطقة النص في المقاسين حتى لا يفيض النص عليه
+  assert.ok(shareCards.includes("APP_CARD_FOOTER_NAME = 'روح وريحان'"), 'Card footer must carry the app name');
+  assert.ok(shareCards.includes("APP_CARD_LOGO_SRC = '/brand/logo.png'"), 'Card footer must carry the app logo');
+  assert.ok(shareCards.includes('shareCardFooterLink'), 'Card footer link must be built from the app origin');
+  assert.ok(shareCards.includes('`${origin}/dedication`'), 'Dedication card footer must link to the dedication page');
+  assert.ok(shareStudio.includes('loadAppLogo'), 'ShareStudioModal must load the app logo before drawing');
+  assert.ok(shareStudio.includes('ctx.drawImage(appLogo'), 'ShareStudioModal must draw the logo on the card image itself');
+  assert.ok(shareStudio.includes('shareCardFooterLink('), 'ShareStudioModal must draw the app link on the card image itself');
+  assert.ok(shareStudio.includes('bodyBottomLimit = footerTop - 28'), 'Card body area must reserve the identity footer so text cannot overflow it');
   const dashboardForStudio = readText('src/components/Dashboard.tsx');
   assert.ok(dashboardForStudio.includes('open-share-studio-btn'), 'Dashboard must expose a visible share studio card');
   const appForStudio = readText('src/App.tsx');

@@ -152,9 +152,24 @@ export function buildDedicationCardItem(): ShareCardItem {
   };
 }
 
+/** هوية التطبيق في تذييل بطاقة الصورة نفسها (الخطوة 23) */
+export const APP_CARD_FOOTER_NAME = 'روح وريحان';
+export const APP_CARD_FOOTER_TAGLINE = 'وقف لوجه الله تعالى • صدقة جارية';
+export const APP_CARD_LOGO_SRC = '/brand/logo.png';
+
+/**
+ * رابط التذييل المرسوم على الصورة: رابط التطبيق، ولبطاقة الإهداء
+ * رابط صفحة الإهداء. اسم التطبيق في التذييل فقط، فلا يُنسب
+ * الإهداء لأي شخص.
+ */
+export function shareCardFooterLink(item: ShareCardItem, origin: string): string {
+  if (!origin) return '';
+  return item.category === 'dedication' ? `${origin}/dedication` : origin;
+}
+
 /** نص النسخ/المشاركة: المتن مع عزوه الكامل وتنبيهه إن وجد */
 export function formatShareCardText(item: ShareCardItem, origin: string): string {
-  const link = item.category === 'dedication' ? `${origin}/dedication` : origin;
+  const link = shareCardFooterLink(item, origin);
   const lines = [item.header, '', item.body, '', ...item.sourceLines];
   if (item.note) lines.push(item.note);
   lines.push('', `رَوْحٌ وَرَيْحَانٌ — ${link}`);

@@ -16,6 +16,9 @@ import {
 import { RuhCardEmblem } from './RuhCardEmblem';
 import { getUnifiedQuranData } from '../utils/quranDataProvider';
 import {
+  APP_CARD_FOOTER_NAME,
+  APP_CARD_FOOTER_TAGLINE,
+  APP_CARD_LOGO_SRC,
   AYAH_CARD_REFERENCES,
   ShareCardCategory,
   ShareCardItem,
@@ -24,6 +27,7 @@ import {
   buildHadithCardItems,
   buildZikrCardItems,
   formatShareCardText,
+  shareCardFooterLink,
 } from '../utils/shareStudioCards';
 
 export type { ShareCardCategory };
@@ -71,6 +75,23 @@ async function ensureCardFontsReady(item: ShareCardItem): Promise<void> {
   ) {
     throw new Error('خط المصحف العثماني غير جاهز بعد');
   }
+}
+
+/** تحميل شعار التطبيق مرة واحدة لرسمه في تذييل البطاقة */
+let appLogoPromise: Promise<HTMLImageElement> | null = null;
+function loadAppLogo(): Promise<HTMLImageElement> {
+  if (!appLogoPromise) {
+    appLogoPromise = new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => {
+        appLogoPromise = null;
+        reject(new Error('تعذّر تحميل شعار التطبيق'));
+      };
+      img.src = APP_CARD_LOGO_SRC;
+    });
+  }
+  return appLogoPromise;
 }
 
 function wrapLines(
@@ -201,14 +222,18 @@ export const ShareStudioModal: React.FC<ShareStudioModalProps> = ({
     setIsRendering(true);
 
     (async () => {
+      let appLogo: HTMLImageElement;
       try {
-        await ensureCardFontsReady(activeItem);
+        [, appLogo] = await Promise.all([
+          ensureCardFontsReady(activeItem),
+          loadAppLogo(),
+        ]);
       } catch {
         if (!cancelled) {
           setIsRendering(false);
           setStatusNotice({
             kind: 'error',
-            text: 'تعذّر تجهيز خط البطاقة حالياً، أعد المحاولة بعد لحظات',
+            text: 'تعذّر تجهيز خط البطاقة أو شعار التطبيق حالياً، أعد المحاولة بعد لحظات',
           });
         }
         return;
@@ -285,8 +310,11 @@ export const ShareStudioModal: React.FC<ShareStudioModalProps> = ({
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      // منطقة المتن والمصدر المتاحة بين الترويسة والتذييل
-      const footerY = height - (selectedAspect === 'story' ? 130 : 95);
+      // منطقة المتن والمصدر المتاحة بين الترويسة وتذييل الهوية:
+      // التذييل محجوز كاملاً (شعار واسم ورابط) فلا يفيض النص عليه
+      // في المقاسين، والسمات الثلاث ألوان فقط بهندسة واحدة
+      const footerTop = height - (selectedAspect === 'story' ? 170 : 150);
+      const bodyBottomLimit = footerTop - 28;
       const bodyTop = headerY + 90;
       const maxLineWidth = width - 220;
       const bodyFontFamily =
@@ -299,10 +327,10 @@ export const ShareStudioModal: React.FC<ShareStudioModalProps> = ({
       let bodyLines: string[] = [];
       let sourceFontSize = 30;
       let sourceLines: string[] = [];
-      for (; bodyFontSize >= 26; bodyFontSize -= 2) {
+      for (; bodyFontSize >= 22; bodyFontSize -= 2) {
         ctx.font = `bold ${bodyFontSize}px ${bodyFontFamily}`;
         bodyLines = wrapLines(ctx, activeItem.body, maxLineWidth);
-        sourceFontSize = Math.max(20, Math.min(30, bodyFontSize - 16));
+        sourceFontSize = Math.max(18, Math.min(30, bodyFontSize - 16));
         ctx.font = `bold ${sourceFontSize}px Cairo, sans-serif`;
         sourceLines = activeItem.sourceLines.flatMap((line) =>
           wrapLines(ctx, line, maxLineWidth)
@@ -317,14 +345,14 @@ export const ShareStudioModal: React.FC<ShareStudioModalProps> = ({
           bodyLines.length * bodyFontSize * 1.85 +
           50 +
           sourceLines.length * sourceFontSize * 1.55;
-        if (bodyTop + needed <= footerY - 40) break;
+        if (bodyTop + needed <= bodyBottomLimit) break;
       }
 
       const bodyLineHeight = bodyFontSize * 1.85;
       const sourceLineHeight = sourceFontSize * 1.55;
       const totalHeight =
         bodyLines.length * bodyLineHeight + 50 + sourceLines.length * sourceLineHeight;
-      let y = bodyTop + Math.max(0, (footerY - 40 - bodyTop - totalHeight) / 2) + bodyFontSize;
+      let y = bodyTop + Math.max(0, (bodyBottomLimit - bodyTop - totalHeight) / 2) + bodyFontSize;
 
       ctx.fillStyle = palette.textMain;
       ctx.font = `bold ${bodyFontSize}px ${bodyFontFamily}`;
@@ -341,13 +369,67 @@ export const ShareStudioModal: React.FC<ShareStudioModalProps> = ({
         y += sourceLineHeight;
       }
 
-      ctx.fillStyle = palette.textSub;
-      ctx.font = '24px Cairo, sans-serif';
-      ctx.fillText(
-        'رَوْحٌ وَرَيْحَانٌ | وقف لوجه الله تعالى • صدقة جارية',
-        width / 2,
-        footerY
+      // تذييل الهوية على الصورة نفسها: شعار التطبيق واسمه ورابطه،
+      // فتنتشر البطاقة وحدها بمصدرها. بطاقة الإهداء تبقى بصيغتها
+      // المعتمدة، واسم التطبيق هنا في التذييل فقط
+      ctx.beginPath();
+      ctx.moveTo(width / 2 - 220, footerTop);
+      ctx.lineTo(width / 2 + 220, footerTop);
+      ctx.strokeStyle = palette.accent;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      const footerLink = shareCardFooterLink(
+        activeItem,
+        typeof window !== 'undefined' ? window.location.origin : ''
       );
+      const footerName = `${APP_CARD_FOOTER_NAME} | ${APP_CARD_FOOTER_TAGLINE}`;
+      const logoSize = selectedAspect === 'story' ? 70 : 62;
+      const logoY = footerTop + (selectedAspect === 'story' ? 16 : 12);
+
+      // قياس نص التذييل وتصغير خط الرابط حتى يسع مهما طال النطاق
+      ctx.font = 'bold 30px Cairo, sans-serif';
+      const nameWidth = ctx.measureText(footerName).width;
+      let linkFontSize = 24;
+      ctx.font = `${linkFontSize}px Cairo, sans-serif`;
+      while (
+        footerLink &&
+        ctx.measureText(footerLink).width > maxLineWidth - logoSize - 40 &&
+        linkFontSize > 14
+      ) {
+        linkFontSize -= 2;
+        ctx.font = `${linkFontSize}px Cairo, sans-serif`;
+      }
+      const linkWidth = footerLink ? ctx.measureText(footerLink).width : 0;
+      const footerTextWidth = Math.max(nameWidth, linkWidth);
+      const footerGroupWidth = logoSize + 18 + footerTextWidth;
+      const footerGroupX = (width - footerGroupWidth) / 2;
+      const footerTextCenterX = footerGroupX + footerTextWidth / 2;
+      const logoX = footerGroupX + footerTextWidth + 18;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(logoX + logoSize / 2, logoY + logoSize / 2, logoSize / 2, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(appLogo, logoX, logoY, logoSize, logoSize);
+      ctx.restore();
+      ctx.beginPath();
+      ctx.arc(logoX + logoSize / 2, logoY + logoSize / 2, logoSize / 2, 0, Math.PI * 2);
+      ctx.strokeStyle = palette.accent;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.direction = 'rtl';
+      ctx.fillStyle = palette.textMain;
+      ctx.font = 'bold 30px Cairo, sans-serif';
+      ctx.fillText(footerName, footerTextCenterX, footerTop + 40);
+      if (footerLink) {
+        ctx.direction = 'ltr';
+        ctx.fillStyle = palette.textSub;
+        ctx.font = `${linkFontSize}px Cairo, sans-serif`;
+        ctx.fillText(footerLink, footerTextCenterX, footerTop + 74);
+        ctx.direction = 'rtl';
+      }
 
       if (!cancelled) setIsRendering(false);
     })();
