@@ -218,6 +218,8 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
   const [displayStyle, setDisplayStyle] = useState<'interactive' | 'image'>(initialPlan.displayStyle);
   const [viewMode, setViewMode] = useState<'fit' | 'scroll'>('fit');
   const [pageAyahs, setPageAyahs] = useState<PageAyah[]>([]);
+  const [quranLoadError, setQuranLoadError] = useState<string | null>(null);
+  const [quranRetryTick, setQuranRetryTick] = useState(0);
   const [recitedPagesSet, setRecitedPagesSet] = useState<Set<number>>(() => getRecitedPages());
 
   // حالة قائمة السور المختارة وشريط التقدم اليومي في صفحة "خطط الحفظ والمراجعة"
@@ -243,6 +245,7 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
 
     getAyahsForPage(selectedPage).then((ayahs) => {
       if (!mounted) return;
+      setQuranLoadError(null);
       setPageAyahs(ayahs);
       if (ayahs.length > 0) {
         const minAyah = ayahs[0].ayahNumber;
@@ -275,12 +278,16 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
           );
         }
       }
+    }).catch(() => {
+      if (!mounted) return;
+      setPageAyahs([]);
+      setQuranLoadError('تعذّر تحميل بيانات المصحف');
     });
 
     return () => {
       mounted = false;
     };
-  }, [isOpen, selectedPage]);
+  }, [isOpen, selectedPage, quranRetryTick]);
 
   // حفظ خطة الحفظ تلقائياً عند تغيير الإعدادات دون فقدان التقدم
   useEffect(() => {
@@ -786,6 +793,15 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
                 </select>
               </div>
             </div>
+
+            {quranLoadError && (
+              <div role="alert" className="mt-3 rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-center text-sm">
+                <p>تعذّر تحميل بيانات المصحف حالياً. اذكر الله وصلِّ على النبي ﷺ، ثم أعد المحاولة.</p>
+                <button type="button" onClick={() => setQuranRetryTick((v) => v + 1)} className="mt-2 rounded-lg border px-4 py-1.5 font-bold">
+                  إعادة المحاولة
+                </button>
+              </div>
+            )}
 
             {/* نطاق الآيات والتكرار والقارئ */}
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-3 border-t border-[#D8D1C0] dark:border-[#243B34]">

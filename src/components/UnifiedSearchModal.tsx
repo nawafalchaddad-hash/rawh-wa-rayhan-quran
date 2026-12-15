@@ -48,6 +48,7 @@ export const UnifiedSearchModal: React.FC<UnifiedSearchModalProps> = ({
   const [history, setHistory] = useState<SearchHistoryEntry[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [executionTime, setExecutionTime] = useState<number | null>(null);
+  const [quranLoadError, setQuranLoadError] = useState<string | null>(null);
   const [confirmClearHistory, setConfirmClearHistory] = useState(false);
   const [isPending, startTransition] = useTransition();
 
@@ -87,6 +88,7 @@ export const UnifiedSearchModal: React.FC<UnifiedSearchModalProps> = ({
         if (!res.isCancelled) {
           setResults(res.results);
           setExecutionTime(res.executionTimeMs);
+          setQuranLoadError(res.quranLoadError || null);
           setIsLoading(false);
         }
       });
@@ -222,6 +224,12 @@ export const UnifiedSearchModal: React.FC<UnifiedSearchModalProps> = ({
             )}
           </div>
         </div>
+
+        {quranLoadError && (
+          <div role="alert" className="mx-4 mt-3 rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-center text-sm text-red-200">
+            تعذّر تحميل بيانات المصحف حالياً، فنتائج القرآن غير متاحة. اذكر الله وصلِّ على النبي ﷺ، ثم أعد البحث.
+          </div>
+        )}
 
         {/* جسم النافذة: النتائج أو سجل البحث */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4">

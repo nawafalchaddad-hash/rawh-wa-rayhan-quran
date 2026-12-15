@@ -1733,6 +1733,8 @@ export const MushafView: React.FC<MushafViewProps> = ({
     loadedPageImagesCache.has(currentPage)
   );
   const [pageImageError, setPageImageError] = useState<boolean>(false);
+  const [mushafLoadError, setMushafLoadError] = useState<boolean>(false);
+  const [mushafRetryTick, setMushafRetryTick] = useState<number>(0);
 
   // Selected Ayah & Ayah Bottom Sheet:
   // STRICT RULE: Never auto-select or highlight any Ayah on open or page flip!
@@ -2214,6 +2216,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
       // Check if image was already loaded in this session -> 0ms instant display!
       setPageImageLoaded(loadedPageImagesCache.has(clamped));
       setPageImageError(false);
+      setMushafLoadError(false);
 
       const hasExplicitTarget =
         targetAyahNumInSurah !== undefined || targetPosition !== undefined;
@@ -2306,6 +2309,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
       if (isCancelled || currentPageRef.current !== currentPage) return;
 
       if (ayahsList && ayahsList.length > 0) {
+        setMushafLoadError(false);
         setPageAyahs(ayahsList);
         setPageAyahsPageNum(currentPage);
 
@@ -2357,6 +2361,11 @@ export const MushafView: React.FC<MushafViewProps> = ({
         }
       }
 
+      if (!ayahsList || ayahsList.length === 0) {
+        // الخطوة 8: فشل تحميل بيانات المصحف يُعلن صراحة لا شاشة فارغة صامتة
+        setMushafLoadError(true);
+      }
+
       // Preload next & previous pages (text + image) quickly in the background while reading current page
       preloadTimer = setTimeout(() => {
         if (isCancelled || currentPageRef.current !== currentPage) return;
@@ -2382,7 +2391,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
         clearTimeout(preloadTimer);
       }
     };
-  }, [currentPage]);
+  }, [currentPage, mushafRetryTick]);
 
   // ============================================================================
   // 3. INSTANT LIBRARY & TAFSIR LOADER (0ms Synchronous Cache Hit + On-Demand Fetch)
@@ -3672,6 +3681,28 @@ export const MushafView: React.FC<MushafViewProps> = ({
                       </div>
                     ))
                   )}
+                </div>
+              )}
+
+              {mushafLoadError && pageAyahs.length === 0 && (pageImageError || !pageImageLoaded) && (
+                <div
+                  role="alert"
+                  dir="rtl"
+                  className={`absolute inset-0 z-30 flex flex-col items-center justify-center gap-4 px-6 text-center ${isDark ? 'bg-[#12110f] text-[#ece6d8]' : 'bg-[#E9F1E2] text-[#141210]'}`}
+                >
+                  <p className="text-lg font-bold">تعذّر تحميل بيانات المصحف حالياً</p>
+                  <p className="text-sm opacity-80">اذكر الله وصلِّ على النبي ﷺ، ثم أعد المحاولة.</p>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setMushafLoadError(false);
+                      setMushafRetryTick((v) => v + 1);
+                    }}
+                    className="rounded-xl border px-6 py-2.5 font-bold"
+                  >
+                    إعادة المحاولة
+                  </button>
                 </div>
               )}
 

@@ -105,7 +105,7 @@ export interface SearchOptions {
 export async function searchUnifiedIslamicContent(
   query: string,
   options: SearchOptions = {}
-): Promise<{ results: UnifiedSearchResultItem[]; executionTimeMs: number; isCancelled: boolean }> {
+): Promise<{ results: UnifiedSearchResultItem[]; executionTimeMs: number; isCancelled: boolean; quranLoadError?: string }> {
   const startTime = performance.now();
   const trimmed = query.trim();
 
@@ -141,7 +141,9 @@ export async function searchUnifiedIslamicContent(
   let chunkStartTime = performance.now();
 
   // 1. البحث في القرآن الكريم
+  let quranLoadError: string | undefined;
   if (activeDomain === 'all' || activeDomain === 'quran') {
+   try {
     const surahs = await getUnifiedQuranData();
     if (thisQuerySequenceId !== currentSequenceId) {
       return { results: [], executionTimeMs: 0, isCancelled: true };
@@ -207,6 +209,10 @@ export async function searchUnifiedIslamicContent(
       }
       if (conservativeResults.length >= maxResults) break;
     }
+   } catch {
+     // الخطوة 8: فشل تحميل المصحف يُعلن صراحة ولا يُعرض كبحث فارغ صامت
+     quranLoadError = 'تعذّر تحميل بيانات المصحف';
+   }
   }
 
   // 2. البحث في التفسير الميسر
@@ -473,7 +479,8 @@ export async function searchUnifiedIslamicContent(
 
   const totalExecutionTime = Math.round((performance.now() - startTime) * 100) / 100;
 
-  // حفظ في كاش LRU
+  // حفظ في كاش LRU (لا يُخزَّن بحث فشل فيه تحميل المصحف)
+  if (!quranLoadError) {
   if (searchLruCache.size >= MAX_CACHE_ENTRIES) {
     const oldestKey = searchLruCache.keys().next().value;
     if (oldestKey) searchLruCache.delete(oldestKey);
@@ -482,11 +489,13 @@ export async function searchUnifiedIslamicContent(
     results: finalResults,
     timestamp: Date.now()
   });
+  }
 
   return {
     results: finalResults,
     executionTimeMs: totalExecutionTime,
-    isCancelled: false
+    isCancelled: false,
+    quranLoadError
   };
 }
 
