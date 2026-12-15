@@ -29,6 +29,7 @@ interface AudioRecitersBottomSheetProps {
 export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> = ({
   isOpen,
   onClose,
+  currentSurahNumber,
   currentSurahName,
   currentAyahNumber,
   selectedReciter,
@@ -164,12 +165,13 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
         <div className="flex-1 overflow-y-scroll space-y-1.5 pr-2.5 max-h-[360px] custom-scrollbar">
           {filteredReciters.map((reciter) => {
             const isSelected = selectedReciter.id === reciter.id;
+            const surahAvailable = !reciter.surahNumbers || reciter.surahNumbers.includes(currentSurahNumber);
 
             return (
               <div
                 key={reciter.id}
                 onClick={() => {
-                  onSelectReciter(reciter);
+                  if (surahAvailable) onSelectReciter(reciter);
                 }}
                 className={`cursor-pointer p-3 rounded-2xl border transition-all flex items-center justify-between gap-3 group ${
                   isSelected
@@ -207,6 +209,13 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
                       <span>{reciter.riwayahName || 'حفص عن عاصم'}</span>
                       <span>·</span>
                       <span className="opacity-75">{reciter.country}</span>
+                      <span>·</span>
+                      <span className="opacity-75">المصدر: {reciter.sourceName || 'MP3Quran.net'}</span>
+                      {!surahAvailable && (
+                        <span className="font-bold text-red-600 dark:text-red-400">
+                          · هذه السورة غير متوفرة في تسجيل هذا القارئ
+                        </span>
+                      )}
                     </p>
                   </div>
                 </div>
@@ -235,7 +244,7 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
 
         {/* Footer info */}
         <div className="pt-2 border-t border-stone-200 dark:border-white/10 flex items-center justify-between text-[11px] text-stone-600 dark:text-neutral-400">
-          <span>مكتبة MP3 Quran المعتمدة · سيرفرات عالية السرعة</span>
+          <span>التلاوات من MP3Quran.net بإذنه المنشور، وآيات EveryAyah منسوبة لقارئها</span>
           <button
             onClick={onClose}
             className="px-4 py-1.5 rounded-xl bg-stone-200 dark:bg-white/10 hover:bg-stone-300 dark:hover:bg-white/15 text-stone-900 dark:text-white font-bold text-xs"

@@ -521,7 +521,9 @@ export const RECITERS_LIST: Reciter[] = FULL_RECITERS_CATALOG.map(rec => {
     everyAyahFolder: rec.everyAyahFolder,
     country: rec.country,
     riwayahId: defaultMushaf?.rawiId || 'hafs',
-    riwayahName: defaultMushaf?.name || 'حفص عن عاصم - مرتل'
+    riwayahName: defaultMushaf?.name || 'حفص عن عاصم - مرتل',
+    surahNumbers: defaultMushaf?.surahNumbers,
+    sourceName: rec.everyAyahFolder ? 'MP3Quran.net (سورة) · EveryAyah (آية)' : 'MP3Quran.net'
   };
 });
 

@@ -555,6 +555,10 @@ export const RecitersModal: React.FC<RecitersModalProps> = ({
                     <p className="text-[11px] text-[#545149] dark:text-[#B8B3A6] leading-relaxed line-clamp-2">
                       {reciter.subname}
                     </p>
+                    <p className="text-[11px] text-[#545149] dark:text-[#B8B3A6] leading-relaxed">
+                      الرواية: {reciter.riwayahName || 'حفص عن عاصم'} · المصدر: {reciter.sourceName || 'MP3Quran.net'}
+                      {reciter.ayahAudioNote ? ` · تنبيه: ${reciter.ayahAudioNote}` : ''}
+                    </p>
 
                     {/* أسفل البطاقة: حالة الاختيار بخط فاصل هادئ */}
                     <div className="pt-2.5 border-t border-[#D8D1C0]/70 dark:border-[#243B34] flex items-center justify-between text-[11px]">

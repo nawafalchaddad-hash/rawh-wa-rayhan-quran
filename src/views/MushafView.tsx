@@ -2570,6 +2570,15 @@ export const MushafView: React.FC<MushafViewProps> = ({
       return;
     }
 
+    if (
+      !reciterToUse.everyAyahFolder &&
+      reciterToUse.surahNumbers &&
+      !reciterToUse.surahNumbers.includes(ayah.surah.number)
+    ) {
+      showToast(`سورة ${ayah.surah.name} غير متوفرة في تسجيل ${reciterToUse.name}، اختر قارئاً آخر`);
+      setIsPlayingAyahAudio(false);
+      return;
+    }
     const audioUrl = getReciterAyahOrSurahAudioUrl(
       reciterToUse,
       ayah.surah.number,
@@ -2603,7 +2612,11 @@ export const MushafView: React.FC<MushafViewProps> = ({
           } else {
             const nextSurahNum = Math.min(114, ayah.surah.number + 1);
             const nextSurahMeta = SURAHS_LIST.find((s) => s.number === nextSurahNum);
-            if (nextSurahMeta && nextSurahNum !== ayah.surah.number) {
+            if (
+              nextSurahMeta &&
+              nextSurahNum !== ayah.surah.number &&
+              (!reciterToUse.surahNumbers || reciterToUse.surahNumbers.includes(nextSurahNum))
+            ) {
               const nextSurahUrl = getSurahAudioUrl(reciterToUse.server, nextSurahNum);
               unifiedAudioEngine.playTrack(
                 {
@@ -5411,6 +5424,11 @@ export const MushafView: React.FC<MushafViewProps> = ({
           } else {
             const playSurahByNumber = (surahNum: number) => {
               const clampedSurah = Math.max(1, Math.min(114, surahNum));
+              if (r.surahNumbers && !r.surahNumbers.includes(clampedSurah)) {
+                setIsPlayingAyahAudio(false);
+                showToast(`هذه السورة غير متوفرة في تسجيل ${r.name}، اختر قارئاً آخر`);
+                return;
+              }
               const surahMeta = SURAHS_LIST.find((s) => s.number === clampedSurah);
               const surahNameLabel = surahMeta?.name || currentSurahName;
               const surahUrl = getSurahAudioUrl(r.server, clampedSurah);

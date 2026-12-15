@@ -45,6 +45,9 @@ export interface Reciter {
   subname: string;
   category?: 'popular' | 'haramain' | 'pages' | 'mujawwad' | 'classic';
   moshafType?: string;
+  riwayahName?: string;
+  sourceName?: string;
+  ayahAudioNote?: string;
   type: 'page' | 'surah';
   getPageAudioUrl: (pageNumber: number, surahNumber?: number) => string;
   getAyahAudioUrl?: (surahNumber: number, ayahNumber: number) => string;
