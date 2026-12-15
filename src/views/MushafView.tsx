@@ -45,6 +45,11 @@ import {
   formatAudioTimestamp,
 } from '../utils/unifiedAudioEngine';
 import { AudioResumeBanner } from '../components/AudioResumeBanner';
+import {
+  buildAudioShareUrl,
+  formatAudioShareText,
+  resolveAudioShareSegment,
+} from '../utils/audioShareCard';
 
 const ALL_30_JUZS = Array.from({ length: 30 }, (_, i) => i + 1);
 const ALL_604_PAGES = Array.from({ length: 604 }, (_, i) => i + 1);
@@ -1749,7 +1754,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
   // Share Dialog State (مطابق للفيديو 00:09 - 00:14)
   const [shareFromAyahNum, setShareFromAyahNum] = useState<number>(1);
   const [shareToAyahNum, setShareToAyahNum] = useState<number>(1);
-  const [shareFormat, setShareFormat] = useState<'image' | 'text_tashkeel' | 'text_plain'>('image');
+  const [shareFormat, setShareFormat] = useState<'image' | 'text_tashkeel' | 'text_plain' | 'audio'>('image');
   const [shareIncludeAppAttribution, setShareIncludeAppAttribution] = useState<boolean>(false);
   const [sharedImageAyahsList, setSharedImageAyahsList] = useState<SharedAyahItem[]>([]);
   const [isImageCardModalOpen, setIsImageCardModalOpen] = useState(false);
@@ -2950,6 +2955,44 @@ export const MushafView: React.FC<MushafViewProps> = ({
         a.numberInSurah <= maxNum
     );
     const listToShare = rangeAyahs.length > 0 ? rangeAyahs : [selectedAyah];
+
+    if (shareFormat === 'audio') {
+      // بطاقة مشاركة صوتية فورية: رابط يبثّ المقطع من مصدره على
+      // حدود آيات كاملة، بعد التحقق من القارئ في كتالوج 245 وحارس
+      // توفر السورة واستبعاد التلاوة المنبّه على نسبتها.
+      const resolution = resolveAudioShareSegment({
+        reciterId: selectedReciter.id,
+        surahNumber: selectedAyah.surah.number,
+        fromAyah: minNum,
+        toAyah: maxNum,
+      });
+      if (!resolution.ok) {
+        showToast(resolution.reason);
+        return;
+      }
+      const segment = resolution.segment;
+      const cardUrl = buildAudioShareUrl(window.location.origin, segment.params);
+      const shareText = formatAudioShareText(segment, cardUrl);
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'بطاقة مشاركة صوتية — روح وريحان', text: shareText, url: cardUrl });
+          setIsShareDialogOpen(false);
+          return;
+        } catch {
+          // سقوط إلى النسخ أدناه
+        }
+      }
+      if (navigator.clipboard) {
+        try {
+          await navigator.clipboard.writeText(shareText);
+        } catch {
+          // ignore
+        }
+      }
+      setIsShareDialogOpen(false);
+      showToast('نُسخ رابط بطاقة المقطع الصوتي؛ تظهر معاينتها بشعار التطبيق ويعمل المقطع فور فتحها');
+      return;
+    }
 
     if (shareFormat === 'image') {
       setSharedImageAyahsList(
@@ -4711,7 +4754,8 @@ export const MushafView: React.FC<MushafViewProps> = ({
               {[
                 { id: 'image' as const, label: 'مشاركة صورة' },
                 { id: 'text_tashkeel' as const, label: 'مشاركة نص' },
-                { id: 'text_plain' as const, label: 'نص بدون تشكيل' }
+                { id: 'text_plain' as const, label: 'نص بدون تشكيل' },
+                { id: 'audio' as const, label: 'بطاقة مقطع صوتي فورية' }
               ].map((opt) => {
                 const isSelected = shareFormat === opt.id;
                 return (
@@ -4733,6 +4777,14 @@ export const MushafView: React.FC<MushafViewProps> = ({
                 );
               })}
             </div>
+
+            {shareFormat === 'audio' && (
+              <p className="text-[12px] leading-6 text-[#6e716c]">
+                بصوت {selectedReciter.name} ({selectedReciter.riwayahName || 'حفص عن عاصم'}).
+                تظهر بطاقة معاينة بشعار التطبيق عند مشاركة الرابط في السوشال،
+                ويفتح الرابط البطاقة ويشغّل المقطع فوراً من مصدره على حدود آيات كاملة.
+              </p>
+            )}
 
             {/* App Attribution Toggle Row */}
             <div className="flex items-center justify-between gap-3 py-1">

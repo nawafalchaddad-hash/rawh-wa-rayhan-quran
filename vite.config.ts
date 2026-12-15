@@ -16,6 +16,7 @@ export default defineConfig(() => {
         input: {
           main: path.resolve(__dirname, 'index.html'),
           dedication: path.resolve(__dirname, 'dedication/index.html'),
+          listen: path.resolve(__dirname, 'listen/index.html'),
         },
       },
     },

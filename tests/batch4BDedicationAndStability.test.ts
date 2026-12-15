@@ -171,6 +171,37 @@ async function runTests() {
   assert.equal(islamicSettings.includes('alert('), false, 'IslamicSettingsModal.tsx must not use blocking window.alert()');
   console.log('  ✓ Batch B & C stability fixes verified.');
 
+  // 7. Verify Instant Audio Share Card (/listen) — الخطوة 23:
+  // بطاقة رابط تبث من المصدر على حدود آيات كاملة، بمعاينة سوشال
+  // ومشغل مضمّن وتشغيل فوري عند الفتح، دون ادعاء تشغيل داخل منصة
+  console.log('Test 7: Verifying Instant Audio Share Card (/listen)...');
+  const audioShare = readText('src/utils/audioShareCard.ts');
+  assert.ok(audioShare.includes('RECITERS_LIST.find'), 'Audio share must validate reciter against the 245 catalog');
+  assert.ok(audioShare.includes('surahNumbers.includes'), 'Audio share must keep the surah availability guard');
+  assert.ok(audioShare.includes('MISATTRIBUTED_AYAH_RECITER_IDS'), 'Audio share must exclude misattributed ayah recitation');
+  assert.ok(audioShare.includes("'mp3q_20'"), 'Khalid al-Jalil ayah mode must stay excluded');
+  assert.ok(audioShare.includes('everyAyahFolder'), 'Ayah mode must require documented per-ayah files');
+  assert.ok(audioShare.includes('getSurahAudioUrl'), 'Surah mode must stream the whole surah from MP3Quran');
+  const audioPage = readText('src/components/AudioSharePage.tsx');
+  assert.ok(audioPage.includes('AUDIO_SHARE_LOGO_SRC'), 'Audio card must show the app logo');
+  assert.ok(audioPage.includes('getUnifiedQuranData'), 'Audio card ayah text must come from certified quran.json');
+  assert.ok(audioPage.includes('MediaMetadata'), 'Audio card must set Media Session with logo and reciter');
+  assert.ok(audioPage.includes('autoplayBlocked'), 'Audio card must honestly handle blocked autoplay');
+  assert.ok(audioPage.includes('embed=1'), 'Audio card must offer an embeddable player for platforms that accept it');
+  assert.ok(audioPage.includes('twitter:player'), 'Audio card must publish player card tags');
+  assert.ok(audioPage.includes('og:audio'), 'Audio card must publish og:audio preview tags');
+  const listenHtml = readText('listen/index.html');
+  assert.ok(listenHtml.includes('og:image'), 'Static listen entry must carry OpenGraph preview for crawlers');
+  assert.ok(listenHtml.includes('/brand/logo.png'), 'Static preview image must be the app logo');
+  assert.ok(listenHtml.includes('twitter:card'), 'Static listen entry must carry Twitter Card preview');
+  const viteConfig = readText('vite.config.ts');
+  assert.ok(viteConfig.includes('listen/index.html'), 'Build must include the listen entry');
+  assert.ok(appTsx.includes('isAudioSharePathname'), 'App must route /listen to the audio share card');
+  assert.ok(appTsx.includes('<AudioSharePage'), 'App must render the audio share page');
+  assert.ok(mushafView.includes('بطاقة مقطع صوتي فورية'), 'Mushaf share dialog must expose the audio segment card');
+  assert.ok(mushafView.includes('resolveAudioShareSegment'), 'Mushaf must validate the segment before generating the link');
+  console.log('  ✓ Instant Audio Share Card verified.');
+
   console.log('\n=== ALL BATCH 4B/C & DEDICATION TESTS PASSED SUCCESSFULLY ===');
 }
 

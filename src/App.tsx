@@ -59,6 +59,8 @@ import { SourcesPage } from './components/SourcesPage';
 import { DuasNamesView } from './components/DuasNamesView';
 import { DedicationPage } from './components/DedicationPage';
 import { MushafView } from './views/MushafView';
+import { AudioSharePage } from './components/AudioSharePage';
+import { isAudioSharePathname } from './utils/audioShareCard';
 
 type AppView =
   | 'dashboard'
@@ -72,7 +74,8 @@ type AppView =
   | 'duas'
   | 'names'
   | 'sources'
-  | 'dedication';
+  | 'dedication'
+  | 'listen';
 
 const APP_LOGO_SRC = '/brand/logo.png';
 
@@ -147,9 +150,11 @@ function buildPrayerDate(baseDate: Date, timeStr: string): number {
 export default function App() {
   const isOnline = useOnlineStatus();
   const [currentView, setCurrentView] = useState<AppView>(() =>
-    typeof window !== 'undefined' && isDedicationPathname(window.location.pathname)
-      ? 'dedication'
-      : 'dashboard'
+    typeof window !== 'undefined' && isAudioSharePathname(window.location.pathname)
+      ? 'listen'
+      : typeof window !== 'undefined' && isDedicationPathname(window.location.pathname)
+        ? 'dedication'
+        : 'dashboard'
   );
   const [selectedHadithBookId, setSelectedHadithBookId] = useState<HadithBookId>('bukhari');
   const [selectedHadithNumber, setSelectedHadithNumber] = useState<number | null>(null);
@@ -670,7 +675,7 @@ export default function App() {
       }}
     >
       {/* الشريط العلوي: الشعار واسم «روح وريحان» + زر الوضع الليلي/النهاري + زر السمات الخمس فقط */}
-      {currentView !== 'mushaf' && currentView !== 'dedication' && (
+      {currentView !== 'mushaf' && currentView !== 'dedication' && currentView !== 'listen' && (
         <header
           className="sticky top-0 z-30 w-full backdrop-blur-md border-b px-4 sm:px-6 py-2.5 transition-colors duration-200"
           style={{
@@ -922,6 +927,16 @@ export default function App() {
               onOpenShareStudio={() => setShareStudioTarget({ category: 'dedication' })}
               isNightMode={isNightMode}
               onToggleNightMode={() => setIsNightMode((prev) => !prev)}
+            />
+          )}
+          {currentView === 'listen' && (
+            <AudioSharePage
+              onOpenApp={() => {
+                if (isAudioSharePathname(window.location.pathname)) {
+                  window.history.replaceState(null, '', '/');
+                }
+                setCurrentView('dashboard');
+              }}
             />
           )}
           {currentView === 'sources' && (

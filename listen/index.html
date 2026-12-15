@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+    <title>استمع إلى مقطع تلاوة فوراً | روح وريحان</title>
+
+    <!--
+      بطاقة معاينة السوشال لبطاقة المشاركة الصوتية (/listen):
+      زواحف المنصات لا تشغّل جافاسكربت، فترى هذه الوسوم الثابتة
+      بشعار التطبيق وعنوان ووصف عامين. العنوان والوصف ووسوم
+      المشغل الخاصة بكل مقطع تُحدَّث عند فتح البطاقة في
+      AudioSharePage، وتخصيصها لكل رابط عند الزاحف يلزم وسوماً
+      خادمية (دالة خادمية أو توليد صفحات)، فالاستضافة الثابتة
+      وحدها لا تكفي. حدود المنصات: واتساب وفيسبوك وتيليغرام
+      تعرض صورة وعنواناً ووصفاً فقط ولا تشغّل الصوت داخلها من
+      رابط عادي؛ بطاقة مشغل X/Twitter تحتاج اعتماد نطاق من
+      المنصة؛ إنستغرام وتيك توك لا يعرضان معاينة روابط في
+      المنشورات. التشغيل الفوري عند فتح البطاقة في المتصفح.
+    -->
+    <meta name="description" content="بطاقة مشاركة صوتية من تطبيق روح وريحان: افتح الرابط واستمع فوراً إلى مقطع تلاوة على حدود آيات كاملة بصوت القارئ المختار، يُبثّ من مصدره الأصلي — صدقة جارية." />
+    <meta name="keywords" content="تلاوة, مقطع صوتي, روح وريحان, القرآن الكريم, صدقة جارية" />
+    <meta name="author" content="روح وريحان" />
+
+    <!-- Open Graph / WhatsApp / Facebook / Telegram Preview -->
+    <meta property="og:type" content="music.song" />
+    <meta property="og:title" content="استمع إلى مقطع تلاوة فوراً | روح وريحان" />
+    <meta property="og:description" content="افتح الرابط واستمع فوراً إلى مقطع تلاوة على حدود آيات كاملة بصوت القارئ المختار، يُبثّ من مصدره الأصلي — تطبيق روح وريحان، صدقة جارية." />
+    <meta property="og:site_name" content="روح وريحان" />
+    <meta property="og:url" content="/listen" />
+    <meta property="og:image" content="/brand/logo.png" />
+    <meta property="og:image:alt" content="شعار تطبيق روح وريحان" />
+
+    <!-- Twitter / X Card (player tags are completed per segment at runtime; in-platform playback needs platform domain approval) -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="استمع إلى مقطع تلاوة فوراً | روح وريحان" />
+    <meta name="twitter:description" content="افتح الرابط واستمع فوراً إلى مقطع تلاوة على حدود آيات كاملة بصوت القارئ المختار، يُبثّ من مصدره الأصلي — تطبيق روح وريحان، صدقة جارية." />
+    <meta name="twitter:image" content="/brand/logo.png" />
+    <meta name="twitter:image:alt" content="شعار تطبيق روح وريحان" />
+
+    <!-- PWA & Mobile Web App settings -->
+    <meta name="theme-color" content="#0F2E26" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="روح وريحان" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="/brand/logo.png" />
+    <link rel="apple-touch-icon" href="/brand/logo.png" />
+    <link rel="preload" href="/fonts/UthmanicHafs1Ver18.woff2" as="font" type="font/woff2" crossorigin />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Cairo:wght@400;500;600;700;800;900&family=Scheherazade+New:wght@400;600;700&display=swap" rel="stylesheet" />
+
+    <style>
+      @font-face {
+        font-family: 'UthmanicHafs';
+        src: url('/fonts/UthmanicHafs1Ver18.woff2') format('woff2');
+        font-weight: normal;
+        font-style: normal;
+        font-display: swap;
+      }
+      body {
+        margin: 0;
+        font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+        background-color: #0f2e26;
+        color: #f5f0df;
+        -webkit-font-smoothing: antialiased;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .font-quran {
+        font-family: 'UthmanicHafs', 'Amiri Quran', 'Scheherazade New', 'Amiri', 'Traditional Arabic', serif;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').catch(() => {});
+        });
+      }
+    </script>
+  </body>
+</html>
