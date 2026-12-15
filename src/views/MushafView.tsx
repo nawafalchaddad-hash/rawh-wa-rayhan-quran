@@ -91,6 +91,14 @@ import {
   saveMushafBookmarks,
 } from '../utils/mushafBookmarks';
 import { addListeningHistoryItem } from '../repositories/listeningHistoryRepository';
+import {
+  AYAH_HIGHLIGHT_COLORS,
+  AyahHighlightColor,
+  AyahHighlightRecord,
+  getAllAyahHighlights,
+  getAyahHighlightKey,
+  setAyahHighlightColor,
+} from '../utils/ayahHighlights';
 
 /** علامة مصحف ملونة/مخصصة من المصدر الموحد (utils/mushafBookmarks) */
 export type BookmarkRecord = ColoredBookmarkRecord;
@@ -1717,6 +1725,13 @@ export const MushafView: React.FC<MushafViewProps> = ({
   // STRICT RULE: Never auto-select or highlight any Ayah on open or page flip!
   // Only select an Ayah when the user explicitly clicks/taps on it (or jumps to a specific saved bookmark/note/favorite).
   const [selectedAyah, setSelectedAyah] = useState<PageAyah | null>(null);
+  // تمييز الآيات بألوان محفوظة (منقول من نافذة إجراءات الصفحة، الخطوة 23)
+  const [ayahHighlights, setAyahHighlights] = useState<Record<string, AyahHighlightRecord>>(() => getAllAyahHighlights());
+  useEffect(() => {
+    const sync = () => setAyahHighlights(getAllAyahHighlights());
+    window.addEventListener('rwr-ayah-highlights-changed', sync);
+    return () => window.removeEventListener('rwr-ayah-highlights-changed', sync);
+  }, []);
   const [isAyahSheetOpen, setIsAyahSheetOpen] = useState(false);
   const [sheetExpanded, setSheetExpanded] = useState(false);
   const [sheetDragOffsetY, setSheetDragOffsetY] = useState(0);
@@ -2800,6 +2815,34 @@ export const MushafView: React.FC<MushafViewProps> = ({
         ? 'تم نسخ الآية بالتشكيل مع اسم السورة ورقم الآية'
         : 'تم نسخ الآية بدون تشكيل مع اسم السورة ورقم الآية'
     );
+  };
+
+  // تمييز الآية المختارة بلون محفوظ أو إزالته؛ يُرسم على مقاطعها في الصفحة
+  const handleSetAyahHighlight = (color: AyahHighlightColor | null) => {
+    if (!selectedAyah) return;
+    const updated = setAyahHighlightColor(
+      selectedAyah.surah.number,
+      selectedAyah.numberInSurah,
+      currentPage,
+      color,
+      selectedAyah.surah.name
+    );
+    setAyahHighlights(updated);
+    showToast(color ? 'تم تمييز الآية باللون المختار وحفظه' : 'أُزيل تمييز الآية');
+  };
+
+  // نسخ نص الصفحة كاملة بالرسم العثماني مع أرقام الآيات (منقول من نافذة إجراءات الصفحة)
+  const handleCopyFullPage = () => {
+    if (pageAyahsPageNum !== currentPage || pageAyahs.length === 0) {
+      showToast('بيانات الصفحة لم تكتمل بعد، حاول مجدداً');
+      return;
+    }
+    const lines = pageAyahs.map(
+      (a) => `﴿${a.text}﴾ [${a.surah.name}: ${toArabicDigits(a.numberInSurah)}]`
+    );
+    const copied = `صفحة ${toArabicDigits(currentPage)} من المصحف\n${lines.join('\n')}`;
+    if (navigator.clipboard) void navigator.clipboard.writeText(copied);
+    showToast('تم نسخ نص الصفحة كاملة بالرسم العثماني');
   };
 
   // Save/Set one of the 3 colored bookmarks (الأحمر، الأخضر، الأزرق)
@@ -3938,27 +3981,38 @@ export const MushafView: React.FC<MushafViewProps> = ({
               {!isTarteelMode && pageLineSegments.map((seg) => {
                 const isThisAyahSelected =
                   isHighlightVisible && seg.verseKey === selectedVerseKey;
-                if (!isThisAyahSelected) return null;
+                const savedHighlight = ayahHighlights[seg.verseKey]?.color;
+                if (!isThisAyahSelected && !savedHighlight) return null;
+                const highlightRgba = savedHighlight === 'yellow'
+                  ? (isDark ? 'rgba(234, 179, 8, 0.30)' : 'rgba(253, 224, 71, 0.48)')
+                  : savedHighlight === 'green'
+                    ? (isDark ? 'rgba(16, 185, 129, 0.30)' : 'rgba(52, 211, 153, 0.40)')
+                    : savedHighlight === 'blue'
+                      ? (isDark ? 'rgba(14, 165, 233, 0.30)' : 'rgba(56, 189, 248, 0.36)')
+                      : null;
                 return (
                   <div
                     key={seg.key}
                     data-verse-key={seg.verseKey}
                     data-surah={seg.surahNumber}
                     data-ayah={seg.ayahNumberInSurah}
+                    data-ayah-highlight={savedHighlight || undefined}
                     style={{
                       top: `${seg.topPct}%`,
                       height: `${seg.heightPct}%`,
                       right: `${seg.rightPct}%`,
                       width: `${seg.widthPct}%`,
-                      backgroundColor: isDark
-                        ? 'rgba(214, 180, 98, 0.24)'
-                        : 'rgba(196, 174, 120, 0.34)',
+                      backgroundColor: isThisAyahSelected
+                        ? (isDark ? 'rgba(214, 180, 98, 0.24)' : 'rgba(196, 174, 120, 0.34)')
+                        : (highlightRgba as string),
                       mixBlendMode: isDark ? 'normal' : 'multiply',
-                      boxShadow: isDark
-                        ? 'inset 0 0 0 1px rgba(214, 180, 98, 0.36)'
-                        : 'inset 0 0 0 1px rgba(168, 142, 85, 0.32)'
+                      boxShadow: isThisAyahSelected
+                        ? (isDark
+                          ? 'inset 0 0 0 1px rgba(214, 180, 98, 0.36)'
+                          : 'inset 0 0 0 1px rgba(168, 142, 85, 0.32)')
+                        : `inset 0 0 0 1px ${highlightRgba}`
                     }}
-                    className="absolute rounded-[5px] transition-colors duration-100 pointer-events-none z-20"
+                    className={`absolute rounded-[5px] transition-colors duration-100 pointer-events-none ${isThisAyahSelected ? 'z-20' : 'z-10'}`}
                   />
                 );
               })}
@@ -4543,6 +4597,48 @@ export const MushafView: React.FC<MushafViewProps> = ({
                     نسخ الآية بدون تشكيل
                   </span>
                 </button>
+                <button
+                  type="button"
+                  onClick={handleCopyFullPage}
+                  className={`w-full px-4 py-3.5 flex items-center gap-3.5 text-right transition-colors cursor-pointer ${
+                    isDark ? 'hover:bg-white/5' : 'hover:bg-[#faf9f5]'
+                  }`}
+                >
+                  <Copy className="w-4.5 h-4.5 text-[#1b8a4e] shrink-0" />
+                  <span className={`text-[16.5px] font-medium ${isDark ? 'text-[#f2ede2]' : 'text-[#1f2421]'}`}>
+                    نسخ نص الصفحة كاملة
+                  </span>
+                </button>
+              </div>
+
+              {/* CARD 6: تمييز الآية بألوان محفوظة */}
+              <div className={`rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.06)] overflow-hidden px-4 py-3.5 ${isDark ? 'bg-[#22201c]' : 'bg-white'}`}>
+                <div className={`text-[16.5px] font-medium mb-2.5 ${isDark ? 'text-[#f2ede2]' : 'text-[#1f2421]'}`}>
+                  تمييز الآية بلون محفوظ
+                </div>
+                <div className="flex items-center gap-2">
+                  {AYAH_HIGHLIGHT_COLORS.map((c) => {
+                    const active = ayahHighlights[getAyahHighlightKey(selectedAyah.surah.number, selectedAyah.numberInSurah)]?.color === c.id;
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => handleSetAyahHighlight(active ? null : c.id)}
+                        className={`flex-1 px-3 py-2 rounded-xl border text-sm font-bold cursor-pointer ${c.swatchClass} ${active ? 'ring-2 ring-offset-1 ring-[#1b8a4e]' : ''}`}
+                      >
+                        {c.labelAr}
+                      </button>
+                    );
+                  })}
+                  <button
+                    type="button"
+                    onClick={() => handleSetAyahHighlight(null)}
+                    className={`px-3 py-2 rounded-xl border text-sm font-bold cursor-pointer ${isDark ? 'border-white/15 text-[#f2ede2]' : 'border-[#e5e3dc] text-[#1f2421]'}`}
+                  >
+                    إزالة
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -5329,13 +5425,14 @@ export const MushafView: React.FC<MushafViewProps> = ({
                                 : libraryTafsirResult?.actualSource === 'unavailable'
                                   ? null
                                   : activeLibraryTab.title;
+                            const ayahRef = `﴿${selectedAyah.text}﴾ [${selectedAyah.surah.name}: ${toArabicDigits(selectedAyah.numberInSurah)}]`;
                             const copied = actualTitle
-                              ? `[${actualTitle}]\n${libraryTafsirResult?.notice ? `[تنبيه: ${libraryTafsirResult.notice}]\n` : ''}${libraryContent}`
-                              : libraryContent;
+                              ? `${ayahRef}\n[${actualTitle}]\n${libraryTafsirResult?.notice ? `[تنبيه: ${libraryTafsirResult.notice}]\n` : ''}${libraryContent}`
+                              : `${ayahRef}\n${libraryContent}`;
                             if (navigator.clipboard) {
                               void navigator.clipboard.writeText(copied);
                             }
-                            showToast('تم نسخ النص باسم مصدره الفعلي');
+                            showToast('تم نسخ الآية ومرجعها والنص باسم مصدره الفعلي');
                           }}
                           className={`mt-2 flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer ${
                             isDark

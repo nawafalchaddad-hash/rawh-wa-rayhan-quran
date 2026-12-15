@@ -8,6 +8,8 @@
  * 5. الرقية الشرعية بجميع أقسامها وقرائها
  */
 
+import { recordRecentReciter } from './recentReciters';
+
 export type AudioSectionId =
   | 'global-quran'
   | 'mushaf-ayah'
@@ -701,6 +703,7 @@ class UnifiedAudioEngine {
         Number.isFinite(player.duration) ? player.duration : 0
       );
       this.activeCallbacks?.onLoadingChange?.(false);
+      recordRecentReciter(this.activeTrack?.reciterId);
       this.activeCallbacks?.onPlay?.();
       this.cacheShortClipIfEligible(targetUrl);
     };
@@ -811,6 +814,7 @@ class UnifiedAudioEngine {
             // ignore
           }
         }
+        recordRecentReciter(this.activeTrack?.reciterId);
         this.activeCallbacks?.onPlay?.();
       })
       .catch(() => {

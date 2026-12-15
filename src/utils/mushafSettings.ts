@@ -1,4 +1,7 @@
-import { TafsirSource } from './extendedTafsirStorage';
+// نوع مصادر التفسير محلياً بعد حذف مسار extendedTafsirStorage الموازي (الخطوة 23)
+export type TafsirSource =
+  | 'muyassar' | 'saadi' | 'ibnkathir' | 'tabari' | 'qurtubi'
+  | 'baghawi' | 'asbab_nuzul' | 'irab' | 'words';
 
 export type MushafPaperColorId =
   | 'cream'

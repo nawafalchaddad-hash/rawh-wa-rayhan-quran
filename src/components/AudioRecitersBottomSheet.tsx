@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { 
   X, 
   Search, 
@@ -11,6 +11,7 @@ import {
 import { RECITERS_LIST } from '../data/recitersData';
 import { Reciter } from '../types';
 import { toArabicDigits } from '../views/MushafView';
+import { getRecentReciterIds, RECENT_RECITERS_EVENT } from '../utils/recentReciters';
 
 interface AudioRecitersBottomSheetProps {
   isOpen: boolean;
@@ -40,6 +41,17 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedStyle, setSelectedStyle] = useState<'all' | 'مرتل' | 'مجود' | 'معلم'>('all');
+  const [recentReciterIds, setRecentReciterIds] = useState<string[]>(() => getRecentReciterIds());
+  useEffect(() => {
+    if (isOpen) setRecentReciterIds(getRecentReciterIds());
+    const sync = () => setRecentReciterIds(getRecentReciterIds());
+    window.addEventListener(RECENT_RECITERS_EVENT, sync);
+    return () => window.removeEventListener(RECENT_RECITERS_EVENT, sync);
+  }, [isOpen]);
+  // مؤخراً بمعرفات كتالوج 245 فقط؛ المعرفات القديمة لا تُحلّ ولا تُعرض
+  const recentReciters = recentReciterIds
+    .map((id) => RECITERS_LIST.find((r) => r.id === id))
+    .filter((r): r is Reciter => Boolean(r));
 
   if (!isOpen) return null;
 
@@ -123,6 +135,30 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
             <span className="sm:hidden">الروايات</span>
           </button>
         </div>
+
+        {/* القراء المستخدمون مؤخراً (تُكتب عند التشغيل الفعلي في المحرك الموحد) */}
+        {recentReciters.length > 0 && (
+          <div className="space-y-1.5">
+            <div className="text-[11px] font-extrabold text-stone-600 dark:text-neutral-400">المستخدمون مؤخراً</div>
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+              {recentReciters.map((reciter) => {
+                const available = !reciter.surahNumbers || reciter.surahNumbers.includes(currentSurahNumber);
+                return (
+                  <button
+                    key={reciter.id}
+                    type="button"
+                    disabled={!available}
+                    onClick={() => { if (available) onSelectReciter(reciter); }}
+                    title={available ? reciter.name : 'هذه السورة غير متوفرة في تسجيل هذا القارئ'}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 border transition-colors ${selectedReciter.id === reciter.id ? 'bg-amber-500 text-neutral-950 border-amber-400' : 'bg-stone-100 dark:bg-white/5 text-stone-700 dark:text-neutral-300 border-stone-200 dark:border-white/10 hover:border-amber-400'} ${available ? 'cursor-pointer' : 'opacity-45 cursor-not-allowed'}`}
+                  >
+                    {reciter.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {/* Search & Style Filter Bar */}
         <div className="space-y-2">
