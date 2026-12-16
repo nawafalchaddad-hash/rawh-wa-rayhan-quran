@@ -166,7 +166,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 data-dialog-close
                 aria-label="إغلاق المزيد"
                 onClick={() => setIsMoreOpen(false)}
-                className="p-1.5 rounded-full bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-neutral-500 hover:text-neutral-900 dark:hover:text-white cursor-pointer"
+                className="p-1.5 rounded-full cursor-pointer" style={{ backgroundColor: 'var(--theme-surface-alt)', color: 'var(--theme-text-heading)' }}
               >
                 <X className="w-5 h-5" />
               </button>
@@ -193,14 +193,14 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <h4 className={`font-bold text-sm ${isNightMode ? 'text-neutral-100 group-hover:text-amber-200' : 'text-stone-900 group-hover:text-amber-800'}`}>
+                        <h4 className="font-bold text-sm" style={{ color: 'var(--theme-text-heading)' }}>
                           {feat.label}
                         </h4>
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${isNightMode ? 'bg-white/5 text-amber-300/70' : 'bg-stone-200/70 text-stone-700'}`}>
+                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-md tabular-nums" style={{ backgroundColor: 'var(--theme-surface-alt)', color: 'var(--theme-accent-strong)' }}>
                           {idx + 1}
                         </span>
                       </div>
-                      <p className={`text-xs mt-0.5 line-clamp-1 ${isNightMode ? 'text-neutral-400' : 'text-stone-500'}`}>
+                      <p className="text-xs mt-0.5 line-clamp-2 leading-relaxed" style={{ color: 'var(--theme-text-muted)' }}>
                         {feat.desc}
                       </p>
                     </div>

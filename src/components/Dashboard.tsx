@@ -695,17 +695,17 @@ export const Dashboard: React.FC<DashboardProps> = ({
               <div
                 className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border"
                 style={{
-                  backgroundColor: 'rgba(255, 255, 255, 0.14)',
-                  borderColor: 'rgba(255, 255, 255, 0.22)',
+                  backgroundColor: 'color-mix(in srgb, var(--theme-on-primary) 16%, transparent)',
+                  borderColor: 'color-mix(in srgb, var(--theme-on-primary) 28%, transparent)',
                 }}
               >
                 <DESTINATIONS.mushaf.Icon className="w-6 h-6" />
               </div>
               <div className="text-right min-w-0">
-                <span className="block font-surah-title font-bold text-2xl sm:text-[26px] leading-snug text-white">
+                <span className="block font-surah-title font-bold text-2xl sm:text-[26px] leading-snug">
                   فتح المصحف
                 </span>
-                <span className="block text-xs sm:text-[13px] text-white/80 font-medium tabular-nums">
+                <span className="block text-xs sm:text-[13px] opacity-90 font-semibold tabular-nums">
                   متابعة التلاوة · صفحة {currentPage}
                 </span>
               </div>
@@ -713,9 +713,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
             <span
               className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-transform group-hover:-translate-x-0.5"
-              style={{ backgroundColor: 'rgba(255, 255, 255, 0.16)' }}
+              style={{ backgroundColor: 'color-mix(in srgb, var(--theme-on-primary) 18%, transparent)' }}
             >
-              <ChevronLeft className="w-5 h-5 text-white" />
+              <ChevronLeft className="w-5 h-5" />
             </span>
           </button>
 

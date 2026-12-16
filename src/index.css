@@ -23,7 +23,7 @@
   --theme-primary-soft: rgba(45, 106, 79, 0.11);
   --theme-icon: #2D6A4F;
   --theme-accent: #876828;
-  --theme-accent-strong: #876828;
+  --theme-accent-strong: #7C5F24;
   --theme-on-accent-strong: #FFFFFF;
   --theme-accent-soft: rgba(169, 134, 60, 0.14);
   --theme-text: #18241C;
@@ -84,7 +84,7 @@
   --theme-primary-soft: rgba(158, 78, 102, 0.11);
   --theme-icon: #9E4E66;
   --theme-accent: #8F5566;
-  --theme-accent-strong: #8F5566;
+  --theme-accent-strong: #8C5363;
   --theme-on-accent-strong: #FFFFFF;
   --theme-accent-soft: rgba(180, 117, 135, 0.15);
   --theme-text: #2A1A20;
@@ -137,7 +137,7 @@
   --theme-primary-soft: rgba(45, 97, 140, 0.11);
   --theme-icon: #2D618C;
   --theme-accent: #416C91;
-  --theme-accent-strong: #416C91;
+  --theme-accent-strong: #3F698E;
   --theme-on-accent-strong: #FFFFFF;
   --theme-accent-soft: rgba(93, 137, 174, 0.15);
   --theme-text: #172430;
@@ -243,7 +243,7 @@
   --theme-primary-soft: rgba(143, 107, 45, 0.12);
   --theme-icon: #8F6B2D;
   --theme-accent: #8D6B2A;
-  --theme-accent-strong: #8D6B2A;
+  --theme-accent-strong: #795C24;
   --theme-on-accent-strong: #FFFFFF;
   --theme-accent-soft: rgba(179, 141, 68, 0.16);
   --theme-text: #271F12;
