@@ -28,11 +28,44 @@ export interface Destination {
   /** قيمة currentView التي تضيء هذه الوجهة، إن كانت عرضاً */
   viewId?: string;
   tone?: string;
-  Icon: React.FC<{ className?: string }>;
+  Icon: React.FC<{ className?: string; strokeWidth?: number }>;
 }
 
-const TasbihBeadsIcon: React.FC<{ className?: string }> = ({ className = 'w-5 h-5' }) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
+/** سماكة خط موحدة لكل أيقونات الوجهات في كل المواضع */
+export const ICON_STROKE_WIDTH = 2;
+
+/** أحجام أيقونة الوجهة بحسب موضعها، لا أحجام مرتجلة في المكونات */
+export const ICON_SIZE_CLASSES = {
+  nav: 'w-5 h-5',
+  more: 'w-5 h-5',
+  home: 'w-5 h-5',
+  homeHero: 'w-6 h-6',
+  inline: 'w-4 h-4',
+  inlineSm: 'w-3.5 h-3.5',
+} as const;
+
+export type IconSurface = keyof typeof ICON_SIZE_CLASSES;
+
+/**
+ * أيقونة وجهة من السجل وحده: الحجم من الموضع والسماكة موحدة،
+ * وزخرفية لقارئ الشاشة لأن اسم الوجهة النصي بجانبها دائماً.
+ */
+export const DestinationIcon: React.FC<{
+  id: DestinationId;
+  surface?: IconSurface;
+  className?: string;
+}> = ({ id, surface = 'home', className = '' }) => {
+  const Icon = DESTINATIONS[id].Icon;
+  return (
+    <span aria-hidden="true" className="inline-flex shrink-0">
+      <Icon className={`${ICON_SIZE_CLASSES[surface]} ${className}`.trim()} strokeWidth={ICON_STROKE_WIDTH} />
+    </span>
+  );
+};
+
+
+const TasbihBeadsIcon: React.FC<{ className?: string; strokeWidth?: number }> = ({ className = 'w-5 h-5', strokeWidth = 2 }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth}
     strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
     <circle cx="12" cy="4.2" r="1.4" fill="currentColor" />
     <circle cx="16.5" cy="5.8" r="1.4" fill="currentColor" />

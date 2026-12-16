@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 import { IslamicOrnament } from './IslamicIcons';
-import { DESTINATIONS, MAIN_TAB_IDS, MORE_DESTINATION_IDS, DestinationId } from './destinationRegistry';
+import { DESTINATIONS, DestinationIcon, MAIN_TAB_IDS, MORE_DESTINATION_IDS, DestinationId } from './destinationRegistry';
 
 /**
  * شريط التنقل السفلي وورقة «المزيد» — أسلوب تنقل روح وريحان
@@ -118,7 +118,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   <span className="absolute -top-1 w-5 h-1 rounded-full" style={{ backgroundColor: 'var(--primary-color)' }} />
                 )}
                 <div className="p-1 rounded-xl transition-colors" style={isActive ? { backgroundColor: 'var(--primary-soft)' } : undefined}>
-                  <tab.Icon className="w-5 h-5" />
+                  <DestinationIcon id={tab.id} surface="nav" />
                 </div>
                 <span className="text-[11.5px] mt-0.5 tracking-tight">{tab.label}</span>
               </button>
@@ -134,7 +134,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             style={{ color: isMoreOpen || (activeDestination ? MORE_DESTINATION_IDS.includes(activeDestination) : !mainTabs.some((t) => t.id === currentView)) ? 'var(--primary-color)' : 'var(--text-secondary)' }}
           >
             <div className="p-1 rounded-xl transition-colors" style={isMoreOpen ? { backgroundColor: 'var(--primary-soft)' } : undefined}>
-              <DESTINATIONS.more.Icon className="w-5 h-5" />
+              <DestinationIcon id="more" surface="nav" />
             </div>
             <span className="text-[11.5px] mt-0.5 tracking-tight">{DESTINATIONS.more.label}</span>
           </button>
@@ -189,7 +189,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                       : { backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-color)', color: 'var(--text-primary)' }}
                   >
                     <div className={`p-2.5 rounded-xl border shrink-0 ${feat.tone} group-hover:scale-105 transition-transform`}>
-                      <feat.Icon className="w-5 h-5" />
+                      <DestinationIcon id={feat.id} surface="more" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">

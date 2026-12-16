@@ -23,7 +23,7 @@ import {
   Download,
 } from 'lucide-react';
 import { InstallAppButton } from './InstallAppButton';
-import { DESTINATIONS } from './destinationRegistry';
+import { DESTINATIONS, DestinationIcon } from './destinationRegistry';
 import {
   POPULAR_CITIES,
   LocationCity,
@@ -699,7 +699,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   borderColor: 'color-mix(in srgb, var(--theme-on-primary) 28%, transparent)',
                 }}
               >
-                <DESTINATIONS.mushaf.Icon className="w-6 h-6" />
+                <DestinationIcon id="mushaf" surface="homeHero" />
               </div>
               <div className="text-right min-w-0">
                 <span className="block font-surah-title font-bold text-2xl sm:text-[26px] leading-snug">
@@ -741,7 +741,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     color: 'var(--theme-primary-text)',
                   }}
                 >
-                  <DESTINATIONS.azkar.Icon className="w-5 h-5" />
+                  <DestinationIcon id="azkar" surface="home" />
                 </div>
                 <ChevronLeft
                   className="w-4 h-4 shrink-0 transition-transform group-hover:-translate-x-0.5"
@@ -785,7 +785,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     color: 'var(--theme-accent-strong)',
                   }}
                 >
-                  <DESTINATIONS.seerah.Icon className="w-5 h-5" />
+                  <DestinationIcon id="seerah" surface="home" />
                 </div>
                 <ChevronLeft
                   className="w-4 h-4 shrink-0 transition-transform group-hover:-translate-x-0.5"
@@ -831,7 +831,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   color: 'var(--theme-primary-text)',
                 }}
               >
-                <DESTINATIONS.qibla.Icon className="w-5 h-5" />
+                <DestinationIcon id="qibla" surface="home" />
               </div>
               <div className="space-y-0.5">
                 <h2
@@ -868,7 +868,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   color: 'var(--theme-accent-strong)',
                 }}
               >
-                <DESTINATIONS.tasbih.Icon className="w-5 h-5" />
+                <DestinationIcon id="tasbih" surface="home" />
               </div>
               <div className="space-y-0.5">
                 <h2
@@ -905,7 +905,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   color: 'var(--theme-primary-text)',
                 }}
               >
-                <DESTINATIONS.adhan.Icon className="w-5 h-5" />
+                <DestinationIcon id="adhan" surface="home" />
               </div>
               <div className="space-y-0.5">
                 <h2
@@ -946,7 +946,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     color: 'var(--theme-primary-text)',
                   }}
                 >
-                  <DESTINATIONS.duas.Icon className="w-5 h-5" />
+                  <DestinationIcon id="duas" surface="home" />
                 </div>
                 <ChevronLeft
                   className="w-4 h-4 shrink-0 transition-transform group-hover:-translate-x-0.5"
@@ -989,7 +989,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     color: 'var(--theme-accent-strong)',
                   }}
                 >
-                  <DESTINATIONS.names.Icon className="w-5 h-5" />
+                  <DestinationIcon id="names" surface="home" />
                 </div>
                 <ChevronLeft
                   className="w-4 h-4 shrink-0 transition-transform group-hover:-translate-x-0.5"
@@ -1034,7 +1034,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   color: 'var(--theme-accent-strong)',
                 }}
               >
-                <DESTINATIONS.dedication.Icon className="w-5 h-5" />
+                <DestinationIcon id="dedication" surface="home" />
               </div>
               <div className="space-y-1 min-w-0">
                 <h2
@@ -1077,7 +1077,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   color: 'var(--theme-primary-text)',
                 }}
               >
-                <DESTINATIONS.downloads.Icon className="w-5 h-5" />
+                <DestinationIcon id="downloads" surface="home" />
               </div>
               <div className="space-y-1 min-w-0">
                 <h2
@@ -1110,7 +1110,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           >
             <div className="flex items-center gap-3.5 min-w-0">
               <div className="w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--theme-accent-soft)', borderColor: 'var(--theme-border)', color: 'var(--theme-accent-strong)' }}>
-                <DESTINATIONS.search.Icon className="w-5 h-5" />
+                <DestinationIcon id="search" surface="home" />
               </div>
               <div className="space-y-1 min-w-0">
                 <h2 className="font-surah-title font-bold text-lg sm:text-xl leading-snug" style={{ color: 'var(--theme-text-heading)' }}>البحث الموحد</h2>
@@ -1130,7 +1130,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           >
             <div className="flex items-center gap-3.5 min-w-0">
               <div className="w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--theme-primary-soft)', borderColor: 'var(--theme-border)', color: 'var(--theme-primary-text)' }}>
-                <DESTINATIONS.memorization.Icon className="w-5 h-5" />
+                <DestinationIcon id="memorization" surface="home" />
               </div>
               <div className="space-y-1 min-w-0">
                 <h2 className="font-surah-title font-bold text-lg sm:text-xl leading-snug" style={{ color: 'var(--theme-text-heading)' }}>خطة الحفظ والمراجعة</h2>
@@ -1150,7 +1150,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           >
             <div className="flex items-center gap-3.5 min-w-0">
               <div className="w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--theme-primary-soft)', borderColor: 'var(--theme-border)', color: 'var(--theme-primary-text)' }}>
-                <DESTINATIONS.userspace.Icon className="w-5 h-5" />
+                <DestinationIcon id="userspace" surface="home" />
               </div>
               <div className="space-y-1 min-w-0">
                 <h2 className="font-surah-title font-bold text-lg sm:text-xl leading-snug" style={{ color: 'var(--theme-text-heading)' }}>مساحتي</h2>
@@ -1170,7 +1170,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           >
             <div className="flex items-center gap-3.5 min-w-0">
               <div className="w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--theme-accent-soft)', borderColor: 'var(--theme-border)', color: 'var(--theme-accent-strong)' }}>
-                <DESTINATIONS.khatmah.Icon className="w-5 h-5" />
+                <DestinationIcon id="khatmah" surface="home" />
               </div>
               <div className="space-y-1 min-w-0">
                 <h2 className="font-surah-title font-bold text-lg sm:text-xl leading-snug" style={{ color: 'var(--theme-text-heading)' }}>الختمة والورد القرآني</h2>
@@ -1190,7 +1190,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           >
             <div className="flex items-center gap-3.5 min-w-0">
               <div className="w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--theme-accent-soft)', borderColor: 'var(--theme-border)', color: 'var(--theme-accent-strong)' }}>
-                <DESTINATIONS.notifications.Icon className="w-5 h-5" />
+                <DestinationIcon id="notifications" surface="home" />
               </div>
               <div className="space-y-1 min-w-0">
                 <h2 className="font-surah-title font-bold text-lg sm:text-xl leading-snug" style={{ color: 'var(--theme-text-heading)' }}>تنبيهات الأذكار</h2>
@@ -1210,7 +1210,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           >
             <div className="flex items-center gap-3.5 min-w-0">
               <div className="w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--theme-accent-soft)', borderColor: 'var(--theme-border)', color: 'var(--theme-accent-strong)' }}>
-                <DESTINATIONS.share.Icon className="w-5 h-5" />
+                <DestinationIcon id="share" surface="home" />
               </div>
               <div className="space-y-1 min-w-0">
                 <h2 className="font-surah-title font-bold text-lg sm:text-xl leading-snug" style={{ color: 'var(--theme-text-heading)' }}>استوديو النشر والمشاركة</h2>
@@ -1498,7 +1498,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                         : 'var(--theme-primary)',
                     }}
                   >
-                    <DESTINATIONS.hadith.Icon className="w-4 h-4" />
+                    <DestinationIcon id="hadith" surface="inline" />
                   </div>
                   <span
                     className="text-xs sm:text-[13px] font-extrabold leading-snug"
@@ -1533,7 +1533,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             }}
             aria-hidden="true"
           >
-            <DESTINATIONS.dedication.Icon className="w-3.5 h-3.5" />
+            <DestinationIcon id="dedication" surface="inlineSm" />
           </span>
           <p
             className="text-xs sm:text-[13px] font-semibold leading-relaxed"
