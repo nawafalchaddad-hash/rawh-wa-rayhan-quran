@@ -380,6 +380,9 @@ async function runTests() {
   assert.equal(mushafSettings.includes('quran.ksu.edu.sa'), false, 'Undocumented image mirror must not be wired');
   assert.equal(mushafSettings.includes('MUSHAF_FRAME_STYLES'), false, 'Unrendered frame styles must not be offered');
   assert.ok(mushafView.includes('getMushafSettings'), 'MushafView must consume appearance settings');
+  for (const token of ['MUSHAF_THEME_RECIPES', 'resolveMushafAppearance', 'isAllowedMushafColorPair', "appearanceMode: 'neutral'", 'يطابق السمة', 'محايد وآمن']) {
+    assert.ok(mushafSettings.includes(token), `Mushaf theme-match recipe must exist: ${token}`);
+  }
   assert.ok(mushafPageSurfaceText.includes('inkPreset.nightImageFilter'), 'Mushaf page image must use ink filter at night');
   assert.ok(mushafPageSurfaceText.includes('inkPreset.dayImageFilter'), 'Mushaf page image must use ink filter by day');
   assert.ok(mushafPageSurfaceText.includes('mushaf-page-box'), 'Page box must carry paper, frame, and scale');
@@ -1463,7 +1466,7 @@ async function runTests() {
     isTarteelMode: false,
     setIsTarteelMode: frameSetter('tarteel'),
     handlePageTapAtClientCoords: (x: number, y: number) => frameCalls.push(['pageTap', x, y]),
-    mushafAppearance: { paperColor: 'cream', inkColor: 'classic-black', frameColor: 'emerald', showFrame: true, displayScale: 1 },
+    mushafAppearance: { appearanceMode: 'neutral', paperColor: 'cream', inkColor: 'classic-black', frameColor: 'emerald', showFrame: true, displayScale: 1 },
     pageAyahs: shareAyahs,
     pageAyahsPageNum: 42,
     showTajweedTextLayer: false,

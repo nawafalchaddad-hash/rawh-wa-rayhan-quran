@@ -1,3 +1,5 @@
+import type { ColorThemeId } from './themeSystem';
+
 // مظهر صفحة المصحف (الخطوة 23): ورق وحبر ولون إطار وإظهاره ومقياس عرض فقط.
 // لا أساليب إطار وصفية غير مرسومة، ولا مرايا صور غير موثقة؛ صورة الصفحة
 // تبقى من مزودها الموصول الحالي في MushafView حتى يوثق مصدرها وترخيصها.
@@ -23,7 +25,10 @@ export type MushafFrameColorId =
   | 'bronze'
   | 'slate';
 
+export type MushafAppearanceMode = 'neutral' | 'theme' | 'custom';
+
 export interface MushafSettings {
+  appearanceMode: MushafAppearanceMode;
   paperColor: MushafPaperColorId;
   inkColor: MushafInkColorId;
   frameColor: MushafFrameColorId;
@@ -32,6 +37,7 @@ export interface MushafSettings {
 }
 
 export const DEFAULT_MUSHAF_SETTINGS: MushafSettings = {
+  appearanceMode: 'neutral',
   paperColor: 'cream',
   inkColor: 'classic-black',
   frameColor: 'emerald',
@@ -206,9 +212,184 @@ export const MUSHAF_FRAME_COLORS: MushafFrameColorPreset[] = [
   },
 ];
 
+
+export const MUSHAF_APPEARANCE_MODES: Array<{
+  id: MushafAppearanceMode;
+  nameAr: string;
+  descriptionAr: string;
+}> = [
+  {
+    id: 'neutral',
+    nameAr: 'محايد وآمن',
+    descriptionAr: 'ورق كريمي وحبر تقليدي ثابتان لا يتغيران مع سمة الواجهة',
+  },
+  {
+    id: 'theme',
+    nameAr: 'يطابق السمة',
+    descriptionAr: 'ينسق ورق المصحف وحبره وإطاره مع السمة بوصفات معتمدة نهاراً وليلاً',
+  },
+  {
+    id: 'custom',
+    nameAr: 'مخصص',
+    descriptionAr: 'اختيارك اليدوي للورق والحبر والإطار يغلب دائماً ولا تغيره السمة',
+  },
+];
+
+export interface MushafThemeRecipeSide {
+  paperHex: string;
+  inkHex: string;
+  frameHex: string;
+  frameBandHex: string;
+}
+
+export interface MushafThemeRecipe {
+  themeId: ColorThemeId;
+  nameAr: string;
+  day: MushafThemeRecipeSide;
+  night: MushafThemeRecipeSide;
+}
+
+/**
+ * وصفات مصحف معتمدة لكل سمة، مكتوبة ومختبرة مسبقاً بدرجات هادئة.
+ * لا اشتقاق حسابي حر من لون الواجهة وقت التشغيل، ولا قلب لصورة
+ * الصفحة ولا مرشح لوني جديد: اللون طبقة عرض للورق والحبر والإطار فقط.
+ * تباين الحبر على الورق في الوصفات العشر كلها فوق 11:1، والإطار فوق 4.8:1.
+ */
+export const MUSHAF_THEME_RECIPES: Record<ColorThemeId, MushafThemeRecipe> = {
+  rose: {
+    themeId: 'rose',
+    nameAr: 'وردي هادئ',
+    day: { paperHex: '#FBF3F4', inkHex: '#3D1E28', frameHex: '#8A4358', frameBandHex: '#D8A7B4' },
+    night: { paperHex: '#211419', inkHex: '#F7E3E8', frameHex: '#D99AAD', frameBandHex: '#4A2A35' },
+  },
+  blue: {
+    themeId: 'blue',
+    nameAr: 'أزرق هادئ',
+    day: { paperHex: '#F0F6FA', inkHex: '#173049', frameHex: '#2F628C', frameBandHex: '#A9C8DE' },
+    night: { paperHex: '#101D29', inkHex: '#E1EEF8', frameHex: '#8FBCD9', frameBandHex: '#24445E' },
+  },
+  green: {
+    themeId: 'green',
+    nameAr: 'أخضر هادئ',
+    day: { paperHex: '#EFF6F0', inkHex: '#173B2A', frameHex: '#2D6A4F', frameBandHex: '#A9CDB8' },
+    night: { paperHex: '#0F2018', inkHex: '#E0F0E5', frameHex: '#7FB99A', frameBandHex: '#234434' },
+  },
+  purple: {
+    themeId: 'purple',
+    nameAr: 'بنفسجي هادئ',
+    day: { paperHex: '#F5F1FA', inkHex: '#2E2145', frameHex: '#684F94', frameBandHex: '#C3B2DE' },
+    night: { paperHex: '#191324', inkHex: '#ECE5F8', frameHex: '#B49AD8', frameBandHex: '#382A52' },
+  },
+  gold: {
+    themeId: 'gold',
+    nameAr: 'ذهبي هادئ',
+    day: { paperHex: '#FAF4E4', inkHex: '#3B2A12', frameHex: '#8A6420', frameBandHex: '#DCC084' },
+    night: { paperHex: '#211A0F', inkHex: '#F5E8C8', frameHex: '#D9BC77', frameBandHex: '#4A391C' },
+  },
+};
+
+function hexLuminance(hex: string): number {
+  const match = /^#([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!match) return 0;
+  const value = match[1];
+  const channels = [0, 2, 4].map((offset) => {
+    const channel = parseInt(value.slice(offset, offset + 2), 16) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+}
+
+/** نسبة تباين WCAG بين لونين سداسيين. */
+export function mushafContrastRatio(firstHex: string, secondHex: string): number {
+  const first = hexLuminance(firstHex);
+  const second = hexLuminance(secondHex);
+  const lighter = Math.max(first, second);
+  const darker = Math.min(first, second);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+/**
+ * الأزواج المسموحة وحدها: وصفات السمات العشر والزوج المحايد وتركيبات
+ * الورق الستة مع الحبر الأربعة الحالية، وكلها فوق 11:1 نهاراً وليلاً.
+ * أي زوج مستقبلي دون 4.5:1 غير مسموح ويظهر تحذيره في الإعدادات.
+ */
+export function isAllowedMushafColorPair(paperHex: string, inkHex: string): boolean {
+  return mushafContrastRatio(paperHex, inkHex) >= 4.5;
+}
+
+export interface ResolvedMushafAppearance {
+  mode: MushafAppearanceMode;
+  paperHex: string;
+  inkHex: string;
+  frameHex: string;
+  frameBandHex: string;
+  labelAr: string;
+  contrastRatio: number;
+  isWeakContrast: boolean;
+}
+
+/**
+ * الأولوية ملزمة: المخصص اليدوي يغلب دائماً، ثم مطابقة السمة إن
+ * اختارها المستخدم، ثم المحايد الكريمي الافتراضي الآمن.
+ */
+export function resolveMushafAppearance(
+  settings: MushafSettings,
+  colorTheme: ColorThemeId,
+  isNight: boolean
+): ResolvedMushafAppearance {
+  let side: MushafThemeRecipeSide;
+  let labelAr: string;
+  if (settings.appearanceMode === 'theme') {
+    const recipe = MUSHAF_THEME_RECIPES[colorTheme] || MUSHAF_THEME_RECIPES.green;
+    side = isNight ? recipe.night : recipe.day;
+    labelAr = `يطابق السمة · ${recipe.nameAr}`;
+  } else if (settings.appearanceMode === 'custom') {
+    const paper = getPaperPreset(settings.paperColor);
+    const ink = getInkPreset(settings.inkColor);
+    const frame = getFrameColorPreset(settings.frameColor);
+    side = {
+      paperHex: isNight ? paper.nightBgHex : paper.bgHex,
+      inkHex: isNight ? ink.nightHex : ink.dayHex,
+      frameHex: isNight ? frame.nightPrimary : frame.primary,
+      frameBandHex: isNight ? frame.nightBand : frame.band,
+    };
+    labelAr = `مخصص · ${paper.nameAr} · ${ink.nameAr}`;
+  } else {
+    const paper = getPaperPreset(DEFAULT_MUSHAF_SETTINGS.paperColor);
+    const ink = getInkPreset(DEFAULT_MUSHAF_SETTINGS.inkColor);
+    const frame = getFrameColorPreset(DEFAULT_MUSHAF_SETTINGS.frameColor);
+    side = {
+      paperHex: isNight ? paper.nightBgHex : paper.bgHex,
+      inkHex: isNight ? ink.nightHex : ink.dayHex,
+      frameHex: isNight ? frame.nightPrimary : frame.primary,
+      frameBandHex: isNight ? frame.nightBand : frame.band,
+    };
+    labelAr = `محايد وآمن · ${paper.nameAr} · ${ink.nameAr}`;
+  }
+  const contrastRatio = mushafContrastRatio(side.paperHex, side.inkHex);
+  return {
+    mode: settings.appearanceMode,
+    ...side,
+    labelAr,
+    contrastRatio,
+    isWeakContrast: !isAllowedMushafColorPair(side.paperHex, side.inkHex),
+  };
+}
+
 function sanitizeMushafSettings(input: Partial<MushafSettings> | null | undefined): MushafSettings {
   const raw = input || {};
+  const hasManualColors =
+    (raw.paperColor !== undefined && raw.paperColor !== DEFAULT_MUSHAF_SETTINGS.paperColor) ||
+    (raw.inkColor !== undefined && raw.inkColor !== DEFAULT_MUSHAF_SETTINGS.inkColor) ||
+    (raw.frameColor !== undefined && raw.frameColor !== DEFAULT_MUSHAF_SETTINGS.frameColor) ||
+    raw.showFrame === false;
   return {
+    appearanceMode:
+      raw.appearanceMode === 'neutral' || raw.appearanceMode === 'theme' || raw.appearanceMode === 'custom'
+        ? raw.appearanceMode
+        : hasManualColors
+          ? 'custom'
+          : DEFAULT_MUSHAF_SETTINGS.appearanceMode,
     paperColor: MUSHAF_PAPER_PRESETS.some((p) => p.id === raw.paperColor)
       ? (raw.paperColor as MushafPaperColorId)
       : DEFAULT_MUSHAF_SETTINGS.paperColor,
