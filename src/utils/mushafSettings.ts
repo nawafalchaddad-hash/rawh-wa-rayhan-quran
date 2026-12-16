@@ -48,11 +48,13 @@ export const DEFAULT_MUSHAF_SETTINGS: MushafSettings = {
   appearanceMode: 'theme',
   appearanceSource: 'theme',
   previousAppearanceMode: 'neutral',
-  appearanceVersion: 2,
+  appearanceVersion: 3,
   paperColor: 'cream',
   inkColor: 'classic-black',
   frameColor: 'emerald',
-  showFrame: true,
+  // الإطار الخارجي أزيل بطلب المالك: مطفأ افتراضياً، وإظهاره
+  // خيار صريح وحده من الإعدادات بعد هذا الترحيل
+  showFrame: false,
   displayScale: 1.0,
 };
 
@@ -399,13 +401,13 @@ function sanitizeMushafSettings(input: Partial<MushafSettings> | null | undefine
     (raw.paperColor !== undefined && raw.paperColor !== DEFAULT_MUSHAF_SETTINGS.paperColor) ||
     (raw.inkColor !== undefined && raw.inkColor !== DEFAULT_MUSHAF_SETTINGS.inkColor) ||
     (raw.frameColor !== undefined && raw.frameColor !== DEFAULT_MUSHAF_SETTINGS.frameColor) ||
-    raw.showFrame === false;
+    (raw.showFrame === false && !(typeof raw.appearanceVersion === 'number' && raw.appearanceVersion >= 3));
   // ترحيل لا مسح: القديم بلا إصدار، يدويه يبقى مخصصاً ومحايده يرحل
   // لمطابقة السمة الكريمية الافتراضية مع حفظ محايد سابقاً للإيقاف.
   const migratedMode: MushafAppearanceMode =
     raw.appearanceMode === 'custom' || (raw.appearanceMode === undefined && hasManualColors)
       ? 'custom'
-      : raw.appearanceMode === 'neutral' && raw.appearanceVersion === 2
+      : raw.appearanceMode === 'neutral' && typeof raw.appearanceVersion === 'number' && raw.appearanceVersion >= 2
         ? 'neutral'
         : 'theme';
   return {
@@ -414,7 +416,7 @@ function sanitizeMushafSettings(input: Partial<MushafSettings> | null | undefine
       migratedMode === 'custom' ? 'manual' : migratedMode === 'neutral' ? 'neutral' : 'theme',
     previousAppearanceMode:
       raw.previousAppearanceMode === 'custom' || migratedMode === 'custom' ? 'custom' : 'neutral',
-    appearanceVersion: 2,
+    appearanceVersion: 3,
     paperColor: MUSHAF_PAPER_PRESETS.some((p) => p.id === raw.paperColor)
       ? (raw.paperColor as MushafPaperColorId)
       : DEFAULT_MUSHAF_SETTINGS.paperColor,
@@ -424,7 +426,12 @@ function sanitizeMushafSettings(input: Partial<MushafSettings> | null | undefine
     frameColor: MUSHAF_FRAME_COLORS.some((p) => p.id === raw.frameColor)
       ? (raw.frameColor as MushafFrameColorId)
       : DEFAULT_MUSHAF_SETTINGS.frameColor,
-    showFrame: typeof raw.showFrame === 'boolean' ? raw.showFrame : DEFAULT_MUSHAF_SETTINGS.showFrame,
+    // ترحيل الإصدار 3 يطفئ الإطار الخارجي مرة واحدة للجميع
+    // بطلب المالك، وبعده يحترم اختيار الإعدادات الصريح وحده
+    showFrame:
+      typeof raw.appearanceVersion === 'number' && raw.appearanceVersion >= 3 && typeof raw.showFrame === 'boolean'
+        ? raw.showFrame
+        : false,
     displayScale:
       typeof raw.displayScale === 'number' && Number.isFinite(raw.displayScale)
         ? Math.round(Math.max(0.8, Math.min(1.6, raw.displayScale)) * 100) / 100

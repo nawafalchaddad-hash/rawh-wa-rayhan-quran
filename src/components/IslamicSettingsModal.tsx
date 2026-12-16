@@ -90,7 +90,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
     return localStorage.getItem('rwr_tajweed_enabled_v1') === 'true';
   });
   const [sideProgressEnabled, setSideProgressEnabled] = useState<boolean>(() => {
-    return localStorage.getItem('rwr_side_progress_enabled_v1') !== 'false';
+    return localStorage.getItem('rwr_side_progress_enabled_v2') === 'true';
   });
   const [focusModePref, setFocusModePref] = useState<boolean>(() => {
     const primary = localStorage.getItem('rwr_mushaf_focus_mode_v1');
@@ -162,7 +162,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
       setTajweedEnabled(
         primary !== null ? primary === 'true' : localStorage.getItem('rwr_tajweed_enabled_v1') === 'true'
       );
-      setSideProgressEnabled(localStorage.getItem('rwr_side_progress_enabled_v1') !== 'false');
+      setSideProgressEnabled(localStorage.getItem('rwr_side_progress_enabled_v2') === 'true');
       const focusPrimary = localStorage.getItem('rwr_mushaf_focus_mode_v1');
       const focusLegacy = localStorage.getItem('rwr_default_focus_mode_v1');
       setFocusModePref(
@@ -241,7 +241,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
 
   const handleToggleSideProgress = (enabled: boolean) => {
     setSideProgressEnabled(enabled);
-    localStorage.setItem('rwr_side_progress_enabled_v1', String(enabled));
+    localStorage.setItem('rwr_side_progress_enabled_v2', String(enabled));
     window.dispatchEvent(new CustomEvent('rwr-side-progress-changed', { detail: enabled }));
   };
 

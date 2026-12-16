@@ -286,6 +286,9 @@ export const MushafPageFrame: React.FC<{
         currentHizbMeta={currentHizbMeta}
         setJuzModalTab={setJuzModalTab}
         setIsJuzModalOpen={setIsJuzModalOpen}
+        sideProgressPercent={sideProgressPercent}
+        setIsConfirmingProgressReset={setIsConfirmingProgressReset}
+        setIsSideProgressDetailsOpen={setIsSideProgressDetailsOpen}
       />
 
       <MushafPageViewport

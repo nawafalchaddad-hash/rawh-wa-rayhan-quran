@@ -116,7 +116,7 @@ export const MushafSideProgress: React.FC<{
       )}
 
       {/* نافذة تفاصيل تقدم السورة: القياسان بصدق، بألوان مظهر الصفحة */}
-      {mushafPrefs.sideProgressEnabled && isSideProgressDetailsOpen && (
+      {isSideProgressDetailsOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/45 backdrop-blur-sm select-none"
           onClick={(e) => {

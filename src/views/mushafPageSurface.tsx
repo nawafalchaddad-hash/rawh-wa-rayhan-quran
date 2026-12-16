@@ -51,7 +51,7 @@ export const MushafPageSurface: React.FC<{
         - Enlarged by one step (+1 step) for optimal eye comfort and readability
         - Uses proportional container sizing so ZERO words, verses, or page edges are ever clipped
        ================================================================= */}
-    <div className="relative flex-1 min-h-0 w-full max-w-[568px] mx-auto px-1.5 sm:px-3 py-0.5 flex items-center justify-center overflow-hidden">
+    <div className="relative flex-1 min-h-0 w-full mx-auto px-0 py-0 flex items-center justify-center overflow-hidden">
       <div className="w-full h-full flex items-center justify-center overflow-hidden">
         <div
           ref={pageBoxRef}
@@ -72,13 +72,16 @@ export const MushafPageSurface: React.FC<{
             backgroundColor: pagePaperColor,
             transform: `scale(${mushafAppearance.displayScale})`,
             transformOrigin: 'center center',
+            // بلا إطار خارجي افتراضياً وبطلب المالك: لا حد ولا ظل
+            // داخلي ولا انحناء، والسطح ملء عرض الشاشة؛ الإطار
+            // خيار صريح وحده من الإعدادات يعيده.
             border: mushafAppearance.showFrame
               ? `3px solid ${frameColorValue}`
-              : '3px solid transparent',
+              : 'none',
             boxShadow: mushafAppearance.showFrame
               ? `inset 0 0 0 2px ${frameBandValue}`
               : 'none',
-            borderRadius: '6px',
+            borderRadius: mushafAppearance.showFrame ? '6px' : '0px',
             transition: 'transform 200ms ease-out',
           }}
           className="relative w-full h-full max-w-[calc((100dvh-68px-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))*0.74)] mx-auto select-none cursor-pointer"

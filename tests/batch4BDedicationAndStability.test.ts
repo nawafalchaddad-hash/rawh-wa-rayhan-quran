@@ -385,7 +385,15 @@ async function runTests() {
   }
   assert.ok(mushafPageSurfaceText.includes('inkPreset.nightImageFilter'), 'Mushaf page image must use ink filter at night');
   assert.ok(mushafPageSurfaceText.includes('inkPreset.dayImageFilter'), 'Mushaf page image must use ink filter by day');
-  assert.ok(mushafPageSurfaceText.includes('mushaf-page-box'), 'Page box must carry paper, frame, and scale');
+  assert.ok(mushafPageSurfaceText.includes('mushaf-page-box'), 'Page box must carry paper and scale');
+  // إزالة الخط الجانبي والإطار الخارجي بطلب المالك وملء العرض
+  for (const token of ['appearanceVersion: 3', 'showFrame: false']) {
+    assert.ok(mushafSettings.includes(token), `Mushaf frame must default off after migration: ${token}`);
+  }
+  assert.ok(readText('src/views/mushafLogic.ts').includes("rwr_side_progress_enabled_v2') === 'true'"), 'Side line must be opt-in only under the new key');
+  assert.ok(islamicSettings.includes("rwr_side_progress_enabled_v2') === 'true'"), 'Settings side toggle must read the new opt-in key');
+  assert.ok(!mushafPageSurfaceText.includes('max-w-[568px]'), 'Page surface must not cap width at 568px');
+  assert.ok(mushafPageSurfaceText.includes('px-0 py-0'), 'Page surface must fill screen width without side padding');
   for (const token of [
     'readMushafDisplayPrefs',
     'vertical-scroll',
@@ -1677,6 +1685,10 @@ async function runTests() {
   assert.equal(topBarBack.props.title, 'فتح فهرس سور القرآن الكريم', 'Surah list button description must match its destination');
   topBarBack.props.onClick();
   assert.deepEqual(frameCalls.splice(0), [['controls', false], ['surahModal', true]], 'Surah list button must hide controls and open the surah index, not go home');
+  const topBarProgress = topBarEls.find((el) => el.props && el.props['data-testid'] === 'mushaf-progress-details-btn');
+  assert.ok(topBarProgress, 'Top bar must carry the surah progress details entry after side line removal');
+  topBarProgress.props.onClick();
+  assert.deepEqual(frameCalls.splice(0), [['controls', false], ['confirmReset', false], ['progressDetails', true]], 'Progress entry must hide controls and open details through parent');
   const frameTopBar = frameEls.find((el) => el.type && el.type.name === 'MushafTopBar');
   assert.ok(frameTopBar && frameTopBar.props.isControlsVisible === true, 'Page frame must render the top bar component');
   console.log('  \\u2713 Step 24 phase 6 frame decomposition step 2 top bar verified.');
@@ -2033,6 +2045,10 @@ async function runTests() {
     assert.equal(variantBox.props.ref, frameRefs.pageBoxRef, 'Page box ref must stay the parent ref itself');
     assert.equal(variantBox.key, null, 'Page box must carry no variable key');
   }
+  const noFrameBox = byTestId(MushafPageSurface({ ...frameProps, mushafAppearance: { ...frameProps.mushafAppearance, showFrame: false }, children: null }), 'mushaf-page-box');
+  assert.equal(noFrameBox.props.style.border, 'none', 'Page box must have no outer frame border by default');
+  assert.equal(noFrameBox.props.style.boxShadow, 'none', 'Page box must have no frame shadow by default');
+  assert.equal(noFrameBox.props.style.borderRadius, '0px', 'Page box must be square full-width by default');
   // نقر الصندوق: يمرر الإحداثيات للأب، ويتجاهل النقر
   // المصطنع بعد السحب أو اللمس، ولا يعمل في التسميع
   const surfaceBox = byTestId(MushafPageSurface({ ...frameProps, children: null }), 'mushaf-page-box');

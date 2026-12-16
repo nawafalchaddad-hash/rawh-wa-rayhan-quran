@@ -605,7 +605,9 @@ export function readMushafDisplayPrefs(): MushafDisplayPrefs {
         tajweedPrimary !== null
           ? tajweedPrimary === 'true'
           : localStorage.getItem('rwr_tajweed_enabled_v1') === 'true',
-      sideProgressEnabled: localStorage.getItem('rwr_side_progress_enabled_v1') !== 'false',
+      // الخط الجانبي بسماعته أزيل بطلب المالك: مطفأ افتراضياً
+      // وللجميع بمفتاح جديد، وإظهاره خيار صريح من الإعدادات وحده
+      sideProgressEnabled: localStorage.getItem('rwr_side_progress_enabled_v2') === 'true',
       autoPlayNextPage: localStorage.getItem('rwr_auto_play_next_page_v1') !== 'false',
       // معرف الإعدادات saadi يقابل تبويب المكتبة saddi
       defaultTafsirId: (() => {
@@ -618,7 +620,7 @@ export function readMushafDisplayPrefs(): MushafDisplayPrefs {
       scrollMode: 'page-flip',
       focusEnabled: true,
       tajweedEnabled: false,
-      sideProgressEnabled: true,
+      sideProgressEnabled: false,
       autoPlayNextPage: true,
       defaultTafsirId: 'saddi',
     };

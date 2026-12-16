@@ -36,6 +36,9 @@ export const MushafTopBar: React.FC<{
   currentHizbMeta: HizbStart;
   setJuzModalTab: Dispatch<SetStateAction<'juz' | 'hizb'>>;
   setIsJuzModalOpen: Dispatch<SetStateAction<boolean>>;
+  sideProgressPercent: number;
+  setIsConfirmingProgressReset: Dispatch<SetStateAction<boolean>>;
+  setIsSideProgressDetailsOpen: Dispatch<SetStateAction<boolean>>;
 }> = ({
   isControlsVisible,
   toggleControls,
@@ -51,6 +54,9 @@ export const MushafTopBar: React.FC<{
   currentHizbMeta,
   setJuzModalTab,
   setIsJuzModalOpen,
+  sideProgressPercent,
+  setIsConfirmingProgressReset,
+  setIsSideProgressDetailsOpen,
 }) => {
   return (
     <>
@@ -143,6 +149,28 @@ export const MushafTopBar: React.FC<{
             >
               <Volume2 className="w-4 h-4" />
               <span className="hidden sm:inline">القراء</span>
+            </button>
+
+            {/* مدخل تفاصيل تقدم السورة بعد إزالة الخط الجانبي
+                بسماعته بطلب المالك: الوظيفة باقية من شريط التحكم */}
+            <button
+              type="button"
+              data-testid="mushaf-progress-details-btn"
+              onClick={() => {
+                if (isControlsVisible) toggleControls(false);
+                setIsConfirmingProgressReset(false);
+                setIsSideProgressDetailsOpen(true);
+              }}
+              className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[13px] sm:text-[13.5px] font-bold border cursor-pointer ${
+                isDark
+                  ? 'bg-white/5 hover:bg-white/10 text-emerald-300 border-white/5'
+                  : 'bg-white/80 hover:bg-white text-[#1b8a4e] border-[#dfd1b2]'
+              }`}
+              title={`تفاصيل تقدم سورة ${currentSurahName}`}
+              aria-label={`تفاصيل تقدم سورة ${currentSurahName}: موضع القراءة ${toArabicDigits(Math.round(sideProgressPercent))}٪`}
+              aria-haspopup="dialog"
+            >
+              <span>التقدم {toArabicDigits(Math.round(sideProgressPercent))}٪</span>
             </button>
 
             <button

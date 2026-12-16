@@ -71,7 +71,7 @@ export const MushafBottomBar: React.FC<{
   return (
     <div
       data-no-page-tap="true"
-      className="relative w-full max-w-[568px] mx-auto pt-1 pb-2 grid grid-cols-[1fr_auto_1fr] items-center gap-1 px-2 sm:px-4 z-20 shrink-0"
+      className="relative w-full max-w-[calc((100dvh-68px-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))*0.74)] mx-auto pt-1 pb-2 grid grid-cols-[1fr_auto_1fr] items-center gap-1 px-2 sm:px-4 z-20 shrink-0"
     >
       {/* Bottom-Right Controls: Back-to-Home Arrow Button + Free Tarteel Voice Recitation Mic Button */}
       <div className="flex items-center gap-1.5 sm:gap-2 justify-self-start min-w-0">
