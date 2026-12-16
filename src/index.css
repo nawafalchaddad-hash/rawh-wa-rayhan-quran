@@ -603,3 +603,40 @@ input[type="range"] {
     max-width: 100%;
   }
 }
+
+/* ===================================================================== */
+/* تصميم ترجمان بدقة (2026-12-16): لوحة ألوانه المخففة ومتغيراته       */
+/* مربوطة بسمات روح وريحان الخمس حتى يبقى التباين المحسوب كما هو.      */
+/* ===================================================================== */
+@theme {
+  --color-amber-400: #c7ae79; --color-amber-500: #b59657;
+  --color-emerald-400: #72a88e; --color-emerald-500: #4f8c70;
+  --color-teal-400: #71a7a0; --color-teal-500: #528b84;
+  --color-rose-400: #c4918a; --color-rose-500: #ae736b;
+  --color-cyan-400: #78a5c2; --color-cyan-500: #5889a8;
+  --color-yellow-400: #c7ae79; --color-yellow-500: #b59657;
+  --color-purple-400: #ab95c2; --color-purple-500: #8f76aa;
+  --color-stone-500: #857b6c; --color-stone-700: #4d473e; --color-stone-900: #211f1b;
+}
+:root {
+  --bg-primary: var(--theme-bg);
+  --bg-surface: var(--theme-surface);
+  --bg-card: var(--theme-surface);
+  --nav-bg: var(--theme-header);
+  --text-primary: var(--theme-text);
+  --text-secondary: var(--theme-text-muted);
+  --border-color: var(--theme-border);
+  --primary-color: var(--theme-primary-text);
+  --primary-soft: var(--theme-primary-soft);
+  --accent-color: var(--theme-accent);
+}
+@keyframes slideUpSheet {
+  from { transform: translateY(48px); opacity: 0.4; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.animate-slide-up { animation: slideUpSheet 0.28s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-slide-up { animation: none; }
+}
+/* مساحة للشريط السفلي الثابت حتى لا يحجب آخر المحتوى */
+.rwr-bottomnav-space { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }

@@ -63,6 +63,7 @@ import { AudioSharePage } from './components/AudioSharePage';
 import { isAudioSharePathname } from './utils/audioShareCard';
 import { SplashScreen, shouldShowSplashOnLaunch } from './components/SplashScreen';
 import { SwUpdateBanner } from './components/SwUpdateBanner';
+import { BottomNav } from './components/BottomNav';
 
 type AppView =
   | 'dashboard'
@@ -680,34 +681,39 @@ export default function App() {
       {/* الشريط العلوي: الشعار واسم «روح وريحان» + زر الوضع الليلي/النهاري + زر السمات الخمس فقط */}
       {currentView !== 'mushaf' && currentView !== 'dedication' && currentView !== 'listen' && (
         <header
-          className="sticky top-0 z-30 w-full backdrop-blur-md border-b px-4 sm:px-6 py-2.5 transition-colors duration-200"
+          className="sticky top-0 z-40 w-full backdrop-blur-xl border-b transition-colors duration-300 shadow-2xs pt-[env(safe-area-inset-top,0px)]"
           style={{
             backgroundColor: 'var(--theme-header)',
             borderColor: 'var(--theme-border)',
             color: 'var(--theme-header-text)',
           }}
         >
-          <div className="max-w-2xl mx-auto flex items-center justify-between gap-3">
+          <div className="max-w-7xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2">
             {/* الشعار واسم التطبيق */}
             <button
               type="button"
               onClick={() => setCurrentView('dashboard')}
-              className="flex items-center gap-2.5 min-w-0 cursor-pointer focus:outline-none"
+              className="flex items-center gap-2 sm:gap-2.5 cursor-pointer group transition-transform active:scale-95 min-w-0 focus:outline-none"
               aria-label="روح وريحان — الواجهة الرئيسية"
             >
               {/* الشعار دائرته في رسمه وما حولها شفاف، فلا إطار دائري مكرر حوله */}
-              <img
-                src={APP_LOGO_SRC}
-                alt="شعار روح وريحان"
-                referrerPolicy="no-referrer"
-                className="w-11 h-11 object-contain shrink-0"
-              />
-              <h1
-                className="font-surah-title font-bold text-lg sm:text-xl tracking-wide whitespace-nowrap leading-[1.6]"
-                style={{ color: 'var(--theme-header-text)' }}
-              >
-                روح وريحان
-              </h1>
+              <span className="relative w-9 h-9 sm:w-11 sm:h-11 rounded-2xl border overflow-hidden flex items-center justify-center shadow-sm bg-[#fdfcf8] p-0.5 shrink-0" style={{ borderColor: 'var(--theme-border)' }}>
+                <img
+                  src={APP_LOGO_SRC}
+                  alt="شعار روح وريحان"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-contain"
+                />
+              </span>
+              <span className="flex flex-col min-w-0 text-right">
+                <h1
+                  className="text-sm sm:text-base font-extrabold leading-tight truncate"
+                  style={{ color: 'var(--theme-header-text)' }}
+                >
+                  روح وريحان
+                </h1>
+                <span className="text-[10px] font-medium hidden sm:block truncate" style={{ color: 'var(--theme-header-muted)' }}>صدقة جارية · مصادر موثقة</span>
+              </span>
             </button>
 
             {/* أزرار المصادر والوضع الليلي/النهاري والسمات */}
@@ -854,7 +860,7 @@ export default function App() {
           />
         </div>
       ) : (
-        <main className="flex-1 w-full max-w-full flex flex-col">
+        <main className="flex-1 w-full max-w-full flex flex-col rwr-bottomnav-space">
           {currentView === 'dashboard' && (
             <Dashboard
               currentPage={currentPage}
@@ -1097,6 +1103,36 @@ export default function App() {
           isOnline={isOnline}
         />
       )}
+
+      {/* شريط التنقل السفلي بأسلوب ترجمان، يختفي في المصحف والإهداء وبطاقة الاستماع */}
+      <BottomNav
+        currentView={currentView}
+        isNightMode={isNightMode}
+        isVisible={currentView !== 'mushaf' && currentView !== 'dedication' && currentView !== 'listen'}
+        actions={{
+          onHome: () => setCurrentView('dashboard'),
+          onMushaf: () => setCurrentView('mushaf'),
+          onPrayer: () => setIsPrayerTimesOpen(true),
+          onAzkar: () => setCurrentView('azkar'),
+          onTasbih: () => setCurrentView('tasbih'),
+          onHadith: () => handleOpenHadithBook(selectedHadithBookId, null),
+          onSeerah: () => setCurrentView('seerah'),
+          onDuas: () => setCurrentView('duas'),
+          onNames: () => setCurrentView('names'),
+          onQibla: () => setCurrentView('qibla'),
+          onAdhan: () => setCurrentView('adhan'),
+          onKhatmah: () => setIsKhatmahOpen(true),
+          onMemorization: () => setIsMemorizationOpen(true),
+          onReciters: () => { setMushafRecitersSignal((v) => v + 1); setCurrentView('mushaf'); },
+          onSources: () => setCurrentView('sources'),
+          onDedication: () => setCurrentView('dedication'),
+          onDownloads: () => setIsDownloadsOpen(true),
+          onSearch: () => setIsUnifiedSearchOpen(true),
+          onUserSpace: () => setIsUserSpaceOpen(true),
+          onNotifications: () => setIsNotificationSettingsOpen(true),
+          onShareStudio: () => setShareStudioTarget({ category: 'ayah' }),
+        }}
+      />
 
       {/* شاشة البداية (الخطوة 23): طبقة إهداء افتتاحية فوق
           التطبيق المهيأ خلفها، ثانية ونصف كحد أقصى أو نقرة */}

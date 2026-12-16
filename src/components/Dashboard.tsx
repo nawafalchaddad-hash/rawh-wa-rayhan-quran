@@ -294,7 +294,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   return (
     <div
       dir="rtl"
-      className="w-full max-w-2xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7 pb-8 flex-1 flex flex-col justify-between"
+      className="w-full max-w-7xl mx-auto px-3 sm:px-4 pt-5 sm:pt-7 pb-8 flex-1 flex flex-col justify-between"
     >
       <div className="space-y-4">
         {/* ============================================================
@@ -482,7 +482,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </div>
 
           {/* شبكة المواقيت الستة بأيقونة كل وقت وتمييز الصلاة الحالية والقادمة */}
-          <div className="grid grid-cols-3 gap-2.5 sm:gap-3 mt-5">
+          <div className="grid grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3 mt-5">
             {prayerSummary.prayers.map((prayer) => {
               const isNext = prayer.isNext;
               const isCurrent = currentPrayer?.id === prayer.id && !isNext;
@@ -634,7 +634,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               className="px-4 sm:px-5 pb-4 pt-3 border-t space-y-3 animate-fade-in"
               style={{ borderColor: 'var(--theme-border)' }}
             >
-              <div className="grid grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-3 lg:grid-cols-6 gap-2.5">
                 <div
                   className="rounded-2xl border py-2.5 px-2 text-center"
                   style={{
@@ -753,7 +753,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </button>
 
           {/* بطاقتا الأذكار والسيرة النبوية (بأيقونة كتاب للسيرة) */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <button
               type="button"
               data-testid="open-azkar-btn"
@@ -842,7 +842,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </div>
 
           {/* بطاقات القبلة والسبحة والأذان بأيقونات مميزة */}
-          <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+          <div className="grid grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
             <button
               type="button"
               data-testid="open-qibla-btn"
@@ -953,7 +953,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </div>
 
           {/* بطاقتا الأدعية المأثورة وأسماء الله الحسنى (الخطوة 13) */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <button
               type="button"
               data-testid="open-duas-btn"
