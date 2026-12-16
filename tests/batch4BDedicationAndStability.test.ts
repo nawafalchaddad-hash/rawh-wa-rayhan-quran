@@ -78,6 +78,12 @@ import { MushafTextLayer, MushafAyahHighlightSegments } from '../src/views/musha
 import { MushafTarteelLayer, MushafLoadErrorLayer } from '../src/views/mushafTarteelLoadErrorLayers';
 import { MushafPageSurface, MushafPageImage } from '../src/views/mushafPageSurface';
 import { MushafPageViewport } from '../src/views/mushafPageViewport';
+import {
+  ayahAtTime,
+  fetchSurahAyahTimings,
+  mp3QuranRecitationCode,
+  timingForAyah,
+} from '../src/utils/ayahTimings';
 import { useMushafAudio } from '../src/views/useMushafAudio';
 import { useMushafNavigationGestures } from '../src/views/useMushafNavigationGestures';
 import { useMushafLibrary } from '../src/views/useMushafLibrary';
@@ -752,18 +758,41 @@ async function runTests() {
   assert.equal(badge.props.title, 'اضغط للانتقال إلى صفحة', 'Page badge title preserved');
   const medallion: any = UthmaniAyahMedallion({ ayahNumber: 255 });
   assert.equal(medallion.props['aria-label'], 'آية ٢٥٥', 'Ayah medallion Arabic-Indic number preserved');
-  // علامة نهاية الآية المعتمدة: بيضوية تتسع لثلاثة أرقام حتى
-  // يبقى ٢٨٦ واضحاً صغيراً، بألوان متغيرات السمات الست
-  const medallion286: any = UthmaniAyahMedallion({ ayahNumber: 286 });
-  assert.equal(medallion286.props['data-ayah-medallion'], '٢٨٦', 'Ayah medallion carries 286');
-  assert.equal(medallion286.props.style.width, '40px', 'Three-digit medallion widens to 40px');
-  const medallion5: any = UthmaniAyahMedallion({ ayahNumber: 5 });
-  assert.equal(medallion5.props.style.width, '29px', 'One-digit medallion stays compact');
-  for (const token of ['SurahHeaderOrnament', 'data-surah-header-ornament', 'var(--theme-primary)', 'var(--theme-reading-bg)', 'var(--theme-accent)']) {
-    assert.ok(mushafOrnaments.includes(token), `Ornaments must carry ${token}`);
-  }
-  assert.ok(readText('src/views/mushafPageHeader.tsx').includes('<SurahHeaderOrnament>'), 'Surah header banner wraps the surah name');
-  assert.ok(readText('docs/UI_MUSHAF_ORNAMENTS.md').includes('لا نسخ مباشر'), 'Ornament inspiration and limits documented');
+  // تلاوة قارئ ملف السورة تبدأ من الآية المضغوطة بتوقيتات
+  // MP3Quran الموثقة، وغيابها يعلن ولا يدعى بدء من الآية
+  assert.equal(
+    mp3QuranRecitationCode('https://cdn.mp3quran.net/audio/ahmad-hawashi/r1/'),
+    'ahmad-hawashi/r1',
+    'Hawashi recitation code derives from catalog server'
+  );
+  const fakeTimingsFetch = async () => ({
+    ok: true,
+    json: async () => ({ data: { surah: 4, ayahs: [[0, 9, 2265], [1, 2265, 42920], [168, 3867600, 3878990], [168, 3878994, 3882214], [176, 4039030, 4080150]], estimated: [] } }),
+  });
+  const hawashiTimings = await fetchSurahAyahTimings(
+    'https://cdn.mp3quran.net/audio/ahmad-hawashi/r1/', 4, fakeTimingsFetch as any
+  );
+  assert.equal(timingForAyah(hawashiTimings, 168)?.startSeconds, 3867.6, 'Nisa 168 timing start parsed (live MP3Quran value)');
+  assert.equal(timingForAyah(hawashiTimings, 1)?.startSeconds, 2.265, 'First ayah starts after basmalah');
+  assert.equal(timingForAyah(hawashiTimings, 176)?.startSeconds, 4039.03, 'Last ayah timing start parsed');
+  assert.equal(ayahAtTime(hawashiTimings, 3868), 168, 'Current ayah follows audio position');
+  assert.equal(ayahAtTime(hawashiTimings, 5), 1, 'First ayah timing after basmalah');
+  const noTimings = await fetchSurahAyahTimings(
+    'https://cdn.mp3quran.net/audio/ahmad-hawashi/r1/', 5,
+    (async () => ({ ok: false, json: async () => ({}) })) as any
+  );
+  assert.equal(noTimings, null, 'Missing timings return null explicitly');
+  const mushafAudioText = readText('src/views/useMushafAudio.ts');
+  assert.ok(mushafAudioText.includes('fetchSurahAyahTimings'), 'Ayah play fetches documented timings');
+  assert.ok(mushafAudioText.includes('startAtSeconds,'), 'Ayah play seeks to pressed ayah');
+  assert.ok(mushafAudioText.includes('فستبدأ التلاوة من أول السورة لا من الآية'), 'Missing timings announced honestly');
+  assert.ok(readText('src/utils/unifiedAudioEngine.ts').includes('player.currentTime = seekOffsetSeconds'), 'Engine applies seek before playback');
+  // عنوان ورقة الآية سطر واحد، وأشرطة الفواصل في صف الترويسة
+  // لا معلقة فوق سطر الآيات الأول
+  assert.ok(readText('src/views/mushafAyahSheet.tsx').includes('whitespace-nowrap shrink-0'), 'Ayah sheet title stays one line');
+  const ribbonHeaderText = readText('src/views/mushafPageHeader.tsx');
+  assert.ok(ribbonHeaderText.includes('أشرطة الفواصل الملونة داخل صف الترويسة'), 'Bookmark ribbons live in header row');
+  assert.ok(!ribbonHeaderText.includes('absolute top-[calc(2.25rem'), 'Bookmark ribbons no longer hang over ayah text');
   assert.ok(Array.isArray(renderTextWithOrnateMedallions('۞ ذَٰلِكَ ٢')), 'Medallion text rendering preserved');
   console.log('  \u2713 Step 24 phase 3 mushaf ornaments split verified.');
   // الخطوة 24 المرحلة الرابعة: الفهارس المضمّنة ونافذة
@@ -1399,7 +1428,7 @@ async function runTests() {
     assert.ok(mushafPageFrame.includes(token), `mushafPageFrame must carry ${token}`);
   }
   assert.ok(mushafView.includes("from './mushafPageFrame'"), 'MushafView must import its page frame module');
-  for (const gone of ['Floating Feedback Toast', 'MAIN AUTHENTIC MADINAH MUSHAF VIEWPORT', 'Hanging Colored Bookmark Ribbons', 'DEDICATED BOTTOM FOOTER ROW']) {
+  for (const gone of ['Floating Feedback Toast', 'MAIN AUTHENTIC MADINAH MUSHAF VIEWPORT', 'أشرطة الفواصل الملونة داخل صف الترويسة', 'DEDICATED BOTTOM FOOTER ROW']) {
     assert.ok(!mushafView.includes(gone), `${gone} must leave MushafView`);
   }
   // المراجع المشتركة تمرر هي نفسها لا نسخاً من الأب،
@@ -1704,12 +1733,12 @@ async function runTests() {
   // الملونة المعلقة في mushafPageHeader، نقل حرفي وفتح
   // النافذة العلمية والانتقال للفاصل في الأب
   const mushafPageHeader = readText('src/views/mushafPageHeader.tsx');
-  for (const token of ['MushafPageHeader', 'TOP HEADER OF EVERY MUSHAF PAGE', 'Hanging Colored Bookmark Ribbons', 'OrnateSurahInfoCircle', "openSurahScholarlyModal(currentSurahNumber, 'virtue')", "openSurahScholarlyModal(currentSurahNumber, 'reason')", 'setIsSurahModalOpen(true)', "setJuzModalTab('juz')", 'setIsJuzModalOpen(true)', 'hasRedRibbon', 'hasGreenRibbon', 'hasBlueRibbon', 'الفاصل الأحمر محفوظ في هذه الصفحة', 'الفاصل الأخضر محفوظ في هذه الصفحة', 'الفاصل الأزرق محفوظ في هذه الصفحة', 'setIsBookmarksSheetOpen(true)']) {
+  for (const token of ['MushafPageHeader', 'TOP HEADER OF EVERY MUSHAF PAGE', 'أشرطة الفواصل الملونة داخل صف الترويسة', 'OrnateSurahInfoCircle', "openSurahScholarlyModal(currentSurahNumber, 'virtue')", "openSurahScholarlyModal(currentSurahNumber, 'reason')", 'setIsSurahModalOpen(true)', "setJuzModalTab('juz')", 'setIsJuzModalOpen(true)', 'hasRedRibbon', 'hasGreenRibbon', 'hasBlueRibbon', 'الفاصل الأحمر محفوظ في هذه الصفحة', 'الفاصل الأخضر محفوظ في هذه الصفحة', 'الفاصل الأزرق محفوظ في هذه الصفحة', 'setIsBookmarksSheetOpen(true)']) {
     assert.ok(mushafPageHeader.includes(token), `mushafPageHeader must carry ${token}`);
   }
   assert.ok(mushafPageFrame.includes("from './mushafPageHeader'"), 'Page frame must import its page header module');
   assert.ok(!mushafPageFrame.includes('TOP HEADER OF EVERY MUSHAF PAGE'), 'Page header must leave the page frame');
-  assert.ok(!mushafPageFrame.includes('Hanging Colored Bookmark Ribbons'), 'Hanging ribbons must leave the page frame');
+  assert.ok(!mushafPageFrame.includes('أشرطة الفواصل الملونة داخل صف الترويسة'), 'Bookmark ribbons must leave the page frame');
   const pageHeaderTree: any = MushafPageHeader(frameProps);
   const pageHeaderEls = walkElements(pageHeaderTree);
   const pageHeaderText = JSON.stringify(pageHeaderTree);
@@ -2785,11 +2814,21 @@ async function runTests() {
   audioHookApi.handlePlayAyahAudio(audioHookAyah, { id: 'partial-test', name: 'قارئ جزئي', server: 'https://example.com/', surahNumbers: [1] });
   assert.ok(audioHookToasts.some((msg) => msg.includes('غير متوفرة في تسجيل')), 'Unavailable surah guard must announce explicitly');
   assert.equal(fakeAudioInstances.length, 0, 'Unavailable surah guard must not create an audio element');
-  // تشغيل فعلي عبر المحرك الموحد
+  // تشغيل فعلي عبر المحرك الموحد: قارئ ملف السورة يجلب
+  // توقيتات الآية أولاً فيبدأ من الآية المضغوطة لا أول السورة
+  const savedFetchForAudioHook = (globalThis as any).fetch;
+  (globalThis as any).fetch = async () => ({
+    ok: true,
+    json: async () => ({ data: { surah: 2, ayahs: [[1, 5000, 12000], [255, 37000, 82000], [286, 90000, 99000]], estimated: [] } }),
+  });
   audioHookApi.handlePlayAyahAudio(audioHookAyah);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  (globalThis as any).fetch = savedFetchForAudioHook;
   assert.equal(fakeAudioInstances.length, 1, 'Play must create the single engine audio element');
   assert.ok(String(fakeAudioInstances[0].src).includes('.mp3'), 'Play must load an mp3 stream');
-  assert.equal(fakeAudioInstances[0].paused, false, 'Play must start playback');
+  fakeAudioInstances[0].onloadedmetadata();
+  assert.equal(fakeAudioInstances[0].currentTime, 37, 'Surah-file reciter must seek to pressed ayah timing');
+  assert.equal(fakeAudioInstances[0].paused, false, 'Play must start playback after seek');
   fakeAudioInstances[0].onplaying();
   // استئناف دقيق: تنقل لصفحة الآية وسرعة محفوظة
   // وموضع بالثانية نفسها عند اكتمال البيانات

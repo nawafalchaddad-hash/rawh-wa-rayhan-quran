@@ -16,6 +16,12 @@ import { Reciter } from '../types';
 import { toArabicDigits } from '../utils/arabicNumbers';
 import { PageAyah } from './mushafData';
 import { addListeningHistoryItem } from '../repositories/listeningHistoryRepository';
+import {
+  AyahTiming,
+  ayahAtTime,
+  fetchSurahAyahTimings,
+  timingForAyah,
+} from '../utils/ayahTimings';
 
 // الخطوة 24 المرحلة السابعة أولها: خطاف صوت المصحف مستخرج حرفياً من
 // MushafView دون تغيير سلوك أو أسماء خصائص أو مفاتيح تخزين أو أحداث.
@@ -110,6 +116,12 @@ export function useMushafAudio({
   }, [openRecitersSignal, onOpenRecitersSignalHandled]);
   const [isPlayingAyahAudio, setIsPlayingAyahAudio] = useState(false);
   const [playingAyahNumber, setPlayingAyahNumber] = useState<number | null>(null);
+  // طلب تشغيل آية أحدث يلغي أي جلب توقيتات سابق لم يكتمل بعد
+  const playRequestTokenRef = useRef(0);
+  const rangeActiveRef = useRef(false);
+  useEffect(() => {
+    rangeActiveRef.current = isRangePlaying;
+  }, [isRangePlaying]);
   const handleAyahEndedRef = useRef<() => void>(() => {});
   // فريد شريط الصوت القديم منقولاً إلى المحرك الموحد وواجهة المشغل (الخطوة 23)
   const [audioCurrentTime, setAudioCurrentTime] = useState(0);
@@ -149,11 +161,13 @@ export function useMushafAudio({
       !customReciter &&
       !keepRange
     ) {
+      playRequestTokenRef.current += 1;
       pendingAutoPlayPageRef.current = null;
       unifiedAudioEngine.stopSection('mushaf-ayah');
       setIsPlayingAyahAudio(false);
       return;
     }
+    const requestToken = ++playRequestTokenRef.current;
 
     if (
       !reciterToUse.everyAyahFolder &&
@@ -177,17 +191,43 @@ export function useMushafAudio({
       (a) => a.surah.number === ayah.surah.number && a.numberInSurah === ayah.numberInSurah
     );
 
+    // قارئ ملف السورة الكاملة: البدء من الآية المضغوطة يكون بتقديم
+    // موضع الصوت لبدايتها بتوقيتات MP3Quran الموثقة، لا بتشغيل
+    // الملف من أوله وتسميته آية. غياب التوقيتات يعلن صراحة.
+    const startPlayback = async () => {
+      let timings: AyahTiming[] | null = null;
+      let startAtSeconds = 0;
+      let startsAtAyah = Boolean(reciterToUse.everyAyahFolder);
+      if (!reciterToUse.everyAyahFolder) {
+        timings = await fetchSurahAyahTimings(reciterToUse.server, ayah.surah.number);
+        if (playRequestTokenRef.current !== requestToken) return;
+        const timing = timingForAyah(timings, ayah.numberInSurah);
+        if (timing) {
+          startAtSeconds = timing.startSeconds;
+          startsAtAyah = true;
+        } else if (ayah.numberInSurah > 1) {
+          showToast(
+            `لا توقيتات آيات موثقة لسورة ${ayah.surah.name} بصوت ${reciterToUse.name}، فستبدأ التلاوة من أول السورة لا من الآية ${toArabicDigits(ayah.numberInSurah)}`
+          );
+        } else {
+          startsAtAyah = true;
+        }
+      }
+
     unifiedAudioEngine.playTrack(
       {
         id: `mushaf-ayah-${ayah.surah.number}-${ayah.numberInSurah}-${reciterToUse.id}`,
         section: 'mushaf-ayah',
-        title: `${ayah.surah.name} — آية ${toArabicDigits(ayah.numberInSurah)}`,
+        title: startsAtAyah
+          ? `${ayah.surah.name} — آية ${toArabicDigits(ayah.numberInSurah)}`
+          : `سورة ${ayah.surah.name}`,
         reciterName: reciterToUse.name,
         reciterId: reciterToUse.id,
         surahNumber: ayah.surah.number,
         ayahNumber: ayah.numberInSurah,
         pageNumber: currentPage,
         trackKind: reciterToUse.everyAyahFolder ? 'ayah' : 'surah',
+        startAtSeconds,
         // لا تُسجَّل الصفحة مستمعة إلا باكتمال آياتها كلها فعلياً في المحرك
         ayahsOnPageCount: currentIdxInPage >= 0 ? pageAyahs.length : undefined,
         surahOrDhikrName: ayah.surah.name,
@@ -210,7 +250,44 @@ export function useMushafAudio({
           }
         },
         onPause: () => setIsPlayingAyahAudio(false),
-        onTimeUpdate: (cur, dur) => { setAudioCurrentTime(cur); setAudioDuration(dur); setHasAudioTrack(true); },
+        onTimeUpdate: (cur, dur) => {
+          setAudioCurrentTime(cur);
+          setAudioDuration(dur);
+          setHasAudioTrack(true);
+          if (!timings) return;
+          // نطاق «تشغيل إلى» بملف سورة: الوقوف عند نهاية آخر آية
+          // في النطاق لا عند نهاية ملف السورة كله
+          if (rangeActiveRef.current && playRangeQueueRef.current.length > 0) {
+            const lastInRange = playRangeQueueRef.current[playRangeQueueRef.current.length - 1];
+            const rangeEnd = timingForAyah(timings, lastInRange.numberInSurah);
+            if (rangeEnd && cur >= rangeEnd.endSeconds) {
+              if (playRangeRemainingRepeatsRef.current > 1) {
+                playRangeRemainingRepeatsRef.current -= 1;
+                playRangeIndexRef.current = 0;
+                const firstInRange = playRangeQueueRef.current[0];
+                setSelectedAyah(firstInRange);
+                handlePlayAyahAudio(firstInRange, reciterToUse, true);
+              } else {
+                rangeActiveRef.current = false;
+                setIsRangePlaying(false);
+                unifiedAudioEngine.stopSection('mushaf-ayah');
+                setIsPlayingAyahAudio(false);
+              }
+              return;
+            }
+          }
+          // الآية الجارية تتبع موضع الصوت داخل ملف السورة
+          const currentInSurah = ayahAtTime(timings, cur);
+          if (currentInSurah && currentInSurah !== ayah.numberInSurah) {
+            const onPage = pageAyahs.find(
+              (a) => a.surah.number === ayah.surah.number && a.numberInSurah === currentInSurah
+            );
+            if (onPage) {
+              setPlayingAyahNumber(onPage.number);
+              setSelectedAyah(onPage);
+            }
+          }
+        },
         onLoadedMetadata: (dur) => setAudioDuration(dur),
         onEnded: () => handleAyahEndedRef.current(),
         onNext: () => {
@@ -258,7 +335,7 @@ export function useMushafAudio({
             setSelectedAyah(prevAyah);
             handlePlayAyahAudio(prevAyah, reciterToUse, keepRange);
           } else {
-            unifiedAudioEngine.seekTo(0);
+            unifiedAudioEngine.seekTo(startAtSeconds);
           }
         },
         onError: () => {
@@ -272,6 +349,8 @@ export function useMushafAudio({
         }
       }
     );
+    };
+    void startPlayback();
   };
 
   // بدء تلاوة أول آية في الصفحة بإشارة خارجية (مساحة المستخدم)،
@@ -406,6 +485,7 @@ export function useMushafAudio({
     playRangeQueueRef.current = queue;
     playRangeIndexRef.current = 0;
     playRangeRemainingRepeatsRef.current = playRangeRepeatCount;
+    rangeActiveRef.current = true;
     setIsRangePlaying(true);
     setIsPlayUntilOpen(false);
     handlePlayAyahAudio(queue[0], undefined, true);

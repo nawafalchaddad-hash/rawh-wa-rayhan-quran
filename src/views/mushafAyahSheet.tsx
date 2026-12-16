@@ -181,15 +181,15 @@ export const AyahBottomSheet: React.FC<{
 
               <div className="flex items-center justify-between">
                 {/* Right Side (RTL): Surah Name : Ayah Number + Subtle Prev/Next Ayah steppers */}
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1 min-w-0">
                   <h3
-                    className={`text-[22px] sm:text-[24px] font-bold tracking-tight ${
+                    className={`text-[20px] sm:text-[24px] font-bold tracking-tight whitespace-nowrap shrink-0 ${
                       isDark ? 'text-[#f2ede2]' : 'text-[#1f2421]'
                     }`}
                   >
                     {selectedAyah.surah.name}: {toArabicDigits(selectedAyah.numberInSurah)}
                   </h3>
-                  <div className="flex items-center gap-0.5 mr-1">
+                  <div className="flex items-center gap-0.5 shrink-0">
                     <button
                       type="button"
                       onClick={() => handleStepAyah('prev')}

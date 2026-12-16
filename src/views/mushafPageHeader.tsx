@@ -106,6 +106,56 @@ export const MushafPageHeader: React.FC<{
         />
         </div>
 
+        {/* أشرطة الفواصل الملونة داخل صف الترويسة بجانب الجزء،
+            لا معلقة فوق سطر الآيات الأول فتحجب كلماته */}
+        <div className="flex items-center gap-1 shrink-0">
+        {hasRedRibbon && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              if (isControlsVisible) toggleControls(false);
+              setIsBookmarksSheetOpen(true);
+            }}
+            className="bg-[#d92d20] text-white w-6 h-9 shadow-sm rounded-md flex items-center justify-center transition-transform hover:scale-105"
+            title="الفاصل الأحمر محفوظ في هذه الصفحة"
+            aria-label="الفاصل الأحمر محفوظ في هذه الصفحة، فتح الفواصل"
+          >
+            <Bookmark className="w-3.5 h-3.5 fill-current" />
+          </button>
+        )}
+        {hasGreenRibbon && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              if (isControlsVisible) toggleControls(false);
+              setIsBookmarksSheetOpen(true);
+            }}
+            className="bg-[#1b8a4e] text-white w-6 h-9 shadow-sm rounded-md flex items-center justify-center transition-transform hover:scale-105"
+            title="الفاصل الأخضر محفوظ في هذه الصفحة"
+            aria-label="الفاصل الأخضر محفوظ في هذه الصفحة، فتح الفواصل"
+          >
+            <Bookmark className="w-3.5 h-3.5 fill-current" />
+          </button>
+        )}
+        {hasBlueRibbon && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              if (isControlsVisible) toggleControls(false);
+              setIsBookmarksSheetOpen(true);
+            }}
+            className="bg-[#2563eb] text-white w-6 h-9 shadow-sm rounded-md flex items-center justify-center transition-transform hover:scale-105"
+            title="الفاصل الأزرق محفوظ في هذه الصفحة"
+            aria-label="الفاصل الأزرق محفوظ في هذه الصفحة، فتح الفواصل"
+          >
+            <Bookmark className="w-3.5 h-3.5 fill-current" />
+          </button>
+        )}
+      </div>
+
         {/* جهة اليسار: رقم الجزء (مثال: الجزء الخامس عشر) */}
         <button
           type="button"
@@ -126,51 +176,6 @@ export const MushafPageHeader: React.FC<{
         </button>
       </div>
 
-      {/* Hanging Colored Bookmark Ribbons at Top Edge (الأحمر، الأخضر، الأزرق) */}
-      <div className="absolute top-[calc(2.25rem+env(safe-area-inset-top,0px))] left-6 sm:left-12 z-25 flex items-start gap-1.5 pointer-events-none">
-        {hasRedRibbon && (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              if (isControlsVisible) toggleControls(false);
-              setIsBookmarksSheetOpen(true);
-            }}
-            className="pointer-events-auto bg-[#d92d20] text-white w-5.5 sm:w-6 h-8.5 shadow-md rounded-b-md flex items-end justify-center pb-1 transition-transform hover:scale-105"
-            title="الفاصل الأحمر محفوظ في هذه الصفحة"
-          >
-            <Bookmark className="w-3.5 h-3.5 fill-current" />
-          </button>
-        )}
-        {hasGreenRibbon && (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              if (isControlsVisible) toggleControls(false);
-              setIsBookmarksSheetOpen(true);
-            }}
-            className="pointer-events-auto bg-[#1b8a4e] text-white w-5.5 sm:w-6 h-8.5 shadow-md rounded-b-md flex items-end justify-center pb-1 transition-transform hover:scale-105"
-            title="الفاصل الأخضر محفوظ في هذه الصفحة"
-          >
-            <Bookmark className="w-3.5 h-3.5 fill-current" />
-          </button>
-        )}
-        {hasBlueRibbon && (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              if (isControlsVisible) toggleControls(false);
-              setIsBookmarksSheetOpen(true);
-            }}
-            className="pointer-events-auto bg-[#2563eb] text-white w-5.5 sm:w-6 h-8.5 shadow-md rounded-b-md flex items-end justify-center pb-1 transition-transform hover:scale-105"
-            title="الفاصل الأزرق محفوظ في هذه الصفحة"
-          >
-            <Bookmark className="w-3.5 h-3.5 fill-current" />
-          </button>
-        )}
-      </div>
     </>
   );
 };

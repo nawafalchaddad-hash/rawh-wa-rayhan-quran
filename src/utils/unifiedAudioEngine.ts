@@ -714,6 +714,30 @@ class UnifiedAudioEngine {
       }
     }, CONNECTION_TIMEOUT_MS);
 
+    // بدء التشغيل بعد تطبيق موضع البدء: ملف سورة يبدأ من آية مضغوطة
+    // لا يجوز أن يُسمع من أوله لحظة ثم يقفز، ونفس الملف المحمل أصلاً
+    // لا يطلق loadedmetadata ثانية فيضيع التقديم إن انتظرناه.
+    let playbackStarted = false;
+    const startPlayback = () => {
+      if (playbackStarted || this.sessionToken !== currentToken) return;
+      playbackStarted = true;
+      player.play().catch(err => {
+        if (this.sessionToken !== currentToken) return;
+        // تجاهل AbortError الناتج عن النقر السريع المتتالي
+        if (err && err.name === 'AbortError') return;
+        if (candidateIdx + 1 < this.candidateUrls.length) {
+          this.mirrorFailoversTriggered += 1;
+          this.attemptStreamUrl(candidateIdx + 1, seekOffsetSeconds);
+        } else {
+          this.clearConnectionTimer();
+          this.activeCallbacks?.onLoadingChange?.(false);
+          this.activeCallbacks?.onError?.(
+            'تعذّر تشغيل التسجيل الصوتي حالياً، يرجى التحقق من الإنترنت أو إعادة المحاولة.'
+          );
+        }
+      });
+    };
+
     player.onloadedmetadata = () => {
       if (this.sessionToken !== currentToken) return;
       const dur = Number.isFinite(player.duration) ? player.duration : 0;
@@ -726,6 +750,7 @@ class UnifiedAudioEngine {
       }
       this.updateMediaPositionState(player.currentTime || 0, dur);
       this.activeCallbacks?.onLoadedMetadata?.(dur);
+      startPlayback();
     };
 
     player.onplaying = () => {
@@ -769,7 +794,8 @@ class UnifiedAudioEngine {
       // اكتمال فعلي للمقطع: يُكتب سجل الاستماع قبل التكرار أو انتهاء مؤقت النوم
       this.recordPlaybackCompletion(this.activeTrack);
       if (this.repeatTrack && !(this.sleepTimer.mode === 'end_of_surah' && this.activeTrack?.trackKind === 'surah' && this.activeTrack.surahNumber === this.sleepTimer.targetSurahNumber)) {
-        try { player.currentTime = 0; } catch {}
+        // التكرار يعود لموضع بدء المقطع نفسه (آية مضغوطة) لا لأول الملف
+        try { player.currentTime = seekOffsetSeconds; } catch {}
         void player.play().catch(() => {});
         return;
       }
@@ -807,29 +833,18 @@ class UnifiedAudioEngine {
 
     if (player.src !== targetUrl) {
       player.src = targetUrl;
-    } else if (seekOffsetSeconds === 0) {
+      // موضع بدء موجب ينتظر loadedmetadata فيقدَّم قبل أول صوت،
+      // والصفر يبدأ فوراً كما كان
+      if (seekOffsetSeconds <= 0) startPlayback();
+    } else {
+      // نفس الملف محمل: قدّم الموضع الآن مباشرة ثم شغّل
       try {
-        player.currentTime = 0;
+        player.currentTime = seekOffsetSeconds;
       } catch {
         // ignore
       }
+      startPlayback();
     }
-
-    player.play().catch(err => {
-      if (this.sessionToken !== currentToken) return;
-      // تجاهل AbortError الناتج عن النقر السريع المتتالي
-      if (err && err.name === 'AbortError') return;
-      if (candidateIdx + 1 < this.candidateUrls.length) {
-        this.mirrorFailoversTriggered += 1;
-        this.attemptStreamUrl(candidateIdx + 1, seekOffsetSeconds);
-      } else {
-        this.clearConnectionTimer();
-        this.activeCallbacks?.onLoadingChange?.(false);
-        this.activeCallbacks?.onError?.(
-          'تعذّر تشغيل التسجيل الصوتي حالياً، يرجى التحقق من الإنترنت أو إعادة المحاولة.'
-        );
-      }
-    });
   }
 
   public pause(): void {
