@@ -1669,10 +1669,11 @@ async function runTests() {
   assert.ok(topBarJuz, 'Top bar juz/hizb button must render');
   topBarJuz.props.onClick();
   assert.deepEqual(frameCalls.splice(0), [['controls', false], ['juzTab', 'juz'], ['juzModal', true]], 'Juz button must hide controls, select juz tab, and open index through parent');
-  const topBarBack = topBarEls.find((el) => el.type === 'button' && el.props.title === 'فهرس السور');
+  const topBarBack = topBarEls.find((el) => el.type === 'button' && el.props['aria-label'] === 'فهرس السور');
   assert.ok(topBarBack, 'Top bar surah list button must render');
+  assert.equal(topBarBack.props.title, 'فتح فهرس سور القرآن الكريم', 'Surah list button description must match its destination');
   topBarBack.props.onClick();
-  assert.deepEqual(frameCalls.splice(0), [['back']], 'Surah list button must call parent back handler');
+  assert.deepEqual(frameCalls.splice(0), [['controls', false], ['surahModal', true]], 'Surah list button must hide controls and open the surah index, not go home');
   const frameTopBar = frameEls.find((el) => el.type && el.type.name === 'MushafTopBar');
   assert.ok(frameTopBar && frameTopBar.props.isControlsVisible === true, 'Page frame must render the top bar component');
   console.log('  \\u2713 Step 24 phase 6 frame decomposition step 2 top bar verified.');

@@ -286,7 +286,6 @@ export const MushafPageFrame: React.FC<{
         currentHizbMeta={currentHizbMeta}
         setJuzModalTab={setJuzModalTab}
         setIsJuzModalOpen={setIsJuzModalOpen}
-        onBackToSurahList={onBackToSurahList}
       />
 
       <MushafPageViewport
