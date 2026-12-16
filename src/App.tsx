@@ -64,6 +64,12 @@ import { isAudioSharePathname } from './utils/audioShareCard';
 import { SplashScreen, shouldShowSplashOnLaunch } from './components/SplashScreen';
 import { SwUpdateBanner } from './components/SwUpdateBanner';
 import { BottomNav } from './components/BottomNav';
+import {
+  getMushafSettings,
+  setMushafThemeMatch,
+  MUSHAF_SETTINGS_CHANGED_EVENT,
+  MushafSettings,
+} from './utils/mushafSettings';
 
 type AppView =
   | 'dashboard'
@@ -160,6 +166,9 @@ export default function App() {
   const [isNightMode, setIsNightMode] = useState<boolean>(() => getSavedNightMode());
   const [colorTheme, setColorTheme] = useState<ColorThemeId>(() => getSavedColorTheme());
   const [isThemeMenuOpen, setIsThemeMenuOpen] = useState<boolean>(false);
+  const [mushafMatchTheme, setMushafMatchTheme] = useState<boolean>(
+    () => getMushafSettings().appearanceMode === 'theme'
+  );
   const [isPrayerTimesOpen, setIsPrayerTimesOpen] = useState<boolean>(false);
   const [isDownloadsOpen, setIsDownloadsOpen] = useState<boolean>(false);
   const [isUnifiedSearchOpen, setIsUnifiedSearchOpen] = useState<boolean>(false);
@@ -227,6 +236,16 @@ export default function App() {
     saveColorTheme(colorTheme);
     applyThemeToDocument(colorTheme, isNightMode);
   }, [colorTheme, isNightMode]);
+
+  // مفتاح مطابقة المصحف متزامن مع إعدادات المصحف بمصدر حقيقة واحد
+  useEffect(() => {
+    const sync = (e: Event) => {
+      const detail = (e as CustomEvent<MushafSettings>).detail;
+      setMushafMatchTheme((detail || getMushafSettings()).appearanceMode === 'theme');
+    };
+    window.addEventListener(MUSHAF_SETTINGS_CHANGED_EVENT, sync);
+    return () => window.removeEventListener(MUSHAF_SETTINGS_CHANGED_EVENT, sync);
+  }, []);
 
   // إغلاق قائمة السمات عند الضغط خارجها أو عند الضغط على Escape
   useEffect(() => {
@@ -777,8 +796,8 @@ export default function App() {
                 {isThemeMenuOpen && (
                   <div
                     role="menu"
-                    aria-label="قائمة السمات الخمس"
-                    className="absolute left-0 mt-2 w-44 rounded-2xl border p-1.5 shadow-lg z-50 animate-fade-in"
+                    aria-label="قائمة السمات الست"
+                    className="absolute left-0 mt-2 w-56 rounded-2xl border p-1.5 shadow-lg z-50 animate-fade-in"
                     style={{
                       backgroundColor: 'var(--theme-surface)',
                       borderColor: 'var(--theme-border)',
@@ -820,6 +839,19 @@ export default function App() {
                         </button>
                       );
                     })}
+                    <button
+                      type="button"
+                      role="menuitemcheckbox"
+                      aria-checked={mushafMatchTheme}
+                      data-testid="mushaf-theme-match-toggle"
+                      aria-label="مطابقة ألوان المصحف للسمة"
+                      onClick={() => setMushafMatchTheme(setMushafThemeMatch(!mushafMatchTheme).appearanceMode === 'theme')}
+                      className="w-full min-h-[48px] mt-1 px-3 py-2 rounded-xl flex items-center justify-between gap-2 text-sm font-semibold cursor-pointer border-t"
+                      style={{ color: 'var(--theme-text)', borderColor: 'var(--theme-border)' }}
+                    >
+                      <span>مطابقة ألوان المصحف للسمة</span>
+                      <span aria-hidden="true">{mushafMatchTheme ? 'مفعّلة' : 'موقوفة'}</span>
+                    </button>
                   </div>
                 )}
               </div>

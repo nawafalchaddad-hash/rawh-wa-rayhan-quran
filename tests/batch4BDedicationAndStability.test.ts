@@ -380,7 +380,7 @@ async function runTests() {
   assert.equal(mushafSettings.includes('quran.ksu.edu.sa'), false, 'Undocumented image mirror must not be wired');
   assert.equal(mushafSettings.includes('MUSHAF_FRAME_STYLES'), false, 'Unrendered frame styles must not be offered');
   assert.ok(mushafView.includes('getMushafSettings'), 'MushafView must consume appearance settings');
-  for (const token of ['MUSHAF_THEME_RECIPES', 'resolveMushafAppearance', 'isAllowedMushafColorPair', "appearanceMode: 'neutral'", 'يطابق السمة', 'محايد وآمن']) {
+  for (const token of ['MUSHAF_THEME_RECIPES', 'resolveMushafAppearance', 'isAllowedMushafColorPair', "appearanceMode: 'theme'", 'يطابق السمة', 'كريمي ثابت', 'setMushafThemeMatch', 'appearanceSource', 'previousAppearanceMode']) {
     assert.ok(mushafSettings.includes(token), `Mushaf theme-match recipe must exist: ${token}`);
   }
   assert.ok(mushafPageSurfaceText.includes('inkPreset.nightImageFilter'), 'Mushaf page image must use ink filter at night');
@@ -1466,7 +1466,7 @@ async function runTests() {
     isTarteelMode: false,
     setIsTarteelMode: frameSetter('tarteel'),
     handlePageTapAtClientCoords: (x: number, y: number) => frameCalls.push(['pageTap', x, y]),
-    mushafAppearance: { appearanceMode: 'neutral', paperColor: 'cream', inkColor: 'classic-black', frameColor: 'emerald', showFrame: true, displayScale: 1 },
+    mushafAppearance: { appearanceMode: 'neutral', appearanceSource: 'neutral', previousAppearanceMode: 'neutral', appearanceVersion: 2, paperColor: 'cream', inkColor: 'classic-black', frameColor: 'emerald', showFrame: true, displayScale: 1 },
     pageAyahs: shareAyahs,
     pageAyahsPageNum: 42,
     showTajweedTextLayer: false,
@@ -2178,13 +2178,15 @@ async function runTests() {
   // الخطوة 23: لون شريط المتصفح يتبع السمة والوضع في النظام
   // الموصول، وشريط تبديل السمة ومديرها القديم محذوفان
   const expectedMetaThemeColors: Record<string, [string, string]> = {
+    cream: ['#F7F3E8', '#0C1815'],
     rose: ['#F6EEF0', '#171013'],
     blue: ['#ECF2F7', '#0E151C'],
     green: ['#E9F1E2', '#0E1612'],
     purple: ['#F2EFF8', '#14101C'],
     gold: ['#F4EFE2', '#16130E'],
   };
-  assert.equal(COLOR_THEMES.length, 5, 'Connected theme system must keep five color themes');
+  assert.equal(COLOR_THEMES.length, 6, 'Cream shared theme plus five color themes');
+  assert.equal(COLOR_THEMES[0].id, 'cream', 'Cream shared theme is first and default');
   const storage = new Map<string, string>();
   const rootAttributes = new Map<string, string>();
   const rootClasses = new Set<string>();
@@ -3386,7 +3388,7 @@ async function runTests() {
     return (hi + 0.05) / (lo + 0.05);
   };
   const themeBlocks = [...cssText.matchAll(/\{([^{}]*--theme-primary:[^{}]*)\}/g)];
-  assert.equal(themeBlocks.length, 10, 'Five themes in day and night must be present');
+  assert.equal(themeBlocks.length, 12, 'Six themes in day and night must be present');
   for (const [, body] of themeBlocks) {
     const vars = new Map(
       [...body.matchAll(/(--theme-[\w-]+):\s*(#[0-9A-Fa-f]{6})/g)].map((m) => [m[1], m[2]])

@@ -277,7 +277,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
   // أي تعديل يدوي للورق أو الحبر أو الإطار ينقل الوضع إلى مخصص،
   // فيغلب دائماً ولا تستبدله مطابقة السمة بصمت لاحقاً.
   const handleMushafManualColorChange = (patch: Partial<MushafSettings>) => {
-    handleMushafAppearanceChange({ ...patch, appearanceMode: 'custom' });
+    handleMushafAppearanceChange({ ...patch, appearanceMode: 'custom', appearanceSource: 'manual', previousAppearanceMode: 'custom' });
   };
 
   const resolvedMushafAppearance = resolveMushafAppearance(
@@ -888,7 +888,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                 <div className="min-w-0">
                   <h3 className="font-bold text-sm text-[#0F2E26] dark:text-[#F6F2E9]">مظهر صفحة المصحف</h3>
                   <p className="text-xs text-[#4A5D52] dark:text-[#B8B3A6] mt-1 leading-relaxed">
-                    محايد وآمن افتراضياً، أو يطابق السمة بوصفات معتمدة، أو مخصص يدوي يغلب دائماً. يطبق فوراً نهاراً وليلاً ويحفظ على جهازك
+                    الكريمي المشترك افتراضياً كما ورقة المصحف، والسمات الملونة تغير الورق والإطار بوصفات معتمدة، أو كريمي ثابت، أو مخصص يدوي يغلب دائماً. يطبق فوراً نهاراً وليلاً ويحفظ على جهازك
                   </p>
                 </div>
               </div>
@@ -903,7 +903,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                       data-testid={`mushaf-appearance-mode-${mode.id}`}
                       aria-pressed={mushafAppearance.appearanceMode === mode.id}
                       aria-label={`${mode.nameAr}: ${mode.descriptionAr}`}
-                      onClick={() => handleMushafAppearanceChange({ appearanceMode: mode.id })}
+                      onClick={() => handleMushafAppearanceChange({ appearanceMode: mode.id, appearanceSource: mode.id === 'custom' ? 'manual' : mode.id, previousAppearanceMode: mode.id === 'theme' ? mushafAppearance.previousAppearanceMode : mode.id })}
                       className={`min-h-[48px] p-2 rounded-xl border text-center transition rwr-focus ${mushafAppearance.appearanceMode === mode.id ? 'border-[#C59B27] ring-2 ring-[#C59B27]/40 font-bold' : 'border-[#D8D1C0] dark:border-[#243B34]'}`}
                     >
                       <span className="block text-[12px] text-[#0F2E26] dark:text-[#F6F2E9]">{mode.nameAr}</span>
