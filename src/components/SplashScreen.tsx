@@ -2,14 +2,16 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 // شاشة البداية (الخطوة 23): لحظة إهداء افتتاحية عند كل فتح
 // طبيعي للتطبيق، بالصيغة المعتمدة حرفياً وحدها إلى رمضان
-// أحمد الشداد وحده، ومدة ثلاث ثوانٍ من لحظة ظهورها فلا
-// يأكلها زمن التحميل على الهاتف، وتختفي بالنقر فوراً. هي
+// أحمد الشداد وحده، ومدة خمس ثوانٍ من لحظة ظهورها فلا
+// يأكلها زمن التحميل على الهاتف، وزر «متابعة إلى المصحف»
+// ينتقل فوراً، ولمس الشاشة خارج الزر يثبّتها حتى المتابعة
+// لقارئ الشاشة وكبير السن (قرار المالك 2026-12-17). هي
 // طبقة فوق التطبيق المهيأ خلفها، فلا تحجب تهيئته ولا
 // تدّعي تحميلاً. (إصلاح 2026-12-16: كانت مشروطة بأن يكون
 // المسار '/' حرفياً، فتجاوزها رابط المعاينة المشترك ذو
 // المسار الطويل وكل استضافة بمسار فرعي، وفتح التطبيق على
 // الرئيسية بلا دعاء ولا مصحف.)
-export const SPLASH_MAX_DURATION_MS = 3000;
+export const SPLASH_MAX_DURATION_MS = 5000;
 const SPLASH_FADE_MS = 300;
 
 /**
@@ -37,6 +39,8 @@ interface SplashScreenProps {
 
 export const SplashScreen: React.FC<SplashScreenProps> = ({ onDismiss }) => {
   const [isFading, setIsFading] = useState(false);
+  const [isPinned, setIsPinned] = useState(false);
+  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
   const dismissedRef = useRef(false);
   const onDismissRef = useRef(onDismiss);
 
@@ -55,21 +59,33 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onDismiss }) => {
       typeof window !== 'undefined' &&
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // ثلاث ثوانٍ من الظهور إلى الاختفاء الكامل؛
+    // خمس ثوانٍ من الظهور إلى الاختفاء الكامل؛
     // ومع تقليل الحركة لا تلاشي، بل اختفاء مباشر عند الحد.
-    let fadeTimer: ReturnType<typeof setTimeout> | null = null;
     const dismissTimer = setTimeout(dismissNow, SPLASH_MAX_DURATION_MS);
+    timersRef.current = [dismissTimer];
     if (!reduceMotion) {
-      fadeTimer = setTimeout(
-        () => setIsFading(true),
-        SPLASH_MAX_DURATION_MS - SPLASH_FADE_MS
+      timersRef.current.push(
+        setTimeout(
+          () => setIsFading(true),
+          SPLASH_MAX_DURATION_MS - SPLASH_FADE_MS
+        )
       );
     }
     return () => {
-      clearTimeout(dismissTimer);
-      if (fadeTimer) clearTimeout(fadeTimer);
+      timersRef.current.forEach(clearTimeout);
+      timersRef.current = [];
     };
   }, [dismissNow]);
+
+  // لمس الشاشة خارج زر المتابعة يثبّتها: يلغي المؤقت
+  // والتلاشي وتبقى حتى يضغط «متابعة إلى المصحف».
+  const pinSplash = useCallback((event: React.MouseEvent) => {
+    if ((event.target as HTMLElement).closest('button')) return;
+    timersRef.current.forEach(clearTimeout);
+    timersRef.current = [];
+    setIsFading(false);
+    setIsPinned(true);
+  }, []);
 
   return (
     <div
@@ -77,8 +93,8 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onDismiss }) => {
       aria-modal="true"
         data-dialog-variant="fullscreen"
       aria-labelledby="splash-dedication-heading"
-      onClick={dismissNow}
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center p-4 sm:p-6 cursor-pointer select-none transition-opacity duration-300 ${
+      onClick={pinSplash}
+      className={`fixed inset-0 z-50 flex flex-col items-center justify-center p-4 sm:p-6 select-none transition-opacity duration-300 ${
         isFading ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
       style={{
@@ -167,15 +183,20 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onDismiss }) => {
           autoFocus
           data-dialog-close
           onClick={dismissNow}
-          className="rwr-focus mt-5 min-h-[44px] px-6 py-2.5 rounded-xl border font-bold text-sm cursor-pointer transition active:scale-95"
+          className="rwr-focus mt-5 min-h-[52px] w-full px-6 py-3 rounded-xl border font-bold text-base cursor-pointer transition active:scale-95"
           style={{
             backgroundColor: 'var(--theme-primary)',
             borderColor: 'var(--theme-accent)',
             color: 'var(--theme-on-primary)',
           }}
         >
-          متابعة
+          متابعة إلى المصحف
         </button>
+        <p aria-live="polite" className="mt-3 text-xs" style={{ color: 'var(--theme-text-muted)' }}>
+          {isPinned
+            ? 'الشاشة مثبّتة، اضغط «متابعة إلى المصحف» عند الانتهاء'
+            : 'المس الشاشة خارج الزر لتثبيتها وقراءتها على مهل'}
+        </p>
       </div>
 
       <div

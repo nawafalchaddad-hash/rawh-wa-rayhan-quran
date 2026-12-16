@@ -225,7 +225,7 @@ async function runTests() {
 
   // 4ب. شاشة البداية (الخطوة 23): موصولة كل فتح طبيعي مهما
   // كان مسار الاستضافة، بالصيغة المعتمدة حرفياً وحدها،
-  // ثلاث ثوانٍ من ظهورها
+  // خمس ثوانٍ من ظهورها (قرار المالك 2026-12-17)
   console.log('Test 4b: Verifying splash dedication screen wiring and wording...');
   assert.equal(shouldShowSplashOnLaunch('/', ''), true, 'Splash must show on ordinary root launch');
   // إصلاح 2026-12-16: رابط المعاينة المشترك والاستضافة بمسار
@@ -240,7 +240,7 @@ async function runTests() {
   assert.equal(shouldShowSplashOnLaunch('/app/dedication/', ''), false, 'Splash must not show on subpath dedication');
   assert.equal(shouldShowSplashOnLaunch('/listen', ''), false, 'Splash must not show on /listen');
   assert.equal(shouldShowSplashOnLaunch('/app/listen', ''), false, 'Splash must not show on subpath listen');
-  assert.equal(SPLASH_MAX_DURATION_MS, 3000, 'Splash duration is 3 seconds from appearance so phone load time cannot eat it');
+  assert.equal(SPLASH_MAX_DURATION_MS, 5000, 'Splash duration is 5 seconds from appearance so the dua can be read and phone load time cannot eat it');
   const splash = readText('src/components/SplashScreen.tsx');
   assert.ok(splash.includes('إهداء ثواب هذا العمل، بإذن الله تعالى، إلى روح'), 'Splash must carry the approved wording opening verbatim');
   assert.ok(splash.includes('اللهم ارحمه واغفر له، واجعل قبره روضة من رياض الجنة، واجمعنا به في مستقر رحمتك، وجميع موتى المسلمين'), 'Splash must carry the approved wording closing verbatim');
@@ -253,7 +253,11 @@ async function runTests() {
   assert.ok(splash.includes('role="dialog"'), 'Splash must expose dialog semantics to screen readers');
   assert.ok(splash.includes('prefers-reduced-motion'), 'Splash must respect reduced motion');
   assert.ok(splash.includes('var(--theme-bg)'), 'Splash must follow the selected theme colors');
-  assert.ok(splash.includes('onClick={dismissNow}'), 'Splash must dismiss immediately on tap');
+  assert.ok(splash.includes('متابعة إلى المصحف'), 'Splash continue button must say متابعة إلى المصحف');
+  assert.ok(splash.includes('min-h-[52px]'), 'Splash continue button must be a large touch target');
+  assert.ok(splash.includes('onClick={pinSplash}'), 'Touching splash outside the button must pin it until continue');
+  assert.ok(splash.includes("closest('button')"), 'Pin handler must not swallow the continue button');
+  assert.ok(splash.includes('timersRef.current.forEach(clearTimeout)'), 'Pinning must cancel the auto-dismiss timers');
   assert.ok(splash.includes('src="/brand/logo-256.png"'), 'Splash must use the small transparent display logo like the header');
   assert.ok(splash.includes('w-28 h-28 object-contain'), 'Splash logo must have one fixed size from the first moment');
   assert.equal(splash.includes('RuhCardEmblem'), false, 'Splash must not use a second symbolic emblem above the dedication');
