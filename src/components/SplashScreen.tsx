@@ -72,6 +72,13 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onDismiss }) => {
   const dismissNow = useCallback(() => {
     if (dismissedRef.current) return;
     dismissedRef.current = true;
+    // إصلاح تجمّد اللمس (2026-12-17): عند الانتقال التلقائي
+    // أو المتابعة تُعطَّل الطبقة عن اللمس فوراً قبل إزالتها من
+    // الشجرة، فلا تبقى طبقة شفافة تلتقط لمس المصحف ولو تأخر
+    // إلغاء التركيب إطاراً على هاتف بطيء.
+    setIsFading(true);
+    timersRef.current.forEach(clearTimeout);
+    timersRef.current = [];
     onDismissRef.current();
   }, []);
 
@@ -112,6 +119,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onDismiss }) => {
     <div
       role="dialog"
       aria-modal="true"
+      data-launch-splash=""
         data-dialog-variant="fullscreen"
       aria-labelledby="splash-dedication-heading"
       onClick={pinSplash}

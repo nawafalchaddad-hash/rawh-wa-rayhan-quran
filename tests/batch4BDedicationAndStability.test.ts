@@ -281,6 +281,13 @@ async function runTests() {
   assert.ok(appForSplash.includes('key={splashLaunchKey}'), 'Each relaunch must remount the splash so pin/fade state cannot leak between launches');
   assert.equal(splash.includes('sessionStorage'), false, 'Splash must not be gated by a session flag');
   assert.equal(splash.includes('localStorage'), false, 'Splash must not be gated by a stored shown flag');
+  // إصلاح تجمّد اللمس 2026-12-17: الشاشة مستثناة من مدير
+  // النوافذ فلا inert ولا قفل تمرير ولا حارس تاريخ بسببها،
+  // وعند الانتقال تُعطَّل عن اللمس فوراً ثم تُزال نهائياً
+  assert.ok(splash.includes('data-launch-splash'), 'Splash must mark itself as the launch screen');
+  const accessibilityForSplash = readText('src/utils/accessibility.ts');
+  assert.ok(accessibilityForSplash.includes(':not([data-launch-splash])'), 'Layer manager must exclude the launch splash from inert/scroll-lock/history-guard isolation');
+  assert.ok(splash.includes("isFading ? 'opacity-0 pointer-events-none'"), 'Fading/dismissing splash must never capture touch');
   console.log('  ✓ Splash dedication screen verified.');
 
   // موانع الدمج (2026-12-16): مخرج Escape/رجوع لكل نافذة مصنفة،

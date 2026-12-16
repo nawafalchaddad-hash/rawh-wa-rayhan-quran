@@ -111,8 +111,20 @@ export function installAccessibilityLayer(): () => void {
   let suppressPop = false;
   let savedHtmlOverflow: string | null = null;
 
+  // شاشة بداية الفتح ليست نافذة يديرها هذا المدير: لا عزل
+  // inert للتطبيق خلفها، ولا قفل تمرير، ولا حارس تاريخ.
+  // إصلاح 2026-12-17: على هاتف المالك تجمّد لمس المصحف بعد
+  // انتهاء الدعاء تلقائياً؛ عزل التطبيق كله عند كل ظهور
+  // للشاشة (وكل استئناف يعيدها) ثم رفع العزل عند إزالتها
+  // ترك التطبيق مرئياً بلا استجابة للمس. الشاشة نفسها طبقة
+  // كاملة تلتقط اللمس ما دامت ظاهرة وتُزال نهائياً عند
+  // الانتقال، فلا حاجة لعزل ما خلفها.
   const dialogsInDom = (): HTMLElement[] =>
-    Array.from(document.querySelectorAll<HTMLElement>('[aria-modal="true"]'));
+    Array.from(
+      document.querySelectorAll<HTMLElement>(
+        '[aria-modal="true"]:not([data-launch-splash])'
+      )
+    );
 
   const restoreIsolation = () => {
     for (const [el, prev] of isolated) {
