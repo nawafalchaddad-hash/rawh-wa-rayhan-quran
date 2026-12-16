@@ -1,10 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  Home, BookOpen, Clock, ShieldCheck, CircleDot, Grid, Heart, Compass,
-  Headphones, CheckCircle, X, User, ScrollText, Library, Download,
-  Search, Bell, Share2, Star, BookMarked, GraduationCap, MoonStar,
-} from 'lucide-react';
-import { IslamicArch, IslamicOrnament } from './IslamicIcons';
+import { X } from 'lucide-react';
+import { IslamicOrnament } from './IslamicIcons';
+import { DESTINATIONS, MAIN_TAB_IDS, MORE_DESTINATION_IDS, DestinationId } from './destinationRegistry';
 
 /**
  * شريط التنقل السفلي وورقة «المزيد» — أسلوب تنقل روح وريحان
@@ -72,32 +69,18 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     if (!isVisible && isMoreOpen) setIsMoreOpen(false);
   }, [isVisible, isMoreOpen]);
 
-  const mainTabs = [
-    { id: 'dashboard', label: 'الرئيسية', icon: <Home className="w-5 h-5" />, onClick: actions.onHome },
-    { id: 'mushaf', label: 'القرآن', icon: <BookOpen className="w-5 h-5" />, onClick: actions.onMushaf },
-    { id: 'prayer', label: 'الصلاة', icon: <Clock className="w-5 h-5" />, onClick: actions.onPrayer },
-    { id: 'azkar', label: 'الأذكار', icon: <ShieldCheck className="w-5 h-5" />, onClick: actions.onAzkar },
-    { id: 'tasbih', label: 'التسبيح', icon: <CircleDot className="w-5 h-5" />, onClick: actions.onTasbih },
-  ];
-
-  const moreFeatures = [
-    { id: 'userspace', label: 'مساحتي', desc: 'علاماتك وسجلّك ومفضّلتك', icon: <User className="w-5 h-5" />, tone: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30', onClick: actions.onUserSpace },
-    { id: 'hadith', label: 'موسوعة الحديث', desc: 'الكتب الثمانية بالتخريج والدرجات', icon: <ScrollText className="w-5 h-5" />, tone: 'text-amber-400 bg-amber-500/15 border-amber-500/40', onClick: actions.onHadith },
-    { id: 'seerah', label: 'السيرة النبوية', desc: 'فصول موثقة بالمصادر والتنبيهات', icon: <Library className="w-5 h-5" />, tone: 'text-emerald-400 bg-emerald-500/15 border-emerald-500/40', onClick: actions.onSeerah },
-    { id: 'duas', label: 'الأدعية', desc: 'أدعية مأثورة بمصادرها', icon: <Heart className="w-5 h-5" />, tone: 'text-rose-400 bg-rose-500/10 border-rose-500/30', onClick: actions.onDuas },
-    { id: 'names', label: 'أسماء الله الحسنى', desc: 'الأسماء بمعانيها وتنبيه الثبوت', icon: <Star className="w-5 h-5" />, tone: 'text-amber-400 bg-amber-500/10 border-amber-500/30', onClick: actions.onNames },
-    { id: 'adhan', label: 'الأذان', desc: 'خمس صلوات، والشامي هو الافتراضي', icon: <MoonStar className="w-5 h-5" />, tone: 'text-cyan-400 bg-cyan-500/10 border-cyan-500/30', onClick: actions.onAdhan },
-    { id: 'khatmah', label: 'الختمة', desc: 'وردك اليومي وتقدّم ختمتك', icon: <CheckCircle className="w-5 h-5" />, tone: 'text-amber-400 bg-amber-500/10 border-amber-500/30', onClick: actions.onKhatmah },
-    { id: 'memorization', label: 'الحفظ والمراجعة', desc: 'خطة حفظ وتسميع وتقدّم', icon: <GraduationCap className="w-5 h-5" />, tone: 'text-purple-400 bg-purple-500/10 border-purple-500/30', onClick: actions.onMemorization },
-    { id: 'reciters', label: 'القرّاء', desc: 'تلاوات من مصدرها مع النسبة', icon: <Headphones className="w-5 h-5" />, tone: 'text-cyan-400 bg-cyan-500/10 border-cyan-500/30', onClick: actions.onReciters },
-    { id: 'qibla', label: 'القبلة', desc: 'اتجاه القبلة من مدينتك', icon: <Compass className="w-5 h-5" />, tone: 'text-yellow-400 bg-yellow-500/10 border-yellow-500/30', onClick: actions.onQibla },
-    { id: 'search', label: 'البحث الموحد', desc: 'في القرآن والتفسير والحديث والأذكار', icon: <Search className="w-5 h-5" />, tone: 'text-teal-400 bg-teal-500/10 border-teal-500/30', onClick: actions.onSearch },
-    { id: 'downloads', label: 'التنزيلات', desc: 'حزم تعمل دون إنترنت ببصماتها', icon: <Download className="w-5 h-5" />, tone: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30', onClick: actions.onDownloads },
-    { id: 'sources', label: 'المصادر الموثقة', desc: 'مصدر كل محتوى وترخيصه وحالته', icon: <BookMarked className="w-5 h-5" />, tone: 'text-amber-400 bg-amber-500/15 border-amber-500/45', onClick: actions.onSources },
-    { id: 'notifications', label: 'تذكيرات الأذكار', desc: 'تنبيهات الأذكار وإعداداتها', icon: <Bell className="w-5 h-5" />, tone: 'text-rose-400 bg-rose-500/10 border-rose-500/30', onClick: actions.onNotifications },
-    { id: 'share', label: 'استوديو المشاركة', desc: 'بطاقات آية وحديث وذكر موثقة', icon: <Share2 className="w-5 h-5" />, tone: 'text-purple-400 bg-purple-500/10 border-purple-500/30', onClick: actions.onShareStudio },
-    { id: 'dedication', label: 'الإهداء والصدقة الجارية', desc: 'إهداء ثواب هذا العمل', icon: <IslamicArch className="w-5 h-5" />, tone: 'text-amber-400 bg-amber-500/15 border-amber-500/45', onClick: actions.onDedication },
-  ];
+  const actionById: Partial<Record<DestinationId, () => void>> = {
+    dashboard: actions.onHome, mushaf: actions.onMushaf, prayer: actions.onPrayer,
+    azkar: actions.onAzkar, tasbih: actions.onTasbih, userspace: actions.onUserSpace,
+    hadith: actions.onHadith, seerah: actions.onSeerah, duas: actions.onDuas,
+    names: actions.onNames, adhan: actions.onAdhan, khatmah: actions.onKhatmah,
+    memorization: actions.onMemorization, reciters: actions.onReciters,
+    qibla: actions.onQibla, search: actions.onSearch, downloads: actions.onDownloads,
+    sources: actions.onSources, notifications: actions.onNotifications,
+    share: actions.onShareStudio, dedication: actions.onDedication,
+  };
+  const mainTabs = MAIN_TAB_IDS.map((id) => ({ ...DESTINATIONS[id], onClick: actionById[id]! }));
+  const moreFeatures = MORE_DESTINATION_IDS.map((id) => ({ ...DESTINATIONS[id], onClick: actionById[id]! }));
 
   const handleSelectMore = (fn: () => void) => {
     fn();
@@ -124,6 +107,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 type="button"
                 data-testid={`bottomnav-${tab.id}`}
                 aria-current={isActive ? 'page' : undefined}
+                aria-label={tab.ariaLabel}
                 onClick={() => { tab.onClick(); setIsMoreOpen(false); }}
                 className={`flex-1 flex flex-col items-center py-2 px-1 transition-all duration-200 relative cursor-pointer ${isActive ? 'font-extrabold scale-105' : ''}`}
                 style={{ color: isActive ? 'var(--primary-color)' : 'var(--text-secondary)' }}
@@ -132,7 +116,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   <span className="absolute -top-1 w-5 h-1 rounded-full" style={{ backgroundColor: 'var(--primary-color)' }} />
                 )}
                 <div className="p-1 rounded-xl transition-colors" style={isActive ? { backgroundColor: 'var(--primary-soft)' } : undefined}>
-                  {tab.icon}
+                  <tab.Icon className="w-5 h-5" />
                 </div>
                 <span className="text-[11.5px] mt-0.5 tracking-tight">{tab.label}</span>
               </button>
@@ -142,14 +126,15 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             type="button"
             data-testid="bottomnav-more"
             aria-expanded={isMoreOpen}
+            aria-label={DESTINATIONS.more.ariaLabel}
             onClick={() => setIsMoreOpen(!isMoreOpen)}
             className={`flex-1 flex flex-col items-center py-2 px-1 transition-all duration-200 relative cursor-pointer ${isMoreOpen || !mainTabs.some((t) => t.id === currentView) ? 'font-extrabold' : ''}`}
             style={{ color: isMoreOpen || !mainTabs.some((t) => t.id === currentView) ? 'var(--primary-color)' : 'var(--text-secondary)' }}
           >
             <div className="p-1 rounded-xl transition-colors" style={isMoreOpen ? { backgroundColor: 'var(--primary-soft)' } : undefined}>
-              <Grid className="w-5 h-5" />
+              <DESTINATIONS.more.Icon className="w-5 h-5" />
             </div>
-            <span className="text-[11.5px] mt-0.5 tracking-tight">المزيد</span>
+            <span className="text-[11.5px] mt-0.5 tracking-tight">{DESTINATIONS.more.label}</span>
           </button>
         </div>
       </nav>
@@ -192,6 +177,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                     key={feat.id}
                     type="button"
                     data-testid={`more-${feat.id}`}
+                    aria-label={feat.ariaLabel}
+                    aria-current={isActive ? 'page' : undefined}
                     onClick={() => handleSelectMore(feat.onClick)}
                     className={`flex items-start gap-3 p-3.5 rounded-2xl border text-right transition-all group cursor-pointer ${isLast ? 'sm:col-span-2' : ''}`}
                     style={isActive
@@ -199,7 +186,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                       : { backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-color)', color: 'var(--text-primary)' }}
                   >
                     <div className={`p-2.5 rounded-xl border shrink-0 ${feat.tone} group-hover:scale-105 transition-transform`}>
-                      {feat.icon}
+                      <feat.Icon className="w-5 h-5" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
