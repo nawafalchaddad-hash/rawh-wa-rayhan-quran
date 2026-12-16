@@ -640,3 +640,13 @@ input[type="range"] {
 }
 /* مساحة للشريط السفلي الثابت حتى لا يحجب آخر المحتوى */
 .rwr-bottomnav-space { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+
+/* غلاف النوافذ المصنف — الخطوة 3: حركة انسدال واحدة لكل الأنماط */
+@keyframes rwrDialogSlideUp {
+  from { transform: translateY(28px); opacity: 0.55; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.rwr-dialog-panel { animation: rwrDialogSlideUp 0.26s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .rwr-dialog-panel { animation: none; }
+}

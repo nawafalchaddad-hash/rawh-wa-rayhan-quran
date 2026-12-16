@@ -12,6 +12,7 @@ import {
   BookmarkPlus,
   SkipBack,
   Pencil,
+  X,
 } from 'lucide-react';
 import { LinguisticOption } from '../data/quranLinguistics';
 import { Reciter } from '../types';
@@ -82,6 +83,7 @@ export const AyahBottomSheet: React.FC<{
   handleCopyFullPage: () => void;
   ayahHighlights: Record<string, AyahHighlightRecord>;
   handleSetAyahHighlight: (color: AyahHighlightColor | null) => void;
+  onCloseSheet?: () => void;
 }> = ({
   isAyahSheetOpen,
   selectedAyah,
@@ -122,6 +124,7 @@ export const AyahBottomSheet: React.FC<{
   handleCopyFullPage,
   ayahHighlights,
   handleSetAyahHighlight,
+  onCloseSheet,
 }) => (
   <>
       {/* =====================================================================
@@ -132,6 +135,11 @@ export const AyahBottomSheet: React.FC<{
       {isAyahSheetOpen && selectedAyah && (
         <div
           data-no-page-tap="true"
+          role="dialog"
+          aria-modal="false"
+          aria-label={`ورقة الآية ${selectedAyah.surah.name} ${selectedAyah.numberInSurah}`}
+          data-dialog-variant="sheet"
+          data-nonmodal-sheet="ayah"
           className="fixed inset-x-0 bottom-0 z-[70] pointer-events-none flex flex-col justify-end transition-opacity duration-200"
         >
           <div
@@ -147,26 +155,29 @@ export const AyahBottomSheet: React.FC<{
           >
             {/* Top Drag Handle + Header Bar (الأحقاف: ١٧ on right | Star & Share on left) */}
             <div
-              onTouchStart={(e) => handleSheetDragStart(e.touches[0].clientY)}
-              onTouchMove={(e) => handleSheetDragMove(e.touches[0].clientY)}
-              onTouchEnd={handleSheetDragEnd}
-              onMouseDown={(e) => handleSheetDragStart(e.clientY)}
-              onMouseMove={(e) => {
-                if (sheetDragStartYRef.current !== null) handleSheetDragMove(e.clientY);
-              }}
-              onMouseUp={handleSheetDragEnd}
-              className={`pt-2.5 pb-3 px-5 border-b cursor-grab active:cursor-grabbing select-none shrink-0 ${
+              className={`pt-1 pb-3 px-5 border-b select-none shrink-0 ${
                 isDark ? 'border-white/10' : 'border-[#e2e0d8]'
               }`}
             >
               {/* Centered Grab Handle Pill */}
-              <div
-                onClick={() => setSheetExpanded((prev) => !prev)}
-                className={`w-11 h-1.5 rounded-full mx-auto mb-3 cursor-pointer ${
-                  isDark ? 'bg-white/20' : 'bg-[#c9c7be]'
-                }`}
+              <button
+                type="button"
+                aria-label="مقبض ورقة الآية: اسحب لأسفل للإغلاق أو انقر للتوسيع والطي"
                 title="اسحب لأعلى أو لأسفل"
-              />
+                onClick={() => setSheetExpanded((prev) => !prev)}
+                onTouchStart={(e) => handleSheetDragStart(e.touches[0].clientY)}
+                onTouchMove={(e) => handleSheetDragMove(e.touches[0].clientY)}
+                onTouchEnd={handleSheetDragEnd}
+                onMouseDown={(e) => handleSheetDragStart(e.clientY)}
+                onMouseMove={(e) => {
+                  if (sheetDragStartYRef.current !== null) handleSheetDragMove(e.clientY);
+                }}
+                onMouseUp={handleSheetDragEnd}
+                className="mx-auto mb-1 flex h-12 w-24 cursor-grab items-center justify-center active:cursor-grabbing"
+                style={{ touchAction: 'none' }}
+              >
+                <span className={`block h-1.5 w-11 rounded-full ${isDark ? 'bg-white/20' : 'bg-[#c9c7be]'}`} />
+              </button>
 
               <div className="flex items-center justify-between">
                 {/* Right Side (RTL): Surah Name : Ayah Number + Subtle Prev/Next Ayah steppers */}
@@ -182,24 +193,26 @@ export const AyahBottomSheet: React.FC<{
                     <button
                       type="button"
                       onClick={() => handleStepAyah('prev')}
-                      className={`p-1.5 rounded-lg cursor-pointer ${
+                      className={`inline-flex h-12 w-12 items-center justify-center rounded-lg cursor-pointer ${
                         isDark
                           ? 'text-neutral-400 hover:text-white hover:bg-white/10'
                           : 'text-[#7a7d78] hover:text-[#1f2421] hover:bg-black/5'
                       }`}
                       title="الآية السابقة"
+                      aria-label="الآية السابقة"
                     >
                       <ChevronRight className="w-5 h-5" />
                     </button>
                     <button
                       type="button"
                       onClick={() => handleStepAyah('next')}
-                      className={`p-1.5 rounded-lg cursor-pointer ${
+                      className={`inline-flex h-12 w-12 items-center justify-center rounded-lg cursor-pointer ${
                         isDark
                           ? 'text-neutral-400 hover:text-white hover:bg-white/10'
                           : 'text-[#7a7d78] hover:text-[#1f2421] hover:bg-black/5'
                       }`}
                       title="الآية التالية"
+                      aria-label="الآية التالية"
                     >
                       <ChevronLeft className="w-5 h-5" />
                     </button>
@@ -207,12 +220,14 @@ export const AyahBottomSheet: React.FC<{
                 </div>
 
                 {/* Left Side (RTL): Favorite Heart (المفضلة) & Share Icon (المشاركة) in Ayah Green */}
-                <div className="flex items-center gap-5">
+                <div className="flex items-center gap-1">
                   <button
                     type="button"
                     onClick={() => handleToggleFavoriteAyah(selectedAyah)}
-                    className="p-1.5 text-[#1b8a4e] hover:opacity-80 active:scale-95 transition-transform cursor-pointer"
+                    className="inline-flex h-12 w-12 items-center justify-center text-[#1b8a4e] hover:opacity-80 active:scale-95 transition-transform cursor-pointer"
                     title="المفضلة"
+                    aria-label="المفضلة"
+                    aria-pressed={isSelectedAyahFavorited}
                   >
                     <Heart
                       className={`w-6 h-6 ${
@@ -224,10 +239,21 @@ export const AyahBottomSheet: React.FC<{
                   <button
                     type="button"
                     onClick={handleOpenShareDialog}
-                    className="p-1.5 text-[#1b8a4e] hover:opacity-80 active:scale-95 transition-transform cursor-pointer"
+                    className="inline-flex h-12 w-12 items-center justify-center text-[#1b8a4e] hover:opacity-80 active:scale-95 transition-transform cursor-pointer"
                     title="مشاركة"
+                    aria-label="مشاركة الآية"
                   >
                     <Share2 className="w-6 h-6" />
+                  </button>
+                  <button
+                    type="button"
+                    data-dialog-close
+                    aria-label="إغلاق ورقة الآية"
+                    title="إغلاق ورقة الآية"
+                    onClick={() => onCloseSheet?.()}
+                    className={`inline-flex h-12 w-12 items-center justify-center rounded-full cursor-pointer ${isDark ? 'hover:bg-white/10' : 'hover:bg-black/5'}`}
+                  >
+                    <X className="w-6 h-6" aria-hidden="true" />
                   </button>
                 </div>
               </div>

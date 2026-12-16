@@ -1367,6 +1367,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
         handleCopyFullPage={handleCopyFullPage}
         ayahHighlights={ayahHighlights}
         handleSetAyahHighlight={handleSetAyahHighlight}
+        onCloseSheet={() => setIsAyahSheetOpen(false)}
       />
 
       {/* =====================================================================

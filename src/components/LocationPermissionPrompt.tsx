@@ -103,6 +103,7 @@ export const LocationPermissionPrompt: React.FC<LocationPermissionPromptProps> =
       aria-modal="true"
       aria-labelledby="location-prompt-title"
       data-testid="location-permission-prompt"
+      data-dialog-variant="fullscreen"
       className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/45 backdrop-blur-xs animate-fade-in"
     >
       <div

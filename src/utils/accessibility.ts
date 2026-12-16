@@ -105,6 +105,10 @@ export function installAccessibilityLayer(): () => void {
   const returnFocus = new Map<HTMLElement, HTMLElement | null>();
   const isolated = new Map<HTMLElement, IsolatedState>();
   let savedBodyOverflow: string | null = null;
+  // حارس سجل التاريخ: مدخل واحد ما دامت نافذة مفتوحة، فيغلق
+  // زر الرجوع النافذة العليا بدل مغادرة التطبيق.
+  let historyGuard = false;
+  let suppressPop = false;
   let savedHtmlOverflow: string | null = null;
 
   const dialogsInDom = (): HTMLElement[] =>
@@ -172,6 +176,48 @@ export function installAccessibilityLayer(): () => void {
     });
   };
 
+  const ayahSheet = (): HTMLElement | null =>
+    document.querySelector<HTMLElement>('[data-nonmodal-sheet="ayah"]');
+
+  const syncHistoryGuard = () => {
+    const anyOpen = stack.length > 0 || ayahSheet() !== null;
+    if (anyOpen && !historyGuard) {
+      historyGuard = true;
+      try { window.history.pushState({ rwrDialogGuard: true }, ''); } catch { /* بيئة بلا تاريخ */ }
+    } else if (!anyOpen && historyGuard) {
+      historyGuard = false;
+      suppressPop = true;
+      try { window.history.back(); } catch { suppressPop = false; }
+    }
+  };
+
+  const closeTopOrAyah = (): boolean => {
+    const top = stack[stack.length - 1];
+    if (top) {
+      const close = closeButtonIn(top);
+      if (close) { close.click(); return true; }
+      if (top.hasAttribute('data-escape-click')) { top.click(); return true; }
+      const root = layerRootOf(top);
+      if (root.hasAttribute('data-escape-click')) { root.click(); return true; }
+      return false;
+    }
+    const sheet = ayahSheet();
+    if (sheet) {
+      const close = closeButtonIn(sheet);
+      if (close) { close.click(); return true; }
+    }
+    return false;
+  };
+
+  const onPopState = () => {
+    if (suppressPop) { suppressPop = false; return; }
+    if (!historyGuard) return;
+    historyGuard = false;
+    closeTopOrAyah();
+    // إن بقيت نافذة أخرى مفتوحة يعيد المسح تفعيل الحارس.
+    requestAnimationFrame(scan);
+  };
+
   const scan = () => {
     const current = dialogsInDom();
     const currentSet = new Set(current);
@@ -213,6 +259,7 @@ export function installAccessibilityLayer(): () => void {
     applyLayers();
     applyIsolation();
     applyScrollLock();
+    syncHistoryGuard();
 
     if (opened && stack[stack.length - 1] === opened) {
       const active = document.activeElement as HTMLElement | null;
@@ -262,7 +309,12 @@ export function installAccessibilityLayer(): () => void {
       }
     }
 
-    if (stack.length === 0) return;
+    if (stack.length === 0) {
+      if (event.key === 'Escape' && ayahSheet()) {
+        if (closeTopOrAyah()) { event.preventDefault(); event.stopPropagation(); }
+      }
+      return;
+    }
     const top = stack[stack.length - 1];
 
     if (event.key === 'Escape') {
@@ -301,10 +353,12 @@ export function installAccessibilityLayer(): () => void {
   };
 
   document.addEventListener('keydown', onKeyDown, true);
+  window.addEventListener('popstate', onPopState);
 
   return () => {
     observer.disconnect();
     document.removeEventListener('keydown', onKeyDown, true);
+    window.removeEventListener('popstate', onPopState);
     restoreIsolation();
     stack.length = 0;
     applyScrollLock();
