@@ -8,14 +8,8 @@ import {
   ChevronLeft,
   ChevronDown,
   Moon,
-  BookOpen,
-  BookMarked,
-  BookText,
   Book,
-  Heart,
   Star,
-  Compass,
-  Volume2,
   Sunrise,
   SunDim,
   Sun,
@@ -27,12 +21,9 @@ import {
   Loader2,
   AlertCircle,
   Download,
-  Target,
-  UserCheck,
-  BellRing,
-  Share2,
 } from 'lucide-react';
 import { InstallAppButton } from './InstallAppButton';
+import { DESTINATIONS } from './destinationRegistry';
 import {
   POPULAR_CITIES,
   LocationCity,
@@ -73,31 +64,6 @@ interface DashboardProps {
   onOpenNotificationSettings: () => void;
   onOpenShareStudio: () => void;
 }
-
-const TasbihBeadsIcon: React.FC<{ className?: string }> = ({ className = 'w-5 h-5' }) => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.8"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-    aria-hidden="true"
-  >
-    <circle cx="12" cy="4.2" r="1.4" fill="currentColor" />
-    <circle cx="16.5" cy="5.8" r="1.4" fill="currentColor" />
-    <circle cx="19" cy="10" r="1.4" fill="currentColor" />
-    <circle cx="17.8" cy="14.6" r="1.4" fill="currentColor" />
-    <circle cx="14.5" cy="17.5" r="1.4" fill="currentColor" />
-    <circle cx="9.5" cy="17.5" r="1.4" fill="currentColor" />
-    <circle cx="6.2" cy="14.6" r="1.4" fill="currentColor" />
-    <circle cx="5" cy="10" r="1.4" fill="currentColor" />
-    <circle cx="7.5" cy="5.8" r="1.4" fill="currentColor" />
-    <path d="M12 18.2v3.3" />
-    <path d="M10.4 20.8l1.6 1 1.6-1" />
-  </svg>
-);
 
 const PRAYER_ICONS: Record<string, React.FC<{ className?: string }>> = {
   fajr: Sunrise,
@@ -717,6 +683,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <button
             type="button"
             data-testid="open-mushaf-btn"
+            aria-label={DESTINATIONS.mushaf.ariaLabel}
             onClick={onOpenMushaf}
             className="w-full min-h-[76px] rounded-[24px] px-5 sm:px-6 py-4 flex items-center justify-between gap-4 shadow-[0_12px_28px_-14px_rgba(20,40,28,0.35)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
             style={{
@@ -732,7 +699,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   borderColor: 'rgba(255, 255, 255, 0.22)',
                 }}
               >
-                <BookOpen className="w-6 h-6 text-white" />
+                <DESTINATIONS.mushaf.Icon className="w-6 h-6" />
               </div>
               <div className="text-right min-w-0">
                 <span className="block font-surah-title font-bold text-2xl sm:text-[26px] leading-snug text-white">
@@ -757,6 +724,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             <button
               type="button"
               data-testid="open-azkar-btn"
+            aria-label={DESTINATIONS.azkar.ariaLabel}
               onClick={onOpenAzkar}
               className="rounded-[24px] border p-4 sm:p-5 text-right flex flex-col justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
               style={{
@@ -773,7 +741,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     color: 'var(--theme-primary-text)',
                   }}
                 >
-                  <BookMarked className="w-5 h-5" />
+                  <DESTINATIONS.azkar.Icon className="w-5 h-5" />
                 </div>
                 <ChevronLeft
                   className="w-4 h-4 shrink-0 transition-transform group-hover:-translate-x-0.5"
@@ -800,6 +768,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             <button
               type="button"
               data-testid="open-seerah-btn"
+            aria-label={DESTINATIONS.seerah.ariaLabel}
               onClick={onOpenSeerah}
               className="rounded-[24px] border p-4 sm:p-5 text-right flex flex-col justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
               style={{
@@ -816,7 +785,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     color: 'var(--theme-accent-strong)',
                   }}
                 >
-                  <BookText className="w-5 h-5" />
+                  <DESTINATIONS.seerah.Icon className="w-5 h-5" />
                 </div>
                 <ChevronLeft
                   className="w-4 h-4 shrink-0 transition-transform group-hover:-translate-x-0.5"
@@ -846,6 +815,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             <button
               type="button"
               data-testid="open-qibla-btn"
+            aria-label={DESTINATIONS.qibla.ariaLabel}
               onClick={onOpenQibla}
               className="rounded-[22px] border p-3.5 sm:p-4 text-center flex flex-col items-center justify-center gap-2.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.98] transition-all cursor-pointer rwr-focus"
               style={{
@@ -861,7 +831,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   color: 'var(--theme-primary-text)',
                 }}
               >
-                <Compass className="w-5 h-5" />
+                <DESTINATIONS.qibla.Icon className="w-5 h-5" />
               </div>
               <div className="space-y-0.5">
                 <h2
@@ -882,6 +852,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             <button
               type="button"
               data-testid="open-tasbih-btn"
+            aria-label={DESTINATIONS.tasbih.ariaLabel}
               onClick={onOpenTasbih}
               className="rounded-[22px] border p-3.5 sm:p-4 text-center flex flex-col items-center justify-center gap-2.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.98] transition-all cursor-pointer rwr-focus"
               style={{
@@ -897,7 +868,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   color: 'var(--theme-accent-strong)',
                 }}
               >
-                <TasbihBeadsIcon className="w-5 h-5" />
+                <DESTINATIONS.tasbih.Icon className="w-5 h-5" />
               </div>
               <div className="space-y-0.5">
                 <h2
@@ -918,6 +889,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             <button
               type="button"
               data-testid="open-adhan-btn"
+            aria-label={DESTINATIONS.adhan.ariaLabel}
               onClick={onOpenAdhan}
               className="rounded-[22px] border p-3.5 sm:p-4 text-center flex flex-col items-center justify-center gap-2.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.98] transition-all cursor-pointer rwr-focus"
               style={{
@@ -933,7 +905,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   color: 'var(--theme-primary-text)',
                 }}
               >
-                <Volume2 className="w-5 h-5" />
+                <DESTINATIONS.adhan.Icon className="w-5 h-5" />
               </div>
               <div className="space-y-0.5">
                 <h2
@@ -957,6 +929,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             <button
               type="button"
               data-testid="open-duas-btn"
+            aria-label={DESTINATIONS.duas.ariaLabel}
               onClick={onOpenDuas}
               className="rounded-[24px] border p-4 sm:p-5 text-right flex flex-col justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
               style={{
@@ -973,7 +946,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     color: 'var(--theme-primary-text)',
                   }}
                 >
-                  <Heart className="w-5 h-5" />
+                  <DESTINATIONS.duas.Icon className="w-5 h-5" />
                 </div>
                 <ChevronLeft
                   className="w-4 h-4 shrink-0 transition-transform group-hover:-translate-x-0.5"
@@ -999,6 +972,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             <button
               type="button"
               data-testid="open-names-btn"
+            aria-label={DESTINATIONS.names.ariaLabel}
               onClick={onOpenNames}
               className="rounded-[24px] border p-4 sm:p-5 text-right flex flex-col justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
               style={{
@@ -1015,7 +989,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     color: 'var(--theme-accent-strong)',
                   }}
                 >
-                  <Star className="w-5 h-5" />
+                  <DESTINATIONS.names.Icon className="w-5 h-5" />
                 </div>
                 <ChevronLeft
                   className="w-4 h-4 shrink-0 transition-transform group-hover:-translate-x-0.5"
@@ -1043,6 +1017,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <button
             type="button"
             data-testid="open-dedication-btn"
+            aria-label={DESTINATIONS.dedication.ariaLabel}
             onClick={onOpenDedication}
             className="w-full rounded-[24px] border p-4 sm:p-5 text-right flex items-center justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
             style={{
@@ -1059,7 +1034,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   color: 'var(--theme-accent-strong)',
                 }}
               >
-                <Heart className="w-5 h-5" />
+                <DESTINATIONS.dedication.Icon className="w-5 h-5" />
               </div>
               <div className="space-y-1 min-w-0">
                 <h2
@@ -1085,6 +1060,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <button
             type="button"
             data-testid="open-downloads-btn"
+            aria-label={DESTINATIONS.downloads.ariaLabel}
             onClick={onOpenDownloads}
             className="w-full rounded-[24px] border p-4 sm:p-5 text-right flex items-center justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
             style={{
@@ -1101,7 +1077,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   color: 'var(--theme-primary-text)',
                 }}
               >
-                <Download className="w-5 h-5" />
+                <DESTINATIONS.downloads.Icon className="w-5 h-5" />
               </div>
               <div className="space-y-1 min-w-0">
                 <h2
@@ -1127,13 +1103,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <button
             type="button"
             data-testid="open-unified-search-btn"
+            aria-label={DESTINATIONS.search.ariaLabel}
             onClick={onOpenUnifiedSearch}
             className="w-full rounded-[24px] border p-4 sm:p-5 text-right flex items-center justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
             style={{ backgroundColor: 'var(--theme-surface)', borderColor: 'var(--theme-border)' }}
           >
             <div className="flex items-center gap-3.5 min-w-0">
               <div className="w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--theme-accent-soft)', borderColor: 'var(--theme-border)', color: 'var(--theme-accent-strong)' }}>
-                <Search className="w-5 h-5" />
+                <DESTINATIONS.search.Icon className="w-5 h-5" />
               </div>
               <div className="space-y-1 min-w-0">
                 <h2 className="font-surah-title font-bold text-lg sm:text-xl leading-snug" style={{ color: 'var(--theme-text-heading)' }}>البحث الموحد</h2>
@@ -1146,13 +1123,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <button
             type="button"
             data-testid="open-memorization-btn"
+            aria-label={DESTINATIONS.memorization.ariaLabel}
             onClick={onOpenMemorization}
             className="w-full rounded-[24px] border p-4 sm:p-5 text-right flex items-center justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
             style={{ backgroundColor: 'var(--theme-surface)', borderColor: 'var(--theme-border)' }}
           >
             <div className="flex items-center gap-3.5 min-w-0">
               <div className="w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--theme-primary-soft)', borderColor: 'var(--theme-border)', color: 'var(--theme-primary-text)' }}>
-                <Target className="w-5 h-5" />
+                <DESTINATIONS.memorization.Icon className="w-5 h-5" />
               </div>
               <div className="space-y-1 min-w-0">
                 <h2 className="font-surah-title font-bold text-lg sm:text-xl leading-snug" style={{ color: 'var(--theme-text-heading)' }}>خطة الحفظ والمراجعة</h2>
@@ -1165,13 +1143,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <button
             type="button"
             data-testid="open-user-space-btn"
+            aria-label={DESTINATIONS.userspace.ariaLabel}
             onClick={onOpenUserSpace}
             className="w-full rounded-[24px] border p-4 sm:p-5 text-right flex items-center justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
             style={{ backgroundColor: 'var(--theme-surface)', borderColor: 'var(--theme-border)' }}
           >
             <div className="flex items-center gap-3.5 min-w-0">
               <div className="w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--theme-primary-soft)', borderColor: 'var(--theme-border)', color: 'var(--theme-primary-text)' }}>
-                <UserCheck className="w-5 h-5" />
+                <DESTINATIONS.userspace.Icon className="w-5 h-5" />
               </div>
               <div className="space-y-1 min-w-0">
                 <h2 className="font-surah-title font-bold text-lg sm:text-xl leading-snug" style={{ color: 'var(--theme-text-heading)' }}>مساحتي</h2>
@@ -1184,13 +1163,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <button
             type="button"
             data-testid="open-khatmah-btn"
+            aria-label={DESTINATIONS.khatmah.ariaLabel}
             onClick={onOpenKhatmah}
             className="w-full rounded-[24px] border p-4 sm:p-5 text-right flex items-center justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
             style={{ backgroundColor: 'var(--theme-surface)', borderColor: 'var(--theme-border)' }}
           >
             <div className="flex items-center gap-3.5 min-w-0">
               <div className="w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--theme-accent-soft)', borderColor: 'var(--theme-border)', color: 'var(--theme-accent-strong)' }}>
-                <BookMarked className="w-5 h-5" />
+                <DESTINATIONS.khatmah.Icon className="w-5 h-5" />
               </div>
               <div className="space-y-1 min-w-0">
                 <h2 className="font-surah-title font-bold text-lg sm:text-xl leading-snug" style={{ color: 'var(--theme-text-heading)' }}>الختمة والورد القرآني</h2>
@@ -1203,13 +1183,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <button
             type="button"
             data-testid="open-notification-settings-btn"
+            aria-label={DESTINATIONS.notifications.ariaLabel}
             onClick={onOpenNotificationSettings}
             className="w-full rounded-[24px] border p-4 sm:p-5 text-right flex items-center justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
             style={{ backgroundColor: 'var(--theme-surface)', borderColor: 'var(--theme-border)' }}
           >
             <div className="flex items-center gap-3.5 min-w-0">
               <div className="w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--theme-accent-soft)', borderColor: 'var(--theme-border)', color: 'var(--theme-accent-strong)' }}>
-                <BellRing className="w-5 h-5" />
+                <DESTINATIONS.notifications.Icon className="w-5 h-5" />
               </div>
               <div className="space-y-1 min-w-0">
                 <h2 className="font-surah-title font-bold text-lg sm:text-xl leading-snug" style={{ color: 'var(--theme-text-heading)' }}>تنبيهات الأذكار</h2>
@@ -1222,13 +1203,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <button
             type="button"
             data-testid="open-share-studio-btn"
+            aria-label={DESTINATIONS.share.ariaLabel}
             onClick={onOpenShareStudio}
             className="w-full rounded-[24px] border p-4 sm:p-5 text-right flex items-center justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
             style={{ backgroundColor: 'var(--theme-surface)', borderColor: 'var(--theme-border)' }}
           >
             <div className="flex items-center gap-3.5 min-w-0">
               <div className="w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--theme-accent-soft)', borderColor: 'var(--theme-border)', color: 'var(--theme-accent-strong)' }}>
-                <Share2 className="w-5 h-5" />
+                <DESTINATIONS.share.Icon className="w-5 h-5" />
               </div>
               <div className="space-y-1 min-w-0">
                 <h2 className="font-surah-title font-bold text-lg sm:text-xl leading-snug" style={{ color: 'var(--theme-text-heading)' }}>استوديو النشر والمشاركة</h2>
@@ -1516,7 +1498,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                         : 'var(--theme-primary)',
                     }}
                   >
-                    <BookOpen className="w-4 h-4" />
+                    <DESTINATIONS.hadith.Icon className="w-4 h-4" />
                   </div>
                   <span
                     className="text-xs sm:text-[13px] font-extrabold leading-snug"
@@ -1551,7 +1533,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             }}
             aria-hidden="true"
           >
-            <Heart className="w-3.5 h-3.5" />
+            <DESTINATIONS.dedication.Icon className="w-3.5 h-3.5" />
           </span>
           <p
             className="text-xs sm:text-[13px] font-semibold leading-relaxed"
