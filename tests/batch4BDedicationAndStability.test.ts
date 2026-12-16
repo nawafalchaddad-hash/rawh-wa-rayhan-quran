@@ -223,15 +223,24 @@ async function runTests() {
   assert.equal(dedicationPage.includes('نواف'), false, 'DedicationPage must not name Nawaf as giver or recipient');
   console.log('  ✓ Name components enforce single-line rendering; Dashboard exposes dedication entry; old modal deleted.');
 
-  // 4ب. شاشة البداية (الخطوة 23): موصولة كل فتح من الجذر العادي
-  // فقط، بالصيغة المعتمدة حرفياً وحدها، ثانية ونصف كحد أقصى
+  // 4ب. شاشة البداية (الخطوة 23): موصولة كل فتح طبيعي مهما
+  // كان مسار الاستضافة، بالصيغة المعتمدة حرفياً وحدها،
+  // ثلاث ثوانٍ من ظهورها
   console.log('Test 4b: Verifying splash dedication screen wiring and wording...');
   assert.equal(shouldShowSplashOnLaunch('/', ''), true, 'Splash must show on ordinary root launch');
+  // إصلاح 2026-12-16: رابط المعاينة المشترك والاستضافة بمسار
+  // فرعي فتحا على الرئيسية بلا دعاء ولا مصحف لأن الشرط كان
+  // المسار '/' حرفياً؛ كل فتح طبيعي يبدأ بالدعاء والشعار
+  assert.equal(shouldShowSplashOnLaunch('/s/rwh-wryhn-m-yn-xuxr6xszcxxxvxixhxi/xD1WVhzaxvwi4ZFXmq4Wo5qSaIT5cPeXRYc67-VKLZg', ''), true, 'Splash must show on the shared preview deep-link path');
+  assert.equal(shouldShowSplashOnLaunch('/app/', ''), true, 'Splash must show under subpath hosting');
+  assert.equal(shouldShowSplashOnLaunch('/index.html', ''), true, 'Splash must show on index.html launch');
   assert.equal(shouldShowSplashOnLaunch('/', '?adhan_prayer=fajr'), false, 'Splash must not show from adhan notification link');
   assert.equal(shouldShowSplashOnLaunch('/dedication', ''), false, 'Splash must not show on /dedication');
   assert.equal(shouldShowSplashOnLaunch('/dedication/', ''), false, 'Splash must not show on /dedication/');
+  assert.equal(shouldShowSplashOnLaunch('/app/dedication/', ''), false, 'Splash must not show on subpath dedication');
   assert.equal(shouldShowSplashOnLaunch('/listen', ''), false, 'Splash must not show on /listen');
-  assert.equal(SPLASH_MAX_DURATION_MS, 1500, 'Splash duration must be capped at 1.5 seconds');
+  assert.equal(shouldShowSplashOnLaunch('/app/listen', ''), false, 'Splash must not show on subpath listen');
+  assert.equal(SPLASH_MAX_DURATION_MS, 3000, 'Splash duration is 3 seconds from appearance so phone load time cannot eat it');
   const splash = readText('src/components/SplashScreen.tsx');
   assert.ok(splash.includes('إهداء ثواب هذا العمل، بإذن الله تعالى، إلى روح'), 'Splash must carry the approved wording opening verbatim');
   assert.ok(splash.includes('اللهم ارحمه واغفر له، واجعل قبره روضة من رياض الجنة، واجمعنا به في مستقر رحمتك، وجميع موتى المسلمين'), 'Splash must carry the approved wording closing verbatim');
@@ -250,7 +259,7 @@ async function runTests() {
   assert.equal(splash.includes('RuhCardEmblem'), false, 'Splash must not use a second symbolic emblem above the dedication');
   const appForSplash = readText('src/App.tsx');
   assert.ok(appForSplash.includes('<SplashScreen'), 'App must mount the splash screen');
-  assert.ok(appForSplash.includes('shouldShowSplashOnLaunch(window.location.pathname, window.location.search)'), 'App must gate splash to ordinary root launch');
+  assert.ok(appForSplash.includes('shouldShowSplashOnLaunch(window.location.pathname, window.location.search)'), 'App must gate splash to ordinary launch on any hosting path');
   assert.ok(appForSplash.includes('if (activeAdhanAlert) setIsSplashVisible(false)'), 'Splash must yield permanently to the adhan overlay');
   assert.ok(appForSplash.includes("? 'mushaf'"), 'Ordinary launch must land on the Mushaf after the splash');
   assert.ok(appForSplash.includes('getLastViewedPage()'), 'Launch Mushaf page must be the last saved reading position (page 1 first time)');

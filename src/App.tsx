@@ -161,9 +161,10 @@ export default function App() {
           ? 'mushaf'
           : 'dashboard'
   );
-  // شاشة البداية (الخطوة 23): لحظة إهداء عند كل فتح من الجذر
-  // العادي فقط، لا في /dedication ولا /listen ولا رابط إشعار
-  // الأذان. طبقة فوق التطبيق المهيأ خلفها فلا تحجب تهيئته.
+  // شاشة البداية (الخطوة 23): لحظة إهداء عند كل فتح طبيعي
+  // مهما كان مسار الاستضافة، لا في صفحة الإهداء ولا بطاقة
+  // الاستماع ولا رابط إشعار الأذان المباشرة. طبقة فوق
+  // التطبيق المهيأ خلفها فلا تحجب تهيئته.
   const [isSplashVisible, setIsSplashVisible] = useState<boolean>(() =>
     typeof window !== 'undefined' &&
     shouldShowSplashOnLaunch(window.location.pathname, window.location.search)
@@ -1186,7 +1187,7 @@ export default function App() {
       />
 
       {/* شاشة البداية (الخطوة 23): طبقة إهداء افتتاحية فوق
-          التطبيق المهيأ خلفها، ثانية ونصف كحد أقصى أو نقرة */}
+          التطبيق المهيأ خلفها، ثلاث ثوانٍ من ظهورها أو نقرة */}
       {isSplashVisible && (
         <SplashScreen onDismiss={() => setIsSplashVisible(false)} />
       )}

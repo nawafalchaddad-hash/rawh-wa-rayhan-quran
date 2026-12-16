@@ -37,8 +37,11 @@ if (typeof window !== 'undefined') {
     } else {
       window.addEventListener('load', () => {
         navigator.serviceWorker
-          .register('/sw.js')
+          // بلا كاش HTTP لملف العامل نفسه، وفحص تحديث صريح
+          // عند كل فتح، فلا يبقى الهاتف على بناء قديم صامتاً
+          .register('/sw.js', {updateViaCache: 'none'})
           .then((registration) => {
+            registration.update().catch(() => {});
             // وضع الاتصال المختار يصل عامل الخدمة ليفرض دون
             // إنترنت فعلياً، ويُحدَّث عند كل تغيير من الإعدادات
             const sendConnectivityMode = () => {

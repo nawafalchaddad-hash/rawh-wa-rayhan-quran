@@ -1,20 +1,29 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 // شاشة البداية (الخطوة 23): لحظة إهداء افتتاحية عند كل فتح
-// للتطبيق من الجذر العادي فقط، بالصيغة المعتمدة حرفياً وحدها
-// إلى رمضان أحمد الشداد وحده، ومدة ثانية ونصف كحد
-// أقصى وتختفي بالنقر فوراً. هي طبقة فوق التطبيق المهيأ خلفها،
-// فلا تحجب تهيئته ولا تدّعي تحميلاً.
-export const SPLASH_MAX_DURATION_MS = 1500;
+// طبيعي للتطبيق، بالصيغة المعتمدة حرفياً وحدها إلى رمضان
+// أحمد الشداد وحده، ومدة ثلاث ثوانٍ من لحظة ظهورها فلا
+// يأكلها زمن التحميل على الهاتف، وتختفي بالنقر فوراً. هي
+// طبقة فوق التطبيق المهيأ خلفها، فلا تحجب تهيئته ولا
+// تدّعي تحميلاً. (إصلاح 2026-12-16: كانت مشروطة بأن يكون
+// المسار '/' حرفياً، فتجاوزها رابط المعاينة المشترك ذو
+// المسار الطويل وكل استضافة بمسار فرعي، وفتح التطبيق على
+// الرئيسية بلا دعاء ولا مصحف.)
+export const SPLASH_MAX_DURATION_MS = 3000;
 const SPLASH_FADE_MS = 300;
 
 /**
- * تظهر شاشة البداية في بدء الجذر العادي فقط: لا في صفحة
- * الإهداء المستقلة، ولا في بطاقة الاستماع، ولا عند فتح
- * التطبيق من رابط إشعار الأذان (?adhan_prayer=...).
+ * تظهر شاشة البداية في كل فتح طبيعي مهما كان مسار
+ * الاستضافة (جذراً أو مساراً فرعياً أو رابطاً عميقاً):
+ * لا في صفحة الإهداء المستقلة، ولا في بطاقة الاستماع،
+ * ولا عند فتح التطبيق من رابط إشعار الأذان
+ * (?adhan_prayer=...)، فهذه روابط مباشرة مقصودة.
  */
 export function shouldShowSplashOnLaunch(pathname: string, search: string): boolean {
-  if (pathname !== '/') return false;
+  const normalized = pathname.replace(/\/+$/, '');
+  if (normalized.endsWith('/dedication') || normalized.endsWith('/listen')) {
+    return false;
+  }
   try {
     return !new URLSearchParams(search).has('adhan_prayer');
   } catch {
@@ -46,7 +55,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onDismiss }) => {
       typeof window !== 'undefined' &&
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // ثانية ونصف كحد أقصى من الظهور إلى الاختفاء الكامل؛
+    // ثلاث ثوانٍ من الظهور إلى الاختفاء الكامل؛
     // ومع تقليل الحركة لا تلاشي، بل اختفاء مباشر عند الحد.
     let fadeTimer: ReturnType<typeof setTimeout> | null = null;
     const dismissTimer = setTimeout(dismissNow, SPLASH_MAX_DURATION_MS);
