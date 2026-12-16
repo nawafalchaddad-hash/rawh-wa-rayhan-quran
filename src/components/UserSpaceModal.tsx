@@ -1102,7 +1102,7 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
                 <div className="text-center py-12 bg-white/60 rounded-xl border border-dashed border-[#D8D1C0]">
                   <Star className="w-10 h-10 mx-auto text-[#4F936C] mb-2 opacity-50" />
                   <p className="text-sm font-semibold text-[#0F2E26]">لا توجد أحاديث في المفضلة</p>
-                  <p className="text-xs text-[#545149] mt-1">اضغط على رمز القلب بجوار أي حديث في مكتبة الحديث لحفظه هنا.</p>
+                  <p className="text-xs text-[#545149] mt-1">اضغط على رمز النجمة بجوار أي حديث في مكتبة الحديث لحفظه هنا.</p>
                 </div>
               ) : (
                 <div className="space-y-3">

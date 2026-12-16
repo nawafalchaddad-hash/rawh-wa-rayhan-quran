@@ -391,7 +391,7 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
               </p>
               <p className="text-xs text-stone-600 dark:text-neutral-400 leading-relaxed">
                 {secondaryFilter === 'favorites'
-                  ? 'اضغط على أيقونة القلب بجانب أي قارئ لإضافته إلى المفضلين والوصول إليه بسرعة.'
+                  ? 'اضغط على أيقونة النجمة بجانب أي قارئ لإضافته إلى المفضلين والوصول إليه بسرعة.'
                   : 'جرّب تغيير الأسلوب أو الفلتر أو مسح عبارة البحث لعرض بقية القراء.'}
               </p>
               <button
