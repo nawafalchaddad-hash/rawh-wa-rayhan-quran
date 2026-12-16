@@ -16,12 +16,13 @@ import {
   LocationErrorGuidance,
   getLocationErrorGuidance,
   getSavedLocationChoice,
-  hasUserDecidedLocation,
+  isLocationDeferred,
+  shouldShowLocationPrompt,
   requestLocalBrowserGeolocation,
   saveGpsLocationLocally,
   saveManualArabLocationLocally,
 } from '../utils/locationManager';
-import { LocationPermissionPrompt } from './LocationPermissionPrompt';
+import { LocationPermissionPrompt, LocationDeferredNotice } from './LocationPermissionPrompt';
 
 interface QiblaViewProps {
   onBack: () => void;
@@ -83,7 +84,10 @@ function loadSavedSelection(): SavedQiblaSelection {
 
 export const QiblaView: React.FC<QiblaViewProps> = ({ onBack, onCitySynced }) => {
   const [showLocationPrompt, setShowLocationPrompt] = useState<boolean>(
-    () => !hasUserDecidedLocation()
+    () => shouldShowLocationPrompt()
+  );
+  const [locationDeferred, setLocationDeferred] = useState<boolean>(
+    () => isLocationDeferred()
   );
   const [selection, setSelection] = useState<SavedQiblaSelection>(() => loadSavedSelection());
   const [gpsLocation, setGpsLocation] = useState<{
@@ -137,8 +141,14 @@ export const QiblaView: React.FC<QiblaViewProps> = ({ onBack, onCitySynced }) =>
     }
   }, [selection]);
 
+  const handlePromptDeferred = () => {
+    setShowLocationPrompt(false);
+    setLocationDeferred(true);
+  };
+
   const handlePromptResolved = (choice: SavedLocationChoice) => {
     setShowLocationPrompt(false);
+    setLocationDeferred(false);
     setGpsGuidance(null);
     if (choice.mode === 'gps') {
       setGpsLocation({
@@ -197,6 +207,7 @@ export const QiblaView: React.FC<QiblaViewProps> = ({ onBack, onCitySynced }) =>
       cityId: firstCity.id,
     });
     saveManualArabLocationLocally(country.id, firstGov.id, firstCity.id);
+    setLocationDeferred(false);
     onCitySynced?.();
   };
 
@@ -213,6 +224,7 @@ export const QiblaView: React.FC<QiblaViewProps> = ({ onBack, onCitySynced }) =>
       cityId: firstCity.id,
     }));
     saveManualArabLocationLocally(selectedCountry.id, gov.id, firstCity.id);
+    setLocationDeferred(false);
     onCitySynced?.();
   };
 
@@ -225,6 +237,7 @@ export const QiblaView: React.FC<QiblaViewProps> = ({ onBack, onCitySynced }) =>
       cityId,
     }));
     saveManualArabLocationLocally(selectedCountry.id, selectedGovernorate.id, cityId);
+    setLocationDeferred(false);
     onCitySynced?.();
   };
 
@@ -238,6 +251,7 @@ export const QiblaView: React.FC<QiblaViewProps> = ({ onBack, onCitySynced }) =>
 
     if (res.ok) {
       const saved = saveGpsLocationLocally(res.lat, res.lng);
+      setLocationDeferred(false);
       setGpsLocation({
         lat: saved.lat,
         lng: saved.lng,
@@ -386,6 +400,13 @@ export const QiblaView: React.FC<QiblaViewProps> = ({ onBack, onCitySynced }) =>
 
         <div className="w-[76px]" aria-hidden="true" />
       </div>
+
+      {locationDeferred && (
+        <LocationDeferredNotice
+          text={`أجّلت اختيار موقعك؛ المواقيت حالياً على مكة المكرمة واتجاه القبلة محسوب من ${selectedCity.name} حتى تختار موقعك.`}
+          onChangeLocation={() => setShowLocationPrompt(true)}
+        />
+      )}
 
       {/* بطاقة اختيار الدولة العربية ثم المحافظة ثم المدينة + GPS */}
       <section
@@ -857,7 +878,7 @@ export const QiblaView: React.FC<QiblaViewProps> = ({ onBack, onCitySynced }) =>
 
       {/* طلب إذن الموقع عند أول فتح لقسم القبلة فقط */}
       {showLocationPrompt && (
-        <LocationPermissionPrompt onLocationResolved={handlePromptResolved} />
+        <LocationPermissionPrompt onLocationResolved={handlePromptResolved} onDeferred={handlePromptDeferred} />
       )}
     </div>
   );

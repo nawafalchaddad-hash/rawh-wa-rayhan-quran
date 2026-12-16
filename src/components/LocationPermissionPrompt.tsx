@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import {
   LocateFixed,
   MapPin,
@@ -14,22 +14,31 @@ import {
   LocationErrorGuidance,
   getLocationErrorGuidance,
   requestLocalBrowserGeolocation,
+  deferLocationChoice,
   saveGpsLocationLocally,
   saveManualArabLocationLocally,
 } from '../utils/locationManager';
 
 interface LocationPermissionPromptProps {
   onLocationResolved: (choice: SavedLocationChoice) => void;
+  /** «ليس الآن»: إغلاق مع حفظ التأجيل فلا تعود النافذة كل دخول. */
+  onDeferred: () => void;
 }
 
 /**
  * نافذة طلب إذن الموقع عند أول فتح لقسم القبلة أو مواقيت الصلاة فقط.
  * - لا يُطلب الموقع عند فتح التطبيق، ولا تُرسل الإحداثيات لأي جهة خارجية.
  * - عند الرفض أو إغلاق GPS يشرح السبب بخطوات قصيرة مع زري «إعادة طلب الموقع» و«الاختيار اليدوي».
+ * - زر «ليس الآن» مخرج إلغاء صريح في الخطوات الثلاث (حسم المالك
+ *   2026-12-16): يغلق ويحفظ التأجيل، وEscape وزر الرجوع يغلقان
+ *   عبره (data-dialog-close)، والمواقيت تبقى على مكة مع تنبيه.
  */
 export const LocationPermissionPrompt: React.FC<LocationPermissionPromptProps> = ({
   onLocationResolved,
+  onDeferred,
 }) => {
+  // إن أجّل المستخدم أثناء انتظار GPS لا يُحفظ موقع يصل بعده.
+  const deferredRef = useRef(false);
   const [step, setStep] = useState<'ask' | 'error' | 'manual'>('ask');
   const [isLoadingGps, setIsLoadingGps] = useState(false);
   const [errorGuidance, setErrorGuidance] = useState<LocationErrorGuidance | null>(null);
@@ -60,6 +69,7 @@ export const LocationPermissionPrompt: React.FC<LocationPermissionPromptProps> =
 
     const res = await requestLocalBrowserGeolocation();
     setIsLoadingGps(false);
+    if (deferredRef.current) return;
 
     if (res.ok) {
       const saved = saveGpsLocationLocally(res.lat, res.lng);
@@ -69,6 +79,12 @@ export const LocationPermissionPrompt: React.FC<LocationPermissionPromptProps> =
 
     setErrorGuidance(getLocationErrorGuidance(res.reason));
     setStep('error');
+  };
+
+  const handleDefer = () => {
+    deferredRef.current = true;
+    deferLocationChoice();
+    onDeferred();
   };
 
   const handleDeclineToManual = () => {
@@ -183,6 +199,14 @@ export const LocationPermissionPrompt: React.FC<LocationPermissionPromptProps> =
           <ShieldCheck className="w-4 h-4 shrink-0" style={{ color: 'var(--theme-primary-text)' }} />
           <span>يُستخدم موقعك محلياً على جهازك فقط ولا يُرسل إلى أي جهة خارجية.</span>
         </div>
+
+        <p
+          className="text-xs font-semibold leading-relaxed"
+          style={{ color: 'var(--theme-text-muted)' }}
+        >
+          إن اخترت «ليس الآن» تبقى المواقيت حالياً على مكة المكرمة حتى تختار موقعك،
+          ويمكنك تغيير الموقع متى شئت من زر «تغيير الموقع».
+        </p>
 
         {step === 'ask' && (
           <div className="flex flex-col gap-2.5 pt-1">
@@ -362,7 +386,70 @@ export const LocationPermissionPrompt: React.FC<LocationPermissionPromptProps> =
             </div>
           </div>
         )}
+
+        <button
+          type="button"
+          data-testid="location-prompt-defer"
+          data-dialog-close
+          aria-label="ليس الآن — إغلاق نافذة تحديد الموقع وتأجيل الاختيار"
+          onClick={handleDefer}
+          className="w-full min-h-[48px] px-4 py-2.5 rounded-2xl border inline-flex items-center justify-center gap-2 text-sm font-bold transition-colors active:scale-[0.98] cursor-pointer rwr-focus"
+          style={{
+            backgroundColor: 'transparent',
+            borderColor: 'var(--theme-border-strong, var(--theme-border))',
+            color: 'var(--theme-text-heading)',
+          }}
+        >
+          <span>ليس الآن</span>
+        </button>
       </div>
     </div>
   );
 };
+
+interface LocationDeferredNoticeProps {
+  /** نص التنبيه الصادق عن الافتراضي الحالي (مكة للمواقيت). */
+  text: string;
+  /** إعادة فتح نافذة تحديد الموقع متى شاء المستخدم. */
+  onChangeLocation: () => void;
+}
+
+/**
+ * تنبيه ظاهر بعد تأجيل اختيار الموقع بزر «ليس الآن»: يعلن أن
+ * المواقيت على الافتراضي حتى يختار المستخدم موقعه، وزر «تغيير
+ * الموقع» يعيد فتح النافذة في أي وقت.
+ */
+export const LocationDeferredNotice: React.FC<LocationDeferredNoticeProps> = ({
+  text,
+  onChangeLocation,
+}) => (
+  <div
+    data-testid="location-deferred-notice"
+    role="note"
+    className="rounded-2xl border px-3.5 py-3 flex flex-wrap items-center justify-between gap-2.5"
+    style={{
+      backgroundColor: 'var(--theme-accent-soft)',
+      borderColor: 'var(--theme-accent)',
+      color: 'var(--theme-text-heading)',
+    }}
+  >
+    <p className="text-xs sm:text-[13px] font-semibold leading-relaxed flex-1 min-w-[180px]">
+      {text}
+    </p>
+    <button
+      type="button"
+      data-testid="location-change-open"
+      aria-label="تغيير الموقع — فتح نافذة تحديد الموقع"
+      onClick={onChangeLocation}
+      className="min-h-[48px] px-4 py-2 rounded-2xl border inline-flex items-center justify-center gap-2 text-sm font-bold transition-colors active:scale-[0.98] cursor-pointer rwr-focus shrink-0"
+      style={{
+        backgroundColor: 'var(--theme-surface)',
+        borderColor: 'var(--theme-border-strong, var(--theme-border))',
+        color: 'var(--theme-text-heading)',
+      }}
+    >
+      <MapPin className="w-4 h-4" aria-hidden="true" />
+      <span>تغيير الموقع</span>
+    </button>
+  </div>
+);

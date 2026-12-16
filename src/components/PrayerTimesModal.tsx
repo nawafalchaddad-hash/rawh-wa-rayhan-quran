@@ -32,12 +32,13 @@ import {
   LocationErrorGuidance,
   getLocationErrorGuidance,
   getSavedLocationChoice,
-  hasUserDecidedLocation,
+  isLocationDeferred,
+  shouldShowLocationPrompt,
   requestLocalBrowserGeolocation,
   saveGpsLocationLocally,
   saveManualArabLocationLocally,
 } from '../utils/locationManager';
-import { LocationPermissionPrompt } from './LocationPermissionPrompt';
+import { LocationPermissionPrompt, LocationDeferredNotice } from './LocationPermissionPrompt';
 
 interface PrayerTimesModalProps {
   isOpen: boolean;
@@ -68,7 +69,10 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
   });
 
   const [showLocationPrompt, setShowLocationPrompt] = useState<boolean>(
-    () => !hasUserDecidedLocation()
+    () => shouldShowLocationPrompt()
+  );
+  const [locationDeferred, setLocationDeferred] = useState<boolean>(
+    () => isLocationDeferred()
   );
   const [isUsingGPS, setIsUsingGPS] = useState<boolean>(() => {
     const saved = getSavedLocationChoice();
@@ -111,7 +115,8 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
 
   useEffect(() => {
     if (!isOpen) return;
-    if (!hasUserDecidedLocation()) {
+    setLocationDeferred(isLocationDeferred());
+    if (shouldShowLocationPrompt()) {
       setShowLocationPrompt(true);
     }
   }, [isOpen]);
@@ -139,8 +144,14 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
   const isInMakkah = qiblaInfo.distanceKm < 15;
   const currentMethodMeta = CALCULATION_METHODS.find((m) => m.id === calcMethod) || CALCULATION_METHODS[0];
 
+  const handlePromptDeferred = () => {
+    setShowLocationPrompt(false);
+    setLocationDeferred(true);
+  };
+
   const handlePromptResolved = (choice: SavedLocationChoice) => {
     setShowLocationPrompt(false);
+    setLocationDeferred(false);
     if (choice.mode === 'gps') {
       setCustomCoords({ lat: choice.lat, lng: choice.lng });
       setIsUsingGPS(true);
@@ -171,6 +182,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
 
   const handleSelectArabManual = (cId: string, gId: string, ctId: string) => {
     const saved = saveManualArabLocationLocally(cId, gId, ctId);
+    setLocationDeferred(false);
     setArabCountryId(saved.countryId || cId);
     setArabGovernorateId(saved.governorateId || gId);
     setArabCityId(saved.cityId || ctId);
@@ -198,6 +210,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
     const res = await requestLocalBrowserGeolocation();
     if (res.ok) {
       const saved = saveGpsLocationLocally(res.lat, res.lng);
+      setLocationDeferred(false);
       setCustomCoords({ lat: saved.lat, lng: saved.lng });
       setIsUsingGPS(true);
       setGpsStatusMessage({
@@ -316,6 +329,17 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
           </button>
         </div>
           
+          {locationDeferred && (
+            <LocationDeferredNotice
+              text={
+                selectedCity.id === POPULAR_CITIES[0].id && !isUsingGPS
+                  ? 'المواقيت حالياً على مكة المكرمة حتى تختار موقعك.'
+                  : `لم تختر موقعك بعد؛ المواقيت حالياً على ${selectedCity.name} حتى تختار موقعك.`
+              }
+              onChangeLocation={() => setShowLocationPrompt(true)}
+            />
+          )}
+
           {/* شريط اختيار الدولة والمحافظة والمدينة وتحديد الموقع الجغرافي */}
           <div className="bg-[#FAF7F0] dark:bg-[#0F2E26]/80 border border-[#D8D1C0] dark:border-[#243B34] rounded-2xl p-3 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -751,7 +775,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
       </footer>
       {/* طلب إذن الموقع عند أول فتح لمواقيت الصلاة فقط */}
       {showLocationPrompt && (
-        <LocationPermissionPrompt onLocationResolved={handlePromptResolved} />
+        <LocationPermissionPrompt onLocationResolved={handlePromptResolved} onDeferred={handlePromptDeferred} />
       )}
     </div>
   );

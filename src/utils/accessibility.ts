@@ -214,8 +214,8 @@ export function installAccessibilityLayer(): () => void {
     if (!historyGuard) return;
     historyGuard = false;
     if (!closeTopOrAyah()) {
-      // نافذة بلا مخرج إلغاء (الموقع): يبقى الحارس فلا يخرج
-      // الرجوع التالي من التطبيق، دون اختراع سياسة إلغاء.
+      // نافذة بلا زر إغلاق معروف: يبقى الحارس فلا يخرج
+      // الرجوع التالي من التطبيق.
       historyGuard = true;
       try { window.history.pushState({ rwrDialogGuard: true }, ''); } catch { historyGuard = false; }
       return;
