@@ -5,6 +5,7 @@ on:
     branches:
       - cleanup/public-release
       - main
+      - uiux/tarjuman-exact
   pull_request:
     branches:
       - main
