@@ -240,7 +240,7 @@ async function runTests() {
   assert.equal(shouldShowSplashOnLaunch('/app/dedication/', ''), false, 'Splash must not show on subpath dedication');
   assert.equal(shouldShowSplashOnLaunch('/listen', ''), false, 'Splash must not show on /listen');
   assert.equal(shouldShowSplashOnLaunch('/app/listen', ''), false, 'Splash must not show on subpath listen');
-  assert.equal(SPLASH_MAX_DURATION_MS, 5000, 'Splash duration is 5 seconds from appearance so the dua can be read and phone load time cannot eat it');
+  assert.equal(SPLASH_MAX_DURATION_MS, 7000, 'Splash duration is 7 seconds from appearance so the dua can be read and phone load time cannot eat it');
   const splash = readText('src/components/SplashScreen.tsx');
   assert.ok(splash.includes('إهداء ثواب هذا العمل، بإذن الله تعالى، إلى روح'), 'Splash must carry the approved wording opening verbatim');
   assert.ok(splash.includes('اللهم ارحمه واغفر له، واجعل قبره روضة من رياض الجنة، واجمعنا به في مستقر رحمتك، وجميع موتى المسلمين'), 'Splash must carry the approved wording closing verbatim');

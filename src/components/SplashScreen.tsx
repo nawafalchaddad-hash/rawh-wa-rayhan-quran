@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 // شاشة البداية (الخطوة 23): لحظة إهداء افتتاحية عند كل فتح
 // طبيعي للتطبيق، بالصيغة المعتمدة حرفياً وحدها إلى رمضان
-// أحمد الشداد وحده، ومدة خمس ثوانٍ من لحظة ظهورها فلا
+// أحمد الشداد وحده، ومدة سبع ثوانٍ من لحظة ظهورها فلا
 // يأكلها زمن التحميل على الهاتف، وزر «متابعة إلى المصحف»
 // ينتقل فوراً، ولمس الشاشة خارج الزر يثبّتها حتى المتابعة
 // لقارئ الشاشة وكبير السن (قرار المالك 2026-12-17). هي
@@ -11,7 +11,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 // المسار '/' حرفياً، فتجاوزها رابط المعاينة المشترك ذو
 // المسار الطويل وكل استضافة بمسار فرعي، وفتح التطبيق على
 // الرئيسية بلا دعاء ولا مصحف.)
-export const SPLASH_MAX_DURATION_MS = 5000;
+export const SPLASH_MAX_DURATION_MS = 7000;
 const SPLASH_FADE_MS = 300;
 
 /**
@@ -59,7 +59,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onDismiss }) => {
       typeof window !== 'undefined' &&
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // خمس ثوانٍ من الظهور إلى الاختفاء الكامل؛
+    // سبع ثوانٍ من الظهور إلى الاختفاء الكامل؛
     // ومع تقليل الحركة لا تلاشي، بل اختفاء مباشر عند الحد.
     const dismissTimer = setTimeout(dismissNow, SPLASH_MAX_DURATION_MS);
     timersRef.current = [dismissTimer];
