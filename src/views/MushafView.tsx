@@ -1423,6 +1423,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
+        data-dialog-variant="modal"
             aria-label="تشغيل إلى آية محددة"
             className="w-full max-w-[360px] bg-[#f4f3ee] text-[#1f2421] rounded-[24px] p-5 shadow-2xl space-y-4"
           >
@@ -1660,6 +1661,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
           data-no-page-tap="true"
           role="dialog"
           aria-modal="true"
+        data-dialog-variant="modal"
           aria-label={`معجم كلمة ${wordLexicon.word}`}
           className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-black/50"
           onClick={() => setWordLexicon(null)}

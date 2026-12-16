@@ -191,10 +191,13 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in"
       role="dialog"
       aria-modal="true"
+        data-dialog-variant="modal"
       aria-labelledby="user-space-title"
+      onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl max-h-[92vh] flex flex-col rounded-2xl shadow-2xl overflow-hidden border border-[#C59B27]/55"
+        onClick={(e) => e.stopPropagation()}
+        className="rwr-dialog-panel w-full max-w-4xl max-h-[92vh] flex flex-col rounded-2xl shadow-2xl overflow-hidden border border-[#C59B27]/55"
         style={{ backgroundColor: '#F6F2E9', color: '#1C1B18' }}
       >
         {/* ترويسة مساحة المستخدم */}
@@ -219,6 +222,7 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
           <button
             onClick={onClose}
             className="p-2 rounded-xl text-[#B8B3A6] hover:text-white hover:bg-white/10 transition-colors rwr-focus"
+            data-dialog-close
             aria-label="إغلاق مساحة المستخدم"
           >
             <X className="w-5 h-5" />

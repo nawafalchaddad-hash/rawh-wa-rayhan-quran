@@ -394,6 +394,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
       dir="rtl"
       role="dialog"
       aria-modal="true"
+        data-dialog-variant="fullscreen"
       aria-labelledby="technical-settings-title"
       className="fixed inset-0 z-50 w-full h-[100dvh] bg-[#F6F2E9] dark:bg-[#0C1815] text-[#1C1B18] dark:text-[#F6F2E9] font-sans overflow-y-auto overflow-x-hidden flex flex-col animate-fade-in"
     >

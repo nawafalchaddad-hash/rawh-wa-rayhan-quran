@@ -101,6 +101,7 @@ export const KhatmahModal: React.FC<KhatmahModalProps> = ({
       dir="rtl"
       role="dialog"
       aria-modal="true"
+        data-dialog-variant="fullscreen"
       aria-labelledby="khatmah-page-title"
       className="fixed inset-0 z-50 bg-[#F6F2E9] dark:bg-[#0C1815] text-[#1C1B18] dark:text-[#F6F2E9] overflow-y-auto overflow-x-hidden flex flex-col animate-fade-in"
     >
@@ -139,6 +140,7 @@ export const KhatmahModal: React.FC<KhatmahModalProps> = ({
             onClick={onClose}
             className="w-9 h-9 rounded-xl bg-white/10 hover:bg-[#A82A2A]/25 text-[#B8B3A6] hover:text-red-300 flex items-center justify-center transition shrink-0 rwr-focus"
             title="إغلاق"
+            data-dialog-close
             aria-label="إغلاق"
           >
             <X className="w-4 h-4" />

@@ -146,13 +146,14 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           data-safe-area-managed="true"
           role="dialog"
           aria-modal="true"
+        data-dialog-variant="sheet"
           aria-label="خدمات روح وريحان"
           className="fixed inset-0 flex flex-col justify-end bg-black/60 backdrop-blur-sm animate-fade-in pt-[env(safe-area-inset-top,0px)]"
           dir="rtl"
         >
           <div className="flex-1" onClick={() => setIsMoreOpen(false)} />
           <div
-            className="border-t rounded-t-3xl max-h-[85dvh] overflow-y-auto p-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] shadow-2xl transition-colors animate-slide-up"
+            className="border-t rounded-t-3xl max-h-[85dvh] overflow-y-auto p-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] shadow-2xl transition-colors rwr-dialog-panel"
             style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-color)' }}
           >
             <div className="flex items-center justify-between pb-4 border-b mb-4" style={{ borderColor: 'var(--border-color)' }}>

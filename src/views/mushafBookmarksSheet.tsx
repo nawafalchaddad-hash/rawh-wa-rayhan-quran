@@ -74,6 +74,7 @@ export const MushafBookmarksSheet: React.FC<{
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
+        data-dialog-variant="sheet"
             aria-label="الفواصل الملونة"
             className="w-full max-w-lg bg-[#f3f2ed] text-[#1f2421] rounded-t-[26px] sm:rounded-[26px] p-5 shadow-2xl max-h-[88dvh] flex flex-col space-y-4"
           >
@@ -86,6 +87,8 @@ export const MushafBookmarksSheet: React.FC<{
               </div>
               <button
                 type="button"
+                data-dialog-close
+                aria-label="إغلاق الفواصل"
                 onClick={() => setIsBookmarksSheetOpen(false)}
                 className="p-1.5 rounded-full hover:bg-black/5 text-[#7a7d78]"
               >

@@ -374,9 +374,10 @@ export const AyahImageCardModal: React.FC<AyahImageCardModalProps> = ({
       <div
         role="dialog"
         aria-modal="true"
+        data-dialog-variant="modal"
         aria-label="بطاقة صورة الآية"
         onClick={(e) => e.stopPropagation()}
-        className="bg-[#fffdf9] dark:bg-[#181316] text-stone-900 dark:text-stone-100 border border-amber-400/60 dark:border-amber-500/30 rounded-3xl max-w-2xl w-full p-4 sm:p-5 shadow-2xl space-y-4 max-h-[95vh] flex flex-col animate-slide-up"
+        className="bg-[#fffdf9] dark:bg-[#181316] text-stone-900 dark:text-stone-100 border border-amber-400/60 dark:border-amber-500/30 rounded-3xl max-w-2xl w-full p-4 sm:p-5 shadow-2xl space-y-4 max-h-[95vh] flex flex-col rwr-dialog-panel"
       >
         {/* Top Dialog Bar */}
         <div className="flex items-center justify-between pb-3 border-b border-stone-200 dark:border-white/10">
@@ -390,6 +391,8 @@ export const AyahImageCardModal: React.FC<AyahImageCardModalProps> = ({
           </div>
           <button
             type="button"
+            data-dialog-close
+            aria-label="إغلاق بطاقة صورة الآية"
             onClick={onClose}
             className="p-1.5 rounded-full text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
           >

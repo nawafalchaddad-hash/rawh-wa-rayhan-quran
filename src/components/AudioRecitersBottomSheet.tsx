@@ -177,9 +177,10 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
       <div 
         role="dialog"
         aria-modal="true"
+        data-dialog-variant="sheet"
         aria-label="اختيار القارئ"
         onClick={(e) => e.stopPropagation()}
-        className="bg-[#fffdf9] dark:bg-[#181316]/95 text-stone-900 dark:text-stone-100 border-t-2 border-x border-amber-400/60 dark:border-amber-500/40 rounded-t-3xl sm:rounded-3xl max-w-xl w-full p-4 sm:p-5 pb-[max(env(safe-area-inset-bottom,0px),18px)] shadow-2xl max-h-[85dvh] flex flex-col space-y-3.5 animate-slide-up backdrop-blur-xl"
+        className="bg-[#fffdf9] dark:bg-[#181316]/95 text-stone-900 dark:text-stone-100 border-t-2 border-x border-amber-400/60 dark:border-amber-500/40 rounded-t-3xl sm:rounded-3xl max-w-xl w-full p-4 sm:p-5 pb-[max(env(safe-area-inset-bottom,0px),18px)] shadow-2xl max-h-[85dvh] flex flex-col space-y-3.5 rwr-dialog-panel backdrop-blur-xl"
       >
         {/* Drag Handle */}
         <div className="w-12 h-1.5 bg-stone-300 dark:bg-neutral-700 rounded-full mx-auto -mt-1 mb-1" />
@@ -201,6 +202,9 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
           </div>
 
           <button
+            type="button"
+            data-dialog-close
+            aria-label="إغلاق اختيار القارئ"
             onClick={onClose}
             className="p-1.5 rounded-full text-stone-500 dark:text-neutral-400 hover:text-stone-900 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
           >

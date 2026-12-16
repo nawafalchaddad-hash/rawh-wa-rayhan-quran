@@ -377,6 +377,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
       dir="rtl"
       role="dialog"
       aria-modal="true"
+        data-dialog-variant="fullscreen"
       aria-label="مركز المكتبة الإسلامية"
     >
       {/* شريط رأس المكتبة الثابت */}
@@ -443,7 +444,8 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
               type="button"
               onClick={onClose}
               className="w-9 h-9 text-[#B8B3A6] hover:text-red-300 bg-white/10 hover:bg-[#A82A2A]/25 rounded-xl transition-colors flex items-center justify-center"
-              aria-label="إغلاق النافذة"
+              data-dialog-close
+            aria-label="إغلاق النافذة"
             >
               <X className="w-4 h-4" />
             </button>

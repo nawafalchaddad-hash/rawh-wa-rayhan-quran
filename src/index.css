@@ -650,3 +650,5 @@ input[type="range"] {
 @media (prefers-reduced-motion: reduce) {
   .rwr-dialog-panel { animation: none; }
 }
+
+[data-dialog-close] { min-width: 48px; min-height: 48px; }

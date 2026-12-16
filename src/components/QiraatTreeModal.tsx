@@ -41,9 +41,10 @@ export const QiraatTreeModal: React.FC<QiraatTreeModalProps> = ({
       <div 
         role="dialog"
         aria-modal="true"
+        data-dialog-variant="sheet"
         aria-label="القراءات العشر"
         onClick={(e) => e.stopPropagation()}
-        className="bg-white/95 dark:bg-[#1a1417]/95 text-stone-900 dark:text-stone-100 border border-stone-200 dark:border-amber-500/30 rounded-t-3xl sm:rounded-3xl max-w-lg w-full p-4 sm:p-5 shadow-2xl max-h-[90vh] flex flex-col space-y-4 animate-slide-up backdrop-blur-xl"
+        className="bg-white/95 dark:bg-[#1a1417]/95 text-stone-900 dark:text-stone-100 border border-stone-200 dark:border-amber-500/30 rounded-t-3xl sm:rounded-3xl max-w-lg w-full p-4 sm:p-5 shadow-2xl max-h-[90vh] flex flex-col space-y-4 rwr-dialog-panel backdrop-blur-xl"
       >
         {/* Top Header */}
         <div className="flex items-center justify-between pb-3 border-b border-stone-200 dark:border-white/10">
@@ -61,6 +62,8 @@ export const QiraatTreeModal: React.FC<QiraatTreeModalProps> = ({
             </div>
           </div>
           <button
+            data-dialog-close
+            aria-label="إغلاق القراءات العشر"
             onClick={onClose}
             className="p-1 rounded-full text-stone-400 hover:text-stone-800 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-white/10 transition-colors"
           >

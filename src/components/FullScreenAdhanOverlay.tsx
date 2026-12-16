@@ -74,6 +74,7 @@ export const FullScreenAdhanOverlay: React.FC<FullScreenAdhanOverlayProps> = ({
       dir="rtl"
       role="alertdialog"
       aria-modal="true"
+        data-dialog-variant="fullscreen"
       aria-labelledby="fullscreen-adhan-title"
       data-testid="fullscreen-adhan-overlay"
       className="fixed inset-0 z-[100] flex flex-col items-center justify-between px-6 py-10 sm:py-14 overflow-y-auto animate-fade-in"

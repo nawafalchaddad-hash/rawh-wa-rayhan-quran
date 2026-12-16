@@ -155,9 +155,11 @@ export const UnifiedSearchModal: React.FC<UnifiedSearchModalProps> = ({
       dir="rtl"
       role="dialog"
       aria-modal="true"
+        data-dialog-variant="modal"
       aria-label="البحث الإسلامي الموحد"
+      onClick={onClose}
     >
-      <div className="bg-[#0F2E26] text-[#F6F2E9] w-full max-w-2xl rounded-2xl shadow-2xl border border-[#4F936C]/40 flex flex-col max-h-[90vh] overflow-hidden">
+      <div onClick={(e) => e.stopPropagation()} className="rwr-dialog-panel bg-[#0F2E26] text-[#F6F2E9] w-full max-w-2xl rounded-2xl shadow-2xl border border-[#4F936C]/40 flex flex-col max-h-[90vh] overflow-hidden">
         {/* رأس النافذة */}
         <div className="p-4 border-b border-[#4F936C]/30 flex items-center justify-between bg-[#142621]">
           <div className="flex items-center space-x-2 space-x-reverse">
@@ -172,6 +174,7 @@ export const UnifiedSearchModal: React.FC<UnifiedSearchModalProps> = ({
           <button
             onClick={onClose}
             className="p-2 text-[#B8B3A6] hover:text-[#F6F2E9] hover:bg-[#0F2E26] rounded-xl transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-[#C59B27]"
+            data-dialog-close
             aria-label="إغلاق النافذة"
           >
             <X className="w-5 h-5" />

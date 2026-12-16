@@ -66,6 +66,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onDismiss }) => {
     <div
       role="dialog"
       aria-modal="true"
+        data-dialog-variant="fullscreen"
       aria-labelledby="splash-dedication-heading"
       onClick={dismissNow}
       className={`fixed inset-0 z-50 flex flex-col items-center justify-center p-4 sm:p-6 cursor-pointer select-none transition-opacity duration-300 ${

@@ -606,6 +606,7 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
       className="fixed inset-0 z-50 bg-[#F6F2E9] dark:bg-[#0C1815] text-[#1C1B18] dark:text-[#F6F2E9] font-sans overflow-y-auto overflow-x-hidden flex flex-col animate-fade-in select-none"
       role="dialog"
       aria-modal="true"
+        data-dialog-variant="fullscreen"
       aria-labelledby="memorization-modal-title"
     >
       <audio

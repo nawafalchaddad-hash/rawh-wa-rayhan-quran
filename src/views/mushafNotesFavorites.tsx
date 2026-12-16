@@ -53,13 +53,14 @@ export const MushafNotesModal: React.FC<{
          ===================================================================== */}
       {isNotesOpen && selectedAyah && (
         <div
-          onClick={() => setIsNotesOpen(false)}
+                onClick={() => setIsNotesOpen(false)}
           className="fixed inset-0 z-[60] bg-black/45 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in"
         >
           <div
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
+        data-dialog-variant="sheet"
             aria-label="ملاحظات الآية"
             className="w-full max-w-lg bg-[#f3f2ed] text-[#1f2421] rounded-t-[26px] sm:rounded-[26px] p-5 shadow-2xl max-h-[88dvh] flex flex-col space-y-4"
           >
@@ -77,6 +78,8 @@ export const MushafNotesModal: React.FC<{
               </div>
               <button
                 type="button"
+                data-dialog-close
+                aria-label="إغلاق ملاحظات الآية"
                 onClick={() => setIsNotesOpen(false)}
                 className="p-1.5 rounded-full hover:bg-black/5 text-[#7a7d78]"
               >
@@ -197,13 +200,14 @@ export const MushafFavoritesModal: React.FC<{
          ===================================================================== */}
       {isFavoritesModalOpen && (
         <div
-          onClick={() => setIsFavoritesModalOpen(false)}
+                onClick={() => setIsFavoritesModalOpen(false)}
           className="fixed inset-0 z-[60] bg-black/45 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in"
         >
           <div
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
+        data-dialog-variant="sheet"
             aria-label="الآيات المفضلة"
             className="w-full max-w-lg bg-[#f3f2ed] text-[#1f2421] rounded-t-[26px] sm:rounded-[26px] p-5 shadow-2xl max-h-[85dvh] flex flex-col space-y-3.5"
           >
@@ -216,6 +220,8 @@ export const MushafFavoritesModal: React.FC<{
               </div>
               <button
                 type="button"
+                data-dialog-close
+                aria-label="إغلاق الآيات المفضلة"
                 onClick={() => setIsFavoritesModalOpen(false)}
                 className="p-1.5 rounded-full hover:bg-black/5 text-[#7a7d78]"
               >

@@ -69,13 +69,14 @@ export const SurahIndexModal: React.FC<{
     {/* Surahs Index Modal (فهرس السور الـ ١١٤ — Virtualized & Ghost-Free) */}
     {isSurahModalOpen && (
       <div
-        onClick={() => setIsSurahModalOpen(false)}
+              onClick={() => setIsSurahModalOpen(false)}
         className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/80"
       >
         <div
           onClick={(e) => e.stopPropagation()}
           role="dialog"
           aria-modal="true"
+        data-dialog-variant="modal"
           aria-label="فهرس السور"
           className={`border rounded-3xl max-w-lg w-full p-5 shadow-2xl space-y-4 max-h-[85dvh] flex flex-col ${
             isDark
@@ -95,6 +96,8 @@ export const SurahIndexModal: React.FC<{
               </h3>
             </div>
             <button
+              data-dialog-close
+              aria-label="إغلاق فهرس السور"
               onClick={() => setIsSurahModalOpen(false)}
               className="text-stone-400 hover:text-amber-500 p-1 cursor-pointer"
             >
@@ -236,13 +239,14 @@ export const JuzHizbIndexModal: React.FC<{
     {/* Ajzaa (30) & Hizbs (60) Index Modal (فهرس الأجزاء الثلاثين والأحزاب الستين — Virtualized & Ghost-Free) */}
     {isJuzModalOpen && (
       <div
-        onClick={() => setIsJuzModalOpen(false)}
+              onClick={() => setIsJuzModalOpen(false)}
         className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/80"
       >
         <div
           onClick={(e) => e.stopPropagation()}
           role="dialog"
           aria-modal="true"
+        data-dialog-variant="modal"
           aria-label="فهرس الأجزاء والأحزاب"
           className={`border rounded-3xl max-w-lg w-full p-5 shadow-2xl space-y-4 max-h-[85dvh] flex flex-col ${
             isDark
@@ -262,6 +266,8 @@ export const JuzHizbIndexModal: React.FC<{
               </h3>
             </div>
             <button
+              data-dialog-close
+              aria-label="إغلاق فهرس الأجزاء والأحزاب"
               onClick={() => setIsJuzModalOpen(false)}
               className="text-stone-400 hover:text-amber-500 p-1 cursor-pointer"
             >
@@ -461,6 +467,7 @@ export const JumpToPageModal: React.FC<{
         }}
         role="dialog"
         aria-modal="true"
+        data-dialog-variant="modal"
         aria-label="الانتقال إلى صفحة في المصحف"
         className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/80"
       >
@@ -481,6 +488,7 @@ export const JumpToPageModal: React.FC<{
             <button
               type="button"
               onClick={() => setIsJumpModalOpen(false)}
+              data-dialog-close
               aria-label="إغلاق نافذة الانتقال"
               className="p-1 cursor-pointer opacity-75 hover:opacity-100"
               style={{ color: pageInkColor }}

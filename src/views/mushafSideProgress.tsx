@@ -128,6 +128,7 @@ export const MushafSideProgress: React.FC<{
           onTouchMove={(e) => e.stopPropagation()}
           role="dialog"
           aria-modal="true"
+        data-dialog-variant="modal"
           aria-label={`تفاصيل تقدم سورة ${currentSurahName}`}
         >
           <div

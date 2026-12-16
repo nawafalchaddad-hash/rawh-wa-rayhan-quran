@@ -226,6 +226,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
       className="fixed inset-0 z-50 bg-[#F6F2E9] dark:bg-[#0C1815] text-[#1C1B18] dark:text-[#F6F2E9] overflow-y-auto overflow-x-hidden flex flex-col animate-fade-in font-sans transition-colors"
       role="dialog"
       aria-modal="true"
+        data-dialog-variant="fullscreen"
       aria-labelledby="prayer-times-title"
     >
       {/* ترويسة الصفحة الثابتة */}
@@ -263,6 +264,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
             onClick={onClose}
             className="w-9 h-9 rounded-xl flex items-center justify-center bg-white/10 text-[#B8B3A6] hover:bg-[#A82A2A]/25 hover:text-red-300 transition rwr-focus shrink-0"
             title="إغلاق النافذة"
+            data-dialog-close
             aria-label="إغلاق النافذة"
           >
             <X className="w-4 h-4" />

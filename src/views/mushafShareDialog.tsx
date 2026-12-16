@@ -1,5 +1,5 @@
 import React, { Dispatch, SetStateAction } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, X } from 'lucide-react';
 import { Reciter } from '../types';
 import { toArabicDigits } from '../utils/arabicNumbers';
 import { PageAyah } from './mushafData';
@@ -59,10 +59,14 @@ export const MushafShareDialog: React.FC<{
       onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
+        data-dialog-variant="modal"
             aria-label="مشاركة الآية"
-      className="w-full max-w-[350px] bg-[#f4f3ee] text-[#1f2421] rounded-[24px] p-5 shadow-2xl space-y-4"
+      className="rwr-dialog-panel w-full max-w-[350px] bg-[#f4f3ee] text-[#1f2421] rounded-[24px] p-5 shadow-2xl space-y-4"
     >
-      <h3 className="text-center text-[18px] font-bold text-[#1f2421]">مشاركة</h3>
+      <div className="relative">
+        <h3 className="text-center text-[18px] font-bold text-[#1f2421]">مشاركة</h3>
+        <button type="button" data-dialog-close aria-label="إغلاق مشاركة الآية" title="إغلاق مشاركة الآية" onClick={() => setIsShareDialogOpen(false)} className="absolute left-0 top-1/2 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full hover:bg-black/5 cursor-pointer"><X className="w-5 h-5" aria-hidden="true" /></button>
+      </div>
 
       {/* Range Selector: من / إلى */}
       <div className="grid grid-cols-2 gap-3 pt-1">
