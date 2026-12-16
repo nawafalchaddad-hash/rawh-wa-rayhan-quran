@@ -2,11 +2,72 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ===================================================================== */
-/* نظام السمات الخمس الهادئة (وردي، أزرق، أخضر، بنفسجي، ذهبي)            */
+/* نظام السمات الست: الكريمية المشتركة الافتراضية والخمس الهادئة (وردي، أزرق، أخضر، بنفسجي، ذهبي)            */
 /* مع دعم متكامل للوضعين النهاري والليلي (.dark)                        */
 /* ===================================================================== */
 
+/* السمة الكريمية المشتركة الافتراضية: ورقة المصحف نفسها لكل التطبيق */
 :root,
+[data-color-theme="cream"] {
+  --theme-bg: #F7F3E8;
+  --theme-reading-bg: #FBF8F0;
+  --theme-surface: #FCF9F1;
+  --theme-surface-alt: #EFE7D3;
+  --theme-surface-hover: #E7DCC2;
+  --theme-header: rgba(247, 243, 232, 0.94);
+  --theme-header-text: #1C1B18;
+  --theme-header-muted: #5C5546;
+  --theme-primary: #0F2E26;
+  --theme-primary-hover: #0A211B;
+  --theme-on-primary: #F7F3E8;
+  --theme-primary-text: #0F2E26;
+  --theme-primary-soft: rgba(15, 46, 38, 0.10);
+  --theme-icon: #0F2E26;
+  --theme-accent: #7A5A12;
+  --theme-accent-strong: #6E5210;
+  --theme-on-accent-strong: #FFFFFF;
+  --theme-accent-soft: rgba(184, 162, 106, 0.18);
+  --theme-text: #211E17;
+  --theme-text-heading: #171410;
+  --theme-text-muted: #5C5546;
+  --theme-border: #DCD0B4;
+  --theme-border-strong: #B8A26A;
+
+  --rwr-bg-main: var(--theme-bg);
+  --rwr-bg-card: var(--theme-surface);
+  --rwr-text-primary: var(--theme-text);
+  --rwr-text-secondary: var(--theme-text-muted);
+  --rwr-border: var(--theme-border);
+  --rwr-focus-ring: var(--theme-primary-text);
+}
+
+.dark,
+.dark[data-color-theme="cream"] {
+  --theme-bg: #0C1815;
+  --theme-reading-bg: #101E1A;
+  --theme-surface: #14231F;
+  --theme-surface-alt: #1B2E28;
+  --theme-surface-hover: #233A33;
+  --theme-header: rgba(12, 24, 21, 0.94);
+  --theme-header-text: #F6F2E9;
+  --theme-header-muted: #B9B2A0;
+  --theme-primary: #2E7D64;
+  --theme-primary-hover: #256652;
+  --theme-on-primary: #F7F3E8;
+  --theme-primary-text: #7FC7AC;
+  --theme-primary-soft: rgba(46, 125, 100, 0.20);
+  --theme-icon: #7FC7AC;
+  --theme-accent: #D4AF47;
+  --theme-accent-strong: #E2C57E;
+  --theme-on-accent-strong: #0C1815;
+  --theme-accent-soft: rgba(212, 175, 71, 0.16);
+  --theme-text: #F6F2E9;
+  --theme-text-heading: #FCF9F0;
+  --theme-text-muted: #B9B2A0;
+  --theme-border: #2A3B35;
+  --theme-border-strong: #8A7434;
+}
+
 [data-color-theme="green"] {
   --theme-bg: #E9F1E2;
   --theme-reading-bg: #F3F7EE;
@@ -40,7 +101,6 @@
   --rwr-focus-ring: var(--theme-primary-text);
 }
 
-.dark,
 .dark[data-color-theme="green"] {
   --theme-bg: #0E1612;
   --theme-reading-bg: #121D17;
@@ -285,7 +345,7 @@ body {
   transition: background-color 220ms ease, color 220ms ease;
 }
 
-/* فئات مساعدة موحدة للسمات الخمس */
+/* فئات مساعدة موحدة للسمات الست */
 .theme-canvas {
   background-color: var(--theme-bg);
   color: var(--theme-text);

@@ -29,6 +29,12 @@ export type MushafAppearanceMode = 'neutral' | 'theme' | 'custom';
 
 export interface MushafSettings {
   appearanceMode: MushafAppearanceMode;
+  /** مصدر الاختيار: مطابقة سمة أم محايد أم يدوي، يحدد سلوك تبديل السمة */
+  appearanceSource: 'theme' | 'neutral' | 'manual';
+  /** الوضع السابق قبل المطابقة، يعاد عند إيقاف مفتاح المطابقة */
+  previousAppearanceMode: 'neutral' | 'custom';
+  /** إصدار مخطط مظهر المصحف للترحيل لا المسح */
+  appearanceVersion: number;
   paperColor: MushafPaperColorId;
   inkColor: MushafInkColorId;
   frameColor: MushafFrameColorId;
@@ -37,7 +43,12 @@ export interface MushafSettings {
 }
 
 export const DEFAULT_MUSHAF_SETTINGS: MushafSettings = {
-  appearanceMode: 'neutral',
+  // الكريمي المشترك افتراضياً: وضع المطابقة مع سمة كريمي يعطي ورقة
+  // المصحف الكريمية نفسها كما قبل التحديث، واختيار سمة ملونة يغيرها.
+  appearanceMode: 'theme',
+  appearanceSource: 'theme',
+  previousAppearanceMode: 'neutral',
+  appearanceVersion: 2,
   paperColor: 'cream',
   inkColor: 'classic-black',
   frameColor: 'emerald',
@@ -220,13 +231,13 @@ export const MUSHAF_APPEARANCE_MODES: Array<{
 }> = [
   {
     id: 'neutral',
-    nameAr: 'محايد وآمن',
+    nameAr: 'كريمي ثابت',
     descriptionAr: 'ورق كريمي وحبر تقليدي ثابتان لا يتغيران مع سمة الواجهة',
   },
   {
     id: 'theme',
     nameAr: 'يطابق السمة',
-    descriptionAr: 'ينسق ورق المصحف وحبره وإطاره مع السمة بوصفات معتمدة نهاراً وليلاً',
+    descriptionAr: 'السمة الكريمية الافتراضية كما ورقة المصحف، والملونة تغير الورق والإطار بوصفات معتمدة نهاراً وليلاً',
   },
   {
     id: 'custom',
@@ -256,34 +267,40 @@ export interface MushafThemeRecipe {
  * تباين الحبر على الورق في الوصفات العشر كلها فوق 11:1، والإطار فوق 4.8:1.
  */
 export const MUSHAF_THEME_RECIPES: Record<ColorThemeId, MushafThemeRecipe> = {
+  cream: {
+    themeId: 'cream',
+    nameAr: 'كريمي مشترك',
+    day: { paperHex: '#F7F3E8', inkHex: '#1C1B18', frameHex: '#0F2E26', frameBandHex: '#0D9488' },
+    night: { paperHex: '#0C1815', inkHex: '#F6F2E9', frameHex: '#D4AF47', frameBandHex: '#142621' },
+  },
   rose: {
     themeId: 'rose',
     nameAr: 'وردي هادئ',
-    day: { paperHex: '#FBF3F4', inkHex: '#3D1E28', frameHex: '#8A4358', frameBandHex: '#D8A7B4' },
+    day: { paperHex: '#F4DEE4', inkHex: '#3D1E28', frameHex: '#8A4358', frameBandHex: '#D8A7B4' },
     night: { paperHex: '#211419', inkHex: '#F7E3E8', frameHex: '#D99AAD', frameBandHex: '#4A2A35' },
   },
   blue: {
     themeId: 'blue',
     nameAr: 'أزرق هادئ',
-    day: { paperHex: '#F0F6FA', inkHex: '#173049', frameHex: '#2F628C', frameBandHex: '#A9C8DE' },
+    day: { paperHex: '#DCEBF6', inkHex: '#173049', frameHex: '#2F628C', frameBandHex: '#A9C8DE' },
     night: { paperHex: '#101D29', inkHex: '#E1EEF8', frameHex: '#8FBCD9', frameBandHex: '#24445E' },
   },
   green: {
     themeId: 'green',
     nameAr: 'أخضر هادئ',
-    day: { paperHex: '#EFF6F0', inkHex: '#173B2A', frameHex: '#2D6A4F', frameBandHex: '#A9CDB8' },
+    day: { paperHex: '#DDEEDF', inkHex: '#173B2A', frameHex: '#2D6A4F', frameBandHex: '#A9CDB8' },
     night: { paperHex: '#0F2018', inkHex: '#E0F0E5', frameHex: '#7FB99A', frameBandHex: '#234434' },
   },
   purple: {
     themeId: 'purple',
     nameAr: 'بنفسجي هادئ',
-    day: { paperHex: '#F5F1FA', inkHex: '#2E2145', frameHex: '#684F94', frameBandHex: '#C3B2DE' },
+    day: { paperHex: '#E7DEF5', inkHex: '#2E2145', frameHex: '#684F94', frameBandHex: '#C3B2DE' },
     night: { paperHex: '#191324', inkHex: '#ECE5F8', frameHex: '#B49AD8', frameBandHex: '#382A52' },
   },
   gold: {
     themeId: 'gold',
     nameAr: 'ذهبي هادئ',
-    day: { paperHex: '#FAF4E4', inkHex: '#3B2A12', frameHex: '#8A6420', frameBandHex: '#DCC084' },
+    day: { paperHex: '#F3E7C8', inkHex: '#3B2A12', frameHex: '#8A6420', frameBandHex: '#DCC084' },
     night: { paperHex: '#211A0F', inkHex: '#F5E8C8', frameHex: '#D9BC77', frameBandHex: '#4A391C' },
   },
 };
@@ -340,7 +357,7 @@ export function resolveMushafAppearance(
   let side: MushafThemeRecipeSide;
   let labelAr: string;
   if (settings.appearanceMode === 'theme') {
-    const recipe = MUSHAF_THEME_RECIPES[colorTheme] || MUSHAF_THEME_RECIPES.green;
+    const recipe = MUSHAF_THEME_RECIPES[colorTheme] || MUSHAF_THEME_RECIPES.cream;
     side = isNight ? recipe.night : recipe.day;
     labelAr = `يطابق السمة · ${recipe.nameAr}`;
   } else if (settings.appearanceMode === 'custom') {
@@ -364,7 +381,7 @@ export function resolveMushafAppearance(
       frameHex: isNight ? frame.nightPrimary : frame.primary,
       frameBandHex: isNight ? frame.nightBand : frame.band,
     };
-    labelAr = `محايد وآمن · ${paper.nameAr} · ${ink.nameAr}`;
+    labelAr = `كريمي ثابت · ${paper.nameAr} · ${ink.nameAr}`;
   }
   const contrastRatio = mushafContrastRatio(side.paperHex, side.inkHex);
   return {
@@ -383,13 +400,21 @@ function sanitizeMushafSettings(input: Partial<MushafSettings> | null | undefine
     (raw.inkColor !== undefined && raw.inkColor !== DEFAULT_MUSHAF_SETTINGS.inkColor) ||
     (raw.frameColor !== undefined && raw.frameColor !== DEFAULT_MUSHAF_SETTINGS.frameColor) ||
     raw.showFrame === false;
+  // ترحيل لا مسح: القديم بلا إصدار، يدويه يبقى مخصصاً ومحايده يرحل
+  // لمطابقة السمة الكريمية الافتراضية مع حفظ محايد سابقاً للإيقاف.
+  const migratedMode: MushafAppearanceMode =
+    raw.appearanceMode === 'custom' || (raw.appearanceMode === undefined && hasManualColors)
+      ? 'custom'
+      : raw.appearanceMode === 'neutral' && raw.appearanceVersion === 2
+        ? 'neutral'
+        : 'theme';
   return {
-    appearanceMode:
-      raw.appearanceMode === 'neutral' || raw.appearanceMode === 'theme' || raw.appearanceMode === 'custom'
-        ? raw.appearanceMode
-        : hasManualColors
-          ? 'custom'
-          : DEFAULT_MUSHAF_SETTINGS.appearanceMode,
+    appearanceMode: migratedMode,
+    appearanceSource:
+      migratedMode === 'custom' ? 'manual' : migratedMode === 'neutral' ? 'neutral' : 'theme',
+    previousAppearanceMode:
+      raw.previousAppearanceMode === 'custom' || migratedMode === 'custom' ? 'custom' : 'neutral',
+    appearanceVersion: 2,
     paperColor: MUSHAF_PAPER_PRESETS.some((p) => p.id === raw.paperColor)
       ? (raw.paperColor as MushafPaperColorId)
       : DEFAULT_MUSHAF_SETTINGS.paperColor,
@@ -446,21 +471,36 @@ export function getFrameColorPreset(id: MushafFrameColorId): MushafFrameColorPre
 
 
 /**
- * مرشح صورة الصفحة القائم وحده يعاد استعماله بحسب أقرب حبر موجود،
- * فلا مرشح لوني جديد ولا قلب إضافي لصورة الصفحة في وضع مطابقة السمة.
+ * حبر صورة الصفحة مدمج فيها فلا مرشح عام جديد ولا قلب إضافي؛
+ * في المطابقة يتغير الورق والإطار بوضوح والحبر ثابت تقليدي.
  */
 export function getMushafImageInkPreset(
   settings: MushafSettings,
   colorTheme: ColorThemeId
 ): MushafInkPreset {
   if (settings.appearanceMode === 'custom') return getInkPreset(settings.inkColor);
-  if (settings.appearanceMode === 'neutral') return getInkPreset(DEFAULT_MUSHAF_SETTINGS.inkColor);
-  const nearest: Record<ColorThemeId, MushafInkColorId> = {
-    rose: 'warm-sepia',
-    blue: 'deep-navy',
-    green: 'deep-emerald',
-    purple: 'deep-navy',
-    gold: 'warm-sepia',
-  };
-  return getInkPreset(nearest[colorTheme] || 'classic-black');
+  // حبر صورة الآيات مدمج فيها ولا يعزل نظيفاً، فيبقى ثابتاً تقليدياً
+  // في المطابقة والمحايد دون مرشح عام جديد؛ الورق والإطار يتغيران.
+  void colorTheme;
+  return getInkPreset(DEFAULT_MUSHAF_SETTINGS.inkColor);
+}
+
+/** مفتاح مطابقة المصحف للسمة: مصدر حقيقة واحد لمنتقي السمات والإعدادات. */
+export function setMushafThemeMatch(enabled: boolean): MushafSettings {
+  const current = getMushafSettings();
+  if (enabled) {
+    return saveMushafSettings({
+      ...current,
+      appearanceMode: 'theme',
+      appearanceSource: 'theme',
+      previousAppearanceMode:
+        current.appearanceMode === 'custom' ? 'custom' : current.previousAppearanceMode,
+    });
+  }
+  const restored = current.previousAppearanceMode;
+  return saveMushafSettings({
+    ...current,
+    appearanceMode: restored,
+    appearanceSource: restored === 'custom' ? 'manual' : 'neutral',
+  });
 }

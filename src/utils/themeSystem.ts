@@ -1,4 +1,4 @@
-export type ColorThemeId = 'rose' | 'blue' | 'green' | 'purple' | 'gold';
+export type ColorThemeId = 'cream' | 'rose' | 'blue' | 'green' | 'purple' | 'gold';
 
 export interface ColorThemeOption {
   id: ColorThemeId;
@@ -11,6 +11,14 @@ export interface ColorThemeOption {
 }
 
 export const COLOR_THEMES: ColorThemeOption[] = [
+  {
+    id: 'cream',
+    label: 'كريمي',
+    swatchLight: '#B8A26A',
+    swatchDark: '#D4AF47',
+    metaThemeColorLight: '#F7F3E8',
+    metaThemeColorDark: '#0C1815',
+  },
   {
     id: 'rose',
     label: 'وردي',
@@ -57,7 +65,7 @@ const COLOR_THEME_STORAGE_KEY = 'ruh_color_theme_v1';
 export const COLOR_THEME_CHANGED_EVENT = 'rwr-color-theme-changed';
 const NIGHT_MODE_STORAGE_KEY = 'ruh_night_mode_v3';
 
-const VALID_THEMES = new Set<string>(['rose', 'blue', 'green', 'purple', 'gold']);
+const VALID_THEMES = new Set<string>(['cream', 'rose', 'blue', 'green', 'purple', 'gold']);
 
 export function getSavedColorTheme(): ColorThemeId {
   try {
@@ -68,7 +76,9 @@ export function getSavedColorTheme(): ColorThemeId {
   } catch {
     // Ignore storage access failures
   }
-  return 'green';
+  // السمة الكريمية المشتركة هي الافتراضية لكل التطبيق والمصحف كما
+  // ورقة المصحف قبل التحديث؛ المحفوظ صراحة يبقى كما هو بلا مفاجأة.
+  return 'cream';
 }
 
 export function saveColorTheme(theme: ColorThemeId): void {
@@ -104,7 +114,7 @@ export function applyThemeToDocument(colorTheme: ColorThemeId, isNight: boolean)
   root.setAttribute('data-color-theme', colorTheme);
   root.classList.toggle('dark', isNight);
 
-  const theme = COLOR_THEMES.find((option) => option.id === colorTheme) ?? COLOR_THEMES[2];
+  const theme = COLOR_THEMES.find((option) => option.id === colorTheme) ?? COLOR_THEMES[0];
   let metaThemeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   if (!metaThemeColor) {
     metaThemeColor = document.createElement('meta');
