@@ -421,6 +421,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
+              {...(activeSection === null ? { 'data-dialog-close': '' } : {})}
               onClick={() => {
                 if (activeSection !== null) {
                   setActiveSection(null);
@@ -428,7 +429,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                   onClose();
                 }
               }}
-              className="h-9 px-3 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] border border-[#C59B27]/55 text-xs font-bold flex items-center gap-1.5 transition active:scale-95 rwr-focus shrink-0 whitespace-nowrap"
+              className="min-h-[48px] px-3 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] border border-[#C59B27]/55 text-xs font-bold flex items-center gap-1.5 transition active:scale-95 rwr-focus shrink-0 whitespace-nowrap"
               aria-label={activeSection !== null ? 'العودة لقائمة الإعدادات' : 'العودة للشاشة الرئيسية'}
             >
               <ArrowRight className="w-4 h-4 shrink-0" />
@@ -469,9 +470,11 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
             {activeSection !== null && (
               <button
                 type="button"
+                data-dialog-close
                 onClick={onClose}
-                className="h-9 px-2.5 rounded-xl bg-[#142621] hover:bg-[#047857]/40 border border-[#C59B27]/55 text-[#B8B3A6] hover:text-white text-xs font-bold flex items-center justify-center transition active:scale-95 rwr-focus shrink-0"
-                title="العودة مباشرة إلى الشاشة الرئيسية"
+                className="min-h-[48px] px-2.5 rounded-xl bg-[#142621] hover:bg-[#047857]/40 border border-[#C59B27]/55 text-[#B8B3A6] hover:text-white text-xs font-bold flex items-center justify-center transition active:scale-95 rwr-focus shrink-0"
+                title="إغلاق الإعدادات والعودة مباشرة إلى الشاشة الرئيسية"
+                aria-label="إغلاق الإعدادات والعودة للشاشة الرئيسية"
               >
                 الرئيسية
               </button>

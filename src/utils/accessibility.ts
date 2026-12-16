@@ -179,6 +179,48 @@ export function installAccessibilityLayer(): () => void {
   const ayahSheet = (): HTMLElement | null =>
     document.querySelector<HTMLElement>('[data-nonmodal-sheet="ayah"]');
 
+  // ورقة الآية غير نمطية لكن تركيزها يُدار هنا: ينتقل إليها
+  // عند الفتح ويعود لمقطع الآية المحددة (أو لفاتحها) عند الإغلاق.
+  let trackedAyahSheet: HTMLElement | null = null;
+  let ayahReturnFocus: HTMLElement | null = null;
+
+  const syncAyahSheetFocus = () => {
+    const sheet = ayahSheet();
+    if (sheet && sheet !== trackedAyahSheet) {
+      trackedAyahSheet = sheet;
+      const active = document.activeElement as HTMLElement | null;
+      ayahReturnFocus =
+        document.querySelector<HTMLElement>('[data-ayah-focus-target]') ??
+        (active && active !== document.body && !sheet.contains(active)
+          ? active
+          : null);
+      if (!sheet.contains(active)) {
+        const target =
+          sheet.querySelector<HTMLElement>('[tabindex="-1"]') ??
+          closeButtonIn(sheet) ??
+          sheet;
+        if (target === sheet && !sheet.hasAttribute('tabindex')) {
+          sheet.setAttribute('tabindex', '-1');
+        }
+        target.focus({ preventScroll: true });
+      }
+    } else if (!sheet && trackedAyahSheet) {
+      trackedAyahSheet = null;
+      const back =
+        document.querySelector<HTMLElement>('[data-ayah-focus-target]') ??
+        ayahReturnFocus;
+      ayahReturnFocus = null;
+      const active = document.activeElement as HTMLElement | null;
+      if (
+        back &&
+        document.contains(back) &&
+        (!active || active === document.body || !document.contains(active))
+      ) {
+        back.focus({ preventScroll: true });
+      }
+    }
+  };
+
   const syncHistoryGuard = () => {
     const anyOpen = stack.length > 0 || ayahSheet() !== null;
     if (anyOpen && !historyGuard) {
@@ -265,6 +307,7 @@ export function installAccessibilityLayer(): () => void {
     applyLayers();
     applyIsolation();
     applyScrollLock();
+    syncAyahSheetFocus();
     syncHistoryGuard();
 
     if (opened && stack[stack.length - 1] === opened) {

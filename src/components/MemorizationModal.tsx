@@ -644,9 +644,10 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
                   stopPlayback();
                   onClose();
                 }}
-                className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] border border-[#C59B27]/55 text-xs font-bold flex items-center gap-1.5 transition active:scale-95 rwr-focus shrink-0"
-                title="العودة وحفظ التقدم"
-                aria-label="العودة"
+                data-dialog-close
+                className="min-h-[48px] px-3 py-1.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] border border-[#C59B27]/55 text-xs font-bold flex items-center gap-1.5 transition active:scale-95 rwr-focus shrink-0"
+                title="إغلاق الحفظ والعودة وحفظ التقدم"
+                aria-label="إغلاق الحفظ والعودة"
               >
                 <ArrowRight className="w-4 h-4 shrink-0" />
                 <span>العودة</span>
