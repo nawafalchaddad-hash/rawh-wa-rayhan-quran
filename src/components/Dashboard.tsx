@@ -276,7 +276,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
         >
           {/* شريط التاريخ */}
           <div
-            className="rounded-full border px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs sm:text-[13.5px] shadow-[0_2px_10px_-6px_rgba(0,0,0,0.08)]"
+            className="rounded-3xl sm:rounded-full border px-3.5 py-2.5 flex flex-col items-stretch gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-2 text-xs sm:text-[13.5px] shadow-[0_2px_10px_-6px_rgba(0,0,0,0.08)]"
             style={{
               backgroundColor: 'var(--theme-surface)',
               borderColor: 'var(--theme-border)',
@@ -301,7 +301,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 |
               </span>
               <span
-                className={`truncate tabular-nums ${
+                className={`tabular-nums leading-relaxed ${
                   isGregorianPrimary ? 'font-medium opacity-80' : 'font-extrabold'
                 }`}
                 style={{ color: 'var(--theme-text-heading)' }}
@@ -313,7 +313,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             <button
               type="button"
               onClick={() => setIsGregorianPrimary((prev) => !prev)}
-              className="w-7 h-7 rounded-full border flex items-center justify-center shrink-0 transition-transform active:scale-95 cursor-pointer rwr-focus"
+              className="w-11 h-11 self-center rounded-full border flex items-center justify-center shrink-0 transition-transform active:scale-95 cursor-pointer rwr-focus"
               style={{
                 backgroundColor: 'var(--theme-surface-alt)',
                 borderColor: 'var(--theme-border)',
@@ -326,7 +326,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             </button>
 
             <span
-              className={`truncate tabular-nums ${
+              className={`tabular-nums leading-relaxed text-center sm:text-start ${
                 isGregorianPrimary ? 'font-extrabold' : 'font-medium'
               }`}
               style={{
@@ -600,7 +600,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               className="px-4 sm:px-5 pb-4 pt-3 border-t space-y-3 animate-fade-in"
               style={{ borderColor: 'var(--theme-border)' }}
             >
-              <div className="grid grid-cols-3 lg:grid-cols-6 gap-2.5">
+              <div className="grid grid-cols-3 gap-2.5">
                 <div
                   className="rounded-2xl border py-2.5 px-2 text-center"
                   style={{
@@ -720,7 +720,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </button>
 
           {/* بطاقتا الأذكار والسيرة النبوية (بأيقونة كتاب للسيرة) */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 gap-3">
             <button
               type="button"
               data-testid="open-azkar-btn"
@@ -811,7 +811,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </div>
 
           {/* بطاقات القبلة والسبحة والأذان بأيقونات مميزة */}
-          <div className="grid grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
+          <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
             <button
               type="button"
               data-testid="open-qibla-btn"
@@ -925,7 +925,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </div>
 
           {/* بطاقتا الأدعية المأثورة وأسماء الله الحسنى (الخطوة 13) */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 gap-3">
             <button
               type="button"
               data-testid="open-duas-btn"
