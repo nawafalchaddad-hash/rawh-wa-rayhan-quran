@@ -14,7 +14,7 @@ import {
   BookOpen,
   Scroll,
   Layers,
-  Heart,
+  Star, ShieldCheck,
   ExternalLink,
   Compass,
   AlertCircle
@@ -125,7 +125,7 @@ export const UnifiedSearchModal: React.FC<UnifiedSearchModalProps> = ({
     { id: 'tafsir', label: 'التفسير الميسر', icon: <Scroll className="w-4 h-4 ml-1.5" /> },
     { id: 'hadith', label: 'السنة النبوية', icon: <Compass className="w-4 h-4 ml-1.5" /> },
     { id: 'lexicon', label: 'معجم الغريب', icon: <Layers className="w-4 h-4 ml-1.5" /> },
-    { id: 'azkar', label: 'الأذكار', icon: <Heart className="w-4 h-4 ml-1.5" /> },
+    { id: 'azkar', label: 'الأذكار', icon: <ShieldCheck className="w-4 h-4 ml-1.5" /> },
     { id: 'seerah', label: 'السيرة', icon: <BookOpen className="w-4 h-4 ml-1.5" /> }
   ];
 

@@ -4,7 +4,7 @@ import {
   Bookmark as BookmarkIcon,
   BookOpen,
   Headphones,
-  Heart,
+  Star,
   Award,
   Download,
   Trash2,
@@ -299,7 +299,7 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
                 : 'bg-white/60 text-[#545149] hover:bg-white'
             }`}
           >
-            <Heart className="w-3.5 h-3.5" />
+            <Star className="w-3.5 h-3.5" />
             المفضلة ({toArabicDigits(data.favoriteHadiths.length + data.favoriteReciters.length)})
           </button>
 
@@ -411,7 +411,7 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
                   onClick={() => setActiveTab('favorites')}
                   className="p-4 rounded-xl border border-[#D8D1C0] bg-white/80 hover:bg-white cursor-pointer transition-all shadow-sm text-center col-span-2 sm:col-span-1"
                 >
-                  <Heart className="w-5 h-5 mx-auto text-[#059669] mb-1" />
+                  <Star className="w-5 h-5 mx-auto text-[#059669] mb-1" />
                   <span className="text-2xl font-bold text-[#0F2E26]">{toArabicDigits(data.favoriteHadiths.length)}</span>
                   <p className="text-xs text-[#545149] mt-0.5 font-medium">أحاديث مفضلة</p>
                 </button>
@@ -1100,7 +1100,7 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
 
               {data.favoriteHadiths.length === 0 ? (
                 <div className="text-center py-12 bg-white/60 rounded-xl border border-dashed border-[#D8D1C0]">
-                  <Heart className="w-10 h-10 mx-auto text-[#4F936C] mb-2 opacity-50" />
+                  <Star className="w-10 h-10 mx-auto text-[#4F936C] mb-2 opacity-50" />
                   <p className="text-sm font-semibold text-[#0F2E26]">لا توجد أحاديث في المفضلة</p>
                   <p className="text-xs text-[#545149] mt-1">اضغط على رمز القلب بجوار أي حديث في مكتبة الحديث لحفظه هنا.</p>
                 </div>

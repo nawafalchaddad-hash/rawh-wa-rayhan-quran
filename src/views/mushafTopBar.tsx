@@ -4,7 +4,7 @@ import {
   List,
   ChevronDown,
   Search,
-  Heart,
+  Star,
   Bookmark,
 } from 'lucide-react';
 import { IslamicArch } from '../components/IslamicIcons';
@@ -126,7 +126,7 @@ export const MushafTopBar: React.FC<{
               title="الآيات المفضلة"
               aria-label="الآيات المفضلة"
             >
-              <Heart className="w-4 h-4" />
+              <Star className="w-4 h-4" />
               <span className="hidden sm:inline">المفضلة</span>
             </button>
 

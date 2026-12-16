@@ -1,5 +1,5 @@
 import React, { Dispatch, SetStateAction } from 'react';
-import { X, Heart, Pencil, Trash2 } from 'lucide-react';
+import { X, Star, Pencil, Trash2 } from 'lucide-react';
 import { toArabicDigits } from '../utils/arabicNumbers';
 import { AyahNoteRecord, FavoriteAyahRecord, PageAyah } from './mushafData';
 
@@ -213,7 +213,7 @@ export const MushafFavoritesModal: React.FC<{
           >
             <div className="flex items-center justify-between pb-2.5 border-b border-[#e2e0d8]">
               <div className="flex items-center gap-2">
-                <Heart className="w-5 h-5 text-[#1b8a4e] fill-[#1b8a4e]" />
+                <Star className="w-5 h-5 text-[#1b8a4e] fill-[#1b8a4e]" />
                 <h3 className="font-bold text-base text-[#1f2421]">
                   الآيات المفضلة ({toArabicDigits(Object.values(favoriteAyahs).length)})
                 </h3>

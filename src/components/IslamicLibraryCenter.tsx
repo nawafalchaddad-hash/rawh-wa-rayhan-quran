@@ -15,7 +15,7 @@ import {
   BookOpen,
   Scroll,
   Compass,
-  Heart,
+  Star, ShieldCheck,
   Layers,
   Share2,
   Copy,
@@ -280,7 +280,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
             : 'bg-[#0F2E26] text-[#B8B3A6] border-[#4F936C]/30 hover:text-rose-200'
         }`}
       >
-        <Heart className={`w-3.5 h-3.5 ${active ? 'fill-current' : ''}`} />
+        <Star className={`w-3.5 h-3.5 ${active ? 'fill-current' : ''}`} />
         المفضلة
       </button>
     );
@@ -309,7 +309,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
   const tabs: { id: LibraryTab; label: string; icon: React.ReactNode }[] = [
     { id: 'hadith', label: 'السنة النبوية', icon: <Compass className="w-4 h-4 ml-1.5" /> },
     { id: 'lexicon', label: 'غريب القرآن', icon: <Layers className="w-4 h-4 ml-1.5" /> },
-    { id: 'azkar', label: 'الأذكار اليومية', icon: <Heart className="w-4 h-4 ml-1.5" /> },
+    { id: 'azkar', label: 'الأذكار اليومية', icon: <ShieldCheck className="w-4 h-4 ml-1.5" /> },
     { id: 'seerah', label: 'السيرة النبوية', icon: <BookOpen className="w-4 h-4 ml-1.5" /> },
     { id: 'favorites', label: `مفضلة المكتبة (${toArabicDigits(libraryFavorites.length + libraryBookmarks.length)})`, icon: <Bookmark className="w-4 h-4 ml-1.5" /> }
   ];
@@ -508,7 +508,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                 ))}
                 <button type="button" onClick={() => { setShowFavoritesOnly(!showFavoritesOnly); setActiveHadithIndex(0); }}
                   className={`px-2.5 py-1 rounded-lg whitespace-nowrap font-bold border flex items-center gap-1 ${showFavoritesOnly ? 'bg-[#A82A2A] text-white border-[#C59B27]' : 'bg-[#142621] text-rose-300 border-[#A82A2A]/40'}`}>
-                  <Heart className={`w-3.5 h-3.5 ${showFavoritesOnly ? 'fill-current' : ''}`} />
+                  <Star className={`w-3.5 h-3.5 ${showFavoritesOnly ? 'fill-current' : ''}`} />
                   المفضلة ({toArabicDigits(favoriteHadithIds.length)})
                 </button>
               </div>
@@ -529,7 +529,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                     <span className="text-[#B8B3A6]">الراوي: <strong className="text-[#C59B27]">{hadithOfTheDay.narrator}</strong> • <span className="px-2 py-0.5 rounded-md bg-[#059669]/40 font-bold border border-[#D8D1C0]">{hadithOfTheDay.grading}</span></span>
                     <span className="flex items-center gap-2">
                       <button type="button" onClick={() => setFavoriteHadithIds(toggleFavoriteHadith(hadithOfTheDay.id))} className="min-h-[34px] px-3 py-1 rounded-xl bg-[#0F2E26] text-rose-300 text-xs font-bold flex items-center gap-1.5 border border-[#A82A2A]/40">
-                        <Heart className={`w-3.5 h-3.5 ${favoriteHadithIds.includes(hadithOfTheDay.id) ? 'fill-current' : ''}`} />المفضلة
+                        <Star className={`w-3.5 h-3.5 ${favoriteHadithIds.includes(hadithOfTheDay.id) ? 'fill-current' : ''}`} />المفضلة
                       </button>
                       {onOpenShareStudio && (
                         <button type="button" onClick={() => onOpenShareStudio(hadithOfTheDay.id)} className="min-h-[34px] px-3 py-1 rounded-xl bg-[#0F2E26] hover:bg-[#047857] text-[#F6F2E9] text-xs font-bold flex items-center gap-1.5 border border-[#C59B27]/55">
@@ -697,7 +697,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                           : 'bg-[#0F2E26] text-[#B8B3A6] hover:bg-[#047857]'
                       }`}
                     >
-                      <Heart className={`w-3.5 h-3.5 ml-1 ${favoriteHadithIds.includes(currentHadith.id) ? 'fill-current' : ''}`} />
+                      <Star className={`w-3.5 h-3.5 ml-1 ${favoriteHadithIds.includes(currentHadith.id) ? 'fill-current' : ''}`} />
                       المفضلة
                     </button>
 

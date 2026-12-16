@@ -7,7 +7,7 @@ import {
   ChevronRight,
   ChevronLeft,
   BookOpen,
-  Heart,
+  Star,
   Bookmark,
   BookmarkPlus,
   SkipBack,
@@ -219,7 +219,7 @@ export const AyahBottomSheet: React.FC<{
                   </div>
                 </div>
 
-                {/* Left Side (RTL): Favorite Heart (المفضلة) & Share Icon (المشاركة) in Ayah Green */}
+                {/* Left Side (RTL): Favorite Star (المفضلة) & Share Icon (المشاركة) in Ayah Green */}
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
@@ -229,7 +229,7 @@ export const AyahBottomSheet: React.FC<{
                     aria-label="المفضلة"
                     aria-pressed={isSelectedAyahFavorited}
                   >
-                    <Heart
+                    <Star
                       className={`w-6 h-6 ${
                         isSelectedAyahFavorited ? 'fill-[#1b8a4e] text-[#1b8a4e]' : ''
                       }`}

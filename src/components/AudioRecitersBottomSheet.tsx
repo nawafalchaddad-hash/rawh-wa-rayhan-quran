@@ -7,7 +7,7 @@ import {
   Play, 
   Check, 
   Layers,
-  Heart,
+  Star,
   RefreshCw
 } from 'lucide-react';
 import { RECITERS_LIST, syncRecitersFromMp3QuranApi, RECITERS_CATALOG_EVENT } from '../data/recitersData';
@@ -272,7 +272,7 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
         {favoriteReciters.length > 0 && secondaryFilter !== 'favorites' && (
           <div className="space-y-1.5">
             <div className="text-[11px] font-extrabold text-stone-600 dark:text-neutral-400 flex items-center gap-1">
-              <Heart className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+              <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
               <span>المفضلون</span>
             </div>
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
@@ -369,7 +369,7 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
               onClick={() => setSecondaryFilter('favorites')}
               className={`px-3 py-1 rounded-xl font-bold text-xs transition-colors shrink-0 flex items-center gap-1 ${secondaryFilter === 'favorites' ? 'bg-amber-500 text-neutral-950' : 'bg-stone-100 dark:bg-white/5 hover:bg-stone-200 dark:hover:bg-white/10 text-stone-700 dark:text-neutral-300'}`}
             >
-              <Heart className={`w-3.5 h-3.5 ${secondaryFilter === 'favorites' ? 'fill-neutral-950' : 'fill-amber-500 text-amber-500'}`} />
+              <Star className={`w-3.5 h-3.5 ${secondaryFilter === 'favorites' ? 'fill-neutral-950' : 'fill-amber-500 text-amber-500'}`} />
               <span>المفضلون ({toArabicDigits(favoriteReciters.length)})</span>
             </button>
             <button
@@ -485,7 +485,7 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
                     title={isFavorite ? 'إزالة من القراء المفضلين' : 'إضافة إلى القراء المفضلين'}
                     className={`h-12 w-12 rounded-xl flex items-center justify-center shrink-0 transition-colors cursor-pointer ${isFavorite ? 'text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-500/15 hover:bg-amber-200 dark:hover:bg-amber-500/25' : 'text-stone-400 dark:text-neutral-500 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-stone-100 dark:hover:bg-white/10'}`}
                   >
-                    <Heart className={`w-4 h-4 ${isFavorite ? 'fill-amber-500 text-amber-500' : ''}`} />
+                    <Star className={`w-4 h-4 ${isFavorite ? 'fill-amber-500 text-amber-500' : ''}`} />
                   </button>
                   {isSelected ? (
                     <div className="flex items-center gap-1.5">

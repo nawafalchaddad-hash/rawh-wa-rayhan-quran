@@ -37,7 +37,7 @@
   --rwr-text-primary: var(--theme-text);
   --rwr-text-secondary: var(--theme-text-muted);
   --rwr-border: var(--theme-border);
-  --rwr-focus-ring: var(--theme-primary);
+  --rwr-focus-ring: var(--theme-primary-text);
 }
 
 .dark,
@@ -652,6 +652,15 @@ input[type="range"] {
 }
 
 [data-dialog-close] { min-width: 48px; min-height: 48px; }
+
+/* الخطوة 5 دفعة 3: حدود تفاعلية وحالات فوق 3:1 في السمات الخمس
+   نهاراً وليلاً. حد البطاقة الزخرفي وحده أخف قصداً وموثق، أما
+   التركيز والحالة النشطة والمختارة فبحد قوي من لون السمة. */
+:root { --theme-border-strong: var(--theme-primary-text); }
+:focus-visible { outline: 3px solid var(--rwr-focus-ring); outline-offset: 2px; }
+button[aria-current]:not([aria-current="false"]),
+button[aria-pressed="true"],
+button[aria-expanded="true"] { border-color: var(--theme-border-strong); }
 
 /* الخطوة 4 دفعة 1: هاتف بنيوي — مناطق آمنة ولوحة مفاتيح وهواء سفلي */
 html { scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
