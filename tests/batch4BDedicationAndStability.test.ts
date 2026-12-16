@@ -18,7 +18,9 @@ import {
 } from '../src/utils/hizbQuarters';
 import {
   shouldShowSplashOnLaunch,
+  shouldReshowSplashOnResume,
   SPLASH_MAX_DURATION_MS,
+  SPLASH_RESUME_MIN_HIDDEN_MS,
 } from '../src/components/SplashScreen';
 import {
   getApprovedSurahScholarlyRecords,
@@ -267,6 +269,18 @@ async function runTests() {
   assert.ok(appForSplash.includes('if (activeAdhanAlert) setIsSplashVisible(false)'), 'Splash must yield permanently to the adhan overlay');
   assert.ok(appForSplash.includes("? 'mushaf'"), 'Ordinary launch must land on the Mushaf after the splash');
   assert.ok(appForSplash.includes('getLastViewedPage()'), 'Launch Mushaf page must be the last saved reading position (page 1 first time)');
+  // إصلاح 2026-12-17: ظهرت مرة واحدة على الهاتف لأن الإغلاق
+  // والفتح يستعيد الصفحة مجمدة بلا إعادة تحميل؛ كل استئناف
+  // حقيقي فتح جديد يعيدها، والانقطاع العابر لا يعيدها
+  assert.equal(shouldReshowSplashOnResume({ persisted: true, hiddenMs: null }), true, 'BFCache restore is a new launch and must reshow the splash');
+  assert.equal(shouldReshowSplashOnResume({ persisted: false, hiddenMs: SPLASH_RESUME_MIN_HIDDEN_MS }), true, 'Return after a real hide is a new launch and must reshow the splash');
+  assert.equal(shouldReshowSplashOnResume({ persisted: false, hiddenMs: SPLASH_RESUME_MIN_HIDDEN_MS - 1 }), false, 'A transient interruption must not reshow the splash');
+  assert.equal(shouldReshowSplashOnResume({ persisted: false, hiddenMs: null }), false, 'Initial visibility without a hide must not reshow the splash');
+  assert.ok(appForSplash.includes("window.addEventListener('pageshow', onPageShow)"), 'App must reshow the splash on bfcache restore');
+  assert.ok(appForSplash.includes("document.addEventListener('visibilitychange', onVisibilityChange)"), 'App must reshow the splash when reopened after a real hide');
+  assert.ok(appForSplash.includes('key={splashLaunchKey}'), 'Each relaunch must remount the splash so pin/fade state cannot leak between launches');
+  assert.equal(splash.includes('sessionStorage'), false, 'Splash must not be gated by a session flag');
+  assert.equal(splash.includes('localStorage'), false, 'Splash must not be gated by a stored shown flag');
   console.log('  ✓ Splash dedication screen verified.');
 
   // موانع الدمج (2026-12-16): مخرج Escape/رجوع لكل نافذة مصنفة،

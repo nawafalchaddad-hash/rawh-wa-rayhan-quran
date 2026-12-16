@@ -61,7 +61,11 @@ import { DedicationPage } from './components/DedicationPage';
 import { MushafView } from './views/MushafView';
 import { AudioSharePage } from './components/AudioSharePage';
 import { isAudioSharePathname } from './utils/audioShareCard';
-import { SplashScreen, shouldShowSplashOnLaunch } from './components/SplashScreen';
+import {
+  SplashScreen,
+  shouldShowSplashOnLaunch,
+  shouldReshowSplashOnResume,
+} from './components/SplashScreen';
 import { SwUpdateBanner } from './components/SwUpdateBanner';
 import { BottomNav } from './components/BottomNav';
 import {
@@ -169,6 +173,9 @@ export default function App() {
     typeof window !== 'undefined' &&
     shouldShowSplashOnLaunch(window.location.pathname, window.location.search)
   );
+  // مفتاح إعادة تركيب شاشة البداية عند كل فتح جديد، فلا يرث
+  // الفتح الثاني تثبيتاً أو تلاشياً من الفتح الأول
+  const [splashLaunchKey, setSplashLaunchKey] = useState<number>(0);
   const [selectedHadithBookId, setSelectedHadithBookId] = useState<HadithBookId>('bukhari');
   const [selectedHadithNumber, setSelectedHadithNumber] = useState<number | null>(null);
   const [currentPage, setCurrentPage] = useState<number>(() => getLastViewedPage());
@@ -233,6 +240,51 @@ export default function App() {
   useEffect(() => {
     if (activeAdhanAlert) setIsSplashVisible(false);
   }, [activeAdhanAlert]);
+
+  // كل فتح طبيعي جديد يبدأ بالإهداء والدعاء (إصلاح 2026-12-17):
+  // إغلاق التطبيق على الهاتف وفتحه لا يعيد تحميل الصفحة غالباً،
+  // بل يستعيدها مجمدة بحالة إخفاء الشاشة، فظهرت مرة واحدة فقط.
+  // الاستعادة من bfcache أو العودة بعد إخفاء حقيقي فتح جديد:
+  // شاشة البداية من جديد ثم المصحف على آخر علامة قراءة. لا
+  // تعود وهي ظاهرة مثبّتة، ولا فوق تنبيه الأذان، ولا في
+  // الروابط المباشرة المستثناة أصلاً.
+  const splashHiddenAtRef = useRef<number | null>(null);
+  useEffect(() => {
+    const relaunchSplash = (persisted: boolean, hiddenMs: number | null) => {
+      if (isSplashVisible || activeAdhanAlert) return;
+      if (!shouldReshowSplashOnResume({ persisted, hiddenMs })) return;
+      if (
+        !shouldShowSplashOnLaunch(
+          window.location.pathname,
+          window.location.search
+        )
+      ) {
+        return;
+      }
+      setCurrentView('mushaf');
+      setCurrentPage(getLastViewedPage());
+      setSplashLaunchKey((key) => key + 1);
+      setIsSplashVisible(true);
+    };
+    const onPageShow = (event: PageTransitionEvent) => {
+      relaunchSplash(event.persisted, null);
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        splashHiddenAtRef.current = Date.now();
+        return;
+      }
+      const hiddenAt = splashHiddenAtRef.current;
+      splashHiddenAtRef.current = null;
+      relaunchSplash(false, hiddenAt === null ? null : Date.now() - hiddenAt);
+    };
+    window.addEventListener('pageshow', onPageShow);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      window.removeEventListener('pageshow', onPageShow);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [isSplashVisible, activeAdhanAlert]);
 
   // مجدول تذكيرات أذكار الصباح والمساء (الخطوة 23): يعمل أثناء فتح
   // التطبيق فقط، وهو مستقل في إعداداته وأوقاته عن إشعارات الأذان.
@@ -1189,7 +1241,10 @@ export default function App() {
       {/* شاشة البداية (الخطوة 23): طبقة إهداء افتتاحية فوق
           التطبيق المهيأ خلفها، ثلاث ثوانٍ من ظهورها أو نقرة */}
       {isSplashVisible && (
-        <SplashScreen onDismiss={() => setIsSplashVisible(false)} />
+        <SplashScreen
+          key={splashLaunchKey}
+          onDismiss={() => setIsSplashVisible(false)}
+        />
       )}
       <SwUpdateBanner />
     </div>

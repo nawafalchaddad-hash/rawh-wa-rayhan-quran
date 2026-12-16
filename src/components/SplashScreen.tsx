@@ -33,6 +33,27 @@ export function shouldShowSplashOnLaunch(pathname: string, search: string): bool
   }
 }
 
+// إصلاح 2026-12-17: ظهرت الشاشة مرة واحدة على هاتف المالك،
+// فعند إغلاق التطبيق وفتحه لم تظهر. لا علم جلسة ولا تخزين
+// يمنعها في الكود؛ السبب أن الهاتف لا يعيد تحميل الصفحة عند
+// الإغلاق والفتح، بل يستعيدها مجمدة من الذاكرة (bfcache أو
+// استئناف PWA) فتبقى حالة إخفائها كما هي ولا تُركَّب من جديد.
+// لذلك تُعاد عند كل استئناف حقيقي: استعادة من bfcache
+// (pageshow persisted)، أو عودة للظهور بعد إخفاء تجاوز
+// انقطاعاً عابراً (إشعار أو حوار نظام لحظي لا يعيدها).
+export const SPLASH_RESUME_MIN_HIDDEN_MS = 2000;
+
+export function shouldReshowSplashOnResume(resume: {
+  persisted: boolean;
+  hiddenMs: number | null;
+}): boolean {
+  if (resume.persisted) return true;
+  return (
+    resume.hiddenMs !== null &&
+    resume.hiddenMs >= SPLASH_RESUME_MIN_HIDDEN_MS
+  );
+}
+
 interface SplashScreenProps {
   onDismiss: () => void;
 }
