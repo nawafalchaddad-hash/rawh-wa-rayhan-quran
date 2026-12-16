@@ -146,12 +146,20 @@ function readCurrentPrayerSettings(): {
 
 export default function App() {
   const isOnline = useOnlineStatus();
+  // وجهة الفتح (طلب المالك 2026-12-16): بعد شاشة البداية
+  // بالدعاء والشعار يفتح المصحف على آخر موضع قراءة محفوظ،
+  // وأول مرة بلا موضع على الفاتحة صفحة 1 (getLastViewedPage).
+  // روابط الإهداء والاستماع والأذان المباشرة كما هي، والرئيسية
+  // باقية من التنقل السفلي.
   const [currentView, setCurrentView] = useState<AppView>(() =>
     typeof window !== 'undefined' && isAudioSharePathname(window.location.pathname)
       ? 'listen'
       : typeof window !== 'undefined' && isDedicationPathname(window.location.pathname)
         ? 'dedication'
-        : 'dashboard'
+        : typeof window !== 'undefined' &&
+            shouldShowSplashOnLaunch(window.location.pathname, window.location.search)
+          ? 'mushaf'
+          : 'dashboard'
   );
   // شاشة البداية (الخطوة 23): لحظة إهداء عند كل فتح من الجذر
   // العادي فقط، لا في /dedication ولا /listen ولا رابط إشعار

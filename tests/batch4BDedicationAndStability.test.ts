@@ -252,7 +252,27 @@ async function runTests() {
   assert.ok(appForSplash.includes('<SplashScreen'), 'App must mount the splash screen');
   assert.ok(appForSplash.includes('shouldShowSplashOnLaunch(window.location.pathname, window.location.search)'), 'App must gate splash to ordinary root launch');
   assert.ok(appForSplash.includes('if (activeAdhanAlert) setIsSplashVisible(false)'), 'Splash must yield permanently to the adhan overlay');
+  assert.ok(appForSplash.includes("? 'mushaf'"), 'Ordinary launch must land on the Mushaf after the splash');
+  assert.ok(appForSplash.includes('getLastViewedPage()'), 'Launch Mushaf page must be the last saved reading position (page 1 first time)');
   console.log('  ✓ Splash dedication screen verified.');
+
+  // موانع الدمج (2026-12-16): مخرج Escape/رجوع لكل نافذة مصنفة،
+  // تركيز ورقة الآية، تباين ذهبي وزر تلاوة، تنبيه القرطبي المعلّق.
+  const settingsModalBlocker = readText('src/components/IslamicSettingsModal.tsx');
+  assert.ok(settingsModalBlocker.includes('data-dialog-close'), 'Settings must expose a dialog close for Escape/back');
+  const memorizationModal = readText('src/components/MemorizationModal.tsx');
+  assert.ok(memorizationModal.includes('data-dialog-close'), 'Memorization must expose a dialog close for Escape/back');
+  const accessibilityLayer = readText('src/utils/accessibility.ts');
+  assert.ok(accessibilityLayer.includes('syncAyahSheetFocus'), 'Ayah sheet focus must move in and return to the ayah');
+  const highlightLayers = readText('src/views/mushafTextHighlightLayers.tsx');
+  assert.ok(highlightLayers.includes('data-ayah-focus-target'), 'Selected ayah segment must be the focus return target');
+  const indexCssBlocker = readText('src/index.css');
+  assert.ok(indexCssBlocker.includes('--theme-primary: #75571F;'), 'Gold daytime primary must pass 4.5:1 on the gold background');
+  const ayahSheet = readText('src/views/mushafAyahSheet.tsx');
+  assert.ok(ayahSheet.includes('bg-[#187a44]'), 'Recitation button must pass 4.5:1 with white text');
+  const readme = readText('README.md');
+  assert.ok(readme.includes('تفسير القرطبي معلّق حقوقياً'), 'README must announce the Qurtubi rights hold where it is mentioned');
+  console.log('  ✓ Merge-blocker fixes verified.');
 
   // 5. Verify Publishing Studio (ShareStudioModal) — الخطوة 23: موصول
   // ببطاقة لوحة وفتح سياقي، ونصوصه من مصادر التطبيق الموثقة حصراً
