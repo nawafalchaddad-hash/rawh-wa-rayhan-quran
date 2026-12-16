@@ -373,7 +373,6 @@ async function runTests() {
   assert.ok(islamicSettings.includes('mushaf-appearance-preview'), 'Appearance section must carry a live preview');
   assert.ok(islamicSettings.includes('MUSHAF_PAPER_PRESETS'), 'Appearance must offer paper presets');
   assert.ok(islamicSettings.includes('MUSHAF_INK_PRESETS'), 'Appearance must offer ink presets');
-  assert.ok(islamicSettings.includes('MUSHAF_FRAME_COLORS'), 'Appearance must offer frame colors');
   assert.ok(islamicSettings.includes('mushaf-display-scale'), 'Appearance must offer display scale');
   const mushafSettings = readText('src/utils/mushafSettings.ts');
   assert.equal(mushafSettings.includes('GovarJabbar'), false, 'Undocumented image mirror must not be wired');
@@ -387,11 +386,13 @@ async function runTests() {
   assert.ok(mushafPageSurfaceText.includes('inkPreset.dayImageFilter'), 'Mushaf page image must use ink filter by day');
   assert.ok(mushafPageSurfaceText.includes('mushaf-page-box'), 'Page box must carry paper and scale');
   // إزالة الخط الجانبي والإطار الخارجي بطلب المالك وملء العرض
-  for (const token of ['appearanceVersion: 3', 'showFrame: false']) {
+  for (const token of ['appearanceVersion: 4', 'showFrame: false']) {
     assert.ok(mushafSettings.includes(token), `Mushaf frame must default off after migration: ${token}`);
   }
-  assert.ok(readText('src/views/mushafLogic.ts').includes("rwr_side_progress_enabled_v2') === 'true'"), 'Side line must be opt-in only under the new key');
-  assert.ok(islamicSettings.includes("rwr_side_progress_enabled_v2') === 'true'"), 'Settings side toggle must read the new opt-in key');
+  assert.ok(readText('src/views/mushafLogic.ts').includes('sideProgressEnabled: false'), 'Side line must never render even for an old saved choice');
+  assert.ok(!islamicSettings.includes('مؤشر الإنجاز في الهامش الجانبي'), 'Settings must not offer the removed side line');
+  assert.ok(!islamicSettings.includes('لون الإطار وإظهاره'), 'Settings must not offer the removed outer frame');
+  assert.ok(!readText('src/components/AudioResumeBanner.tsx').includes('fixed top-'), 'Resume banner must be in flow, never floating over ayahs');
   assert.ok(!mushafPageSurfaceText.includes('max-w-[568px]'), 'Page surface must not cap width at 568px');
   assert.ok(mushafPageSurfaceText.includes('px-0 py-0'), 'Page surface must fill screen width without side padding');
   for (const token of [
@@ -400,7 +401,6 @@ async function runTests() {
     'handleViewportWheel',
     'lastPageTapRef',
     'showTajweedTextLayer',
-    'mushaf-side-progress',
     'pendingAutoPlayPageRef',
     'defaultTafsirOption',
     'rwr-side-progress-changed',
@@ -752,6 +752,18 @@ async function runTests() {
   assert.equal(badge.props.title, 'اضغط للانتقال إلى صفحة', 'Page badge title preserved');
   const medallion: any = UthmaniAyahMedallion({ ayahNumber: 255 });
   assert.equal(medallion.props['aria-label'], 'آية ٢٥٥', 'Ayah medallion Arabic-Indic number preserved');
+  // علامة نهاية الآية المعتمدة: بيضوية تتسع لثلاثة أرقام حتى
+  // يبقى ٢٨٦ واضحاً صغيراً، بألوان متغيرات السمات الست
+  const medallion286: any = UthmaniAyahMedallion({ ayahNumber: 286 });
+  assert.equal(medallion286.props['data-ayah-medallion'], '٢٨٦', 'Ayah medallion carries 286');
+  assert.equal(medallion286.props.style.width, '40px', 'Three-digit medallion widens to 40px');
+  const medallion5: any = UthmaniAyahMedallion({ ayahNumber: 5 });
+  assert.equal(medallion5.props.style.width, '29px', 'One-digit medallion stays compact');
+  for (const token of ['SurahHeaderOrnament', 'data-surah-header-ornament', 'var(--theme-primary)', 'var(--theme-reading-bg)', 'var(--theme-accent)']) {
+    assert.ok(mushafOrnaments.includes(token), `Ornaments must carry ${token}`);
+  }
+  assert.ok(readText('src/views/mushafPageHeader.tsx').includes('<SurahHeaderOrnament>'), 'Surah header banner wraps the surah name');
+  assert.ok(readText('docs/UI_MUSHAF_ORNAMENTS.md').includes('لا نسخ مباشر'), 'Ornament inspiration and limits documented');
   assert.ok(Array.isArray(renderTextWithOrnateMedallions('۞ ذَٰلِكَ ٢')), 'Medallion text rendering preserved');
   console.log('  \u2713 Step 24 phase 3 mushaf ornaments split verified.');
   // الخطوة 24 المرحلة الرابعة: الفهارس المضمّنة ونافذة
@@ -1522,13 +1534,7 @@ async function runTests() {
   const frameSideProgress = frameEls.find((el) => el.type && el.type.name === 'MushafSideProgress');
   assert.ok(frameSideProgress && frameSideProgress.props.sideProgressPercent === 21 && frameSideProgress.props.surahAudioProgress.percent === 2, 'Page frame must render the side progress component with ready percents from parent');
   const sideTree0: any = MushafSideProgress(frameProps);
-  const frameProgress = byTestId(sideTree0, 'mushaf-side-progress');
-  assert.ok(frameProgress, 'Side progress indicator must render');
-  assert.equal(frameProgress.props['data-progress-percent'], 21, 'Side progress percent as before');
-  let frameStopped = false;
-  frameProgress.props.onClick({ stopPropagation: () => { frameStopped = true; } });
-  assert.equal(frameStopped, true, 'Side progress click stops propagation');
-  assert.deepEqual(frameCalls.splice(0), [['confirmReset', false], ['progressDetails', true]], 'Side progress must open details through parent');
+  assert.ok(!byTestId(sideTree0, 'mushaf-side-progress'), 'Side line must never render even when old prefs enabled it');
   assert.ok(JSON.stringify(sideTree0).includes('تفاصيل تقدم سورة البقرة') || JSON.stringify(sideTree0).includes('تقدم سورة البقرة'), 'Progress details window must render inside side progress');
   for (const title of ['الفاصل الأحمر محفوظ في هذه الصفحة', 'الفاصل الأخضر محفوظ في هذه الصفحة', 'الفاصل الأزرق محفوظ في هذه الصفحة']) {
     const ribbon = headerEls0.find((el) => el.type === 'button' && el.props.title === title);
@@ -1746,7 +1752,7 @@ async function runTests() {
   // في mushafSideProgress، نقل حرفي وحساب النسبتين
   // في الأب يمرر أرقاماً جاهزة لا يعاد حسابه
   const mushafSideProgress = readText('src/views/mushafSideProgress.tsx');
-  for (const token of ['MushafSideProgress', 'mushaf-side-progress', 'نافذة تفاصيل تقدم السورة', 'data-progress-percent={Math.round(sideProgressPercent)}', 'data-audio-progress-percent={surahAudioProgress.percent}', 'setIsSideProgressDetailsOpen(true)', 'goToPage(pNum)', 'markPageAsRecited(currentPage)', 'unmarkPageAsRecited(currentPage)', 'resetSurahRecitedPages(currentSurahNumber)', 'setIsConfirmingProgressReset(true)', 'onPointerDown={(e) => e.stopPropagation()}', 'onTouchStart={(e) => e.stopPropagation()}']) {
+  for (const token of ['MushafSideProgress', 'نافذة تفاصيل تقدم السورة', 'goToPage(pNum)', 'markPageAsRecited(currentPage)', 'unmarkPageAsRecited(currentPage)', 'resetSurahRecitedPages(currentSurahNumber)', 'setIsConfirmingProgressReset(true)', 'onPointerDown={(e) => e.stopPropagation()}', 'onTouchStart={(e) => e.stopPropagation()}']) {
     assert.ok(mushafSideProgress.includes(token), `mushafSideProgress must carry ${token}`);
   }
   assert.ok(mushafPageFrame.includes("from './mushafSideProgress'"), 'Page frame must import its side progress module');
@@ -1756,25 +1762,7 @@ async function runTests() {
   const sideTree: any = MushafSideProgress(frameProps);
   const sideEls = walkElements(sideTree);
   const sideText = JSON.stringify(sideTree);
-  const sideBtn = byTestId(sideTree, 'mushaf-side-progress');
-  assert.ok(sideBtn, 'Side progress button must render');
-  assert.equal(sideBtn.props['data-progress-percent'], 21, 'Reading position percent displayed as passed from parent');
-  assert.equal(sideBtn.props['data-audio-progress-percent'], 2, 'Listened pages percent displayed as passed from parent');
-  assert.ok(sideText.includes('٢١٪') && sideText.includes('٢٪'), 'Both percents must show in Arabic digits');
-  assert.ok(sideText.includes('تقدم سورة البقرة'), 'Details window must show surah progress');
-  // السحب فوق الزر لا يقلب: إيقاف انتشار اللمس والمؤشر
-  // دون أي نداء إيماءة أو تنقل في الأب
-  let sidePointerStopped = false;
-  sideBtn.props.onPointerDown({ stopPropagation: () => { sidePointerStopped = true; } });
-  let sideTouchStopped = false;
-  sideBtn.props.onTouchStart({ stopPropagation: () => { sideTouchStopped = true; } });
-  assert.equal(sidePointerStopped, true, 'Drag over side button must stop pointer propagation');
-  assert.equal(sideTouchStopped, true, 'Drag over side button must stop touch propagation');
-  assert.deepEqual(frameCalls.splice(0), [], 'Drag over side button must not call any page gesture or navigation');
-  let sideClickStopped = false;
-  sideBtn.props.onClick({ stopPropagation: () => { sideClickStopped = true; } });
-  assert.equal(sideClickStopped, true, 'Side button click stops propagation');
-  assert.deepEqual(frameCalls.splice(0), [['confirmReset', false], ['progressDetails', true]], 'Side button must open details through parent');
+  assert.ok(!byTestId(sideTree, 'mushaf-side-progress'), 'Side line removed decisively; details remain via top bar');
   // نقر صفحة في الشبكة ينقل إليها ويغلق التفاصيل
   const sideGridPage = sideEls.find((el) => el.type === 'button' && String(el.props.title).startsWith('صفحة ٤٣'));
   assert.ok(sideGridPage, 'Details grid must render page 43');
@@ -2132,7 +2120,7 @@ async function runTests() {
   const viewportChildren = frameViewportComp.props.children;
   assert.deepEqual(
     (Array.isArray(viewportChildren) ? viewportChildren : [viewportChildren]).filter(Boolean).map((el: any) => el.type && el.type.name),
-    ['MushafSideProgress', 'MushafPageHeader', 'MushafPageSurface', 'MushafBottomBar'],
+    ['MushafSideProgress', 'MushafPageHeader', 'AudioResumeBanner', 'MushafPageSurface', 'MushafBottomBar'],
     'Viewport children must keep their current order'
   );
   // الحشوات الآمنة ظاهرة ومخفية الأشرطة كما هي،

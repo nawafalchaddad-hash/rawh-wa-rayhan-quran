@@ -244,13 +244,6 @@ export const MushafPageFrame: React.FC<{
       )}
 
 
-      <AudioResumeBanner
-        currentPage={currentPage}
-        isPlaying={isPlayingAyahAudio}
-        onNavigateToPage={(page, ayahNum, surahNum) => goToPage(page, ayahNum, surahNum)}
-        onResumeAudio={handleResumeAudio}
-      />
-
       <MushafPlayerBar
         hasAudioTrack={hasAudioTrack}
         isDark={isDark}
@@ -341,6 +334,15 @@ export const MushafPageFrame: React.FC<{
           hasBlueRibbon={hasBlueRibbon}
           setIsBookmarksSheetOpen={setIsBookmarksSheetOpen}
         />
+
+        {/* شريط الاستئناف في التدفق فوق الصفحة لا عائماً فوق الآيات */}
+        <AudioResumeBanner
+          currentPage={currentPage}
+          isPlaying={isPlayingAyahAudio}
+          onNavigateToPage={(page, ayahNum, surahNum) => goToPage(page, ayahNum, surahNum)}
+          onResumeAudio={handleResumeAudio}
+        />
+
 
         <MushafPageSurface
           pageBoxRef={pageBoxRef}

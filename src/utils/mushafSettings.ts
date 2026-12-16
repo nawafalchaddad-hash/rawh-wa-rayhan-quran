@@ -48,7 +48,7 @@ export const DEFAULT_MUSHAF_SETTINGS: MushafSettings = {
   appearanceMode: 'theme',
   appearanceSource: 'theme',
   previousAppearanceMode: 'neutral',
-  appearanceVersion: 3,
+  appearanceVersion: 4,
   paperColor: 'cream',
   inkColor: 'classic-black',
   frameColor: 'emerald',
@@ -416,7 +416,7 @@ function sanitizeMushafSettings(input: Partial<MushafSettings> | null | undefine
       migratedMode === 'custom' ? 'manual' : migratedMode === 'neutral' ? 'neutral' : 'theme',
     previousAppearanceMode:
       raw.previousAppearanceMode === 'custom' || migratedMode === 'custom' ? 'custom' : 'neutral',
-    appearanceVersion: 3,
+    appearanceVersion: 4,
     paperColor: MUSHAF_PAPER_PRESETS.some((p) => p.id === raw.paperColor)
       ? (raw.paperColor as MushafPaperColorId)
       : DEFAULT_MUSHAF_SETTINGS.paperColor,
@@ -426,12 +426,9 @@ function sanitizeMushafSettings(input: Partial<MushafSettings> | null | undefine
     frameColor: MUSHAF_FRAME_COLORS.some((p) => p.id === raw.frameColor)
       ? (raw.frameColor as MushafFrameColorId)
       : DEFAULT_MUSHAF_SETTINGS.frameColor,
-    // ترحيل الإصدار 3 يطفئ الإطار الخارجي مرة واحدة للجميع
-    // بطلب المالك، وبعده يحترم اختيار الإعدادات الصريح وحده
-    showFrame:
-      typeof raw.appearanceVersion === 'number' && raw.appearanceVersion >= 3 && typeof raw.showFrame === 'boolean'
-        ? raw.showFrame
-        : false,
+    // إزالة حاسمة بطلب المالك بعد لقطة هاتفه: الإطار الخارجي
+    // لا يظهر أبداً مهما كان الاختيار القديم المحفوظ
+    showFrame: false,
     displayScale:
       typeof raw.displayScale === 'number' && Number.isFinite(raw.displayScale)
         ? Math.round(Math.max(0.8, Math.min(1.6, raw.displayScale)) * 100) / 100

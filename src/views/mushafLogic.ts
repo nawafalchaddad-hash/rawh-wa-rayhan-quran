@@ -607,7 +607,7 @@ export function readMushafDisplayPrefs(): MushafDisplayPrefs {
           : localStorage.getItem('rwr_tajweed_enabled_v1') === 'true',
       // الخط الجانبي بسماعته أزيل بطلب المالك: مطفأ افتراضياً
       // وللجميع بمفتاح جديد، وإظهاره خيار صريح من الإعدادات وحده
-      sideProgressEnabled: localStorage.getItem('rwr_side_progress_enabled_v2') === 'true',
+      sideProgressEnabled: false, // إزالة حاسمة بطلب المالك: الخط الجانبي لا يظهر مهما كان الاختيار القديم
       autoPlayNextPage: localStorage.getItem('rwr_auto_play_next_page_v1') !== 'false',
       // معرف الإعدادات saadi يقابل تبويب المكتبة saddi
       defaultTafsirId: (() => {

@@ -72,16 +72,10 @@ export const MushafPageSurface: React.FC<{
             backgroundColor: pagePaperColor,
             transform: `scale(${mushafAppearance.displayScale})`,
             transformOrigin: 'center center',
-            // بلا إطار خارجي افتراضياً وبطلب المالك: لا حد ولا ظل
-            // داخلي ولا انحناء، والسطح ملء عرض الشاشة؛ الإطار
-            // خيار صريح وحده من الإعدادات يعيده.
-            border: mushafAppearance.showFrame
-              ? `3px solid ${frameColorValue}`
-              : 'none',
-            boxShadow: mushafAppearance.showFrame
-              ? `inset 0 0 0 2px ${frameBandValue}`
-              : 'none',
-            borderRadius: mushafAppearance.showFrame ? '6px' : '0px',
+            // بلا إطار خارجي نهائياً بطلب المالك: لا حد ولا ظل ولا انحناء مهما كان المحفوظ
+            border: 'none',
+            boxShadow: 'none',
+            borderRadius: '0px',
             transition: 'transform 200ms ease-out',
           }}
           className="relative w-full h-full max-w-[calc((100dvh-68px-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))*0.74)] mx-auto select-none cursor-pointer"

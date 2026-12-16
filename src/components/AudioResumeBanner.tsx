@@ -62,8 +62,8 @@ export const AudioResumeBanner: React.FC<Props> = ({
   if (!showAudio && !showBookmark) return null;
 
   return (
-    <div dir="rtl" className="fixed top-[calc(env(safe-area-inset-top,0px)+64px)] inset-x-0 z-[45] px-3 pointer-events-none">
-      <div className="max-w-lg mx-auto space-y-1.5 pointer-events-auto">
+    <div dir="rtl" className="relative z-[45] w-full shrink-0 px-3 py-1.5" onTouchStart={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
+      <div className="max-w-lg mx-auto space-y-1.5">
         {showAudio && resume && reciter && (
           <div className="flex items-center justify-between gap-2 rounded-2xl bg-[#062B20]/95 border border-[#C59B27]/55 text-[#F6F2E9] px-3 py-2 shadow-lg">
             <div className="flex items-center gap-2 min-w-0 text-xs sm:text-sm">

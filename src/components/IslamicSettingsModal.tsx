@@ -42,7 +42,6 @@ import { RuhSvgDefs, RuhCardEmblem } from './RuhCardEmblem';
 import {
   MUSHAF_PAPER_PRESETS,
   MUSHAF_INK_PRESETS,
-  MUSHAF_FRAME_COLORS,
   MUSHAF_APPEARANCE_MODES,
   MushafSettings,
   getMushafSettings,
@@ -88,9 +87,6 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
     const primary = localStorage.getItem('ruh_tajweed_coloring_v1');
     if (primary !== null) return primary === 'true';
     return localStorage.getItem('rwr_tajweed_enabled_v1') === 'true';
-  });
-  const [sideProgressEnabled, setSideProgressEnabled] = useState<boolean>(() => {
-    return localStorage.getItem('rwr_side_progress_enabled_v2') === 'true';
   });
   const [focusModePref, setFocusModePref] = useState<boolean>(() => {
     const primary = localStorage.getItem('rwr_mushaf_focus_mode_v1');
@@ -162,7 +158,6 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
       setTajweedEnabled(
         primary !== null ? primary === 'true' : localStorage.getItem('rwr_tajweed_enabled_v1') === 'true'
       );
-      setSideProgressEnabled(localStorage.getItem('rwr_side_progress_enabled_v2') === 'true');
       const focusPrimary = localStorage.getItem('rwr_mushaf_focus_mode_v1');
       const focusLegacy = localStorage.getItem('rwr_default_focus_mode_v1');
       setFocusModePref(
@@ -239,11 +234,6 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
     window.dispatchEvent(new CustomEvent('rwr-tajweed-changed', { detail: enabled }));
   };
 
-  const handleToggleSideProgress = (enabled: boolean) => {
-    setSideProgressEnabled(enabled);
-    localStorage.setItem('rwr_side_progress_enabled_v2', String(enabled));
-    window.dispatchEvent(new CustomEvent('rwr-side-progress-changed', { detail: enabled }));
-  };
 
   const handleToggleFocusMode = (enabled: boolean) => {
     setFocusModePref(enabled);
@@ -991,34 +981,6 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
               </div>
 
               <div>
-                <div className="flex items-center justify-between gap-3 mb-2">
-                  <div className="text-xs font-bold text-[#0F2E26] dark:text-[#F6F2E9]">لون الإطار وإظهاره</div>
-                  {renderTechnicalSwitch(
-                    mushafAppearance.showFrame,
-                    (next) => handleMushafManualColorChange({ showFrame: next }),
-                    'إظهار إطار صفحة المصحف'
-                  )}
-                </div>
-                <div className="grid grid-cols-5 gap-2">
-                  {MUSHAF_FRAME_COLORS.map((preset) => (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      aria-pressed={mushafAppearance.appearanceMode === 'custom' && mushafAppearance.frameColor === preset.id}
-                      onClick={() => handleMushafManualColorChange({ frameColor: preset.id, showFrame: true })}
-                      className={`p-2 rounded-xl border text-center transition rwr-focus ${mushafAppearance.appearanceMode === 'custom' && mushafAppearance.frameColor === preset.id ? 'border-[#C59B27] ring-2 ring-[#C59B27]/40 font-bold' : 'border-[#D8D1C0] dark:border-[#243B34]'}`}
-                    >
-                      <span
-                        className="mx-auto block w-7 h-7 rounded-lg border-4 mb-1.5"
-                        style={{ borderColor: isNightMode ? preset.nightPrimary : preset.primary }}
-                      />
-                      <span className="text-[11px] text-[#0F2E26] dark:text-[#F6F2E9]">{preset.nameAr}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
                 <div className="flex items-center justify-between gap-3">
                   <label htmlFor="mushaf-display-scale" className="text-xs font-bold text-[#0F2E26] dark:text-[#F6F2E9]">
                     مقياس عرض الصفحة
@@ -1108,24 +1070,6 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                 </div>
               </div>
               {renderTechnicalSwitch(autoPlayNextPage, handleToggleAutoPlayNextPage, 'تفعيل التلاوة التلقائية للصفحة التالية')}
-            </div>
-
-            {/* 4. مؤشر نسبة الإنجاز الجانبي */}
-            <div className="p-4 rounded-2xl bg-[#FFFDF8] dark:bg-[#0F2E26]/90 border border-[#D8D1C0] dark:border-[#243B34] flex items-center justify-between gap-3">
-              <div className="flex items-start gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[#059669]/15 dark:bg-[#142621] text-[#047857] dark:text-[#D4AF47] flex items-center justify-center shrink-0 mt-0.5">
-                  <BookOpen className="w-5 h-5" />
-                </div>
-                <div className="min-w-0">
-                  <h3 className="font-bold text-sm text-[#0F2E26] dark:text-[#F6F2E9]">
-                    مؤشر الإنجاز في الهامش الجانبي
-                  </h3>
-                  <p className="text-xs text-[#4A5D52] dark:text-[#B8B3A6] mt-1 leading-relaxed">
-                    إظهار مؤشر التقدم في السورة الحالية على هامش القراءة
-                  </p>
-                </div>
-              </div>
-              {renderTechnicalSwitch(sideProgressEnabled, handleToggleSideProgress, 'تفعيل مؤشر الإنجاز الجانبي')}
             </div>
 
             {/* 5. كتاب التفسير الافتراضي */}
