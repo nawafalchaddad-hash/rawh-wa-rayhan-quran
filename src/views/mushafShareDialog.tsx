@@ -152,7 +152,7 @@ export const MushafShareDialog: React.FC<{
       <div className="flex items-center justify-between gap-3 py-1">
         <div className="text-right">
           <div className="text-[13.5px] font-medium text-[#1f2421]">
-            إضافة &quot;بواسطة تطبيق ترجمان القرآن&quot;
+            إضافة &quot;بواسطة تطبيق روح وريحان&quot;
           </div>
           <div className="text-[11.5px] text-[#8a8d88]">ساعدنا في نشر التطبيق.</div>
         </div>

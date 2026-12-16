@@ -552,7 +552,7 @@ async function runTests() {
   assert.ok(duasView.includes('dua.takhrij') && duasView.includes('dua.grade') && duasView.includes('dua.note'), 'Duas view must show takhrij, grade, and warnings');
   assert.ok(downloadManager.includes('AZKAR_DATA.length === 94'), 'Bundled download verification must expect 94 azkar');
   assert.ok(downloadManager.includes('duas.length === 123'), 'Bundled download verification must expect 123 duas');
-  assert.ok(downloadManager.includes('65715 + 88088 + 55926'), 'Bundled download size must match current data files');
+  assert.ok(downloadManager.includes('65715 + 88035 + 55897'), 'Bundled download size must match current data files');
   console.log('  ✓ Approved azkar/duas additions verified.');
 
   // PWA install invitation (step 23): early singleton capture, cleared

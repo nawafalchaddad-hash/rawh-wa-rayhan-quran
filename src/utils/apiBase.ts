@@ -1,13 +1,13 @@
 /**
  * API origin resolver for Web vs Capacitor (Android/iOS native WebView).
  *
- * Inside Capacitor, relative `/api/...` requests hit the local bundled WebView origin
- * (`https://localhost` / `capacitor://localhost`) which has no backend server.
- * We automatically resolve every `/api/...` path to the live production origin
- * `https://turjumanquran-1448.ai.studio/api/...`.
+ * روح وريحان has no live API origin of its own configured yet, so
+ * `/api/...` paths stay same-origin relative on every platform. The
+ * Mushaf page loader already falls back to the local authenticated
+ * Quran text when that optional server attempt fails.
  */
 
-export const LIVE_API_ORIGIN = 'https://turjumanquran-1448.ai.studio';
+export const LIVE_API_ORIGIN = '';
 
 interface CapacitorGlobalLike {
   isNativePlatform?: () => boolean;
@@ -61,8 +61,8 @@ export function getApiBaseOrigin(win?: Window): string {
 }
 
 /**
- * Resolves a relative `/api/...` path to an absolute live URL when running inside Capacitor,
- * while preserving same-origin relative URLs on normal web deployments.
+ * Resolves a relative `/api/...` path against روح وريحان's own live
+ * origin when one is configured, otherwise keeps it same-origin.
  */
 export function apiUrl(pathOrUrl: string, win?: Window): string {
   if (!pathOrUrl) return pathOrUrl;

@@ -1104,7 +1104,7 @@ export default function App() {
         />
       )}
 
-      {/* شريط التنقل السفلي بأسلوب ترجمان، يختفي في المصحف والإهداء وبطاقة الاستماع */}
+      {/* شريط التنقل السفلي لروح وريحان، يختفي في المصحف والإهداء وبطاقة الاستماع */}
       <BottomNav
         currentView={currentView}
         isNightMode={isNightMode}

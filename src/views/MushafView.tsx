@@ -1043,7 +1043,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
         ? `[سورة ${selectedAyah.surah.name}: ${toArabicDigits(minNum)}]`
         : `[سورة ${selectedAyah.surah.name}: ${toArabicDigits(minNum)} - ${toArabicDigits(maxNum)}]`;
 
-    const attribution = shareIncludeAppAttribution ? '\n\nبواسطة تطبيق ترجمان القرآن' : '';
+    const attribution = shareIncludeAppAttribution ? '\n\nبواسطة تطبيق روح وريحان' : '';
     const fullShareText = `﴿ ${versesBody} ﴾\n${rangeRef}${attribution}`;
 
     if (navigator.clipboard) {

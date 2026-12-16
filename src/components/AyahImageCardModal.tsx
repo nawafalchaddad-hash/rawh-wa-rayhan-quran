@@ -285,7 +285,7 @@ export const AyahImageCardModal: React.FC<AyahImageCardModalProps> = ({
     if (includeAppAttribution) {
       ctx.fillStyle = '#1b8a4e';
       ctx.font = 'bold 22px "Cairo", sans-serif';
-      ctx.fillText('بواسطة تطبيق ترجمان القرآن', width / 2, footerY + 54);
+      ctx.fillText('بواسطة تطبيق روح وريحان', width / 2, footerY + 54);
     }
 
     return new Promise<Blob | null>((resolve) => {
@@ -357,7 +357,7 @@ export const AyahImageCardModal: React.FC<AyahImageCardModalProps> = ({
     const body = effectiveAyahs
       .map((a) => `${a.text} ﴿${toArabicDigits(a.numberInSurah)}﴾`)
       .join(' ');
-    const attribution = includeAppAttribution ? '\nبواسطة تطبيق ترجمان القرآن' : '';
+    const attribution = includeAppAttribution ? '\nبواسطة تطبيق روح وريحان' : '';
     const textToCopy = `﴿ ${body} ﴾\n[سورة ${surahName}: ${rangeLabel}]${attribution}`;
     if (navigator.clipboard) {
       navigator.clipboard.writeText(textToCopy);
@@ -464,7 +464,7 @@ export const AyahImageCardModal: React.FC<AyahImageCardModalProps> = ({
               </span>
               {includeAppAttribution && (
                 <span className="text-[11px] font-bold text-[#1b8a4e]">
-                  بواسطة تطبيق ترجمان القرآن
+                  بواسطة تطبيق روح وريحان
                 </span>
               )}
             </div>
