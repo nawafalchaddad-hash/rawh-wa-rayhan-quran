@@ -278,7 +278,7 @@ export const AyahBottomSheet: React.FC<{
                   : `تلاوة ${ayahRef} بصوت ${selectedReciter.name} من هذه الآية`
               }
               aria-pressed={isPlayingThisAyah}
-              className={`${primaryBtn} bg-[#1b8a4e] text-white hover:bg-[#15703e]`}
+              className={`${primaryBtn} bg-[#187a44] text-white hover:bg-[#14663a]`}
             >
               {isPlayingThisAyah ? (
                 <Pause className="w-6 h-6" aria-hidden="true" />
