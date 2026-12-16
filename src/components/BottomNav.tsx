@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Home, BookOpen, Clock, ShieldCheck, CircleDot, Grid, Heart, Compass,
   Headphones, CheckCircle, X, User, ScrollText, Library, Download,
@@ -50,6 +50,23 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   currentView, isNightMode, isVisible = true, actions,
 }) => {
   const [isMoreOpen, setIsMoreOpen] = useState(false);
+  const navRef = useRef<HTMLElement | null>(null);
+
+  // الشريط المخفي خامل تماماً: لا نقر ولا تركيز ولا قارئ شاشة.
+  // وعند فتح «المزيد» يعزله مدير التكديس أيضاً لأنه تحت الورقة.
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    if (isVisible) {
+      nav.removeAttribute('data-preserve-inert');
+      nav.removeAttribute('inert');
+      nav.removeAttribute('aria-hidden');
+    } else {
+      nav.setAttribute('data-preserve-inert', '');
+      nav.setAttribute('inert', '');
+      nav.setAttribute('aria-hidden', 'true');
+    }
+  }, [isVisible]);
 
   useEffect(() => {
     if (!isVisible && isMoreOpen) setIsMoreOpen(false);
@@ -90,8 +107,10 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   return (
     <>
       <nav
+        ref={navRef}
         aria-label="التنقل الرئيسي"
-        className={`fixed bottom-0 left-0 right-0 z-[66] backdrop-blur-2xl border-t pb-[env(safe-area-inset-bottom,0px)] pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)] transition-all duration-300 ease-in-out shadow-md ${
+        aria-hidden={!isVisible || undefined}
+        className={`fixed bottom-0 left-0 right-0 z-40 backdrop-blur-2xl border-t pb-[env(safe-area-inset-bottom,0px)] pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)] transition-all duration-300 ease-in-out shadow-md ${
           isVisible ? 'translate-y-0 opacity-100 pointer-events-auto' : 'translate-y-full opacity-0 pointer-events-none'
         }`}
         style={{ backgroundColor: 'var(--nav-bg)', borderColor: 'var(--border-color)' }}
@@ -141,12 +160,12 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label="خدمات روح وريحان"
-          className="fixed inset-0 z-[65] flex flex-col justify-end bg-black/60 backdrop-blur-sm animate-fade-in pt-[env(safe-area-inset-top,0px)]"
+          className="fixed inset-0 flex flex-col justify-end bg-black/60 backdrop-blur-sm animate-fade-in pt-[env(safe-area-inset-top,0px)]"
           dir="rtl"
         >
           <div className="flex-1" onClick={() => setIsMoreOpen(false)} />
           <div
-            className="border-t rounded-t-3xl max-h-[85dvh] overflow-y-auto p-5 pb-[calc(88px+env(safe-area-inset-bottom,0px))] shadow-2xl transition-colors animate-slide-up"
+            className="border-t rounded-t-3xl max-h-[85dvh] overflow-y-auto p-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] shadow-2xl transition-colors animate-slide-up"
             style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-color)' }}
           >
             <div className="flex items-center justify-between pb-4 border-b mb-4" style={{ borderColor: 'var(--border-color)' }}>
@@ -156,6 +175,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               </div>
               <button
                 type="button"
+                data-dialog-close
                 aria-label="إغلاق المزيد"
                 onClick={() => setIsMoreOpen(false)}
                 className="p-1.5 rounded-full bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-neutral-500 hover:text-neutral-900 dark:hover:text-white cursor-pointer"

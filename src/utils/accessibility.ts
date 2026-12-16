@@ -1,11 +1,34 @@
 /**
- * طبقة إمكانية وصول موحدة (الخطوة 7 من إصلاح موانع الدمج،
- * 2026-12-15): مصيدة تركيز للحوارات المشروطة aria-modal،
- * إعادة التركيز لعنصر الفتح عند الإغلاق، Escape متسق يضغط
- * زر إغلاق الحوار الأعلى، وتنقل بأسهم لوحة المفاتيح بين
- * التبويبات مع مراعاة اتجاه RTL. لا تغيّر محتوى ولا تصميماً؛
- * تعمل على الحوارات القائمة كما هي دون إعادة كتابتها.
+ * مدير تكديس الطبقات وطبقة إمكانية الوصول الموحدة.
+ *
+ * سلّم الطبقات الموثق (الخطوة 1، 2026-12-16):
+ *   0–29   محتوى الصفحة وبطاقاتها
+ *   30     سطح المصحف الكامل وأشرطته الداخلية
+ *   40     الشريطان العلوي والسفلي العامان
+ *   45     القوائم المنسدلة والشرائط العائمة غير النمطية
+ *   1000+  النوافذ النمطية aria-modal، بترتيب فتحها فعلاً:
+ *          كل نافذة لاحقة أعلى من سابقتها بعشر درجات، فيقع
+ *          ما يُفتح من نافذة (المكتبة، القراءات) فوق فاتحه دائماً
+ *   2000   تنبيه تحديث التطبيق
+ *
+ * نموذج ورقة «المزيد» محسوم صراحة: نافذة نمطية فوق الشريط
+ * السفلي، والشريط تحتها خامل تماماً ما دامت مفتوحة.
+ *
+ * المدير يسجّل النوافذ بترتيب ظهورها (الفتح) لا بترتيبها في
+ * المستند، ويمنح الأعلى فعلاً الطبقة والتركيز وEscape، ويعزل
+ * الخلفية بـinert وaria-hidden عن النقر والتركيز وقارئ الشاشة،
+ * ويقفل تمرير الصفحة ما دامت نافذة مفتوحة ولو تداخلت النوافذ.
  */
+
+export const LAYER_SCALE = {
+  content: 0,
+  mushafSurface: 30,
+  appBars: 40,
+  menusAndFloating: 45,
+  dialogsBase: 1000,
+  dialogStep: 10,
+  updateBanner: 2000,
+} as const;
 
 const FOCUSABLE_SELECTOR = [
   'a[href]',
@@ -26,7 +49,6 @@ export function nextTabIndex(
   if (count <= 0) return null;
   if (key === 'Home') return 0;
   if (key === 'End') return count - 1;
-  // في RTL التبويب التالي بصرياً إلى اليسار، والسابق إلى اليمين.
   const forwardKey = rtl ? 'ArrowLeft' : 'ArrowRight';
   const backwardKey = rtl ? 'ArrowRight' : 'ArrowLeft';
   if (key === forwardKey || key === 'ArrowDown') {
@@ -59,62 +81,152 @@ function closeButtonIn(dialog: HTMLElement): HTMLElement | null {
   );
 }
 
+/** جذر الطبقة: الحوار نفسه إن كان ثابتاً، وإلا أبوه الثابت الحامل للخلفية. */
+function layerRootOf(dialog: HTMLElement): HTMLElement {
+  if (getComputedStyle(dialog).position === 'fixed') return dialog;
+  const parent = dialog.parentElement;
+  if (parent && getComputedStyle(parent).position === 'fixed') return parent;
+  return dialog;
+}
+
+interface IsolatedState {
+  inert: boolean;
+  ariaHidden: string | null;
+}
+
 let installed = false;
 
-/**
- * يثبّت الطبقة مرة واحدة. يعيد دالة فك التثبيت للاختبار.
- * الحوار الأعلى هو آخر حوار aria-modal في ترتيب المستند،
- * فيعمل التكديس (حوار فوق حوار) دون إعداد خاص من كل مكوّن.
- */
 export function installAccessibilityLayer(): () => void {
   if (installed || typeof document === 'undefined') return () => {};
   installed = true;
 
+  // مكدس صريح بترتيب الفتح: الأعلى هو آخر عنصر.
+  const stack: HTMLElement[] = [];
   const returnFocus = new Map<HTMLElement, HTMLElement | null>();
-  let knownDialogs = new Set<HTMLElement>();
+  const isolated = new Map<HTMLElement, IsolatedState>();
+  let savedBodyOverflow: string | null = null;
+  let savedHtmlOverflow: string | null = null;
 
-  const dialogs = (): HTMLElement[] =>
+  const dialogsInDom = (): HTMLElement[] =>
     Array.from(document.querySelectorAll<HTMLElement>('[aria-modal="true"]'));
 
-  const scan = () => {
-    const current = dialogs();
-    const currentSet = new Set(current);
-    // حوار جديد: احفظ عنصر الفتح وانقل التركيز إلى داخله
-    // إن لم يكن التركيز داخله أصلاً (بعض الحوارات تركز ذاتياً).
-    for (const dialog of current) {
-      if (!knownDialogs.has(dialog)) {
-        const active = document.activeElement as HTMLElement | null;
-        returnFocus.set(dialog, active && active !== document.body ? active : null);
-        if (!dialog.contains(active)) {
-          const target =
-            dialog.querySelector<HTMLElement>('[autofocus]') ??
-            focusableIn(dialog)[0] ??
-            dialog;
-          if (target === dialog && !dialog.hasAttribute('tabindex')) {
-            dialog.setAttribute('tabindex', '-1');
-          }
-          target.focus({ preventScroll: true });
-        }
-      }
+  const restoreIsolation = () => {
+    for (const [el, prev] of isolated) {
+      if (!prev.inert && !el.hasAttribute('data-preserve-inert')) el.removeAttribute('inert');
+      if (prev.ariaHidden === null) el.removeAttribute('aria-hidden');
+      else el.setAttribute('aria-hidden', prev.ariaHidden);
     }
-    // حوار أُغلق: أعد التركيز لعنصر فتحه إن بقي في الصفحة،
-    // وإلا لحوار ما زال مفتوحاً تحته.
-    for (const dialog of knownDialogs) {
+    isolated.clear();
+  };
+
+  /** عزل كل ما ليس النافذة العليا ولا حاملاً لها. */
+  const applyIsolation = () => {
+    restoreIsolation();
+    const top = stack[stack.length - 1];
+    if (!top) return;
+    const root = layerRootOf(top);
+    let node: HTMLElement | null = root;
+    while (node && node !== document.body) {
+      const parent: HTMLElement | null = node.parentElement;
+      if (!parent) break;
+      for (const sibling of Array.from(parent.children)) {
+        if (sibling === node || !(sibling instanceof HTMLElement)) continue;
+        if (['SCRIPT', 'STYLE', 'LINK'].includes(sibling.tagName)) continue;
+        if (!isolated.has(sibling)) {
+          isolated.set(sibling, {
+            inert: sibling.hasAttribute('inert'),
+            ariaHidden: sibling.getAttribute('aria-hidden'),
+          });
+        }
+        sibling.setAttribute('inert', '');
+        sibling.setAttribute('aria-hidden', 'true');
+      }
+      node = parent;
+    }
+  };
+
+  const applyScrollLock = () => {
+    if (stack.length > 0) {
+      if (savedBodyOverflow === null) {
+        savedBodyOverflow = document.body.style.overflow;
+        savedHtmlOverflow = document.documentElement.style.overflow;
+        document.body.style.overflow = 'hidden';
+        document.documentElement.style.overflow = 'hidden';
+      }
+    } else if (savedBodyOverflow !== null) {
+      document.body.style.overflow = savedBodyOverflow;
+      document.documentElement.style.overflow = savedHtmlOverflow ?? '';
+      savedBodyOverflow = null;
+      savedHtmlOverflow = null;
+    }
+  };
+
+  const applyLayers = () => {
+    stack.forEach((dialog, index) => {
+      const root = layerRootOf(dialog);
+      root.style.zIndex = String(
+        LAYER_SCALE.dialogsBase + index * LAYER_SCALE.dialogStep
+      );
+      root.dataset.layerIndex = String(index);
+      dialog.dataset.layerIndex = String(index);
+    });
+  };
+
+  const scan = () => {
+    const current = dialogsInDom();
+    const currentSet = new Set(current);
+
+    // نوافذ أُغلقت: أخرجها من المكدس وأعد التركيز لفاتحها
+    // أو للنافذة التي صارت عليا تحتها.
+    for (let i = stack.length - 1; i >= 0; i--) {
+      const dialog = stack[i];
       if (!currentSet.has(dialog)) {
+        stack.splice(i, 1);
         const back = returnFocus.get(dialog);
         returnFocus.delete(dialog);
         const active = document.activeElement as HTMLElement | null;
         if (!active || active === document.body || !document.contains(active)) {
-          if (back && document.contains(back)) {
+          // العزل يُرفع أولاً حتى لا يكون هدف التركيز خاملاً.
+          applyIsolation();
+          if (back && document.contains(back) && !back.closest('[inert]')) {
             back.focus({ preventScroll: true });
-          } else if (current.length > 0) {
-            const below = current[current.length - 1];
+          } else if (stack.length > 0) {
+            const below = stack[stack.length - 1];
             (focusableIn(below)[0] ?? below).focus({ preventScroll: true });
           }
         }
       }
     }
-    knownDialogs = currentSet;
+
+    // نوافذ جديدة: تُدفع فوق المكدس بترتيب ظهورها، ويُنقل
+    // التركيز إلى أعلاها إن لم يكن داخلها أصلاً.
+    let opened: HTMLElement | null = null;
+    for (const dialog of current) {
+      if (!stack.includes(dialog)) {
+        const active = document.activeElement as HTMLElement | null;
+        returnFocus.set(dialog, active && active !== document.body ? active : null);
+        stack.push(dialog);
+        opened = dialog;
+      }
+    }
+
+    applyLayers();
+    applyIsolation();
+    applyScrollLock();
+
+    if (opened && stack[stack.length - 1] === opened) {
+      const active = document.activeElement as HTMLElement | null;
+      if (!opened.contains(active)) {
+        const target =
+          opened.querySelector<HTMLElement>('[autofocus]') ??
+          focusableIn(opened)[0] ??
+          opened;
+        if (target === opened && !opened.hasAttribute('tabindex')) {
+          opened.setAttribute('tabindex', '-1');
+        }
+        target.focus({ preventScroll: true });
+      }
+    }
   };
 
   const observer = new MutationObserver(scan);
@@ -122,8 +234,6 @@ export function installAccessibilityLayer(): () => void {
   scan();
 
   const onKeyDown = (event: KeyboardEvent) => {
-    // تنقل التبويبات بالأسهم: تركيز وتفعيل معاً كما في
-    // نمط ARIA للتبويبات ذات التفعيل التلقائي.
     const tab = (event.target as HTMLElement | null)?.closest?.(
       '[role="tab"]'
     ) as HTMLElement | null;
@@ -152,9 +262,8 @@ export function installAccessibilityLayer(): () => void {
       }
     }
 
-    const open = dialogs();
-    if (open.length === 0) return;
-    const top = open[open.length - 1];
+    if (stack.length === 0) return;
+    const top = stack[stack.length - 1];
 
     if (event.key === 'Escape') {
       const close = closeButtonIn(top);
@@ -165,9 +274,10 @@ export function installAccessibilityLayer(): () => void {
       } else if (top.hasAttribute('data-escape-click')) {
         event.preventDefault();
         top.click();
+      } else if (layerRootOf(top).hasAttribute('data-escape-click')) {
+        event.preventDefault();
+        layerRootOf(top).click();
       }
-      // حوار بلا زر إغلاق معروف يبقى على سلوكه القائم،
-      // ولا يُحبس المستخدم بمنع Escape دون مخرج.
       return;
     }
 
@@ -195,6 +305,9 @@ export function installAccessibilityLayer(): () => void {
   return () => {
     observer.disconnect();
     document.removeEventListener('keydown', onKeyDown, true);
+    restoreIsolation();
+    stack.length = 0;
+    applyScrollLock();
     installed = false;
   };
 }
