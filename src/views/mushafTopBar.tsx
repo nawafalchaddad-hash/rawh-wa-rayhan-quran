@@ -190,7 +190,7 @@ export const MushafTopBar: React.FC<{
             {onBackToSurahList && (
               <button
                 onClick={onBackToSurahList}
-                className={`p-1.5 rounded-xl border cursor-pointer ${
+                className={`min-w-[48px] min-h-[48px] flex items-center justify-center rounded-xl border cursor-pointer ${
                   isDark
                     ? 'bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-amber-300 border-white/5'
                     : 'bg-white/80 hover:bg-white text-[#5c492b] hover:text-[#1b8a4e] border-[#dfd1b2]'
