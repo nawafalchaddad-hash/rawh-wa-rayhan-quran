@@ -479,7 +479,7 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
                     aria-pressed={isFavorite}
                     aria-label={isFavorite ? `إزالة ${reciter.name} من القراء المفضلين` : `إضافة ${reciter.name} إلى القراء المفضلين`}
                     title={isFavorite ? 'إزالة من القراء المفضلين' : 'إضافة إلى القراء المفضلين'}
-                    className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors cursor-pointer ${isFavorite ? 'text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-500/15 hover:bg-amber-200 dark:hover:bg-amber-500/25' : 'text-stone-400 dark:text-neutral-500 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-stone-100 dark:hover:bg-white/10'}`}
+                    className={`h-12 w-12 rounded-xl flex items-center justify-center shrink-0 transition-colors cursor-pointer ${isFavorite ? 'text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-500/15 hover:bg-amber-200 dark:hover:bg-amber-500/25' : 'text-stone-400 dark:text-neutral-500 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-stone-100 dark:hover:bg-white/10'}`}
                   >
                     <Heart className={`w-4 h-4 ${isFavorite ? 'fill-amber-500 text-amber-500' : ''}`} />
                   </button>
@@ -493,7 +493,7 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
                       </span>
                     </div>
                   ) : (
-                    <button className="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-100 dark:bg-white/5 hover:bg-amber-500 hover:text-neutral-950 text-stone-700 dark:text-neutral-300 transition-colors border border-stone-200 dark:border-white/5">
+                    <button type="button" aria-label={`اختيار القارئ ${reciter.name}`} disabled={!surahAvailable} onClick={(e) => { e.stopPropagation(); if (surahAvailable) onSelectReciter(reciter); }} className="min-h-12 px-3 rounded-xl text-xs font-bold bg-stone-100 dark:bg-white/5 hover:bg-amber-500 hover:text-neutral-950 text-stone-700 dark:text-neutral-300 transition-colors border border-stone-200 dark:border-white/5 disabled:opacity-50">
                       تشغيل
                     </button>
                   )}

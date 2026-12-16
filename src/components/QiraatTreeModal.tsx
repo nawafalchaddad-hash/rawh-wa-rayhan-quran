@@ -180,7 +180,7 @@ export const QiraatTreeModal: React.FC<QiraatTreeModalProps> = ({
                                 <Check className="w-3.5 h-3.5" />
                               </span>
                             ) : (
-                              <button className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-stone-100 dark:bg-white/5 group-hover:bg-amber-600 group-hover:text-white text-stone-600 dark:text-stone-300 transition-colors">
+                              <button type="button" aria-label={`اختيار رواية ${riwayah.name}`} onClick={(e) => { e.stopPropagation(); onSelectRiwayah(riwayah); onClose(); }} className="min-h-12 px-3 rounded-lg text-[11px] font-bold bg-stone-100 dark:bg-white/5 group-hover:bg-amber-600 group-hover:text-white text-stone-600 dark:text-stone-300 transition-colors">
                                 اختيار
                               </button>
                             )}

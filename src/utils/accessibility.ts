@@ -213,7 +213,13 @@ export function installAccessibilityLayer(): () => void {
     if (suppressPop) { suppressPop = false; return; }
     if (!historyGuard) return;
     historyGuard = false;
-    closeTopOrAyah();
+    if (!closeTopOrAyah()) {
+      // نافذة بلا مخرج إلغاء (الموقع): يبقى الحارس فلا يخرج
+      // الرجوع التالي من التطبيق، دون اختراع سياسة إلغاء.
+      historyGuard = true;
+      try { window.history.pushState({ rwrDialogGuard: true }, ''); } catch { historyGuard = false; }
+      return;
+    }
     // إن بقيت نافذة أخرى مفتوحة يعيد المسح تفعيل الحارس.
     requestAnimationFrame(scan);
   };

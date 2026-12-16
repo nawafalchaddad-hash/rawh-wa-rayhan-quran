@@ -300,15 +300,12 @@ export const UnifiedSearchModal: React.FC<UnifiedSearchModalProps> = ({
                 <span className="text-[11px] font-normal text-[#B8B3A6]">تحافظ على الرسم والإملاء</span>
               </div>
               {conservativeList.map((item) => (
-                <div
+                <button
+                  type="button"
                   key={item.id}
+                  aria-label={`فتح نتيجة البحث: ${item.title}`}
                   onClick={() => handleExecuteNavigate(item)}
-                  className="p-3 bg-[#142621] hover:bg-[#047857]/20 border border-[#4F936C]/30 hover:border-[#C59B27]/55 rounded-xl cursor-pointer transition-all flex flex-col space-y-1.5 focus:outline-none focus:ring-2 focus:ring-[#C59B27]"
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') handleExecuteNavigate(item);
-                  }}
+                  className="w-full text-right p-3 bg-[#142621] hover:bg-[#047857]/20 border border-[#4F936C]/30 hover:border-[#C59B27]/55 rounded-xl cursor-pointer transition-all flex flex-col space-y-1.5 focus:outline-none focus:ring-2 focus:ring-[#C59B27]"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-[#F6F2E9]">{item.title}</span>
@@ -325,7 +322,7 @@ export const UnifiedSearchModal: React.FC<UnifiedSearchModalProps> = ({
                       {navigationLabel(item)} <ExternalLink className="w-3 h-3 mr-1" />
                     </span>
                   </div>
-                </div>
+                </button>
               ))}
             </div>
           )}
@@ -338,15 +335,12 @@ export const UnifiedSearchModal: React.FC<UnifiedSearchModalProps> = ({
                 <span className="text-[11px] font-normal text-[#B8B3A6]">تقريب الأحرف المتشابهة</span>
               </div>
               {flexibleList.map((item) => (
-                <div
+                <button
+                  type="button"
                   key={item.id}
+                  aria-label={`فتح نتيجة البحث: ${item.title}`}
                   onClick={() => handleExecuteNavigate(item)}
-                  className="p-3 bg-[#142621]/80 hover:bg-[#047857]/20 border border-amber-600/30 hover:border-[#C59B27]/55 rounded-xl cursor-pointer transition-all flex flex-col space-y-1.5 focus:outline-none focus:ring-2 focus:ring-[#C59B27]"
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') handleExecuteNavigate(item);
-                  }}
+                  className="w-full text-right p-3 bg-[#142621]/80 hover:bg-[#047857]/20 border border-amber-600/30 hover:border-[#C59B27]/55 rounded-xl cursor-pointer transition-all flex flex-col space-y-1.5 focus:outline-none focus:ring-2 focus:ring-[#C59B27]"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-[#F6F2E9]">{item.title}</span>
@@ -363,7 +357,7 @@ export const UnifiedSearchModal: React.FC<UnifiedSearchModalProps> = ({
                       {navigationLabel(item)} <ExternalLink className="w-3 h-3 mr-1" />
                     </span>
                   </div>
-                </div>
+                </button>
               ))}
             </div>
           )}
