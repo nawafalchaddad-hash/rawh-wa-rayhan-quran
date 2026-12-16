@@ -38,13 +38,15 @@ export interface BottomNavActions {
 
 interface BottomNavProps {
   currentView: string;
+  /** وجهة نافذة مفتوحة حالياً (مواقيت، ختمة...) لتضاء بطاقتها وتبويبها */
+  activeDestination?: DestinationId | null;
   isNightMode: boolean;
   isVisible?: boolean;
   actions: BottomNavActions;
 }
 
 export const BottomNav: React.FC<BottomNavProps> = ({
-  currentView, isNightMode, isVisible = true, actions,
+  currentView, activeDestination = null, isNightMode, isVisible = true, actions,
 }) => {
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const navRef = useRef<HTMLElement | null>(null);
@@ -100,7 +102,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       >
         <div className="max-w-md mx-auto px-3 py-1 flex items-center justify-between">
           {mainTabs.map((tab) => {
-            const isActive = currentView === tab.id;
+            const isActive = activeDestination ? activeDestination === tab.id : currentView === tab.id;
             return (
               <button
                 key={tab.id}
@@ -128,8 +130,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             aria-expanded={isMoreOpen}
             aria-label={DESTINATIONS.more.ariaLabel}
             onClick={() => setIsMoreOpen(!isMoreOpen)}
-            className={`flex-1 flex flex-col items-center py-2 px-1 transition-all duration-200 relative cursor-pointer ${isMoreOpen || !mainTabs.some((t) => t.id === currentView) ? 'font-extrabold' : ''}`}
-            style={{ color: isMoreOpen || !mainTabs.some((t) => t.id === currentView) ? 'var(--primary-color)' : 'var(--text-secondary)' }}
+            className={`flex-1 flex flex-col items-center py-2 px-1 transition-all duration-200 relative cursor-pointer ${isMoreOpen || (activeDestination ? MORE_DESTINATION_IDS.includes(activeDestination) : !mainTabs.some((t) => t.id === currentView)) ? 'font-extrabold' : ''}`}
+            style={{ color: isMoreOpen || (activeDestination ? MORE_DESTINATION_IDS.includes(activeDestination) : !mainTabs.some((t) => t.id === currentView)) ? 'var(--primary-color)' : 'var(--text-secondary)' }}
           >
             <div className="p-1 rounded-xl transition-colors" style={isMoreOpen ? { backgroundColor: 'var(--primary-soft)' } : undefined}>
               <DESTINATIONS.more.Icon className="w-5 h-5" />
@@ -170,7 +172,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-3xl mx-auto">
               {moreFeatures.map((feat, idx) => {
-                const isActive = currentView === feat.id;
+                const isActive = activeDestination ? activeDestination === feat.id : currentView === feat.id;
                 const isLast = idx === moreFeatures.length - 1;
                 return (
                   <button

@@ -1107,6 +1107,17 @@ export default function App() {
       {/* شريط التنقل السفلي لروح وريحان، يختفي في المصحف والإهداء وبطاقة الاستماع */}
       <BottomNav
         currentView={currentView}
+        activeDestination={
+          isPrayerTimesOpen ? 'prayer'
+          : isKhatmahOpen ? 'khatmah'
+          : isMemorizationOpen ? 'memorization'
+          : isDownloadsOpen ? 'downloads'
+          : isUnifiedSearchOpen ? 'search'
+          : isUserSpaceOpen ? 'userspace'
+          : isNotificationSettingsOpen ? 'notifications'
+          : shareStudioTarget ? 'share'
+          : null
+        }
         isNightMode={isNightMode}
         isVisible={currentView !== 'mushaf' && currentView !== 'dedication' && currentView !== 'listen'}
         actions={{
