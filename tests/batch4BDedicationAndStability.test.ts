@@ -1980,11 +1980,11 @@ async function runTests() {
   const loadErrorAlert = loadErrorEls.find((el) => el.type === 'div' && el.props.role === 'alert');
   assert.ok(loadErrorAlert, 'Load failure alert must render');
   assert.equal(loadErrorAlert.props.dir, 'rtl', 'Load failure alert direction as before');
-  assert.ok(String(loadErrorAlert.props.className).includes('z-30') && String(loadErrorAlert.props.className).includes('bg-[#E9F1E2]'), 'Load failure light layer as before');
+  assert.ok(String(loadErrorAlert.props.className).includes('z-30') && loadErrorAlert.props.style.backgroundColor === frameProps.pagePaperColor && loadErrorAlert.props.style.color === frameProps.pageInkColor, 'Load failure layer follows resolved paper and ink');
   assert.ok(JSON.stringify(loadErrorTree).includes('تعذّر تحميل بيانات المصحف حالياً'), 'Approved load failure first line verbatim');
   assert.ok(JSON.stringify(loadErrorTree).includes('اذكر الله وصلِّ على النبي ﷺ، ثم أعد المحاولة.'), 'Approved load failure dhikr line verbatim');
   const loadErrorDark = walkElements(MushafLoadErrorLayer({ ...loadErrorProps, isDark: true })).find((el) => el.type === 'div' && el.props.role === 'alert');
-  assert.ok(String(loadErrorDark.props.className).includes('bg-[#12110f]'), 'Load failure dark layer as before');
+  assert.equal(loadErrorDark.props.style.backgroundColor, frameProps.pagePaperColor, 'Load failure dark layer follows resolved paper');
   assert.ok(walkElements(MushafLoadErrorLayer({ ...loadErrorProps, pageImageLoaded: true, pageImageError: true })).some((el) => el.props && el.props.role === 'alert'), 'Load failure must render when the page image failed');
   for (const hiddenProps of [
     { ...loadErrorProps, mushafLoadError: false },

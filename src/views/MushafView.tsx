@@ -87,10 +87,14 @@ import {
   MushafSettings,
   MUSHAF_SETTINGS_CHANGED_EVENT,
   getMushafSettings,
-  getPaperPreset,
-  getInkPreset,
-  getFrameColorPreset,
+  resolveMushafAppearance,
+  getMushafImageInkPreset,
 } from '../utils/mushafSettings';
+import {
+  COLOR_THEME_CHANGED_EVENT,
+  ColorThemeId,
+  getSavedColorTheme,
+} from '../utils/themeSystem';
 import {
   AyahHighlightColor,
   AyahHighlightRecord,
@@ -140,19 +144,29 @@ export const MushafView: React.FC<MushafViewProps> = ({
   const [domDark, setDomDark] = useState<boolean>(() =>
     typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : true
   );
+  const [colorTheme, setColorTheme] = useState<ColorThemeId>(() => getSavedColorTheme());
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
     const syncDomTheme = () => {
       setDomDark(document.documentElement.classList.contains('dark'));
+      setColorTheme(getSavedColorTheme());
     };
+    const syncColorTheme = (e: Event) => {
+      const detail = (e as CustomEvent<ColorThemeId>).detail;
+      if (detail) setColorTheme(detail);
+    };
+    window.addEventListener(COLOR_THEME_CHANGED_EVENT, syncColorTheme);
     syncDomTheme();
     const observer = new MutationObserver(syncDomTheme);
     observer.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ['class']
+      attributeFilter: ['class', 'data-color-theme']
     });
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener(COLOR_THEME_CHANGED_EVENT, syncColorTheme);
+    };
   }, [theme]);
 
   const isDark = theme ? theme === 'dark' : domDark;
@@ -1204,13 +1218,12 @@ export const MushafView: React.FC<MushafViewProps> = ({
   const selectedAyahSavedNote = selectedAyah ? ayahNotes[getAyahKey(selectedAyah)] : undefined;
 
   // مظهر الصفحة المطبق فعلاً نهاراً وليلاً (الخطوة 23)
-  const paperPreset = getPaperPreset(mushafAppearance.paperColor);
-  const inkPreset = getInkPreset(mushafAppearance.inkColor);
-  const framePreset = getFrameColorPreset(mushafAppearance.frameColor);
-  const pagePaperColor = isDark ? paperPreset.nightBgHex : paperPreset.bgHex;
-  const pageInkColor = isDark ? inkPreset.nightHex : inkPreset.dayHex;
-  const frameColorValue = isDark ? framePreset.nightPrimary : framePreset.primary;
-  const frameBandValue = isDark ? framePreset.nightBand : framePreset.band;
+  const resolvedAppearance = resolveMushafAppearance(mushafAppearance, colorTheme, isDark);
+  const inkPreset = getMushafImageInkPreset(mushafAppearance, colorTheme);
+  const pagePaperColor = resolvedAppearance.paperHex;
+  const pageInkColor = resolvedAppearance.inkHex;
+  const frameColorValue = resolvedAppearance.frameHex;
+  const frameBandValue = resolvedAppearance.frameBandHex;
   const showTajweedTextLayer =
     mushafPrefs.tajweedEnabled &&
     !isTarteelMode &&
@@ -1227,6 +1240,8 @@ export const MushafView: React.FC<MushafViewProps> = ({
       dir="rtl"
       data-preserve-dir="true"
       data-mushaf-root="true"
+      data-mushaf-appearance-mode={mushafAppearance.appearanceMode}
+      data-color-theme={colorTheme}
       style={{ backgroundColor: pagePaperColor, color: pageInkColor }}
       className="fixed inset-0 z-30 flex flex-col justify-between overflow-hidden select-none transition-colors duration-200"
     >

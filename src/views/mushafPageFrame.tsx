@@ -382,6 +382,8 @@ export const MushafPageFrame: React.FC<{
                 pageImageError={pageImageError}
                 pageImageLoaded={pageImageLoaded}
                 isDark={isDark}
+                pagePaperColor={pagePaperColor}
+                pageInkColor={pageInkColor}
                 setMushafLoadError={setMushafLoadError}
                 setMushafRetryTick={setMushafRetryTick}
               />

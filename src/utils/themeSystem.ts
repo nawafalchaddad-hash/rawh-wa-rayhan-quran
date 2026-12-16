@@ -54,6 +54,7 @@ export const COLOR_THEMES: ColorThemeOption[] = [
 ];
 
 const COLOR_THEME_STORAGE_KEY = 'ruh_color_theme_v1';
+export const COLOR_THEME_CHANGED_EVENT = 'rwr-color-theme-changed';
 const NIGHT_MODE_STORAGE_KEY = 'ruh_night_mode_v3';
 
 const VALID_THEMES = new Set<string>(['rose', 'blue', 'green', 'purple', 'gold']);
@@ -75,6 +76,9 @@ export function saveColorTheme(theme: ColorThemeId): void {
     localStorage.setItem(COLOR_THEME_STORAGE_KEY, theme);
   } catch {
     // Ignore storage access failures
+  }
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent<ColorThemeId>(COLOR_THEME_CHANGED_EVENT, { detail: theme }));
   }
 }
 

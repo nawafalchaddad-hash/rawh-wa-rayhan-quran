@@ -444,3 +444,23 @@ export function getFrameColorPreset(id: MushafFrameColorId): MushafFrameColorPre
   return MUSHAF_FRAME_COLORS.find((p) => p.id === id) || MUSHAF_FRAME_COLORS[0];
 }
 
+
+/**
+ * مرشح صورة الصفحة القائم وحده يعاد استعماله بحسب أقرب حبر موجود،
+ * فلا مرشح لوني جديد ولا قلب إضافي لصورة الصفحة في وضع مطابقة السمة.
+ */
+export function getMushafImageInkPreset(
+  settings: MushafSettings,
+  colorTheme: ColorThemeId
+): MushafInkPreset {
+  if (settings.appearanceMode === 'custom') return getInkPreset(settings.inkColor);
+  if (settings.appearanceMode === 'neutral') return getInkPreset(DEFAULT_MUSHAF_SETTINGS.inkColor);
+  const nearest: Record<ColorThemeId, MushafInkColorId> = {
+    rose: 'warm-sepia',
+    blue: 'deep-navy',
+    green: 'deep-emerald',
+    purple: 'deep-navy',
+    gold: 'warm-sepia',
+  };
+  return getInkPreset(nearest[colorTheme] || 'classic-black');
+}
