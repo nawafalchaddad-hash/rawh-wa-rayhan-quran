@@ -410,16 +410,20 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
             return (
               <div
                 key={reciter.id}
-                onClick={() => {
-                  if (surahAvailable) onSelectReciter(reciter);
-                }}
-                className={`cursor-pointer p-3 rounded-2xl border transition-all flex items-center justify-between gap-3 group ${
+                className={`p-3 rounded-2xl border transition-all flex items-center justify-between gap-3 group ${
                   isSelected
                     ? 'bg-amber-50 dark:bg-amber-500/20 border-amber-400 text-stone-900 dark:text-amber-200 shadow-md scale-[1.01]'
                     : 'bg-white dark:bg-black/35 border-stone-200 dark:border-white/5 hover:border-amber-400 dark:hover:border-amber-500/30 hover:bg-amber-50/40 dark:hover:bg-white/5 text-stone-800 dark:text-neutral-200'
                 }`}
               >
-                <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  disabled={!surahAvailable}
+                  aria-label={surahAvailable ? `اختيار القارئ ${reciter.name}` : `${reciter.name}: هذه السورة غير متوفرة في تسجيله`}
+                  aria-current={isSelected ? 'true' : undefined}
+                  onClick={() => onSelectReciter(reciter)}
+                  className="flex items-center gap-3 flex-1 min-w-0 min-h-12 text-right cursor-pointer disabled:cursor-not-allowed"
+                >
                   {/* Reciter Avatar / Initials */}
                   <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 border ${
                     isSelected
@@ -469,7 +473,7 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
                       )}
                     </p>
                   </div>
-                </div>
+                </button>
 
                 {/* Right Side: Favorite, Checkmark & Action */}
                 <div className="flex items-center gap-2 shrink-0">

@@ -166,12 +166,15 @@ export const SurahIndexModal: React.FC<{
             getKey={(s) => s.number}
             renderItem={(s) => (
               <div className="pb-1.5 h-full">
-                <div
+                <button
+                  type="button"
+                  aria-label={`فتح سورة ${s.name}، صفحة ${s.pageStart}`}
+                  aria-current={currentSurahNumber === s.number ? 'page' : undefined}
                   onClick={() => {
                     goToPage(s.pageStart);
                     setIsSurahModalOpen(false);
                   }}
-                  className={`cursor-pointer h-full flex items-center justify-between px-3 rounded-xl border ${
+                  className={`cursor-pointer h-full w-full min-h-12 text-right flex items-center justify-between px-3 rounded-xl border ${
                     currentSurahNumber === s.number
                       ? isDark
                         ? 'bg-[#2d2517] border-amber-500 text-amber-200 font-bold'
@@ -203,7 +206,7 @@ export const SurahIndexModal: React.FC<{
                   <div className="text-left font-mono text-[13px] text-stone-500 shrink-0">
                     <span>ص {toArabicDigits(s.pageStart)}</span>
                   </div>
-                </div>
+                </button>
               </div>
             )}
           />

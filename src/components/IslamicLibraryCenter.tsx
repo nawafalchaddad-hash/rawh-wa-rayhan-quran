@@ -788,7 +788,6 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                     key={entry.word}
                     id={`library-lexicon-${entry.word}`}
                     data-selected={selectedLexiconWord?.word === entry.word ? 'true' : undefined}
-                    onClick={() => setSelectedLexiconWord(entry)}
                     className={`p-3.5 bg-[#142621] border rounded-xl space-y-2 transition-all ${
                       selectedLexiconWord?.word === entry.word
                         ? 'border-[#C59B27] ring-2 ring-[#C59B27]/60'
@@ -798,12 +797,18 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-base font-arabic font-bold text-[#C59B27]">
+                      <button
+                        type="button"
+                        aria-label={`اختيار كلمة ${entry.word}`}
+                        aria-pressed={selectedLexiconWord?.word === entry.word}
+                        onClick={() => setSelectedLexiconWord(entry)}
+                        className="text-base font-arabic font-bold text-[#C59B27] min-h-12 px-2 -mx-2 rounded-lg cursor-pointer"
+                      >
                         {entry.word}
                         {selectedLexiconWord?.word === entry.word && (
                           <span className="mr-2 text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#C59B27] text-[#142621]">الكلمة المختارة</span>
                         )}
-                      </span>
+                      </button>
                       <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#059669]/40 text-[#F6F2E9]">
                         الجذر: {entry.root}
                       </span>

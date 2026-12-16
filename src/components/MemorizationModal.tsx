@@ -1561,9 +1561,6 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
                         return (
                           <div
                             key={`${ayah.surahNumber}-${ayah.ayahNumber}`}
-                            onClick={() => {
-                              if (isTextHidden) toggleRevealSingleAyah(ayah.ayahNumber);
-                            }}
                             className={`p-3.5 sm:p-4 rounded-2xl border transition ${
                               isHidden
                                 ? 'bg-[#FAF7F0]/70 dark:bg-[#0F2E26]/60 border-[#C59B27]/55 cursor-pointer hover:border-[#059669]'
@@ -1575,9 +1572,15 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
                                 الآية {toArabicDigits(ayah.ayahNumber)}
                               </span>
                               {isTextHidden && (
-                                <span className="text-[11px] text-[#047857] dark:text-[#D4AF47] font-semibold">
+                                <button
+                                  type="button"
+                                  aria-label={isHidden ? `كشف الآية ${ayah.ayahNumber} للتحقق` : `إخفاء الآية ${ayah.ayahNumber}`}
+                                  aria-expanded={!isHidden}
+                                  onClick={() => toggleRevealSingleAyah(ayah.ayahNumber)}
+                                  className="min-h-12 px-3 rounded-lg text-[11px] text-[#047857] dark:text-[#D4AF47] font-semibold cursor-pointer"
+                                >
                                   {isHidden ? 'اضغط لكشف الآية والتحقق' : 'تم الكشف (اضغط للإخفاء)'}
-                                </span>
+                                </button>
                               )}
                             </div>
 

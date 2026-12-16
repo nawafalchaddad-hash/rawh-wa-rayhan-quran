@@ -139,17 +139,19 @@ export const QiraatTreeModal: React.FC<QiraatTreeModalProps> = ({
                       return (
                         <div
                           key={riwayah.id}
-                          onClick={() => {
-                            onSelectRiwayah(riwayah);
-                            onClose();
-                          }}
-                          className={`cursor-pointer p-3 rounded-xl border transition-all flex items-center justify-between gap-3 group ${
+                          className={`p-3 rounded-xl border transition-all flex items-center justify-between gap-3 group ${
                             isSelected
                               ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-950 dark:text-emerald-100 shadow-sm'
                               : 'bg-white dark:bg-neutral-900/60 border-stone-200 dark:border-white/5 hover:border-amber-400 text-stone-800 dark:text-stone-200'
                           }`}
                         >
-                          <div className="flex items-center gap-2.5">
+                          <button
+                            type="button"
+                            aria-label={`اختيار رواية ${riwayah.name}`}
+                            aria-current={isSelected ? 'true' : undefined}
+                            onClick={() => { onSelectRiwayah(riwayah); onClose(); }}
+                            className="flex items-center gap-2.5 flex-1 min-w-0 min-h-12 text-right cursor-pointer"
+                          >
                             <span className={`w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 ${
                               isSelected
                                 ? 'bg-emerald-600 text-white'
@@ -172,7 +174,7 @@ export const QiraatTreeModal: React.FC<QiraatTreeModalProps> = ({
                                 {riwayah.description}
                               </p>
                             </div>
-                          </div>
+                          </button>
 
                           <div className="shrink-0 flex items-center">
                             {isSelected ? (
