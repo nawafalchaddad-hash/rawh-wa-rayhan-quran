@@ -936,7 +936,7 @@ async function runTests() {
     selectedAyah: sheetAyah,
     sheetDragOffsetY: 0,
     isDark: false,
-    sheetExpanded: false,
+    sheetExpanded: true,
     handleSheetDragStart: (y: number) => sheetCalls.push(['dragStart', y]),
     handleSheetDragMove: (y: number) => sheetCalls.push(['dragMove', y]),
     handleSheetDragEnd: () => sheetCalls.push(['dragEnd']),
@@ -996,6 +996,15 @@ async function runTests() {
   sheetButtonByText('نسخ الآية بدون تشكيل').props.onClick();
   sheetButtonByText('نسخ نص الصفحة كاملة').props.onClick();
   assert.deepEqual(sheetCalls, [['copyAyah', 255, true], ['copyAyah', 255, false], ['copyPage']], 'Ayah copy buttons must call parent copy handlers');
+  // قائمة الآية المجمع عليها: أفعال أولية بأيقونة وكلمة
+  // ومجموعات معنونة عند المزيد، دون حذف ميزة
+  const sheetSource = readText('src/views/mushafAyahSheet.tsx');
+  for (const token of ['أفعال الآية الأولية', 'تلاوة من هذه الآية', 'القارئ الحالي:', 'تشغيل حتى آية من هذه السورة', 'الحفظ والتمييز', 'ثبّت هنا', 'انتقال إليه', 'إزالة التمييز', 'الدراسة', 'المزيد من خيارات الآية', 'في المفضلة', 'السابقة', 'التالية']) {
+    assert.ok(sheetSource.includes(token), `Ayah sheet consensus menu must carry ${token}`);
+  }
+  for (const label of ['تلاوة', 'تفسير', 'نسخ', 'مشاركة', 'مفضلة', 'فاصل', 'ملاحظة', 'أقل']) {
+    assert.ok(sheetText.includes(label), `Primary ayah action ${label} must render with a word`);
+  }
   // نسخ الآية في الأب باسم السورة ورقمها، ونسخ التفسير في
   // المكتبة باسم مصدره الفعلي لا المطلوب عند البديل الاحتياطي
   assert.ok(mushafView.includes('[${ayah.surah.name}: ${toArabicDigits(ayah.numberInSurah)}]'), 'Ayah copy must carry surah name and ayah number');
