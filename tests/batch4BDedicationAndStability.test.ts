@@ -72,7 +72,6 @@ import { MushafNotesModal, MushafFavoritesModal } from '../src/views/mushafNotes
 import { MushafLibraryModal } from '../src/views/mushafLibraryModal';
 import { MushafPageFrame } from '../src/views/mushafPageFrame';
 import { MushafPlayerBar } from '../src/views/mushafPlayerBar';
-import { MushafTopBar } from '../src/views/mushafTopBar';
 import { MushafPageHeader } from '../src/views/mushafPageHeader';
 import { MushafSideProgress } from '../src/views/mushafSideProgress';
 import { MushafBottomBar } from '../src/views/mushafBottomBar';
@@ -1752,54 +1751,21 @@ async function runTests() {
   assert.ok(!JSON.stringify(playerHiddenTree).includes('التمرير الزمني'), 'Player bar must hide without an audio track');
   console.log('  \\u2713 Step 24 phase 6 frame decomposition step 1 player bar verified.');
 
-  // الخطوة 24 المرحلة السادسة، تفكيك الإطار الخطوة
-  // الثانية: شريط التحكم العلوي في mushafTopBar، نقل
-  // حرفي وحالات فتح النوافذ وظهور الأشرطة في الأب
-  const mushafTopBar = readText('src/views/mushafTopBar.tsx');
-  for (const token of ['MushafTopBar', 'Top Mushaf Controls Bar', 'الفواصل الملونة', 'الآيات المفضلة', 'القراء', 'الانتقال إلى صفحة', 'فهرس السور', 'setIsSurahModalOpen(true)', 'setIsBookmarksSheetOpen(true)', 'setIsFavoritesModalOpen(true)', 'setIsAudioRecitersOpen(true)', 'setIsJumpModalOpen(true)', "setJuzModalTab('juz')", 'setIsJuzModalOpen(true)', '-translate-y-full opacity-0 pointer-events-none', 'translate-y-0 opacity-100 pointer-events-auto']) {
-    assert.ok(mushafTopBar.includes(token), `mushafTopBar must carry ${token}`);
-  }
-  assert.ok(mushafPageFrame.includes("from './mushafTopBar'"), 'Page frame must import its top bar module');
-  assert.ok(!mushafPageFrame.includes('Top Mushaf Controls Bar'), 'Top controls bar must leave the page frame');
-  const topBarTree: any = MushafTopBar(frameProps);
-  const topBarEls = walkElements(topBarTree);
-  const topBarOuter = topBarEls.find((el) => el.type === 'div' && String(el.props.className).includes('fixed top-0'));
-  assert.ok(topBarOuter && String(topBarOuter.props.className).includes('translate-y-0 opacity-100 pointer-events-auto'), 'Visible top bar must slide in as before');
-  const topBarHiddenTree: any = MushafTopBar({ ...frameProps, isControlsVisible: false });
-  const topBarHiddenOuter = walkElements(topBarHiddenTree).find((el) => el.type === 'div' && String(el.props.className).includes('fixed top-0'));
-  assert.ok(topBarHiddenOuter && String(topBarHiddenOuter.props.className).includes('-translate-y-full opacity-0 pointer-events-none'), 'Hidden top bar must slide out as before');
-  // النقر داخل الشريط يوقف الانتشار فلا يقلب صفحة
-  const topBarInner = topBarEls.find((el) => el.type === 'div' && typeof el.props.onClick === 'function');
-  let topBarStopped = false;
-  topBarInner.props.onClick({ stopPropagation: () => { topBarStopped = true; } });
-  assert.equal(topBarStopped, true, 'Top bar click must stop propagation so it cannot flip the page');
-  assert.deepEqual(frameCalls.splice(0), [], 'Top bar click must not call any page gesture or navigation');
-  const topBarSurah = topBarEls.find((el) => el.type === 'button' && JSON.stringify(el.props.children).includes('سورة ') && JSON.stringify(el.props.children).includes('البقرة'));
-  assert.ok(topBarSurah, 'Top bar surah button must render');
-  topBarSurah.props.onClick();
-  assert.deepEqual(frameCalls.splice(0), [['controls', false], ['surahModal', true]], 'Surah button must hide controls and open surah index through parent');
-  for (const [title, name] of [['الفواصل الملونة', 'bookmarksSheet'], ['الآيات المفضلة', 'favoritesModal'], ['القراء', 'reciters'], ['الانتقال إلى صفحة', 'jumpModal']] as const) {
-    const btn = topBarEls.find((el) => el.type === 'button' && el.props.title === title);
-    assert.ok(btn, `Top bar button must render: ${title}`);
-    btn.props.onClick();
-    assert.deepEqual(frameCalls.splice(0), [['controls', false], [name, true]], `${title} must hide controls and open its window through parent`);
-  }
-  const topBarJuz = topBarEls.find((el) => el.type === 'button' && JSON.stringify(el.props.children).includes('ج ') && JSON.stringify(el.props.children).includes('ح '));
-  assert.ok(topBarJuz, 'Top bar juz/hizb button must render');
-  topBarJuz.props.onClick();
-  assert.deepEqual(frameCalls.splice(0), [['controls', false], ['juzTab', 'juz'], ['juzModal', true]], 'Juz button must hide controls, select juz tab, and open index through parent');
-  const topBarBack = topBarEls.find((el) => el.type === 'button' && el.props['aria-label'] === 'فهرس السور');
-  assert.ok(topBarBack, 'Top bar surah list button must render');
-  assert.equal(topBarBack.props.title, 'فتح فهرس سور القرآن الكريم', 'Surah list button description must match its destination');
-  topBarBack.props.onClick();
-  assert.deepEqual(frameCalls.splice(0), [['controls', false], ['surahModal', true]], 'Surah list button must hide controls and open the surah index, not go home');
-  const topBarProgress = topBarEls.find((el) => el.props && el.props['data-testid'] === 'mushaf-progress-details-btn');
-  assert.ok(topBarProgress, 'Top bar must carry the surah progress details entry after side line removal');
-  topBarProgress.props.onClick();
-  assert.deepEqual(frameCalls.splice(0), [['controls', false], ['confirmReset', false], ['progressDetails', true]], 'Progress entry must hide controls and open details through parent');
-  const frameTopBar = frameEls.find((el) => el.type && el.type.name === 'MushafTopBar');
-  assert.ok(frameTopBar && frameTopBar.props.isControlsVisible === true, 'Page frame must render the top bar component');
-  console.log('  \\u2713 Step 24 phase 6 frame decomposition step 2 top bar verified.');
+  // إزالة الانسدال العلوي المكرر بقرار نواف 2026-12-17:
+  // لا مكوّن ولا استعمال، والفهرس باسم السورة في الترويسة،
+  // والانتقال برقم الصفحة أسفل، والمفضلة والتقدم في «المزيد»
+  assert.ok(!mushafPageFrame.includes('mushafTopBar'), 'Page frame must not import removed top dropdown');
+  assert.ok(!mushafPageFrame.includes('MushafTopBar'), 'Page frame must not render removed top dropdown');
+  assert.ok(!frameEls.some((el) => el.type && el.type.name === 'MushafTopBar'), 'Removed top dropdown must not render');
+  const headerForIndex: any = MushafPageHeader(frameProps);
+  const headerIndexEls = walkElements(headerForIndex);
+  assert.ok(JSON.stringify(headerForIndex).includes('سورة البقرة'), 'Surah name stays in page header for index');
+  const bottomForJump = readText('src/views/mushafBottomBar.tsx');
+  assert.ok(bottomForJump.includes('setIsJumpModalOpen(true)'), 'Page number opens jump modal instead of top search');
+  const ayahSheetForMoved = readText('src/views/mushafAyahSheet.tsx');
+  assert.ok(ayahSheetForMoved.includes('ayah-more-favorites-list-btn') && ayahSheetForMoved.includes('قائمة المفضلة'), 'Favorites list moved to ayah More');
+  assert.ok(ayahSheetForMoved.includes('ayah-more-progress-details-btn') && ayahSheetForMoved.includes('تقدم سورة'), 'Progress details moved to ayah More');
+  console.log('  \\u2713 Removed duplicate top dropdown; alternatives verified.');
 
   // الخطوة 24 المرحلة السادسة، تفكيك الإطار الخطوة
   // الثالثة: شريط السورة والجزء ودائرتا ف وس والأشرطة
@@ -3548,8 +3514,8 @@ async function runTests() {
     'Mushaf bottom bar must not overlap page number at 320px'
   );
   assert.ok(
-    readText('src/views/mushafTopBar.tsx').includes('flex-wrap'),
-    'Mushaf top bar must wrap instead of clipping at 320px'
+    !readText('src/views/mushafPageFrame.tsx').includes('MushafTopBar'),
+    'Removed top dropdown must not clip or cover page at 320px'
   );
   console.log('  ✓ Step 7 accessibility (zoom, dialogs, tabs, contrast, touch) verified.');
 
@@ -3764,9 +3730,8 @@ async function runTests() {
     const view = readText('src/views/MushafView.tsx');
     assert.ok(view.includes('requestFullscreen'), 'real fullscreen must be requested');
     assert.ok(view.includes('ملء الشاشة غير متاح هنا'), 'fullscreen fallback must announce honestly');
-    const topBar = readText('src/views/mushafTopBar.tsx');
-    assert.ok(!topBar.includes('mushaf-zoom-in-btn'), 'top bar must carry no zoom buttons');
-    assert.ok(!topBar.includes('mushaf-fullscreen-btn'), 'top bar must carry no fullscreen button');
+    const frameNoTop = readText('src/views/mushafPageFrame.tsx');
+    assert.ok(!frameNoTop.includes('MushafTopBar'), 'removed top dropdown must carry no zoom/fullscreen buttons');
     const controls = readText('src/views/mushafViewportControls.tsx');
     // ملاحظات نواف الثلاث 2026-12-17: تكبير بالقرص والضغطتين
     // بلا أزرار دائمة، كبسولة مؤقتة − نسبة + إعادة، و«صفحة

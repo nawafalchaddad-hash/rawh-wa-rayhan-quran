@@ -7,7 +7,6 @@ import {
 import { MushafPlayerBar } from './mushafPlayerBar';
 import { MushafViewportControls } from './mushafViewportControls';
 import { ColorThemeId } from '../utils/themeSystem';
-import { MushafTopBar } from './mushafTopBar';
 import { MushafPageHeader } from './mushafPageHeader';
 import { MushafSideProgress } from './mushafSideProgress';
 import { MushafBottomBar } from './mushafBottomBar';
@@ -32,7 +31,7 @@ import { MushafZoomState, MUSHAF_ZOOM_RESET } from './mushafZoom';
  * إطار صفحة المصحف (الخطوة 24 المرحلة السادسة، 2026-12-15):
  * نقل حرفي من MushafView دون تغيير شكل أو سلوك أو أسماء
  * خصائص أو مفاتيح تخزين أو أحداث. يشمل التنبيه العائم
- * وشريط استئناف الصوت وشريط المشغل وشريط التحكم العلوي
+ * وشريط استئناف الصوت وشريط المشغل
  * ومنفذ العرض كاملاً: مؤشر تقدم السورة ونافذة تفاصيله
  * وترويسة الصفحة بدائرتي ف وس وأشرطة الفواصل المعلقة
  * وصندوق الصفحة بصورتها وطبقة نصها الخمسة عشر سطراً
@@ -82,8 +81,6 @@ export const MushafPageFrame: React.FC<{
   toggleControls: (force?: boolean) => void;
   setIsSurahModalOpen: Dispatch<SetStateAction<boolean>>;
   setIsBookmarksSheetOpen: Dispatch<SetStateAction<boolean>>;
-  setIsFavoritesModalOpen: Dispatch<SetStateAction<boolean>>;
-  setIsAudioRecitersOpen: Dispatch<SetStateAction<boolean>>;
   setIsJumpModalOpen: Dispatch<SetStateAction<boolean>>;
   setIsJuzModalOpen: Dispatch<SetStateAction<boolean>>;
   currentJuz: number;
@@ -186,8 +183,6 @@ export const MushafPageFrame: React.FC<{
   toggleControls,
   setIsSurahModalOpen,
   setIsBookmarksSheetOpen,
-  setIsFavoritesModalOpen,
-  setIsAudioRecitersOpen,
   setIsJumpModalOpen,
   setIsJuzModalOpen,
   currentJuz,
@@ -266,28 +261,6 @@ export const MushafPageFrame: React.FC<{
         </div>
       )}
 
-
-      {!isPureReading && (
-      <MushafTopBar
-          isControlsVisible={isControlsVisible}
-          toggleControls={toggleControls}
-          isDark={isDark}
-          currentSurahName={currentSurahName}
-          currentSurahNumber={currentSurahNumber}
-          setIsSurahModalOpen={setIsSurahModalOpen}
-          setIsBookmarksSheetOpen={setIsBookmarksSheetOpen}
-          setIsFavoritesModalOpen={setIsFavoritesModalOpen}
-          setIsAudioRecitersOpen={setIsAudioRecitersOpen}
-          setIsJumpModalOpen={setIsJumpModalOpen}
-          currentJuz={currentJuz}
-          currentHizbMeta={currentHizbMeta}
-          setJuzModalTab={setJuzModalTab}
-          setIsJuzModalOpen={setIsJuzModalOpen}
-          sideProgressPercent={sideProgressPercent}
-          setIsConfirmingProgressReset={setIsConfirmingProgressReset}
-          setIsSideProgressDetailsOpen={setIsSideProgressDetailsOpen}
-        />
-      )}
 
       <MushafPageViewport
         viewportRef={viewportRef}
