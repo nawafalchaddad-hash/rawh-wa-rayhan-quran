@@ -357,6 +357,13 @@ export function installAccessibilityLayer(): () => void {
 
     applyLayers();
     applyIsolation();
+    // صمام أمان ضد تجمّد اللمس: بلا نافذة مفتوحة لا يبقى
+    // inert ولا aria-hidden عالقاً على التطبيق مهما كان سببه
+    if (stack.length === 0) {
+      document
+        .querySelectorAll<HTMLElement>('[inert]:not([data-preserve-inert])')
+        .forEach((el) => el.removeAttribute('inert'));
+    }
     applyScrollLock();
     syncAyahSheetFocus();
     syncHistoryGuard();

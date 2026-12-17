@@ -89,7 +89,7 @@ export const MushafPageSurface: React.FC<{
                 : 'transform 200ms ease-out',
             willChange: mushafZoom.scale > 1 ? 'transform' : undefined,
           }}
-          className="relative w-full h-full max-w-[calc((100dvh-68px-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))*0.74)] mx-auto select-none cursor-pointer"
+          className="relative w-full h-full max-h-full overflow-hidden mx-auto select-none cursor-pointer"
         >
           {children}
         </div>

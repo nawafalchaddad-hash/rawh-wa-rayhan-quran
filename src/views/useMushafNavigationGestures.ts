@@ -434,6 +434,10 @@ export function useMushafNavigationGestures({
     const el = viewportRef.current;
     if (!el) return;
     const onNativeTouchMove = (ev: TouchEvent) => {
+      // لمس زر أو شريط تحكم ليس إيماءة صفحة: لا منع افتراضي
+      // يبتلع نقرة الزر عند اهتزاز الإصبع على هاتف حقيقي
+      const target = ev.target as HTMLElement | null;
+      if (target?.closest?.('button, a, input, select, textarea, [data-no-page-tap="true"]')) return;
       if (ev.touches.length > 1 && ev.cancelable) {
         ev.preventDefault();
         return;
@@ -742,6 +746,18 @@ export function useMushafNavigationGestures({
   );
 
   const handleTouchStart = (e: React.TouchEvent) => {
+    const startTarget = e.target as HTMLElement | null;
+    if (
+      e.touches.length === 1 &&
+      startTarget?.closest?.('button, a, input, select, textarea, [data-no-page-tap="true"]')
+    ) {
+      touchStartX.current = null;
+      touchStartY.current = null;
+      touchLastX.current = null;
+      touchLastY.current = null;
+      touchMaxDistanceRef.current = 0;
+      return;
+    }
     if (e.touches.length > 1) {
       clearPendingTap();
       isPinchGestureRef.current = true;
@@ -819,7 +835,7 @@ export function useMushafNavigationGestures({
     touchMaxDistanceRef.current = 0;
 
     const didSwipe = executeSwipeGesture(deltaX, deltaY);
-    if (!didSwipe && maxMove <= 28 && elapsed < 700) {
+    if (!didSwipe && maxMove <= 28 && elapsed < 1000) {
       const targetEl = e.target as HTMLElement | null;
       if (
         targetEl &&
@@ -842,7 +858,16 @@ export function useMushafNavigationGestures({
       const endY = changedTouch ? changedTouch.clientY : (touchLastY.current ?? (touchStartY.current ?? 0));
       const deltaX = endX - touchStartX.current;
       const deltaY = endY - (touchStartY.current ?? endY);
-      executeSwipeGesture(deltaX, deltaY);
+      const didSwipe = executeSwipeGesture(deltaX, deltaY);
+      // إلغاء لمس من النظام بعد نقرة صغيرة لا يجمّد الصفحة:
+      // أكمل النقرة نفسها إن لم تكن سحباً ولا على زر
+      if (!didSwipe && Math.hypot(deltaX, deltaY) <= 28) {
+        const targetEl = e.target as HTMLElement | null;
+        if (!targetEl?.closest?.('button, a, input, select, textarea, [data-no-page-tap="true"]')) {
+          lastTouchTapTimeRef.current = Date.now();
+          handlePageTapAtClientCoords(endX, endY);
+        }
+      }
     }
     isPinchGestureRef.current = false;
     touchStartX.current = null;

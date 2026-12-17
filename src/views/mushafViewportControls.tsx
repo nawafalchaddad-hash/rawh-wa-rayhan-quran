@@ -52,7 +52,7 @@ export const MushafViewportControls: React.FC<{
       data-no-page-tap="true"
       role="group"
       aria-label="صفحة فقط والتكبير والتصغير"
-      className="relative z-20 flex w-full shrink-0 items-center justify-center gap-1.5 px-2 py-1 transition-all duration-300 ease-out motion-reduce:transition-none"
+      className="relative z-30 flex w-full shrink-0 items-center justify-center gap-1.5 px-2 py-1.5 transition-all duration-300 ease-out motion-reduce:transition-none" style={{ backgroundColor: palette.capsuleBg }}
     >
       <button
         type="button"
