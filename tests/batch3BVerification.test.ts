@@ -17,6 +17,8 @@ import {
   ORIGINAL_ADHAN_VOICES,
   LICENSED_ADHAN_VOICES,
   DEFAULT_ADHAN_VOICE_ID,
+  DISTRIBUTED_ADHAN_VOICES,
+  DISTRIBUTED_DEFAULT_ADHAN_VOICE_ID,
   DEFAULT_ADHAN_CONFIG,
   AdhanConfig
 } from '../src/utils/adhanManager';
@@ -107,11 +109,13 @@ console.log('--- 3. اختبار المؤذن الموحد للصلوات الخ
 localStorage.clear();
 const defaultAdhan = getAdhanConfig();
 assert.strictEqual(defaultAdhan.fajr.enabled, DEFAULT_ADHAN_CONFIG.fajr.enabled);
-// الصوت الافتراضي بقرار المالك (2026-12-15): الشامي «سوريا»
-// sham-syria من مجموعة الشام، في الصوت العام والصلوات الخمس
-// ورجوع المعرف غير المعروف، والأصوات الأربعة عشر كلها باقية
-// ومنها «الحرم المدني» الافتراضي السابق وشاميا الأقصى ولبنان.
+// الافتراضي الأصلي بقرار المالك (2026-12-15) الشامي sham-syria
+// باقٍ في الفهرس، لكن فصل المعلّق عن التوزيع (2026-12-17)
+// يجعل الافتراضي الموزَّع أول مرخّص وحده حتى إذن الأصلي.
 assert.strictEqual(DEFAULT_ADHAN_VOICE_ID, 'sham-syria');
+assert.strictEqual(DISTRIBUTED_DEFAULT_ADHAN_VOICE_ID, 'licensed-beautiful-adhan');
+assert.strictEqual(DISTRIBUTED_ADHAN_VOICES.length, 2);
+assert.ok(DISTRIBUTED_ADHAN_VOICES.every((v) => v.licenseStatus === 'VERIFIED_LICENSED'));
 // إضافات لا بدائل ولا حذف: الأربعة عشر الأصلية كلها باقية،
 // وفوقها إضافتان مرخّصتان CC0 بنسبة ومصدر، غير افتراضيتين
 // ولا أذان فجر مخصصاً بلا إثبات تثويب وسماع بشري.
@@ -119,7 +123,8 @@ assert.strictEqual(ORIGINAL_ADHAN_VOICES.length, 14);
 assert.strictEqual(LICENSED_ADHAN_VOICES.length, 2);
 assert.strictEqual(ADHAN_VOICES_LIST.length, 16);
 for (const keptId of ['saudi-madinah','saudi-riyadh','egypt-abdulbasit','egypt-cairo-fajr','sham-syria','sham-aqsa','sham-lebanon','jordan-albani','iraq-arake','iraq-fajr','gulf-kuwait','gulf-qatar','gulf-dubai','gulf-oman']) {
-  assert.ok(ORIGINAL_ADHAN_VOICES.some((v) => v.id === keptId), `الصوت الأصلي ${keptId} باقٍ في القائمة الحية`);
+  assert.ok(ORIGINAL_ADHAN_VOICES.some((v) => v.id === keptId && v.licenseStatus === 'PENDING_PERMISSION'), `الصوت الأصلي ${keptId} باقٍ في الفهرس محجوب التوزيع`);
+  assert.ok(!DISTRIBUTED_ADHAN_VOICES.some((v) => v.id === keptId), `الصوت المعلّق ${keptId} لا يوزَّع`);
 }
 for (const licensed of LICENSED_ADHAN_VOICES) {
   assert.strictEqual(licensed.licenseName, 'CC0 1.0');
@@ -129,53 +134,54 @@ for (const licensed of LICENSED_ADHAN_VOICES) {
   assert.strictEqual(licensed.isFajrDedicated, false);
   assert.strictEqual(licensed.prayerScope, 'general');
 }
-assert.strictEqual(defaultAdhan.selectedVoiceId, 'sham-syria');
+assert.strictEqual(defaultAdhan.selectedVoiceId, 'licensed-beautiful-adhan');
 for (const prayerKey of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const) {
-  assert.strictEqual(defaultAdhan[prayerKey].voiceId, 'sham-syria', `افتراضي ${prayerKey} هو الصوت الشامي`);
+  assert.strictEqual(defaultAdhan[prayerKey].voiceId, 'licensed-beautiful-adhan', `افتراضي ${prayerKey} الموزَّع هو المرخّص`);
 }
-assert.strictEqual(getAdhanVoiceById('معرف-غير-معروف').id, 'sham-syria');
-assert.strictEqual(getAdhanVoiceById().id, 'sham-syria');
+assert.strictEqual(getAdhanVoiceById('معرف-غير-معروف').id, 'licensed-beautiful-adhan');
+assert.strictEqual(getAdhanVoiceById('sham-syria').id, 'licensed-beautiful-adhan', 'المعلّق لا يُشغَّل');
+assert.strictEqual(getAdhanVoiceById().id, 'licensed-beautiful-adhan');
 
 // بيانات على النمط القديم: مؤذن مختلف لكل صلاة وفجر مخصص.
 // الحفظ والقراءة يوحّدانها على الصوت العام المختار، فلا يبقى
 // اختلاف مخزّن، وتبقى أوضاع الصلوات وتفعيلها كما هي.
 const customAdhan: AdhanConfig = {
   ...defaultAdhan,
-  selectedVoiceId: 'gulf-kuwait',
+  selectedVoiceId: 'licensed-aaqib-azeez',
   fajrVoiceId: 'egypt-cairo-fajr',
   fajr: { voiceId: 'egypt-cairo-fajr', mode: 'full', enabled: true },
   dhuhr: { voiceId: 'saudi-riyadh', mode: 'short', enabled: true },
   asr: { voiceId: 'sham-syria', mode: 'silent', enabled: true },
-  maghrib: { voiceId: 'gulf-kuwait', mode: 'full', enabled: false },
-  isha: { voiceId: 'egypt-abdulbasit', mode: 'full', enabled: true },
+  maghrib: { voiceId: 'licensed-aaqib-azeez', mode: 'full', enabled: false },
+  isha: { voiceId: 'licensed-beautiful-adhan', mode: 'full', enabled: true },
   volume: 70,
   vibrationEnabled: false,
   preAdhanReminderMinutes: 10
 };
 saveAdhanConfig(customAdhan);
 const restoredAdhan = getAdhanConfig();
-assert.strictEqual(restoredAdhan.selectedVoiceId, 'gulf-kuwait');
+assert.strictEqual(restoredAdhan.selectedVoiceId, 'licensed-aaqib-azeez');
 assert.strictEqual(restoredAdhan.fajrVoiceId, 'same', 'لا فجر مختلف: fajrVoiceId دائماً same');
 for (const prayerKey of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const) {
-  assert.strictEqual(restoredAdhan[prayerKey].voiceId, 'gulf-kuwait', `مؤذن ${prayerKey} هو الموحد نفسه`);
+  assert.strictEqual(restoredAdhan[prayerKey].voiceId, 'licensed-aaqib-azeez', `مؤذن ${prayerKey} هو الموحد نفسه`);
   assert.strictEqual(
     resolveAdhanVoiceForPrayer(restoredAdhan, prayerKey).id,
-    'gulf-kuwait',
+    'licensed-aaqib-azeez',
     `resolveAdhanVoiceForPrayer يعيد الموحد لـ${prayerKey}`
   );
   // حتى لو حملت نسخة في الذاكرة اختلافاً قديماً، الحل موحد دائماً
-  assert.strictEqual(resolveAdhanVoiceForPrayer(customAdhan, prayerKey).id, 'gulf-kuwait');
+  assert.strictEqual(resolveAdhanVoiceForPrayer(customAdhan, prayerKey).id, 'licensed-aaqib-azeez');
 }
 assert.strictEqual(restoredAdhan.fajr.mode, 'full');
 assert.strictEqual(restoredAdhan.dhuhr.mode, 'short');
 assert.strictEqual(restoredAdhan.asr.mode, 'silent');
 assert.strictEqual(restoredAdhan.maghrib.enabled, false, 'يجب حفظ حالة تعطيل صلاة المغرب بدقة');
 // اختيار مؤذن جديد يطبق على الخمس كلها دفعة واحدة
-const reselectedAdhan = applyUnifiedAdhanVoice(restoredAdhan, 'egypt-abdulbasit');
-assert.strictEqual(reselectedAdhan.selectedVoiceId, 'egypt-abdulbasit');
+const reselectedAdhan = applyUnifiedAdhanVoice(restoredAdhan, 'licensed-beautiful-adhan');
+assert.strictEqual(reselectedAdhan.selectedVoiceId, 'licensed-beautiful-adhan');
 assert.strictEqual(reselectedAdhan.fajrVoiceId, 'same');
 for (const prayerKey of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const) {
-  assert.strictEqual(reselectedAdhan[prayerKey].voiceId, 'egypt-abdulbasit');
+  assert.strictEqual(reselectedAdhan[prayerKey].voiceId, 'licensed-beautiful-adhan');
 }
 assert.strictEqual(reselectedAdhan.dhuhr.mode, 'short', 'توحيد المؤذن لا يمس وضع الصلاة');
 // بيانات قديمة مخزنة بلا صوت عام: تُقرأ بلا كسر وتُوحَّد على
@@ -189,15 +195,15 @@ localStorage.setItem('rwr_adhan_config_v3', JSON.stringify({
   isha: { voiceId: 'egypt-abdulbasit', mode: 'full', enabled: true },
 }));
 const legacyAdhan = getAdhanConfig();
-assert.strictEqual(legacyAdhan.selectedVoiceId, 'saudi-riyadh');
+assert.strictEqual(legacyAdhan.selectedVoiceId, 'licensed-beautiful-adhan', 'القديم المعلّق كله ينقّى للمرخّص');
 assert.strictEqual(legacyAdhan.fajrVoiceId, 'same');
 for (const prayerKey of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const) {
-  assert.strictEqual(legacyAdhan[prayerKey].voiceId, 'saudi-riyadh', `القديم يُوحَّد في ${prayerKey} بلا كسر`);
+  assert.strictEqual(legacyAdhan[prayerKey].voiceId, 'licensed-beautiful-adhan', `القديم يُوحَّد في ${prayerKey} بلا كسر`);
 }
 assert.strictEqual(legacyAdhan.maghrib.mode, 'silent');
 assert.strictEqual(legacyAdhan.maghrib.enabled, false);
 // معرف غير معروض أو غير موثق الحقوق لا يعود كأنه متاح، بل
-// ينقّى إلى الافتراضي الشامي بقرار المالك (2026-12-15).
+// ينقّى إلى الافتراضي الموزَّع المرخّص (2026-12-17).
 saveAdhanConfig({
   ...customAdhan,
   selectedVoiceId: 'ali-mulla',
@@ -209,9 +215,9 @@ saveAdhanConfig({
   isha: { voiceId: 'mustafa-ismail', mode: 'full', enabled: true },
 });
 const sanitizedAdhan = getAdhanConfig();
-assert.strictEqual(sanitizedAdhan.fajr.voiceId, 'sham-syria');
-assert.strictEqual(sanitizedAdhan.dhuhr.voiceId, 'sham-syria');
-assert.strictEqual(sanitizedAdhan.isha.voiceId, 'sham-syria');
+assert.strictEqual(sanitizedAdhan.fajr.voiceId, 'licensed-beautiful-adhan');
+assert.strictEqual(sanitizedAdhan.dhuhr.voiceId, 'licensed-beautiful-adhan');
+assert.strictEqual(sanitizedAdhan.isha.voiceId, 'licensed-beautiful-adhan');
 assert.strictEqual(sanitizedAdhan.fajr.voiceId, DEFAULT_ADHAN_CONFIG.selectedVoiceId);
 assert.strictEqual(restoredAdhan.volume, 70);
 assert.strictEqual(restoredAdhan.vibrationEnabled, false);

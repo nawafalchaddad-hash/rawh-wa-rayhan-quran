@@ -132,7 +132,7 @@ export const MushafPageImage: React.FC<{
   return (
     <>
       {/* Authentic King Fahd Complex Madinah Mushaf Page Image */}
-      {!isTarteelMode && !pageImageError && !showTajweedTextLayer && (
+      {!isTarteelMode && !pageImageError && !showTajweedTextLayer && primaryImageUrl && (
         <img
           ref={pageImgRef}
           src={primaryImageUrl}

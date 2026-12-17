@@ -20,7 +20,7 @@ import {
   Smartphone,
 } from 'lucide-react';
 import {
-  ADHAN_VOICES_LIST,
+  DISTRIBUTED_ADHAN_VOICES,
   LICENSED_ADHAN_VOICES,
   AdhanConfig,
   AdhanMode,
@@ -452,7 +452,7 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
                   borderColor: 'var(--theme-border)',
                 }}
               >
-                {ADHAN_VOICES_LIST.map((voice) => {
+                {DISTRIBUTED_ADHAN_VOICES.map((voice) => {
                   const isSelected = voice.id === config.selectedVoiceId;
                   const isPlaying = playingVoiceId === voice.id;
                   return (
@@ -970,14 +970,14 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
                 className="text-xs font-semibold leading-relaxed"
                 style={{ color: 'var(--theme-text-muted)' }}
               >
-                حقوق تسجيلات الأذان الأربعة عشر الأصلية غير موثقة بعد؛
-                تبقى كلها كما هي موثقة في سجل المصادر، ولا يُدّعى لها
-                ترخيص حتى يثبت إذن كل تسجيل. وبجانبها إضافتان مرخّصتان
-                CC0 1.0 من Wikimedia Commons بنسبتهما الظاهرة هنا،
-                بثاً خارجياً اختيارياً لا بديلاً عن أي صوت، ولا تُقدَّمان
+                حقوق تسجيلات الأذان الأربعة عشر الأصلية غير موثقة بعد،
+                فهي محجوبة عن العرض والتوزيع في هذه النسخة حتى يثبت
+                إذن كل تسجيل، وباقية موثقة في سجل المصادر بلا حذف.
+                المعروض هنا إضافتان مرخّصتان CC0 1.0 من Wikimedia
+                Commons بنسبتهما الظاهرة، بثاً خارجياً، ولا تُقدَّمان
                 أذان فجر مخصصاً لعدم إثبات التثويب والسماع البشري بعد.
-                وكل الأصوات في القائمة، ومنها تسجيلات الفجر، تُختار
-                مؤذناً واحداً للصلوات الخمس كلها.
+                وكل صوت في القائمة يُختار مؤذناً واحداً للصلوات
+                الخمس كلها.
               </p>
               {LICENSED_ADHAN_VOICES.map((voice) => (
                 <p

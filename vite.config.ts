@@ -67,9 +67,36 @@ function precacheManifestPlugin(): Plugin {
   };
 }
 
+/**
+ * فصل المعلّق عن التوزيع (2026-12-17): ملفات الأذان الأربعة
+ * عشر الأصلية باقية في المستودع بلا حذف، لكنها لا تدخل حزمة
+ * الإنتاج dist ما دامت حقوق توزيعها غير مثبتة؛ المعروض
+ * والموزَّع صوتا CC0 بثاً من مصدرهما. تُحذف النسخ التي نسخها
+ * Vite من public بعد اكتمال البناء، فيبقى المصدر كما هو
+ * وتعود الملفات للحزمة برفع الحجز عند ثبوت الإذن.
+ */
+function excludePendingAdhanPlugin(): Plugin {
+  let outDir = 'dist';
+  return {
+    name: 'rooh-exclude-pending-adhan',
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir);
+    },
+    closeBundle() {
+      const adhanDir = path.join(outDir, 'audio', 'adhan');
+      if (!fs.existsSync(adhanDir)) return;
+      for (const entry of fs.readdirSync(adhanDir)) {
+        if (/\.mp3$/i.test(entry)) {
+          fs.rmSync(path.join(adhanDir, entry), {force: true});
+        }
+      }
+    },
+  };
+}
+
 export default defineConfig(() => {
   return {
-    plugins: [react(), tailwindcss(), precacheManifestPlugin()],
+    plugins: [react(), tailwindcss(), precacheManifestPlugin(), excludePendingAdhanPlugin()],
     build: {
       rollupOptions: {
         input: {

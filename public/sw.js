@@ -9,7 +9,7 @@
 // رفع الإصدار عند كل تغيير يمس الفتح أو القشرة حتى يصل
 // التحديث إلى الهواتف ولا تبقى على بناء قديم (2026-12-16:
 // إصلاح شاشة البداية في المسارات الفرعية)
-const SW_VERSION = '50';
+const SW_VERSION = '51';
 const CACHE_PREFIX = 'ruh-wa-rihan-v';
 const FIRST_INSTALL_MARKER = '/__sw_meta__/first-install';
 const VERIFIED_CACHE_SEAL = '/__sw_meta__/precache-verified';
@@ -732,6 +732,12 @@ const handleActivate = (event) => {
         })
       );
 
+      // فصل المعلّق عن التوزيع: كاشا الأذان الأصلي وكتب الحديث
+      // القديمة من نسخ سابقة يُحذفان فلا يُخدَّم معلّق من جهاز
+      // المستخدم؛ المرخّص يعيد تخزين نفسه عند أول استعمال.
+      await caches.delete(ADHAN_AUDIO_CACHE);
+      await caches.delete('rooh-wa-rayhan-hadith-v1');
+
       await replaceStaleMuyassarPack();
 
       const marker = await currentCache.match(FIRST_INSTALL_MARKER);
@@ -759,6 +765,26 @@ const handleFetch = (event) => {
     url.pathname.startsWith('/@') ||
     /\.(?:tsx?|jsx)$/.test(url.pathname)
   ) {
+    return;
+  }
+
+  // فصل المعلّق عن التوزيع: صور مزوّد المصحف وملفات الأذان
+  // الأصلية وكتب الحديث القديمة لا تُجلب ولا تُخزَّن ولا
+  // تُخدَّم من كاش قديم، حتى لو طلبها بناء أقدم على الجهاز.
+  const isPendingDistributionRequest =
+    url.hostname === 'files.quran.app' ||
+    url.pathname.includes('/public/audio/adhan/') ||
+    url.pathname.startsWith('/audio/adhan/') ||
+    url.pathname.includes('/data/hadith/book-');
+  if (isPendingDistributionRequest) {
+    event.respondWith(
+      new Response(
+        JSON.stringify({
+          error: 'هذا المحتوى بانتظار إذن أصحابه ولا يُوزَّع في هذه النسخة',
+        }),
+        { status: 503, headers: { 'Content-Type': 'application/json' } }
+      )
+    );
     return;
   }
 

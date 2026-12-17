@@ -66,7 +66,7 @@
         },
         {
           "path": "src/views/mushafLogic.ts",
-          "sha256": "31b55e838248ff645e5363c69a0eabb5671f15bcad17db72822f904f331d8fa6"
+          "sha256": "843d9a88297bbbd4b24c328cdb995c68ccb9076450aa392b23bfe328c077e79c"
         },
         {
           "path": "src/views/mushafOrnaments.tsx",
@@ -114,7 +114,7 @@
         },
         {
           "path": "src/views/mushafPageSurface.tsx",
-          "sha256": "adf8725da7360baf17bf023569bbd9e87e35b8bf20aaebb4c5a3f6a0cfc1f29a"
+          "sha256": "751d5e113f21b7e52bee0fb07cc1efe2402b3d8cbee7482b9e60e35dd9b3c040"
         },
         {
           "path": "src/views/mushafPageHeader.tsx",
@@ -504,11 +504,11 @@
         },
         {
           "path": "src/utils/adhanManager.ts",
-          "sha256": "59f2109e6a3f4dcde0fa720fba21dbe80c5ed90937c52699c4a5f89cc6fd0ef8"
+          "sha256": "61e202018ac30ed2add2a54cfcc279249ad535447db198b2c18fd0c81d852d25"
         },
         {
           "path": "src/components/AdhanView.tsx",
-          "sha256": "8429ceee463981effe5614670d49555679e892277a136d045359d771fcd9eab7"
+          "sha256": "90970cc427f05a54665aedc35720e390cef73a33739893d0c48e5600f9bcf9b8"
         }
       ],
       "status": "غير موثق بعد — حقوق التسجيلات غير موثقة؛ الخطة: بحث مصدر كل تسجيل وتوثيقه، وما تعذر إثباته يُستبدل من مصدر مرخص دون إلغاء الميزة",
@@ -623,7 +623,7 @@
         },
         {
           "path": "public/sw.js",
-          "sha256": "0a291577b289fdf1d6d41dc74ccf729737bdbc20dcaa10f8796d5d9565b6c2b5"
+          "sha256": "943804c74b7a59f342f6ae0c2b46f8cb68364b59d1599b31a4c1079a1903a367"
         },
         {
           "path": "src/services/repoDataSource.ts",
@@ -714,11 +714,11 @@
         },
         {
           "path": "src/services/licensedHadithService.ts",
-          "sha256": "ac3c6747518086b5d1c5fa554f01a843319d16dbcdc86fa2d11c07957a58b4df"
+          "sha256": "a8d474c362cb6b08196b9f1e7379ada2e8f6e3e21e1d8528d464ba7dd23f904c"
         },
         {
           "path": "src/components/LicensedHadithReader.tsx",
-          "sha256": "15eb8db20bbb9aa10961f3a5457c410c389921969956b7c3d261441dad50af69"
+          "sha256": "2eb8ccf63345b6abb61769bab32d6957f8d1fc3e4fc98c10199c99f309bbee32"
         }
       ],
       "status": "مصدّق جزئياً",
@@ -773,7 +773,7 @@
         },
         {
           "path": "vite.config.ts",
-          "sha256": "d1217897f10ffaf75758efb6ddf9f2d05250df84fcbaf955bcd5fb2321470da2"
+          "sha256": "7ebf5d8d422e1a10d1bd08962d1f9a4f2ce06e88b3699ceec27875bc4bac8e15"
         },
         {
           "path": ".gitignore",
@@ -781,7 +781,7 @@
         },
         {
           "path": "docs/CONTENT_RIGHTS_TABLE.md",
-          "sha256": "44ba04625e0eb5831e2ecc0e686a781300f63fdb171f524f2db85c14846dfb40"
+          "sha256": "781440408f4adadf63ea9e7f2a93a4d949475304adcda83f37babce86a039942"
         },
         {
           "path": "src/utils/accessibility.ts",
@@ -797,7 +797,7 @@
         },
         {
           "path": "LICENSE-SOURCE.txt",
-          "sha256": "855090796a12dba0aed5f2a85fe0eb6baccf2381ced52b5d4968f085a09b7408"
+          "sha256": "84ddcab2d230fb1f91383323adb55e2534273c536f48b115c7f97f2094a5a25c"
         }
       ],
       "status": "مصدّق جزئياً",

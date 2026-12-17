@@ -13,6 +13,7 @@ import { sanitizeQuranText } from '../utils/arabicTextSanitizer';
 import { toArabicDigits } from '../utils/arabicNumbers';
 import { apiUrl } from '../utils/apiBase';
 import { getUnifiedQuranData } from '../utils/quranDataProvider';
+import { MUSHAF_PAGE_IMAGES_HOLD } from '../utils/distributionRights';
 import {
   PageAyah,
   AyahLineSegment,
@@ -129,6 +130,10 @@ function saveMushafPageToCache(page: number, ayahs: PageAyah[]): void {
  * Select optimal high-clarity Madinah Mushaf page image URL for the user's device screen
  */
 export function getOptimalMushafImageUrl(page: number): { primary: string; fallback: string } {
+  // فصل المعلّق عن التوزيع: صور مزوّد الصفحات محجوبة حتى إذن
+  // مثبت، فيبقى عرض النص المحلي المصدّق بخطه الرسمي وحده،
+  // ومسار الصورة باقٍ بمكوّناته يعود برفع الحجز.
+  if (MUSHAF_PAGE_IMAGES_HOLD) return { primary: '', fallback: '' };
   const padPage = String(page).padStart(3, '0');
   const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
   const width = typeof window !== 'undefined' ? window.innerWidth || 400 : 400;
@@ -143,6 +148,7 @@ export function getOptimalMushafImageUrl(page: number): { primary: string; fallb
  * Preload a Mushaf page image in the background (capped at 12 images in RAM with clean listener disposal)
  */
 export function preloadMushafPageImage(page: number): void {
+  if (MUSHAF_PAGE_IMAGES_HOLD) return;
   if (typeof window === 'undefined' || page < 1 || page > 604) return;
   if (loadedPageImagesCache.has(page) || preloadedImageElements.has(page)) return;
 
