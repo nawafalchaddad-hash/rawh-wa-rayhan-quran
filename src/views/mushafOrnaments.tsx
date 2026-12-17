@@ -44,15 +44,14 @@ export const OrnateSurahInfoCircle: React.FC<{
       <svg
         viewBox="0 0 48 48"
         fill="none"
-        className={`absolute inset-0 w-full h-full block pointer-events-none ${
-          isDark ? 'text-[#c2a46d]' : 'text-[#b3945b]'
-        }`}
+        style={{ color: 'var(--theme-accent-strong)' }}
+        className="absolute inset-0 w-full h-full block pointer-events-none"
       >
         <circle
           cx="24"
           cy="24"
           r="22"
-          fill={isDark ? '#1c1813' : '#f6efe0'}
+          fill="var(--theme-surface)"
           stroke="currentColor"
           strokeWidth="1.7"
         />
@@ -68,13 +67,14 @@ export const OrnateSurahInfoCircle: React.FC<{
       <span
         style={{
           fontFamily: "'Cairo', 'Tajawal', system-ui, -apple-system, sans-serif",
-          lineHeight: 1
+          lineHeight: 1,
+          color: 'var(--theme-primary-text)'
         }}
         className={`absolute inset-0 z-10 flex items-center justify-center text-center font-extrabold select-none pointer-events-none ${
           size === 'md'
             ? 'text-[16px] sm:text-[18px]'
             : 'text-[13.5px] sm:text-[15px]'
-        } ${isDark ? 'text-[#e3c994]' : 'text-[#6e5227]'}`}
+        }`}
       >
         {letter}
       </span>
@@ -104,18 +104,15 @@ export const MushafPageNumberBadge: React.FC<{
       aria-label={`الصفحة ${westernPageStr}، الانتقال إلى صفحة`}
     >
       <svg
-        className={`w-full h-full transition-colors ${
-          isDark
-            ? 'text-[#b99b66] group-hover:text-[#d8bc86]'
-            : 'text-[#b39868] group-hover:text-[#8c734b]'
-        }`}
+        style={{ color: 'var(--theme-accent-strong)' }}
+        className="w-full h-full transition-colors"
         viewBox="0 0 112 34"
         fill="none"
       >
         {/* Outer ornate Islamic geometric rectangular frame ONLY (strictly no circles or stars) */}
         <path
           d="M7 17 L16 4.5 H96 L105 17 L96 29.5 H16 L7 17 Z"
-          fill={isDark ? '#1c1914' : '#f6efe0'}
+          fill="var(--theme-surface)"
           stroke="currentColor"
           strokeWidth="1.45"
         />
@@ -129,11 +126,10 @@ export const MushafPageNumberBadge: React.FC<{
         style={{
           fontFamily: "'Cairo', 'Tajawal', system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
           fontVariantNumeric: 'tabular-nums lining-nums',
-          fontFeatureSettings: '"calt" 0, "liga" 0, "clig" 0'
+          fontFeatureSettings: '"calt" 0, "liga" 0, "clig" 0',
+          color: 'var(--theme-text-heading)'
         }}
-        className={`absolute inset-0 flex items-center justify-center text-center text-[15.5px] sm:text-[16.5px] font-bold leading-none tracking-normal ${
-          isDark ? 'text-[#f0e4ca]' : 'text-[#3d311f]'
-        }`}
+        className="absolute inset-0 flex items-center justify-center text-center text-[15.5px] sm:text-[16.5px] font-bold leading-none tracking-normal"
       >
         {westernPageStr}
       </span>
@@ -161,20 +157,20 @@ export const UthmaniAyahMedallion: React.FC<{
         {/* Scalloped 8-point rosette outer frame inspired by Madinah Mushaf */}
         <path
           d="M18 1.8 L22.2 4.6 L27.2 4.2 L29.6 8.6 L33.8 11.4 L32.8 16.3 L34.8 20.9 L31.4 24.7 L30.6 29.6 L25.7 30.8 L22.2 34.4 L18 32.2 L13.8 34.4 L10.3 30.8 L5.4 29.6 L4.6 24.7 L1.2 20.9 L3.2 16.3 L2.2 11.4 L6.4 8.6 L8.8 4.2 L13.8 4.6 Z"
-          fill="#f2ead7"
-          stroke="#9e8252"
+          fill="var(--theme-surface-alt)"
+          stroke="var(--theme-accent)"
           strokeWidth="1.35"
         />
         {/* Inner double ring */}
-        <circle cx="18" cy="18" r="11.6" fill="#fbf8ef" stroke="#b59a6a" strokeWidth="1.05" />
-        <circle cx="18" cy="18" r="9.8" stroke="#cbb489" strokeWidth="0.55" strokeDasharray="1.5 1.5" />
+        <circle cx="18" cy="18" r="11.6" fill="var(--theme-surface)" stroke="var(--theme-accent)" strokeWidth="1.05" />
+        <circle cx="18" cy="18" r="9.8" stroke="var(--theme-border)" strokeWidth="0.55" strokeDasharray="1.5 1.5" />
         {/* Four cardinal gold dots */}
-        <circle cx="18" cy="4.8" r="1.1" fill="#8b6f3e" />
-        <circle cx="18" cy="31.2" r="1.1" fill="#8b6f3e" />
-        <circle cx="4.8" cy="18" r="1.1" fill="#8b6f3e" />
-        <circle cx="31.2" cy="18" r="1.1" fill="#8b6f3e" />
+        <circle cx="18" cy="4.8" r="1.1" fill="var(--theme-accent-strong)" />
+        <circle cx="18" cy="31.2" r="1.1" fill="var(--theme-accent-strong)" />
+        <circle cx="4.8" cy="18" r="1.1" fill="var(--theme-accent-strong)" />
+        <circle cx="31.2" cy="18" r="1.1" fill="var(--theme-accent-strong)" />
       </svg>
-      <span className="absolute inset-0 flex items-center justify-center font-quran font-extrabold text-[#2b2216] text-[11px] sm:text-[12px] leading-none pt-[1px]">
+      <span className="absolute inset-0 flex items-center justify-center font-quran font-extrabold text-[var(--theme-text)] text-[11px] sm:text-[12px] leading-none pt-[1px]">
         {label}
       </span>
     </span>
@@ -229,7 +225,7 @@ export function renderTextWithOrnateMedallions(text: string, tajweedEnabled = fa
       return (
         <React.Fragment key={i}>
           <span
-            className="inline-flex items-center justify-center w-[0.85em] h-[0.85em] mx-[4px] rounded-[6px] border border-[#9e8252] bg-[#f6efe0] text-[#6e5326] text-[12px] sm:text-[13px] font-bold leading-none select-none shrink-0 align-middle shadow-[inset_0_0_0_1px_rgba(255,255,255,0.6)]"
+            className="inline-flex items-center justify-center w-[0.85em] h-[0.85em] mx-[4px] rounded-[6px] border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] text-[12px] sm:text-[13px] font-bold leading-none select-none shrink-0 align-middle shadow-[inset_0_0_0_1px_rgba(255,255,255,0.6)]"
             style={{ verticalAlign: 'middle' }}
             aria-label="علامة الحزب أو الربع"
           >

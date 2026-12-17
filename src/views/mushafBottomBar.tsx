@@ -92,11 +92,8 @@ export const MushafBottomBar: React.FC<{
           }}
           title="العودة إلى الواجهة الرئيسية"
           aria-label="العودة إلى الواجهة الرئيسية"
-          className={`w-[36px] h-[44px] sm:w-[44px] shrink-0 rounded-full border flex items-center justify-center transition-all cursor-pointer select-none ${
-            isDark
-              ? 'bg-[#1c1914] border-[#b99b66] text-[#e6cf9e] hover:border-[#d8bc86] shadow-[inset_0_0_0_1.5px_rgba(185,155,102,0.28)]'
-              : 'bg-[#f6efe0] border-[#b39868] text-[#4a381d] hover:border-[#8c734b] shadow-[inset_0_0_0_1.5px_rgba(179,152,104,0.32)]'
-          }`}
+          style={{ backgroundColor: purePalette.buttonBg, borderColor: purePalette.buttonBorder, color: purePalette.buttonText }}
+          className="w-[36px] h-[44px] sm:w-[44px] shrink-0 rounded-full border flex items-center justify-center transition-all cursor-pointer select-none"
         >
           <ArrowRight className="w-4 h-4" />
         </button>
@@ -124,13 +121,10 @@ export const MushafBottomBar: React.FC<{
               : 'بدء تدريب على الترتيل'
           }
           aria-pressed={isTarteelMode}
-          className={`w-[36px] h-[44px] sm:w-[44px] shrink-0 rounded-full border flex items-center justify-center transition-all cursor-pointer select-none ${
-            isTarteelMode
-              ? 'bg-emerald-600 border-emerald-400 text-white shadow-md ring-4 ring-emerald-500/25'
-              : isDark
-              ? 'bg-[#1c1914] border-[#b99b66] text-[#e6cf9e] hover:border-[#d8bc86] shadow-[inset_0_0_0_1.5px_rgba(185,155,102,0.28)]'
-              : 'bg-[#f6efe0] border-[#b39868] text-[#4a381d] hover:border-[#8c734b] shadow-[inset_0_0_0_1.5px_rgba(179,152,104,0.32)]'
-          }`}
+          style={isTarteelMode
+            ? { backgroundColor: 'var(--theme-primary)', borderColor: 'var(--theme-primary)', color: 'var(--theme-on-primary)', boxShadow: '0 0 0 4px var(--theme-primary-soft)' }
+            : { backgroundColor: purePalette.buttonBg, borderColor: purePalette.buttonBorder, color: purePalette.buttonText }}
+          className="w-[36px] h-[44px] sm:w-[44px] shrink-0 rounded-full border flex items-center justify-center transition-all cursor-pointer select-none"
         >
           {isTarteelMode ? (
             <MicOff className="w-4 h-4" />
@@ -215,37 +209,31 @@ export const MushafBottomBar: React.FC<{
       >
         {/* Neat double-bordered Islamic frame separating the Hizb & Quarter marker clearly */}
         <span
-          className={`absolute inset-0 rounded-full border transition-colors ${
-            isDark
-              ? 'bg-[#1c1914] border-[#b99b66] group-hover:border-[#d8bc86] shadow-[inset_0_0_0_1.5px_rgba(185,155,102,0.28)]'
-              : 'bg-[#f6efe0] border-[#b39868] group-hover:border-[#8c734b] shadow-[inset_0_0_0_1.5px_rgba(179,152,104,0.32)]'
-          }`}
+          style={{ backgroundColor: purePalette.buttonBg, borderColor: purePalette.buttonBorder }}
+          className="absolute inset-0 rounded-full border transition-colors"
         />
         <span
           style={{
             fontFamily: "'Cairo', 'Tajawal', system-ui, -apple-system, sans-serif",
             fontVariantNumeric: 'tabular-nums lining-nums',
-            fontFeatureSettings: '"calt" 0, "liga" 0, "clig" 0'
+            fontFeatureSettings: '"calt" 0, "liga" 0, "clig" 0',
+            color: purePalette.buttonText
           }}
-          className={`relative z-10 flex items-center gap-1 sm:gap-1.5 text-[12px] sm:text-[14px] font-bold leading-none whitespace-nowrap ${
-            isDark ? 'text-[#f0e4ca]' : 'text-[#3d311f]'
-          }`}
+          className="relative z-10 flex items-center gap-1 sm:gap-1.5 text-[12px] sm:text-[14px] font-bold leading-none whitespace-nowrap"
         >
           {currentHizbQuarterDisplay.quarterFraction && (
             <>
               <span
                 dir="ltr"
                 data-no-dom-translate="true"
-                className={`font-extrabold ${
-                  isDark ? 'text-[#e5c888]' : 'text-[#6e5225]'
-                }`}
+                style={{ color: 'var(--theme-accent-strong)' }}
+                className="font-extrabold"
               >
                 {currentHizbQuarterDisplay.quarterFraction}
               </span>
               <span
-                className={`w-[1px] h-3.5 ${
-                  isDark ? 'bg-[#b99b66]/45' : 'bg-[#b39868]/55'
-                }`}
+                style={{ backgroundColor: purePalette.buttonBorder, opacity: 0.5 }}
+                className="w-[1px] h-3.5"
               />
             </>
           )}

@@ -221,7 +221,7 @@ export const TasbihView: React.FC<TasbihViewProps> = ({ onBack }) => {
       {/* البطاقة الرئيسية للسبحة اللمسية */}
       <section
         aria-label="عداد التسبيح اللمسي"
-        className="rounded-[28px] border p-5 sm:p-7 flex flex-col items-center gap-5 shadow-[0_10px_28px_-16px_rgba(20,30,22,0.14)]"
+        className="rounded-[28px] border p-5 sm:p-7 flex flex-col items-center gap-5 shadow-[0_10px_28px_-16px_color-mix(in_srgb,var(--theme-hero-bg)_14%,transparent)]"
         style={{
           backgroundColor: 'var(--theme-surface)',
           borderColor: 'var(--theme-border)',
@@ -278,7 +278,7 @@ export const TasbihView: React.FC<TasbihViewProps> = ({ onBack }) => {
           className="relative w-60 h-60 sm:w-64 sm:h-64 rounded-full flex items-center justify-center select-none transition-transform duration-100 active:scale-[0.95] cursor-pointer rwr-focus"
           style={{
             backgroundColor: 'var(--theme-reading-bg)',
-            boxShadow: 'inset 0 2px 14px rgba(0,0,0,0.04), 0 12px 28px -16px rgba(20,40,28,0.22)',
+            boxShadow: 'inset 0 2px 14px rgba(0,0,0,0.04), 0 12px 28px -16px color-mix(in_srgb,var(--theme-hero-bg)_22%,transparent)',
           }}
         >
           <svg

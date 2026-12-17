@@ -64,7 +64,7 @@ export const LicensedHadithReader: React.FC<{ bookId: LicensedHadithBookId }> = 
   if (error) return <p role="alert" className="text-xs font-bold text-rose-700 dark:text-rose-300">{error}</p>;
   if (!pack) {
     return (
-      <p className="text-xs flex items-center gap-2 text-[#4A5D52] dark:text-[#B8B3A6]">
+      <p className="text-xs flex items-center gap-2 text-[var(--theme-text-muted)] dark:text-[var(--theme-text-muted)]">
         <Loader2 className="w-4 h-4 animate-spin" /> جارٍ فتح الحزمة من جهازك…
       </p>
     );
@@ -72,7 +72,7 @@ export const LicensedHadithReader: React.FC<{ bookId: LicensedHadithBookId }> = 
 
   return (
     <div className="space-y-2.5">
-      <p className="text-[11px] leading-relaxed text-[#4A5D52] dark:text-[#B8B3A6]">
+      <p className="text-[11px] leading-relaxed text-[var(--theme-text-muted)] dark:text-[var(--theme-text-muted)]">
         {pack.book.titleAr}: {pack.book.recordCount.toLocaleString('ar-EG')} حديثاً
         {fromDevice ? '، مقروءة من جهازك وتعمل دون إنترنت' : ''}. {pack.source.attribution}.
         {' '}الترخيص: {pack.source.license}
@@ -82,13 +82,13 @@ export const LicensedHadithReader: React.FC<{ bookId: LicensedHadithBookId }> = 
         أو مصدر مرخّص وتضاف لاحقاً دون إعادة بناء، وكتب التطبيق الحالية باقية كما هي دون حذف.
       </p>
       <div className="relative">
-        <Search className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-[#4A5D52] dark:text-[#B8B3A6]" />
+        <Search className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--theme-text-muted)] dark:text-[var(--theme-text-muted)]" />
         <input
           type="search"
           value={query}
           onChange={(e) => { setQuery(e.target.value); setPage(1); }}
           placeholder="ابحث في متون هذه الحزمة أو برقم المصدر…"
-          className="w-full min-h-[40px] rounded-xl border pr-9 pl-9 py-2 text-xs bg-white dark:bg-[#0F2E26] border-[#D8D1C0] dark:border-[#243B34] text-[#0F2E26] dark:text-[#F6F2E9]"
+          className="w-full min-h-[40px] rounded-xl border pr-9 pl-9 py-2 text-xs bg-[var(--theme-surface)] dark:bg-[var(--theme-surface)] border-[var(--theme-border)] dark:border-[var(--theme-border)] text-[var(--theme-text-heading)] dark:text-[var(--theme-text)]"
         />
         {query && (
           <button type="button" aria-label="مسح البحث" onClick={() => { setQuery(''); setPage(1); }}
@@ -97,29 +97,29 @@ export const LicensedHadithReader: React.FC<{ bookId: LicensedHadithBookId }> = 
           </button>
         )}
       </div>
-      <p className="text-[11px] font-bold text-[#047857] dark:text-[#D4AF47]">
+      <p className="text-[11px] font-bold text-[var(--theme-primary-text)] dark:text-[var(--theme-accent)]">
         {filtered.length.toLocaleString('ar-EG')} نتيجة · صفحة {safePage.toLocaleString('ar-EG')} من {totalPages.toLocaleString('ar-EG')}
       </p>
       <div className="space-y-2 max-h-[50vh] overflow-y-auto pl-1">
         {visible.map((rec, i) => (
-          <article key={`${rec.n}-${i}`} className="p-3 rounded-xl bg-white/80 dark:bg-[#0F2E26]/80 border border-[#D8D1C0] dark:border-[#243B34]">
-            <div className="text-[11px] font-bold text-[#047857] dark:text-[#D4AF47] mb-1">
+          <article key={`${rec.n}-${i}`} className="p-3 rounded-xl bg-white/80 dark:bg-[var(--theme-surface)]/80 border border-[var(--theme-border)] dark:border-[var(--theme-border)]">
+            <div className="text-[11px] font-bold text-[var(--theme-primary-text)] dark:text-[var(--theme-accent)] mb-1">
               {pack.book.titleAr} · رقم المصدر {rec.n.toLocaleString('ar-EG')}
               {rec.chapter ? ` · ${rec.chapter}` : ''}
               {rec.grade ? ` · الحكم: ${rec.grade}` : ''}
             </div>
-            <p className="text-sm leading-loose text-[#1C1B18] dark:text-[#F6F2E9]">{rec.text}</p>
+            <p className="text-sm leading-loose text-[var(--theme-text)] dark:text-[var(--theme-text)]">{rec.text}</p>
           </article>
         ))}
         {visible.length === 0 && (
-          <p className="text-xs text-[#4A5D52] dark:text-[#B8B3A6]">لا نتائج مطابقة في هذه الحزمة.</p>
+          <p className="text-xs text-[var(--theme-text-muted)] dark:text-[var(--theme-text-muted)]">لا نتائج مطابقة في هذه الحزمة.</p>
         )}
       </div>
       <div className="flex items-center gap-2">
         <button type="button" disabled={safePage <= 1} onClick={() => setPage(safePage - 1)}
-          className="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 disabled:opacity-50 text-xs font-bold">السابق</button>
+          className="px-3 py-1.5 rounded-lg bg-[var(--theme-surface-alt)] dark:bg-[var(--theme-hero-bg)] disabled:opacity-50 text-xs font-bold">السابق</button>
         <button type="button" disabled={safePage >= totalPages} onClick={() => setPage(safePage + 1)}
-          className="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 disabled:opacity-50 text-xs font-bold">التالي</button>
+          className="px-3 py-1.5 rounded-lg bg-[var(--theme-surface-alt)] dark:bg-[var(--theme-hero-bg)] disabled:opacity-50 text-xs font-bold">التالي</button>
       </div>
     </div>
   );

@@ -377,7 +377,7 @@ export const AyahImageCardModal: React.FC<AyahImageCardModalProps> = ({
         data-dialog-variant="modal"
         aria-label="بطاقة صورة الآية"
         onClick={(e) => e.stopPropagation()}
-        className="bg-[#fffdf9] dark:bg-[#181316] text-stone-900 dark:text-stone-100 border border-amber-400/60 dark:border-amber-500/30 rounded-3xl max-w-2xl w-full p-4 sm:p-5 shadow-2xl space-y-4 max-h-[95vh] flex flex-col rwr-dialog-panel"
+        className="bg-[var(--theme-surface)] dark:bg-[var(--theme-hero-bg)] text-stone-900 dark:text-stone-100 border border-amber-400/60 dark:border-amber-500/30 rounded-3xl max-w-2xl w-full p-4 sm:p-5 shadow-2xl space-y-4 max-h-[95vh] flex flex-col rwr-dialog-panel"
       >
         {/* Top Dialog Bar */}
         <div className="flex items-center justify-between pb-3 border-b border-stone-200 dark:border-white/10">
@@ -404,12 +404,12 @@ export const AyahImageCardModal: React.FC<AyahImageCardModalProps> = ({
         <div className="flex-1 overflow-y-auto pr-1 flex items-center justify-center">
           <div
             ref={cardRef}
-            className="w-full min-h-[290px] bg-[#fbf8ee] text-[#141210] rounded-2xl shadow-xl p-4 sm:p-7 flex flex-col justify-between items-center border-2 border-[#c9b38c] relative select-text"
+            className="w-full min-h-[290px] bg-[var(--theme-surface)] text-[var(--theme-text)] rounded-2xl shadow-xl p-4 sm:p-7 flex flex-col justify-between items-center border-2 border-[var(--theme-border)] relative select-text"
           >
             {/* 1. Ornate Quranic Surah Header Banner */}
-            <div className="w-full max-w-xl mx-auto rounded-xl border-2 border-[#7c6240] bg-[#f3ebe0] px-3 py-2 flex items-center justify-between shadow-xs relative overflow-hidden">
+            <div className="w-full max-w-xl mx-auto rounded-xl border-2 border-[var(--theme-border)] bg-[var(--theme-surface)] px-3 py-2 flex items-center justify-between shadow-xs relative overflow-hidden">
               <div className="hidden sm:flex items-center gap-1 opacity-75">
-                <svg className="w-28 h-8 text-[#a88a5f]" viewBox="0 0 140 36" fill="none" stroke="currentColor">
+                <svg className="w-28 h-8 text-[var(--theme-text-muted)]" viewBox="0 0 140 36" fill="none" stroke="currentColor">
                   <circle cx="20" cy="18" r="12" fill="#e7dac7" strokeWidth="1.5" />
                   <circle cx="20" cy="18" r="6" strokeWidth="1.2" />
                   <circle cx="55" cy="18" r="12" fill="#e7dac7" strokeWidth="1.5" />
@@ -420,17 +420,17 @@ export const AyahImageCardModal: React.FC<AyahImageCardModalProps> = ({
                 </svg>
               </div>
 
-              <div className="mx-auto px-6 sm:px-10 py-1 rounded-lg border border-[#7c6240] bg-[#fbf6ec] shadow-inner text-center">
+              <div className="mx-auto px-6 sm:px-10 py-1 rounded-lg border border-[var(--theme-border)] bg-[var(--theme-surface)] shadow-inner text-center">
                 <h2
                   data-quran-preserve="true"
-                  className="font-mushaf-uthmani text-xl sm:text-2xl text-[#181512] font-bold tracking-wide"
+                  className="font-mushaf-uthmani text-xl sm:text-2xl text-[var(--theme-text)] font-bold tracking-wide"
                 >
                   {formattedSurahTitle}
                 </h2>
               </div>
 
               <div className="hidden sm:flex items-center gap-1 opacity-75 transform scale-x-[-1]">
-                <svg className="w-28 h-8 text-[#a88a5f]" viewBox="0 0 140 36" fill="none" stroke="currentColor">
+                <svg className="w-28 h-8 text-[var(--theme-text-muted)]" viewBox="0 0 140 36" fill="none" stroke="currentColor">
                   <circle cx="20" cy="18" r="12" fill="#e7dac7" strokeWidth="1.5" />
                   <circle cx="20" cy="18" r="6" strokeWidth="1.2" />
                   <circle cx="55" cy="18" r="12" fill="#e7dac7" strokeWidth="1.5" />
@@ -447,12 +447,12 @@ export const AyahImageCardModal: React.FC<AyahImageCardModalProps> = ({
               <p
                 data-quran-preserve="true"
                 dir="rtl"
-                className="font-mushaf-uthmani text-[23px] sm:text-[29px] md:text-[33px] text-[#141210] leading-[2.25] tracking-normal text-center"
+                className="font-mushaf-uthmani text-[23px] sm:text-[29px] md:text-[33px] text-[var(--theme-text)] leading-[2.25] tracking-normal text-center"
               >
                 {effectiveAyahs.map((item) => (
                   <React.Fragment key={item.numberInSurah}>
                     <span>{item.text} </span>
-                    <span className="inline-flex items-center justify-center mx-1 text-[#6e5634] select-none">
+                    <span className="inline-flex items-center justify-center mx-1 text-[var(--theme-text-muted)] select-none">
                       {toArabicDigits(item.numberInSurah)}
                     </span>{' '}
                   </React.Fragment>
@@ -461,12 +461,12 @@ export const AyahImageCardModal: React.FC<AyahImageCardModalProps> = ({
             </div>
 
             {/* 3. Elegant Footer Metadata */}
-            <div className="w-full pt-2.5 border-t border-[#dfd0b4] flex flex-col items-center justify-center gap-0.5 text-center">
-              <span className="text-xs sm:text-sm font-bold text-[#6e5839]">
+            <div className="w-full pt-2.5 border-t border-[var(--theme-border)] flex flex-col items-center justify-center gap-0.5 text-center">
+              <span className="text-xs sm:text-sm font-bold text-[var(--theme-text-muted)]">
                 سورة {surahName} · {rangeLabel} · الصفحة {toArabicDigits(pageNumber)}
               </span>
               {includeAppAttribution && (
-                <span className="text-[11px] font-bold text-[#1b8a4e]">
+                <span className="text-[11px] font-bold text-[var(--theme-text-muted)]">
                   بواسطة تطبيق روح وريحان
                 </span>
               )}
@@ -480,7 +480,7 @@ export const AyahImageCardModal: React.FC<AyahImageCardModalProps> = ({
             type="button"
             onClick={handleDownloadImage}
             disabled={isGenerating}
-            className="py-2.5 px-3 rounded-xl bg-[#1b8a4e] hover:bg-[#15713f] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md active:scale-95 transition-all cursor-pointer"
+            className="py-2.5 px-3 rounded-xl bg-[var(--theme-hero-bg)] hover:bg-[var(--theme-hero-bg)] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md active:scale-95 transition-all cursor-pointer"
           >
             <Download className="w-4 h-4" />
             <span>{isGenerating ? 'جاري التجهيز...' : 'حفظ كصورة (PNG)'}</span>

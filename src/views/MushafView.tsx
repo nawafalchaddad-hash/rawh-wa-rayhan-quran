@@ -963,9 +963,9 @@ export const MushafView: React.FC<MushafViewProps> = ({
       colorType: newBookmarkColor,
       title,
       colorHex,
-      bgClass: 'bg-emerald-500/20',
-      borderClass: 'border-emerald-500',
-      textClass: 'text-emerald-600',
+      bgClass: 'bg-[var(--theme-primary)]/20',
+      borderClass: 'border-[var(--theme-primary)]',
+      textClass: 'text-[var(--theme-primary-text)]',
       page: currentPage,
       ayahNumberInSurah: targetAyah ? targetAyah.numberInSurah : 1,
       surahNumber: targetAyah ? targetAyah.surah.number : currentSurahNumber,
@@ -1682,34 +1682,34 @@ export const MushafView: React.FC<MushafViewProps> = ({
             aria-modal="true"
         data-dialog-variant="modal"
             aria-label="تشغيل إلى آية محددة"
-            className="w-full max-w-[360px] bg-[#f4f3ee] text-[#1f2421] rounded-[24px] p-5 shadow-2xl space-y-4"
+            className="w-full max-w-[360px] bg-[var(--theme-surface)] text-[var(--theme-text)] rounded-[24px] p-5 shadow-2xl space-y-4"
           >
-            <div className="flex items-center justify-between border-b border-[#e2e0d8] pb-2.5">
-              <h3 className="text-[17px] font-bold text-[#1f2421]">تشغيل إلى آية محددة</h3>
+            <div className="flex items-center justify-between border-b border-[var(--theme-border)] pb-2.5">
+              <h3 className="text-[17px] font-bold text-[var(--theme-text)]">تشغيل إلى آية محددة</h3>
               <button
                 type="button"
                 onClick={() => setIsPlayUntilOpen(false)}
                 aria-label="إغلاق تشغيل إلى آية"
-                className="text-[#7a7d78] hover:text-[#1f2421]"
+                className="text-[var(--theme-text-muted)] hover:text-[var(--theme-text)]"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <div className="space-y-3 text-sm">
-              <div className="flex items-center justify-between bg-white p-3 rounded-xl">
-                <span className="text-[#7a7d78]">من الآية:</span>
-                <span className="font-bold text-[#1f2421]">
+              <div className="flex items-center justify-between bg-[var(--theme-surface)] p-3 rounded-xl">
+                <span className="text-[var(--theme-text-muted)]">من الآية:</span>
+                <span className="font-bold text-[var(--theme-text)]">
                   {selectedAyah.surah.name}: {toArabicDigits(selectedAyah.numberInSurah)}
                 </span>
               </div>
 
-              <div className="flex items-center justify-between bg-white p-3 rounded-xl">
-                <span className="text-[#7a7d78]">إلى الآية:</span>
+              <div className="flex items-center justify-between bg-[var(--theme-surface)] p-3 rounded-xl">
+                <span className="text-[var(--theme-text-muted)]">إلى الآية:</span>
                 <select
                   value={playUntilEndAyahNum}
                   onChange={(e) => setPlayUntilEndAyahNum(Number(e.target.value))}
-                  className="font-bold text-[#1b8a4e] bg-transparent focus:outline-none cursor-pointer"
+                  className="font-bold text-[var(--theme-primary-text)] bg-transparent focus:outline-none cursor-pointer"
                 >
                   {currentSurahAyahsOnPage
                     .filter((a) => a.numberInSurah >= selectedAyah.numberInSurah)
@@ -1721,15 +1721,15 @@ export const MushafView: React.FC<MushafViewProps> = ({
                 </select>
               </div>
 
-              <div className="flex items-center justify-between bg-white p-3 rounded-xl">
-                <span className="text-[#7a7d78] flex items-center gap-1.5">
-                  <Repeat className="w-4 h-4 text-[#1b8a4e]" />
+              <div className="flex items-center justify-between bg-[var(--theme-surface)] p-3 rounded-xl">
+                <span className="text-[var(--theme-text-muted)] flex items-center gap-1.5">
+                  <Repeat className="w-4 h-4 text-[var(--theme-primary-text)]" />
                   <span>تكرار النطاق:</span>
                 </span>
                 <select
                   value={playRangeRepeatCount}
                   onChange={(e) => setPlayRangeRepeatCount(Number(e.target.value))}
-                  className="font-bold text-[#1f2421] bg-transparent focus:outline-none cursor-pointer"
+                  className="font-bold text-[var(--theme-text)] bg-transparent focus:outline-none cursor-pointer"
                 >
                   <option value={1}>مرة واحدة</option>
                   <option value={2}>مرتان</option>
@@ -1738,12 +1738,12 @@ export const MushafView: React.FC<MushafViewProps> = ({
                 </select>
               </div>
 
-              <div className="flex items-center justify-between bg-white p-3 rounded-xl">
-                <span className="text-[#7a7d78]">القارئ:</span>
+              <div className="flex items-center justify-between bg-[var(--theme-surface)] p-3 rounded-xl">
+                <span className="text-[var(--theme-text-muted)]">القارئ:</span>
                 <button
                   type="button"
                   onClick={() => setIsAudioRecitersOpen(true)}
-                  className="font-bold text-[#1b8a4e] text-xs cursor-pointer"
+                  className="font-bold text-[var(--theme-primary-text)] text-xs cursor-pointer"
                 >
                   {selectedReciter.name} ▾
                 </button>
@@ -1753,7 +1753,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
             <button
               type="button"
               onClick={handleStartPlayUntil}
-              className="w-full py-3 rounded-xl bg-[#1b8a4e] hover:bg-[#15713f] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm cursor-pointer"
+              className="w-full py-3 rounded-xl bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-on-primary)] font-bold text-sm flex items-center justify-center gap-2 shadow-sm cursor-pointer"
             >
               <Play className="w-4 h-4 fill-current" />
               <span>بدء التلاوة</span>
@@ -1929,8 +1929,8 @@ export const MushafView: React.FC<MushafViewProps> = ({
             onClick={(e) => e.stopPropagation()}
             className={`w-full max-w-lg mx-3 mb-3 sm:mb-0 rounded-3xl border shadow-2xl px-5 py-4 max-h-[82dvh] overflow-y-auto ${
               isDark
-                ? 'bg-[#191815] border-amber-500/20 text-[#f2ede2]'
-                : 'bg-[#f3f2ed] border-[#d5c49e] text-[#1f2421]'
+                ? 'bg-[var(--theme-hero-bg)] border-[var(--theme-accent)]/20 text-[var(--theme-hero-text)]'
+                : 'bg-[var(--theme-surface)] border-[var(--theme-border)] text-[var(--theme-text)]'
             }`}
           >
             <div className="flex items-start justify-between gap-3">
@@ -1940,7 +1940,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
                 </div>
                 <div
                   className={`text-[13.5px] ${
-                    isDark ? 'text-neutral-400' : 'text-[#7a7d78]'
+                    isDark ? 'text-[var(--theme-text-muted)]' : 'text-[var(--theme-text-muted)]'
                   }`}
                 >
                   {wordLexicon.surahName}: {toArabicDigits(wordLexicon.ayahNumber)}
@@ -1961,20 +1961,20 @@ export const MushafView: React.FC<MushafViewProps> = ({
               <div className="mt-3 space-y-2.5 text-[16px] leading-relaxed">
                 <p>{wordLexicon.entry.meaning}</p>
                 {wordLexicon.entry.explanation && (
-                  <p className={isDark ? 'text-neutral-300' : 'text-[#4a4d48]'}>
+                  <p className={isDark ? 'text-[var(--theme-text-muted)]' : 'text-[var(--theme-text)]'}>
                     {wordLexicon.entry.explanation}
                   </p>
                 )}
                 <p
                   className={`text-[13.5px] ${
-                    isDark ? 'text-neutral-400' : 'text-[#7a7d78]'
+                    isDark ? 'text-[var(--theme-text-muted)]' : 'text-[var(--theme-text-muted)]'
                   }`}
                 >
                   الجذر: {wordLexicon.entry.root} · {wordLexicon.entry.partOfSpeech}
                 </p>
                 <p
                   className={`text-[13.5px] border-t pt-2.5 ${
-                    isDark ? 'border-white/10 text-neutral-400' : 'border-[#e2e0d8] text-[#7a7d78]'
+                    isDark ? 'border-white/10 text-[var(--theme-text-muted)]' : 'border-[var(--theme-border)] text-[var(--theme-text-muted)]'
                   }`}
                 >
                   المصدر: {wordLexicon.entry.source}

@@ -101,52 +101,22 @@ const TarteelAyahEndMarker: React.FC<{
       ? 'text-[10.5px] sm:text-[11px]'
       : 'text-[11.5px] sm:text-[12px]';
 
-  const outerFill = isActive
-    ? isDark
-      ? '#064e3b'
-      : '#ecfdf5'
-    : isDark
-    ? '#231f18'
-    : '#f2ead7';
-  const outerStroke = isActive
-    ? isDark
-      ? '#34d399'
-      : '#047857'
-    : isDark
-    ? '#b99b66'
-    : '#9e8252';
-  const innerFill = isActive
-    ? isDark
-      ? '#0a2e24'
-      : '#ffffff'
-    : isDark
-    ? '#181510'
-    : '#fbf8ef';
-  const innerStroke = isActive
-    ? isDark
-      ? '#6ee7b7'
-      : '#10b981'
-    : isDark
-    ? '#9e8252'
-    : '#b59a6a';
-  const dotFill = isActive
-    ? isDark
-      ? '#34d399'
-      : '#047857'
-    : isDark
-    ? '#c9ad78'
-    : '#8b6f3e';
+  const outerFill = isActive ? 'var(--theme-primary-soft)' : 'var(--theme-surface-alt)';
+  const outerStroke = isActive ? 'var(--theme-primary)' : 'var(--theme-accent)';
+  const innerFill = 'var(--theme-surface)';
+  const innerStroke = isActive ? 'var(--theme-primary)' : 'var(--theme-accent)';
+  const dotFill = isActive ? 'var(--theme-primary)' : 'var(--theme-accent-strong)';
   const textColorClass = isActive
     ? isDark
-      ? 'text-emerald-200'
-      : 'text-emerald-900'
+      ? 'text-[var(--theme-primary-text)]'
+      : 'text-[var(--theme-primary-text)]'
     : isDark
     ? isRevealed
-      ? 'text-[#f3deb0]'
-      : 'text-[#d8bf8c]'
+      ? 'text-[var(--theme-hero-text)]'
+      : 'text-[var(--theme-text-muted)]'
     : isRevealed
-    ? 'text-[#2b2216]'
-    : 'text-[#5c4520]';
+    ? 'text-[var(--theme-text)]'
+    : 'text-[var(--theme-text)]';
 
   return (
     <span
@@ -520,16 +490,16 @@ export const TarteelTrainingOverlay: React.FC<TarteelTrainingOverlayProps> = ({
       onPointerDown={(e) => e.stopPropagation()}
       className={`absolute inset-0 z-30 flex flex-col rounded-2xl border overflow-hidden transition-colors ${
         isDark
-          ? 'bg-[#141310] border-[#b99b66]/35 text-[#ece6d8]'
-          : 'bg-[#E9F1E2] border-[#d8c8a2] text-[#141210]'
+          ? 'bg-[var(--theme-hero-bg)] border-[var(--theme-accent)]/35 text-[var(--theme-hero-text)]'
+          : 'bg-[var(--theme-surface)] border-[var(--theme-border)] text-[var(--theme-text)]'
       }`}
     >
       {/* Compact Top Training Control Bar */}
       <div
         className={`px-3 py-2 border-b flex items-center justify-between gap-2 shrink-0 ${
           isDark
-            ? 'bg-[#1a1814] border-[#b99b66]/25'
-            : 'bg-[#f4ede0] border-[#dfd1b2]'
+            ? 'bg-[var(--theme-hero-bg)] border-[var(--theme-accent)]/25'
+            : 'bg-[var(--theme-surface)] border-[var(--theme-border)]'
         }`}
       >
         <div className="flex items-center gap-2 min-w-0">
@@ -539,10 +509,10 @@ export const TarteelTrainingOverlay: React.FC<TarteelTrainingOverlayProps> = ({
             title={isListening ? 'إيقاف الاستماع مؤقتاً' : 'تشغيل الاستماع الصوتي'}
             className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-all cursor-pointer ${
               isListening
-                ? 'bg-emerald-600 text-white shadow-sm ring-4 ring-emerald-500/20'
+                ? 'bg-[var(--theme-primary)] text-[var(--theme-on-primary)] shadow-sm ring-4 ring-[var(--theme-primary)]/20'
                 : isDark
-                ? 'bg-white/10 text-amber-200 hover:bg-white/15'
-                : 'bg-white text-[#5c492b] border border-[#d5c49e] hover:bg-amber-50'
+                ? 'bg-white/10 text-[var(--theme-hero-accent)] hover:bg-white/15'
+                : 'bg-[var(--theme-surface)] text-[var(--theme-accent-strong)] border border-[var(--theme-border)] hover:bg-[var(--theme-accent-soft)]'
             }`}
           >
             {isListening ? (
@@ -560,8 +530,8 @@ export const TarteelTrainingOverlay: React.FC<TarteelTrainingOverlayProps> = ({
               <span
                 className={`text-[10.5px] font-bold px-1.5 py-0.5 rounded-md ${
                   isDark
-                    ? 'bg-emerald-500/20 text-emerald-300'
-                    : 'bg-emerald-100 text-emerald-800'
+                    ? 'bg-[var(--theme-primary)]/20 text-[var(--theme-primary-text)]'
+                    : 'bg-[var(--theme-primary-soft)] text-[var(--theme-primary-text)]'
                 }`}
               >
                 {toArabicDigitsLocal(revealedCount)} / {toArabicDigitsLocal(pageAyahs.length)}
@@ -569,7 +539,7 @@ export const TarteelTrainingOverlay: React.FC<TarteelTrainingOverlayProps> = ({
             </div>
             <p
               className={`text-[10.5px] truncate ${
-                isDark ? 'text-neutral-400' : 'text-[#6c5b3e]'
+                isDark ? 'text-[var(--theme-text-muted)]' : 'text-[var(--theme-accent-strong)]'
               }`}
             >
               {isPageCompleted
@@ -594,11 +564,11 @@ export const TarteelTrainingOverlay: React.FC<TarteelTrainingOverlayProps> = ({
             className={`inline-flex items-center gap-1 px-2 py-1.5 rounded-xl text-[11.5px] font-bold border shrink-0 transition-colors cursor-pointer ${
               isSettingsOpen
                 ? isDark
-                  ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200'
-                  : 'bg-emerald-50 border-emerald-500 text-emerald-900'
+                  ? 'bg-[var(--theme-primary)]/20 border-[var(--theme-primary)]/50 text-[var(--theme-primary-text)]'
+                  : 'bg-[var(--theme-primary-soft)] border-[var(--theme-primary)] text-[var(--theme-primary-text)]'
                 : isDark
-                ? 'bg-white/5 hover:bg-white/10 border-white/15 text-amber-200'
-                : 'bg-white hover:bg-amber-50 border-[#d5c49e] text-[#4a381d]'
+                ? 'bg-white/5 hover:bg-white/10 border-white/15 text-[var(--theme-hero-accent)]'
+                : 'bg-[var(--theme-surface)] hover:bg-[var(--theme-accent-soft)] border-[var(--theme-border)] text-[var(--theme-accent-strong)]'
             }`}
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -611,8 +581,8 @@ export const TarteelTrainingOverlay: React.FC<TarteelTrainingOverlayProps> = ({
             data-testid="tarteel-exit-btn"
             className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[12px] font-extrabold border shrink-0 transition-colors cursor-pointer ${
               isDark
-                ? 'bg-white/5 hover:bg-white/10 border-white/15 text-amber-200'
-                : 'bg-white hover:bg-amber-50 border-[#d5c49e] text-[#4a381d]'
+                ? 'bg-white/5 hover:bg-white/10 border-white/15 text-[var(--theme-hero-accent)]'
+                : 'bg-[var(--theme-surface)] hover:bg-[var(--theme-accent-soft)] border-[var(--theme-border)] text-[var(--theme-accent-strong)]'
             }`}
           >
             <X className="w-3.5 h-3.5" />
@@ -627,8 +597,8 @@ export const TarteelTrainingOverlay: React.FC<TarteelTrainingOverlayProps> = ({
           data-testid="tarteel-settings-panel"
           className={`px-3 py-2.5 border-b shrink-0 space-y-2 ${
             isDark
-              ? 'bg-[#171511] border-[#b99b66]/25 text-[#ece6d8]'
-              : 'bg-[#f8f3e8] border-[#dfd1b2] text-[#2b2216]'
+              ? 'bg-[var(--theme-hero-bg)] border-[var(--theme-accent)]/25 text-[var(--theme-hero-text)]'
+              : 'bg-[var(--theme-surface)] border-[var(--theme-border)] text-[var(--theme-text)]'
           }`}
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -641,17 +611,17 @@ export const TarteelTrainingOverlay: React.FC<TarteelTrainingOverlayProps> = ({
                 className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-[11.5px] font-bold border transition-all cursor-pointer ${
                   colorMode === 'natural'
                     ? isDark
-                      ? 'bg-[#2a251c] border-[#d8bf8c] text-[#f3deb0] shadow-xs'
-                      : 'bg-white border-[#8b6f3e] text-[#141210] shadow-xs'
+                      ? 'bg-[var(--theme-hero-bg)] border-[var(--theme-border)] text-[var(--theme-hero-text)] shadow-xs'
+                      : 'bg-[var(--theme-surface)] border-[var(--theme-accent)] text-[var(--theme-text)] shadow-xs'
                     : isDark
-                    ? 'bg-white/5 border-white/10 text-neutral-400 hover:text-neutral-200'
-                    : 'bg-white/60 border-[#dfd1b2] text-[#6c5b3e] hover:bg-white'
+                    ? 'bg-white/5 border-white/10 text-[var(--theme-text-muted)] hover:text-[var(--theme-text-muted)]'
+                    : 'bg-white/60 border-[var(--theme-border)] text-[var(--theme-accent-strong)] hover:bg-white'
                 }`}
               >
                 <span
                   aria-hidden="true"
                   className={`w-2.5 h-2.5 rounded-full border ${
-                    isDark ? 'bg-[#ece6d8] border-white/30' : 'bg-[#141210] border-black/20'
+                    isDark ? 'bg-[var(--theme-surface)] border-white/30' : 'bg-[var(--theme-hero-bg)] border-black/20'
                   }`}
                 />
                 <span>طبيعي</span>
@@ -664,23 +634,23 @@ export const TarteelTrainingOverlay: React.FC<TarteelTrainingOverlayProps> = ({
                 className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-[11.5px] font-bold border transition-all cursor-pointer ${
                   colorMode === 'highlighted'
                     ? isDark
-                      ? 'bg-emerald-950/60 border-emerald-400 text-emerald-200 shadow-xs'
-                      : 'bg-emerald-50 border-emerald-600 text-emerald-900 shadow-xs'
+                      ? 'bg-[var(--theme-primary)]/60 border-[var(--theme-primary)] text-[var(--theme-primary-text)] shadow-xs'
+                      : 'bg-[var(--theme-primary-soft)] border-[var(--theme-primary)] text-[var(--theme-primary-text)] shadow-xs'
                     : isDark
-                    ? 'bg-white/5 border-white/10 text-neutral-400 hover:text-neutral-200'
-                    : 'bg-white/60 border-[#dfd1b2] text-[#6c5b3e] hover:bg-white'
+                    ? 'bg-white/5 border-white/10 text-[var(--theme-text-muted)] hover:text-[var(--theme-text-muted)]'
+                    : 'bg-white/60 border-[var(--theme-border)] text-[var(--theme-accent-strong)] hover:bg-white'
                 }`}
               >
                 <span className="inline-flex items-center gap-0.5" aria-hidden="true">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#c99e44]" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[var(--theme-primary)]" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[var(--theme-surface-alt)]" />
                 </span>
                 <span>مميز</span>
               </button>
             </div>
           </div>
 
-          <p className={`text-[10.5px] leading-relaxed ${isDark ? 'text-neutral-400' : 'text-[#6c5b3e]'}`}>
+          <p className={`text-[10.5px] leading-relaxed ${isDark ? 'text-[var(--theme-text-muted)]' : 'text-[var(--theme-accent-strong)]'}`}>
             {colorMode === 'highlighted'
               ? 'الكلمات الصحيحة بالأخضر الزمردي والآية المكتملة بالذهبي الهادئ — وتظهر الأخطاء بالأحمر دائماً.'
               : 'يظهر النص بلون المصحف العادي دون تلوين — وتظهر الأخطاء بالأحمر دائماً.'}
@@ -749,8 +719,8 @@ export const TarteelTrainingOverlay: React.FC<TarteelTrainingOverlayProps> = ({
         <div
           className={`px-3 py-2 border-b text-[12px] font-bold flex items-center gap-2 shrink-0 ${
             isDark
-              ? 'bg-amber-950/60 border-amber-500/30 text-amber-200'
-              : 'bg-amber-50 border-amber-300 text-amber-900'
+              ? 'bg-[var(--theme-hero-accent)]/60 border-[var(--theme-accent)]/30 text-[var(--theme-hero-accent)]'
+              : 'bg-[var(--theme-accent-soft)] border-[var(--theme-accent)] text-[var(--theme-accent-strong)]'
           }`}
         >
           <AlertCircle className="w-4 h-4 shrink-0" />
@@ -763,8 +733,8 @@ export const TarteelTrainingOverlay: React.FC<TarteelTrainingOverlayProps> = ({
         data-testid="tarteel-privacy-notice"
         className={`px-3 py-2 border-b text-[11.5px] leading-relaxed shrink-0 ${
           isDark
-            ? 'bg-white/[0.04] border-white/10 text-neutral-300'
-            : 'bg-white/60 border-[#dfd1b2] text-[#5c492b]'
+            ? 'bg-white/[0.04] border-white/10 text-[var(--theme-text-muted)]'
+            : 'bg-white/60 border-[var(--theme-border)] text-[var(--theme-accent-strong)]'
         }`}
       >
         خصوصية التسميع: لا يبدأ الميكروفون إلا بضغطك زرّه. التطبيق نفسه
@@ -781,8 +751,8 @@ export const TarteelTrainingOverlay: React.FC<TarteelTrainingOverlayProps> = ({
         <div
           className={`px-3 py-2 border-b text-[11.5px] leading-relaxed shrink-0 flex flex-wrap items-center gap-x-3 gap-y-1 ${
             isDark
-              ? 'bg-white/[0.04] border-white/10 text-neutral-300'
-              : 'bg-white/60 border-[#dfd1b2] text-[#5c492b]'
+              ? 'bg-white/[0.04] border-white/10 text-[var(--theme-text-muted)]'
+              : 'bg-white/60 border-[var(--theme-border)] text-[var(--theme-accent-strong)]'
           }`}
         >
           {lastHeardText && (
@@ -803,8 +773,8 @@ export const TarteelTrainingOverlay: React.FC<TarteelTrainingOverlayProps> = ({
                   }}
                   className={`px-2 py-0.5 rounded-lg text-[11px] font-extrabold border cursor-pointer ${
                     isDark
-                      ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200'
-                      : 'bg-emerald-50 border-emerald-600 text-emerald-900'
+                      ? 'bg-[var(--theme-primary)]/20 border-[var(--theme-primary)]/50 text-[var(--theme-primary-text)]'
+                      : 'bg-[var(--theme-primary-soft)] border-[var(--theme-primary)] text-[var(--theme-primary-text)]'
                   }`}
                 >
                   الانتقال إليها
@@ -853,7 +823,7 @@ export const TarteelTrainingOverlay: React.FC<TarteelTrainingOverlayProps> = ({
                     <span
                       aria-hidden="true"
                       className={`block my-3 border-t border-dashed ${
-                        isDark ? 'border-[#b99b66]/30' : 'border-[#c9b382]/60'
+                        isDark ? 'border-[var(--theme-accent)]/30' : 'border-[var(--theme-border)]/60'
                       }`}
                     />
                   )}
@@ -864,8 +834,8 @@ export const TarteelTrainingOverlay: React.FC<TarteelTrainingOverlayProps> = ({
                       className={`inline transition-colors duration-200 ${
                         colorMode === 'highlighted'
                           ? isDark
-                            ? 'text-[#dfc07a]'
-                            : 'text-[#8c671e]'
+                            ? 'text-[var(--theme-text-muted)]'
+                            : 'text-[var(--theme-text-muted)]'
                           : ''
                       }`}
                     >
@@ -891,8 +861,8 @@ export const TarteelTrainingOverlay: React.FC<TarteelTrainingOverlayProps> = ({
                                 className={`transition-colors duration-150 ${
                                   colorMode === 'highlighted'
                                     ? isDark
-                                      ? 'rounded px-0.5 bg-emerald-500/15 text-emerald-400'
-                                      : 'rounded px-0.5 bg-emerald-50/90 text-emerald-700'
+                                      ? 'rounded px-0.5 bg-[var(--theme-primary)]/15 text-[var(--theme-primary-text)]'
+                                      : 'rounded px-0.5 bg-[var(--theme-primary-soft)]/90 text-[var(--theme-primary-text)]'
                                     : ''
                                 }`}
                               >
@@ -929,7 +899,7 @@ export const TarteelTrainingOverlay: React.FC<TarteelTrainingOverlayProps> = ({
                               </span>
                               <span
                                 className={`pointer-events-none absolute inset-x-[1px] top-[58%] h-[2.5px] rounded-full ${
-                                  isDark ? 'bg-emerald-400/60' : 'bg-emerald-700/55'
+                                  isDark ? 'bg-[var(--theme-primary)]/60' : 'bg-[var(--theme-primary)]/55'
                                 }`}
                               />
                             </span>{' '}
@@ -959,7 +929,7 @@ export const TarteelTrainingOverlay: React.FC<TarteelTrainingOverlayProps> = ({
                             </span>
                             <span
                               className={`pointer-events-none absolute inset-x-[1px] top-[58%] h-[2.5px] rounded-full ${
-                                isDark ? 'bg-[#b99b66]/40' : 'bg-[#9e8252]/55'
+                                isDark ? 'bg-[var(--theme-hero-accent)]/40' : 'bg-[var(--theme-hero-accent)]/55'
                               }`}
                             />
                           </span>{' '}
@@ -982,12 +952,12 @@ export const TarteelTrainingOverlay: React.FC<TarteelTrainingOverlayProps> = ({
           <div
             className={`mt-5 p-3.5 rounded-2xl border flex flex-col sm:flex-row items-center justify-between gap-3 ${
               isDark
-                ? 'bg-emerald-950/40 border-emerald-500/35 text-emerald-100'
-                : 'bg-emerald-50 border-emerald-300 text-emerald-950'
+                ? 'bg-[var(--theme-primary)]/40 border-[var(--theme-primary)]/35 text-[var(--theme-primary-soft)]'
+                : 'bg-[var(--theme-primary-soft)] border-[var(--theme-primary)] text-[var(--theme-primary-text)]'
             }`}
           >
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
+              <CheckCircle2 className="w-5 h-5 text-[var(--theme-primary-text)] shrink-0" />
               <span className="text-xs sm:text-sm font-extrabold">
                 بارك الله فيك! أتممت تدريب الصفحة {toArabicDigitsLocal(currentPage)} بالكامل.
               </span>
@@ -1004,8 +974,8 @@ export const TarteelTrainingOverlay: React.FC<TarteelTrainingOverlayProps> = ({
                 }}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
                   isDark
-                    ? 'bg-white/5 border-white/15 text-emerald-200 hover:bg-white/10'
-                    : 'bg-white border-emerald-300 text-emerald-800 hover:bg-emerald-100/60'
+                    ? 'bg-white/5 border-white/15 text-[var(--theme-primary-text)] hover:bg-white/10'
+                    : 'bg-[var(--theme-surface)] border-[var(--theme-primary)] text-[var(--theme-primary-text)] hover:bg-[var(--theme-primary-soft)]/60'
                 }`}
               >
                 إعادة الصفحة
@@ -1017,7 +987,7 @@ export const TarteelTrainingOverlay: React.FC<TarteelTrainingOverlayProps> = ({
                     e.stopPropagation();
                     onGoToPage(currentPage + 1);
                   }}
-                  className="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer"
+                  className="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[var(--theme-primary)] hover:bg-[var(--theme-primary)] text-[var(--theme-on-primary)] cursor-pointer"
                 >
                   الصفحة التالية
                 </button>
@@ -1031,8 +1001,8 @@ export const TarteelTrainingOverlay: React.FC<TarteelTrainingOverlayProps> = ({
       <div
         className={`px-3 py-2 border-t flex items-center justify-between gap-2 shrink-0 ${
           isDark
-            ? 'bg-[#1a1814] border-[#b99b66]/20'
-            : 'bg-[#f4ede0] border-[#dfd1b2]'
+            ? 'bg-[var(--theme-hero-bg)] border-[var(--theme-accent)]/20'
+            : 'bg-[var(--theme-surface)] border-[var(--theme-border)]'
         }`}
       >
         <div className="flex items-center gap-1.5">
@@ -1047,8 +1017,8 @@ export const TarteelTrainingOverlay: React.FC<TarteelTrainingOverlayProps> = ({
                 }}
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11.5px] font-bold border cursor-pointer ${
                   isDark
-                    ? 'bg-white/5 hover:bg-white/10 border-white/10 text-amber-200'
-                    : 'bg-white hover:bg-amber-50 border-[#d5c49e] text-[#5c492b]'
+                    ? 'bg-white/5 hover:bg-white/10 border-white/10 text-[var(--theme-hero-accent)]'
+                    : 'bg-[var(--theme-surface)] hover:bg-[var(--theme-accent-soft)] border-[var(--theme-border)] text-[var(--theme-accent-strong)]'
                 }`}
               >
                 <Eye className="w-3.5 h-3.5 shrink-0" />
@@ -1072,8 +1042,8 @@ export const TarteelTrainingOverlay: React.FC<TarteelTrainingOverlayProps> = ({
                   onClick={handleRetryCurrentAyah}
                   className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11.5px] font-bold border cursor-pointer ${
                     isDark
-                      ? 'bg-white/5 hover:bg-white/10 border-white/10 text-neutral-200'
-                      : 'bg-white hover:bg-amber-50 border-[#d5c49e] text-[#5c492b]'
+                      ? 'bg-white/5 hover:bg-white/10 border-white/10 text-[var(--theme-text-muted)]'
+                      : 'bg-[var(--theme-surface)] hover:bg-[var(--theme-accent-soft)] border-[var(--theme-border)] text-[var(--theme-accent-strong)]'
                   }`}
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
@@ -1095,8 +1065,8 @@ export const TarteelTrainingOverlay: React.FC<TarteelTrainingOverlayProps> = ({
             }}
             className={`p-1.5 rounded-lg border disabled:opacity-35 cursor-pointer ${
               isDark
-                ? 'bg-white/5 border-white/10 text-amber-200'
-                : 'bg-white border-[#d5c49e] text-[#5c492b]'
+                ? 'bg-white/5 border-white/10 text-[var(--theme-hero-accent)]'
+                : 'bg-[var(--theme-surface)] border-[var(--theme-border)] text-[var(--theme-accent-strong)]'
             }`}
             title="الصفحة السابقة"
             aria-label="الصفحة السابقة"
@@ -1115,8 +1085,8 @@ export const TarteelTrainingOverlay: React.FC<TarteelTrainingOverlayProps> = ({
             }}
             className={`p-1.5 rounded-lg border disabled:opacity-35 cursor-pointer ${
               isDark
-                ? 'bg-white/5 border-white/10 text-amber-200'
-                : 'bg-white border-[#d5c49e] text-[#5c492b]'
+                ? 'bg-white/5 border-white/10 text-[var(--theme-hero-accent)]'
+                : 'bg-[var(--theme-surface)] border-[var(--theme-border)] text-[var(--theme-accent-strong)]'
             }`}
             title="الصفحة التالية"
             aria-label="الصفحة التالية"

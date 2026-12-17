@@ -414,15 +414,15 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
       onClick={() => onChange(!checked)}
       className={`relative w-12 h-7 rounded-full border transition-colors duration-200 shrink-0 flex items-center px-0.5 rwr-focus ${
         checked
-          ? 'bg-[#047857] border-[#C59B27]'
-          : 'bg-slate-300 dark:bg-[#061812] border-slate-400 dark:border-[#243B34]'
+          ? 'bg-[var(--theme-primary)] border-[var(--theme-hero-accent)]'
+          : 'bg-[var(--theme-surface-alt)] dark:bg-[var(--theme-hero-bg)] border-[var(--theme-border)] dark:border-[var(--theme-border)]'
       }`}
     >
       <span
         className={`w-5 h-5 rounded-full shadow-sm transition-transform duration-200 flex items-center justify-center ${
           checked
-            ? '-translate-x-5 bg-[#F6F2E9] text-[#059669]'
-            : 'translate-x-0 bg-white dark:bg-[#D1C7AC] text-slate-500'
+            ? '-translate-x-5 bg-[var(--theme-bg)] text-[var(--theme-primary-text)]'
+            : 'translate-x-0 bg-[var(--theme-surface)] dark:bg-[var(--theme-surface-alt)] text-[var(--theme-text-muted)]'
         }`}
       >
         {checked && <Check className="w-3 h-3 stroke-[3]" />}
@@ -437,12 +437,12 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
       aria-modal="true"
         data-dialog-variant="fullscreen"
       aria-labelledby="technical-settings-title"
-      className="fixed inset-0 z-50 w-full h-[100dvh] bg-[#F6F2E9] dark:bg-[#0C1815] text-[#1C1B18] dark:text-[#F6F2E9] font-sans overflow-y-auto overflow-x-hidden flex flex-col animate-fade-in"
+      className="fixed inset-0 z-50 w-full h-[100dvh] bg-[var(--theme-bg)] dark:bg-[var(--theme-bg)] text-[var(--theme-text)] dark:text-[var(--theme-text)] font-sans overflow-y-auto overflow-x-hidden flex flex-col animate-fade-in"
     >
       <RuhSvgDefs />
 
       {/* 1. الشريط العلوي التقني في سطر واحد متناسق دون أي اقتصاص أو تكديس */}
-      <header className="sticky top-0 z-30 w-full bg-[#0F2E26]/95 dark:bg-[#071D15]/95 backdrop-blur-md border-b border-[#C59B27]/55 text-[#F6F2E9] px-3 sm:px-6 py-2.5 shadow-sm shrink-0">
+      <header className="sticky top-0 z-30 w-full bg-[var(--theme-hero-bg)]/95 dark:bg-[var(--theme-hero-bg)]/95 backdrop-blur-md border-b border-[var(--theme-hero-accent)]/55 text-[var(--theme-hero-text)] px-3 sm:px-6 py-2.5 shadow-sm shrink-0">
         <div className="max-w-3xl mx-auto flex items-center justify-between gap-2">
           {/* اليمين: زر الرجوع السياقي + العنوان في سطر واحد */}
           <div className="flex items-center gap-2 min-w-0">
@@ -456,21 +456,21 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                   onClose();
                 }
               }}
-              className="min-h-[48px] px-3 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] border border-[#C59B27]/55 text-xs font-bold flex items-center gap-1.5 transition active:scale-95 rwr-focus shrink-0 whitespace-nowrap"
+              className="min-h-[48px] px-3 rounded-xl bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-hero-text)] border border-[var(--theme-hero-accent)]/55 text-xs font-bold flex items-center gap-1.5 transition active:scale-95 rwr-focus shrink-0 whitespace-nowrap"
               aria-label={activeSection !== null ? 'العودة لقائمة الإعدادات' : 'العودة للشاشة الرئيسية'}
             >
               <ArrowRight className="w-4 h-4 shrink-0" />
               <span>{activeSection !== null ? 'الأقسام' : 'الرئيسية'}</span>
             </button>
 
-            <div className="w-9 h-9 rounded-xl bg-[#142621]/90 border border-[#C59B27]/55 hidden sm:flex items-center justify-center shrink-0">
-              <Settings className="w-4 h-4 text-[#C59B27]" />
+            <div className="w-9 h-9 rounded-xl bg-[var(--theme-hero-surface)]/90 border border-[var(--theme-hero-accent)]/55 hidden sm:flex items-center justify-center shrink-0">
+              <Settings className="w-4 h-4 text-[var(--theme-hero-accent)]" />
             </div>
 
             <div className="min-w-0 overflow-visible">
               <h1
                 id="technical-settings-title"
-                className="font-bold text-sm sm:text-base text-[#F6F2E9] font-surah-title whitespace-nowrap leading-[1.8] overflow-visible"
+                className="font-bold text-sm sm:text-base text-[var(--theme-hero-text)] font-surah-title whitespace-nowrap leading-[1.8] overflow-visible"
               >
                 {activeSectionMeta ? activeSectionMeta.title : 'مركز الإعدادات التقنية'}
               </h1>
@@ -479,15 +479,15 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
 
           {/* اليسار: شارة الحفظ التلقائي + تبديل المظهر + إغلاق سريع بأبعاد متطابقة */}
           <div className="flex items-center gap-1.5 shrink-0">
-            <span className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#142621] border border-[#D8D1C0] text-[11px] font-bold text-[#B8B3A6]">
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#0A9363]" />
+            <span className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--theme-hero-surface)] border border-[var(--theme-border)] text-[11px] font-bold text-[var(--theme-hero-muted)]">
+              <CheckCircle2 className="w-3.5 h-3.5 text-[var(--theme-primary-text)]" />
               <span>حفظ تلقائي فوري</span>
             </span>
 
             <button
               type="button"
               onClick={onToggleNightMode}
-              className="w-9 h-9 rounded-xl bg-[#142621] hover:bg-[#047857]/40 border border-[#C59B27]/55 text-[#C59B27] flex items-center justify-center transition active:scale-95 rwr-focus shrink-0"
+              className="w-9 h-9 rounded-xl bg-[var(--theme-hero-surface)] hover:bg-[var(--theme-primary)]/40 border border-[var(--theme-hero-accent)]/55 text-[var(--theme-hero-accent)] flex items-center justify-center transition active:scale-95 rwr-focus shrink-0"
               title={isNightMode ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع الليلي'}
               aria-label="تبديل المظهر"
             >
@@ -499,7 +499,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                 type="button"
                 data-dialog-close
                 onClick={onClose}
-                className="min-h-[48px] px-2.5 rounded-xl bg-[#142621] hover:bg-[#047857]/40 border border-[#C59B27]/55 text-[#B8B3A6] hover:text-white text-xs font-bold flex items-center justify-center transition active:scale-95 rwr-focus shrink-0"
+                className="min-h-[48px] px-2.5 rounded-xl bg-[var(--theme-hero-surface)] hover:bg-[var(--theme-primary)]/40 border border-[var(--theme-hero-accent)]/55 text-[var(--theme-hero-muted)] hover:text-[var(--theme-on-primary)] text-xs font-bold flex items-center justify-center transition active:scale-95 rwr-focus shrink-0"
                 title="إغلاق الإعدادات والعودة مباشرة إلى الشاشة الرئيسية"
                 aria-label="إغلاق الإعدادات والعودة للشاشة الرئيسية"
               >
@@ -527,21 +527,21 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                 onClick={() => setActiveSection(isCurrent ? null : sec.id)}
                 className={`h-11 px-3 rounded-xl border text-xs font-bold flex items-center justify-between gap-2 transition active:scale-98 rwr-focus ${
                   isCurrent
-                    ? 'bg-gradient-to-r from-[#C5A45E] to-amber-400 text-[#0F2E26] border-[#F5E1A4] shadow-sm'
-                    : 'bg-[#FFFDF8] dark:bg-[#0F2E26]/90 text-[#1C1B18] dark:text-[#F6F2E9] border-[#D8D1C0] dark:border-[#243B34] hover:border-[#C59B27]'
+                    ? 'bg-gradient-to-r from-[var(--theme-hero-accent)] to-[var(--theme-hero-accent)] text-[var(--theme-text-heading)] border-[var(--theme-border)] shadow-sm'
+                    : 'bg-[var(--theme-surface)] dark:bg-[var(--theme-surface)]/90 text-[var(--theme-text)] dark:text-[var(--theme-text)] border-[var(--theme-border)] dark:border-[var(--theme-border)] hover:border-[var(--theme-hero-accent)]'
                 }`}
               >
                 <span className="flex items-center gap-1.5 min-w-0">
                   <Icon
                     className={`w-4 h-4 shrink-0 ${
-                      isCurrent ? 'text-[#0F2E26]' : 'text-[#047857] dark:text-[#D4AF47]'
+                      isCurrent ? 'text-[var(--theme-text-heading)]' : 'text-[var(--theme-primary-text)] dark:text-[var(--theme-accent)]'
                     }`}
                   />
                   <span className="truncate">{sec.shortTitle}</span>
                 </span>
                 <ChevronLeft
                   className={`w-3.5 h-3.5 shrink-0 transition-transform ${
-                    isCurrent ? '-rotate-90 text-[#0F2E26]' : 'opacity-60'
+                    isCurrent ? '-rotate-90 text-[var(--theme-text-heading)]' : 'opacity-60'
                   }`}
                 />
               </button>
@@ -553,23 +553,23 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
         {activeSection === null && (
           <div className="space-y-3 animate-fade-in">
             {/* شريط الحالة التقنية للنظام في سطر علوي نظيف */}
-            <div className="p-4 rounded-2xl bg-[#FFFDF8] dark:bg-[#0F2E26]/90 border border-[#D8D1C0] dark:border-[#243B34] flex flex-wrap items-center justify-between gap-3">
+            <div className="p-4 rounded-2xl bg-[var(--theme-surface)] dark:bg-[var(--theme-surface)]/90 border border-[var(--theme-border)] dark:border-[var(--theme-border)] flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[#059669]/15 dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#D4AF47]/40 flex items-center justify-center shrink-0">
-                  <Sliders className="w-5 h-5 text-[#047857] dark:text-[#D4AF47]" />
+                <div className="w-10 h-10 rounded-xl bg-[var(--theme-primary)]/15 dark:bg-[var(--theme-surface-alt)] border border-[var(--theme-border)] dark:border-[var(--theme-accent)]/40 flex items-center justify-center shrink-0">
+                  <Sliders className="w-5 h-5 text-[var(--theme-primary-text)] dark:text-[var(--theme-accent)]" />
                 </div>
                 <div className="min-w-0">
-                  <h2 className="font-bold text-sm sm:text-base text-[#0F2E26] dark:text-[#F6F2E9]">
+                  <h2 className="font-bold text-sm sm:text-base text-[var(--theme-text-heading)] dark:text-[var(--theme-text)]">
                     منظومة الضبط والتحكم التقني
                   </h2>
-                  <p className="text-xs text-[#4A5D52] dark:text-[#B8B3A6] mt-0.5">
+                  <p className="text-xs text-[var(--theme-text-muted)] dark:text-[var(--theme-text-muted)] mt-0.5">
                     اختر أي قسم لفتح صفحته المستقلة وضبط تفضيلاتك بدقة دون تكديس
                   </p>
                 </div>
               </div>
               <div
                 dir="ltr"
-                className="px-3 py-1 rounded-xl bg-[#059669]/15 dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#D4AF47]/40 text-xs font-mono font-bold text-[#047857] dark:text-[#D4AF47] whitespace-nowrap"
+                className="px-3 py-1 rounded-xl bg-[var(--theme-primary)]/15 dark:bg-[var(--theme-surface-alt)] border border-[var(--theme-border)] dark:border-[var(--theme-accent)]/40 text-xs font-mono font-bold text-[var(--theme-primary-text)] dark:text-[var(--theme-accent)] whitespace-nowrap"
               >
                 {storageUsage.usedMB.toFixed(1)} MB
               </div>
@@ -584,23 +584,23 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                     key={sec.id}
                     type="button"
                     onClick={() => setActiveSection(sec.id)}
-                    className="p-4 rounded-2xl bg-[#FFFDF8] dark:bg-[#0F2E26]/90 hover:bg-[#FAF7F0]/70 dark:hover:bg-[#164936] border border-[#D8D1C0] dark:border-[#243B34] text-right flex flex-col justify-between gap-3 transition shadow-2xs active:scale-99 rwr-focus group"
+                    className="p-4 rounded-2xl bg-[var(--theme-surface)] dark:bg-[var(--theme-surface)]/90 hover:bg-[var(--theme-surface)]/70 dark:hover:bg-[var(--theme-hero-bg)] border border-[var(--theme-border)] dark:border-[var(--theme-border)] text-right flex flex-col justify-between gap-3 transition shadow-2xs active:scale-99 rwr-focus group"
                   >
                     <div className="flex items-start justify-between gap-3 w-full">
-                      <div className="w-10 h-10 rounded-xl bg-[#059669]/15 dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#D4AF47]/40 flex items-center justify-center shrink-0">
-                        <Icon className="w-5 h-5 text-[#047857] dark:text-[#D4AF47]" />
+                      <div className="w-10 h-10 rounded-xl bg-[var(--theme-primary)]/15 dark:bg-[var(--theme-surface-alt)] border border-[var(--theme-border)] dark:border-[var(--theme-accent)]/40 flex items-center justify-center shrink-0">
+                        <Icon className="w-5 h-5 text-[var(--theme-primary-text)] dark:text-[var(--theme-accent)]" />
                       </div>
-                      <span className="px-2.5 py-1 rounded-lg bg-[#059669]/10 dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#243B34] text-[11px] font-bold text-[#047857] dark:text-[#D4AF47] whitespace-nowrap">
+                      <span className="px-2.5 py-1 rounded-lg bg-[var(--theme-primary)]/10 dark:bg-[var(--theme-surface-alt)] border border-[var(--theme-border)] dark:border-[var(--theme-border)] text-[11px] font-bold text-[var(--theme-primary-text)] dark:text-[var(--theme-accent)] whitespace-nowrap">
                         {sec.badge}
                       </span>
                     </div>
 
                     <div className="space-y-1">
-                      <h3 className="font-bold text-sm sm:text-base text-[#0F2E26] dark:text-[#F6F2E9] flex items-center justify-between">
+                      <h3 className="font-bold text-sm sm:text-base text-[var(--theme-text-heading)] dark:text-[var(--theme-text)] flex items-center justify-between">
                         <span>{sec.title}</span>
-                        <ChevronLeft className="w-4 h-4 text-[#047857] dark:text-[#D4AF47] group-hover:-translate-x-1 transition-transform" />
+                        <ChevronLeft className="w-4 h-4 text-[var(--theme-primary-text)] dark:text-[var(--theme-accent)] group-hover:-translate-x-1 transition-transform" />
                       </h3>
-                      <p className="text-xs text-[#4A5D52] dark:text-[#B8B3A6] leading-relaxed">
+                      <p className="text-xs text-[var(--theme-text-muted)] dark:text-[var(--theme-text-muted)] leading-relaxed">
                         {sec.subtitle}
                       </p>
                     </div>
@@ -610,15 +610,15 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
             </div>
 
             {/* شريط الوقف الخيري المدمج في سطر واحد متناسق */}
-            <div className="p-4 rounded-2xl bg-[#0F2E26] dark:bg-[#071D15] border border-[#C59B27]/55 text-center space-y-1.5 shadow-sm">
-              <div className="flex items-center justify-center gap-2 text-xs text-[#B8B3A6]">
+            <div className="p-4 rounded-2xl bg-[var(--theme-hero-bg)] dark:bg-[var(--theme-hero-bg)] border border-[var(--theme-hero-accent)]/55 text-center space-y-1.5 shadow-sm">
+              <div className="flex items-center justify-center gap-2 text-xs text-[var(--theme-hero-muted)]">
                 <RuhCardEmblem variant="mushaf-rayhan" size="xs" />
                 <span>رَوْحٌ وَرَيْحَانٌ • طبعة مجمع الملك فهد لطباعة المصحف الشريف</span>
               </div>
-              <p className="text-xs text-emerald-300 font-semibold">
+              <p className="text-xs text-[var(--theme-primary-text)] font-semibold">
                 صَدَقَةٌ جَارِيَةٌ عَنْ رُوحِ المَرْحُومِ بِإِذْنِ اللهِ:
               </p>
-              <p className="font-surah-title font-bold text-lg sm:text-xl text-[#C59B27] whitespace-nowrap leading-[1.8] overflow-visible">
+              <p className="font-surah-title font-bold text-lg sm:text-xl text-[var(--theme-hero-accent)] whitespace-nowrap leading-[1.8] overflow-visible">
                 رَمَضَان أَحْمَد الشَّدَّاد
               </p>
             </div>
@@ -663,30 +663,30 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                   onClick={() => handleConnectivityChange(item.id)}
                   className={`w-full p-4 rounded-2xl border text-right flex items-center justify-between gap-3 transition rwr-focus ${
                     isSelected
-                      ? 'bg-[#059669]/15 dark:bg-[#0F2E26] border-2 border-[#059669] dark:border-[#D4AF47] shadow-xs'
-                      : 'bg-[#FFFDF8] dark:bg-[#0F2E26]/70 border-[#D8D1C0] dark:border-[#243B34] hover:border-[#C59B27]/55'
+                      ? 'bg-[var(--theme-primary)]/15 dark:bg-[var(--theme-surface)] border-2 border-[var(--theme-primary)] dark:border-[var(--theme-accent)] shadow-xs'
+                      : 'bg-[var(--theme-surface)] dark:bg-[var(--theme-surface)]/70 border-[var(--theme-border)] dark:border-[var(--theme-border)] hover:border-[var(--theme-hero-accent)]/55'
                   }`}
                 >
                   <div className="flex items-start gap-3 min-w-0">
                     <div
                       className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${
                         isSelected
-                          ? 'bg-[#047857] text-[#F6F2E9]'
-                          : 'bg-[#059669]/10 dark:bg-[#142621] text-[#047857] dark:text-[#D4AF47]'
+                          ? 'bg-[var(--theme-primary)] text-[var(--theme-hero-text)]'
+                          : 'bg-[var(--theme-primary)]/10 dark:bg-[var(--theme-surface-alt)] text-[var(--theme-primary-text)] dark:text-[var(--theme-accent)]'
                       }`}
                     >
                       <Icon className="w-5 h-5" />
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-bold text-sm text-[#0F2E26] dark:text-[#F6F2E9]">
+                        <span className="font-bold text-sm text-[var(--theme-text-heading)] dark:text-[var(--theme-text)]">
                           {item.title}
                         </span>
-                        <span className="px-2 py-0.5 rounded-md bg-[#059669]/10 dark:bg-[#142621] text-[10px] font-bold text-[#047857] dark:text-[#D4AF47]">
+                        <span className="px-2 py-0.5 rounded-md bg-[var(--theme-primary)]/10 dark:bg-[var(--theme-surface-alt)] text-[10px] font-bold text-[var(--theme-primary-text)] dark:text-[var(--theme-accent)]">
                           {item.badge}
                         </span>
                       </div>
-                      <p className="text-xs text-[#4A5D52] dark:text-[#B8B3A6] mt-1 leading-relaxed">
+                      <p className="text-xs text-[var(--theme-text-muted)] dark:text-[var(--theme-text-muted)] mt-1 leading-relaxed">
                         {item.desc}
                       </p>
                     </div>
@@ -695,8 +695,8 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                   <div
                     className={`w-6 h-6 rounded-full border flex items-center justify-center shrink-0 ${
                       isSelected
-                        ? 'bg-[#047857] border-[#C59B27] text-white'
-                        : 'border-slate-400 dark:border-[#D4AF47]/40'
+                        ? 'bg-[var(--theme-primary)] border-[var(--theme-hero-accent)] text-[var(--theme-on-primary)]'
+                        : 'border-[var(--theme-border)] dark:border-[var(--theme-accent)]/40'
                     }`}
                   >
                     {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
@@ -706,8 +706,8 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
             })}
 
             {/* نطاق دون إنترنت بدقة: ما يعمل وما يحتاج اتصالاً، بلا تعميم */}
-            <div className="p-4 rounded-2xl bg-[#FFFDF8] dark:bg-[#0F2E26]/90 border border-[#D8D1C0] dark:border-[#243B34] space-y-2">
-              <span className="font-bold text-xs sm:text-sm text-[#0F2E26] dark:text-[#F6F2E9]">
+            <div className="p-4 rounded-2xl bg-[var(--theme-surface)] dark:bg-[var(--theme-surface)]/90 border border-[var(--theme-border)] dark:border-[var(--theme-border)] space-y-2">
+              <span className="font-bold text-xs sm:text-sm text-[var(--theme-text-heading)] dark:text-[var(--theme-text)]">
                 ما يعمل دون إنترنت بدقة
               </span>
               <ul className="space-y-1.5">
@@ -716,10 +716,10 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                     key={row.feature}
                     className="flex items-start justify-between gap-3 text-xs leading-relaxed"
                   >
-                    <span className="font-bold text-[#0F2E26] dark:text-[#F6F2E9]">
+                    <span className="font-bold text-[var(--theme-text-heading)] dark:text-[var(--theme-text)]">
                       {row.feature}
                     </span>
-                    <span className="text-left text-[#4A5D52] dark:text-[#B8B3A6]">
+                    <span className="text-left text-[var(--theme-text-muted)] dark:text-[var(--theme-text-muted)]">
                       {row.state}
                     </span>
                   </li>
@@ -728,17 +728,17 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
             </div>
 
             {/* حزم العمل دون إنترنت الحقيقية (الخطوة 21): حالة من الكاش وحجم قبل التنزيل */}
-            <div className="p-4 rounded-2xl bg-[#FFFDF8] dark:bg-[#0F2E26]/90 border border-[#D8D1C0] dark:border-[#243B34] space-y-3">
+            <div className="p-4 rounded-2xl bg-[var(--theme-surface)] dark:bg-[var(--theme-surface)]/90 border border-[var(--theme-border)] dark:border-[var(--theme-border)] space-y-3">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <span className="font-bold text-xs sm:text-sm text-[#0F2E26] dark:text-[#F6F2E9] flex items-center gap-2">
-                  <Download className="w-4 h-4 text-[#047857] dark:text-[#D4AF47] shrink-0" />
+                <span className="font-bold text-xs sm:text-sm text-[var(--theme-text-heading)] dark:text-[var(--theme-text)] flex items-center gap-2">
+                  <Download className="w-4 h-4 text-[var(--theme-primary-text)] dark:text-[var(--theme-accent)] shrink-0" />
                   <span>حزم العمل دون إنترنت</span>
                 </span>
-                <span dir="ltr" className="px-2.5 py-0.5 rounded-lg bg-[#059669]/15 dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#D4AF47]/40 font-mono text-xs font-bold text-[#047857] dark:text-[#D4AF47] whitespace-nowrap">
+                <span dir="ltr" className="px-2.5 py-0.5 rounded-lg bg-[var(--theme-primary)]/15 dark:bg-[var(--theme-surface-alt)] border border-[var(--theme-border)] dark:border-[var(--theme-accent)]/40 font-mono text-xs font-bold text-[var(--theme-primary-text)] dark:text-[var(--theme-accent)] whitespace-nowrap">
                   {storageUsage.usedMB.toFixed(1)} MB
                 </span>
               </div>
-              <p className="text-[11px] text-[#4A5D52] dark:text-[#B8B3A6] leading-relaxed">
+              <p className="text-[11px] text-[var(--theme-text-muted)] dark:text-[var(--theme-text-muted)] leading-relaxed">
                 الحالة مفحوصة من ذاكرة الجهاز فعلياً. لا يبدأ أي تنزيل إلا بعد تأكيدك وحجمه ظاهر قبل التنزيل.
                 التلاوات الخارجية تبقى بثاً عبر الإنترنت ولا تُنزَّل.
                 {storageEstimate && storageEstimate.quota > 0
@@ -765,38 +765,38 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                             ? 'غير متاحة على هذا المتصفح'
                             : 'غير منزّلة';
                   return (
-                    <div key={status.pack.id} className="p-3 rounded-xl bg-white/80 dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#243B34] space-y-2">
+                    <div key={status.pack.id} className="p-3 rounded-xl bg-white/80 dark:bg-[var(--theme-surface-alt)] border border-[var(--theme-border)] dark:border-[var(--theme-border)] space-y-2">
                       <div className="flex items-start justify-between gap-2 flex-wrap">
                         <div className="min-w-0">
-                          <div className="text-xs font-bold text-[#0F2E26] dark:text-[#F6F2E9]">{status.pack.title}</div>
-                          <div className="text-[11px] text-[#4A5D52] dark:text-[#B8B3A6] mt-0.5">{status.pack.description}</div>
+                          <div className="text-xs font-bold text-[var(--theme-text-heading)] dark:text-[var(--theme-text)]">{status.pack.title}</div>
+                          <div className="text-[11px] text-[var(--theme-text-muted)] dark:text-[var(--theme-text-muted)] mt-0.5">{status.pack.description}</div>
                           {status.pack.notice && (
-                            <div className="text-[11px] leading-relaxed text-[#4A5D52] dark:text-[#B8B3A6] mt-1">{status.pack.notice}</div>
+                            <div className="text-[11px] leading-relaxed text-[var(--theme-text-muted)] dark:text-[var(--theme-text-muted)] mt-1">{status.pack.notice}</div>
                           )}
                         </div>
-                        <span className="text-[11px] font-bold whitespace-nowrap text-[#047857] dark:text-[#D4AF47]">
+                        <span className="text-[11px] font-bold whitespace-nowrap text-[var(--theme-primary-text)] dark:text-[var(--theme-accent)]">
                           {formatBytes(status.pack.sizeBytes)} · {stateLabel}
                         </span>
                       </div>
                       {(isDownloading || status.state === 'partial') && (
-                        <div className="w-full h-2 bg-slate-200 dark:bg-[#061812] rounded-full overflow-hidden" aria-label={`تقدم التنزيل ${progress}%`}>
-                          <div className="h-full bg-gradient-to-r from-[#087A52] to-[#C5A45E] transition-all" style={{ width: `${progress}%` }} />
+                        <div className="w-full h-2 bg-[var(--theme-surface-alt)] dark:bg-[var(--theme-hero-bg)] rounded-full overflow-hidden" aria-label={`تقدم التنزيل ${progress}%`}>
+                          <div className="h-full bg-gradient-to-r from-[var(--theme-hero-bg)] to-[var(--theme-hero-accent)] transition-all" style={{ width: `${progress}%` }} />
                         </div>
                       )}
                       {!status.pack.bundled && status.state !== 'complete' && confirmPackId !== status.pack.id && (
-                        <button type="button" disabled={isDownloading || status.state === 'unavailable'} onClick={() => setConfirmPackId(status.pack.id)} className="h-9 px-3 rounded-lg bg-[#047857] hover:bg-[#065F46] disabled:opacity-50 text-white text-xs font-bold">
+                        <button type="button" disabled={isDownloading || status.state === 'unavailable'} onClick={() => setConfirmPackId(status.pack.id)} className="h-9 px-3 rounded-lg bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] disabled:opacity-50 text-[var(--theme-on-primary)] text-xs font-bold">
                           {isDownloading ? `جارٍ التنزيل ${progress}%` : `تنزيل (${formatBytes(status.pack.sizeBytes)})`}
                         </button>
                       )}
                       {confirmPackId === status.pack.id && (
                         <div className="flex items-center gap-2 flex-wrap text-xs">
                           <span className="font-bold">تأكيد تنزيل {formatBytes(status.pack.sizeBytes)} إلى جهازك؟</span>
-                          <button type="button" onClick={() => void handleDownloadPack(status.pack.id)} className="px-3 py-1.5 rounded-lg bg-[#047857] text-white font-bold">نعم، نزّل</button>
-                          <button type="button" onClick={() => setConfirmPackId(null)} className="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 font-bold">إلغاء</button>
+                          <button type="button" onClick={() => void handleDownloadPack(status.pack.id)} className="px-3 py-1.5 rounded-lg bg-[var(--theme-primary)] text-[var(--theme-on-primary)] font-bold">نعم، نزّل</button>
+                          <button type="button" onClick={() => setConfirmPackId(null)} className="px-3 py-1.5 rounded-lg bg-[var(--theme-surface-alt)] dark:bg-[var(--theme-hero-bg)] font-bold">إلغاء</button>
                         </div>
                       )}
                       {status.pack.category === 'hadith-licensed' && status.state === 'complete' && (
-                        <button type="button" onClick={() => setReadingPackId(readingPackId === status.pack.id ? null : status.pack.id)} className="h-9 px-3 rounded-lg bg-[#047857] hover:bg-[#065F46] text-white text-xs font-bold">
+                        <button type="button" onClick={() => setReadingPackId(readingPackId === status.pack.id ? null : status.pack.id)} className="h-9 px-3 rounded-lg bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-on-primary)] text-xs font-bold">
                           {readingPackId === status.pack.id ? 'إغلاق القراءة' : 'قراءة المتون دون إنترنت'}
                         </button>
                       )}
@@ -822,22 +822,22 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
         {activeSection === 'mushaf' && (
           <div className="space-y-3 animate-fade-in">
             {/* 0. خيار تبديل وضع العرض في MushafViewer: تقليب الصفحات أو التمرير العمودي المستمر (Infinite Vertical Scroll) */}
-            <div className="p-4 rounded-2xl bg-[#FFFDF8] dark:bg-[#0F2E26]/90 border-2 border-[#059669]/45 dark:border-[#D4AF47]/55 space-y-3">
+            <div className="p-4 rounded-2xl bg-[var(--theme-surface)] dark:bg-[var(--theme-surface)]/90 border-2 border-[var(--theme-primary)]/45 dark:border-[var(--theme-accent)]/55 space-y-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-[#059669]/15 dark:bg-[#142621] text-[#047857] dark:text-[#D4AF47] flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="w-10 h-10 rounded-xl bg-[var(--theme-primary)]/15 dark:bg-[var(--theme-surface-alt)] text-[var(--theme-primary-text)] dark:text-[var(--theme-accent)] flex items-center justify-center shrink-0 mt-0.5">
                     <BookOpen className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="font-bold text-sm text-[#0F2E26] dark:text-[#F6F2E9]">
+                      <h3 className="font-bold text-sm text-[var(--theme-text-heading)] dark:text-[var(--theme-text)]">
                         نمط عرض وتصفح صفحات المصحف الشريف
                       </h3>
-                      <span className="text-[10px] px-2 py-0.5 rounded-md bg-[#059669]/15 dark:bg-[#142621] text-[#047857] dark:text-[#D4AF47] font-bold">
+                      <span className="text-[10px] px-2 py-0.5 rounded-md bg-[var(--theme-primary)]/15 dark:bg-[var(--theme-surface-alt)] text-[var(--theme-primary-text)] dark:text-[var(--theme-accent)] font-bold">
                         {mushafScrollMode === 'vertical-scroll' ? 'التمرير العمودي المستمر' : 'تقليب الصفحات'}
                       </span>
                     </div>
-                    <p className="text-xs text-[#4A5D52] dark:text-[#B8B3A6] mt-1 leading-relaxed">
+                    <p className="text-xs text-[var(--theme-text-muted)] dark:text-[var(--theme-text-muted)] mt-1 leading-relaxed">
                       اختر بين تقليب الصفحات الأفقي التقليدي أو التمرير العمودي المستمر (Infinite Vertical Scroll) لراحة القراءة المتواصلة
                     </p>
                   </div>
@@ -850,21 +850,21 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                   onClick={() => handleChangeMushafScrollMode('page-flip')}
                   className={`p-3 rounded-xl border text-right flex items-center justify-between gap-2.5 transition rwr-focus ${
                     mushafScrollMode === 'page-flip'
-                      ? 'bg-[#047857] text-white border-[#C59B27] shadow-xs font-bold'
-                      : 'bg-[#FFFDF8] dark:bg-[#142621] text-[#1C1B18] dark:text-[#B8B3A6] border-[#D8D1C0] dark:border-[#243B34] hover:border-[#C59B27]'
+                      ? 'bg-[var(--theme-primary)] text-[var(--theme-on-primary)] border-[var(--theme-hero-accent)] shadow-xs font-bold'
+                      : 'bg-[var(--theme-surface)] dark:bg-[var(--theme-surface-alt)] text-[var(--theme-text)] dark:text-[var(--theme-text-muted)] border-[var(--theme-border)] dark:border-[var(--theme-border)] hover:border-[var(--theme-hero-accent)]'
                   }`}
                 >
                   <div className="min-w-0">
                     <div className="text-xs font-bold">تقليب الصفحات (Page Flip)</div>
-                    <div className={`text-[10px] mt-0.5 ${mushafScrollMode === 'page-flip' ? 'text-emerald-100' : 'opacity-75'}`}>
+                    <div className={`text-[10px] mt-0.5 ${mushafScrollMode === 'page-flip' ? 'text-[var(--theme-primary-soft)]' : 'opacity-75'}`}>
                       تصفح المصحف صفحةً بصفحة بالسحب الجانبي
                     </div>
                   </div>
                   <div
                     className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${
                       mushafScrollMode === 'page-flip'
-                        ? 'bg-[#C59B27] text-[#0F2E26] border-white'
-                        : 'border-slate-400 dark:border-[#D4AF47]/40'
+                        ? 'bg-[var(--theme-hero-accent)] text-[var(--theme-text-heading)] border-white'
+                        : 'border-[var(--theme-border)] dark:border-[var(--theme-accent)]/40'
                     }`}
                   >
                     {mushafScrollMode === 'page-flip' && <Check className="w-3 h-3 stroke-[3]" />}
@@ -876,21 +876,21 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                   onClick={() => handleChangeMushafScrollMode('vertical-scroll')}
                   className={`p-3 rounded-xl border text-right flex items-center justify-between gap-2.5 transition rwr-focus ${
                     mushafScrollMode === 'vertical-scroll'
-                      ? 'bg-[#047857] text-white border-[#C59B27] shadow-xs font-bold'
-                      : 'bg-[#FFFDF8] dark:bg-[#142621] text-[#1C1B18] dark:text-[#B8B3A6] border-[#D8D1C0] dark:border-[#243B34] hover:border-[#C59B27]'
+                      ? 'bg-[var(--theme-primary)] text-[var(--theme-on-primary)] border-[var(--theme-hero-accent)] shadow-xs font-bold'
+                      : 'bg-[var(--theme-surface)] dark:bg-[var(--theme-surface-alt)] text-[var(--theme-text)] dark:text-[var(--theme-text-muted)] border-[var(--theme-border)] dark:border-[var(--theme-border)] hover:border-[var(--theme-hero-accent)]'
                   }`}
                 >
                   <div className="min-w-0">
                     <div className="text-xs font-bold">التمرير العمودي المستمر</div>
-                    <div className={`text-[10px] mt-0.5 ${mushafScrollMode === 'vertical-scroll' ? 'text-emerald-100' : 'opacity-75'}`}>
+                    <div className={`text-[10px] mt-0.5 ${mushafScrollMode === 'vertical-scroll' ? 'text-[var(--theme-primary-soft)]' : 'opacity-75'}`}>
                       قراءة انسيابية متصلة للأعلى والأسفل (Infinite Scroll)
                     </div>
                   </div>
                   <div
                     className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${
                       mushafScrollMode === 'vertical-scroll'
-                        ? 'bg-[#C59B27] text-[#0F2E26] border-white'
-                        : 'border-slate-400 dark:border-[#D4AF47]/40'
+                        ? 'bg-[var(--theme-hero-accent)] text-[var(--theme-text-heading)] border-white'
+                        : 'border-[var(--theme-border)] dark:border-[var(--theme-accent)]/40'
                     }`}
                   >
                     {mushafScrollMode === 'vertical-scroll' && <Check className="w-3 h-3 stroke-[3]" />}
@@ -900,21 +900,21 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
             </div>
 
             {/* مظهر صفحة المصحف (الخطوة 23): ورق وحبر وإطار ومقياس مع معاينة */}
-            <div className="p-4 rounded-2xl bg-[#FFFDF8] dark:bg-[#0F2E26]/90 border border-[#D8D1C0] dark:border-[#243B34] space-y-4">
+            <div className="p-4 rounded-2xl bg-[var(--theme-surface)] dark:bg-[var(--theme-surface)]/90 border border-[var(--theme-border)] dark:border-[var(--theme-border)] space-y-4">
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#059669]/15 dark:bg-[#142621] text-[#047857] dark:text-[#D4AF47] flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-10 h-10 rounded-xl bg-[var(--theme-primary)]/15 dark:bg-[var(--theme-surface-alt)] text-[var(--theme-primary-text)] dark:text-[var(--theme-accent)] flex items-center justify-center shrink-0 mt-0.5">
                   <Palette className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="font-bold text-sm text-[#0F2E26] dark:text-[#F6F2E9]">مظهر صفحة المصحف</h3>
-                  <p className="text-xs text-[#4A5D52] dark:text-[#B8B3A6] mt-1 leading-relaxed">
+                  <h3 className="font-bold text-sm text-[var(--theme-text-heading)] dark:text-[var(--theme-text)]">مظهر صفحة المصحف</h3>
+                  <p className="text-xs text-[var(--theme-text-muted)] dark:text-[var(--theme-text-muted)] mt-1 leading-relaxed">
                     الكريمي المشترك افتراضياً كما ورقة المصحف، والسمات الملونة تغير الورق والإطار بوصفات معتمدة، أو كريمي ثابت، أو مخصص يدوي يغلب دائماً. يطبق فوراً نهاراً وليلاً ويحفظ على جهازك
                   </p>
                 </div>
               </div>
 
               <div>
-                <div className="text-xs font-bold text-[#0F2E26] dark:text-[#F6F2E9] mb-2">وضع مظهر المصحف</div>
+                <div className="text-xs font-bold text-[var(--theme-text-heading)] dark:text-[var(--theme-text)] mb-2">وضع مظهر المصحف</div>
                 <div className="grid grid-cols-3 gap-2" role="group" aria-label="وضع مظهر المصحف">
                   {MUSHAF_APPEARANCE_MODES.map((mode) => (
                     <button
@@ -924,10 +924,10 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                       aria-pressed={mushafAppearance.appearanceMode === mode.id}
                       aria-label={`${mode.nameAr}: ${mode.descriptionAr}`}
                       onClick={() => handleMushafAppearanceChange({ appearanceMode: mode.id, appearanceSource: mode.id === 'custom' ? 'manual' : mode.id, previousAppearanceMode: mode.id === 'theme' ? mushafAppearance.previousAppearanceMode : mode.id })}
-                      className={`min-h-[48px] p-2 rounded-xl border text-center transition rwr-focus ${mushafAppearance.appearanceMode === mode.id ? 'border-[#C59B27] ring-2 ring-[#C59B27]/40 font-bold' : 'border-[#D8D1C0] dark:border-[#243B34]'}`}
+                      className={`min-h-[48px] p-2 rounded-xl border text-center transition rwr-focus ${mushafAppearance.appearanceMode === mode.id ? 'border-[var(--theme-hero-accent)] ring-2 ring-[var(--theme-hero-accent)]/40 font-bold' : 'border-[var(--theme-border)] dark:border-[var(--theme-border)]'}`}
                     >
-                      <span className="block text-[12px] text-[#0F2E26] dark:text-[#F6F2E9]">{mode.nameAr}</span>
-                      <span className="block text-[10px] leading-relaxed text-[#4A5D52] dark:text-[#B8B3A6] mt-1">{mode.descriptionAr}</span>
+                      <span className="block text-[12px] text-[var(--theme-text-heading)] dark:text-[var(--theme-text)]">{mode.nameAr}</span>
+                      <span className="block text-[10px] leading-relaxed text-[var(--theme-text-muted)] dark:text-[var(--theme-text-muted)] mt-1">{mode.descriptionAr}</span>
                     </button>
                   ))}
                 </div>
@@ -966,7 +966,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
               </div>
 
               <div>
-                <div className="text-xs font-bold text-[#0F2E26] dark:text-[#F6F2E9] mb-2">لون الورق</div>
+                <div className="text-xs font-bold text-[var(--theme-text-heading)] dark:text-[var(--theme-text)] mb-2">لون الورق</div>
                 <div className="grid grid-cols-3 gap-2">
                   {MUSHAF_PAPER_PRESETS.map((preset) => (
                     <button
@@ -974,7 +974,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                       type="button"
                       aria-pressed={mushafAppearance.appearanceMode === 'custom' && mushafAppearance.paperColor === preset.id}
                       onClick={() => handleMushafManualColorChange({ paperColor: preset.id })}
-                      className={`p-2 rounded-xl border text-right transition rwr-focus ${mushafAppearance.appearanceMode === 'custom' && mushafAppearance.paperColor === preset.id ? 'border-[#C59B27] ring-2 ring-[#C59B27]/40 font-bold' : 'border-[#D8D1C0] dark:border-[#243B34]'}`}
+                      className={`p-2 rounded-xl border text-right transition rwr-focus ${mushafAppearance.appearanceMode === 'custom' && mushafAppearance.paperColor === preset.id ? 'border-[var(--theme-hero-accent)] ring-2 ring-[var(--theme-hero-accent)]/40 font-bold' : 'border-[var(--theme-border)] dark:border-[var(--theme-border)]'}`}
                     >
                       <span
                         className="block h-7 rounded-lg border mb-1.5"
@@ -983,14 +983,14 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                           borderColor: preset.previewBorder,
                         }}
                       />
-                      <span className="text-[11px] text-[#0F2E26] dark:text-[#F6F2E9]">{preset.nameAr}</span>
+                      <span className="text-[11px] text-[var(--theme-text-heading)] dark:text-[var(--theme-text)]">{preset.nameAr}</span>
                     </button>
                   ))}
                 </div>
               </div>
 
               <div>
-                <div className="text-xs font-bold text-[#0F2E26] dark:text-[#F6F2E9] mb-2">لون الحبر</div>
+                <div className="text-xs font-bold text-[var(--theme-text-heading)] dark:text-[var(--theme-text)] mb-2">لون الحبر</div>
                 <div className="grid grid-cols-4 gap-2">
                   {MUSHAF_INK_PRESETS.map((preset) => (
                     <button
@@ -998,13 +998,13 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                       type="button"
                       aria-pressed={mushafAppearance.appearanceMode === 'custom' && mushafAppearance.inkColor === preset.id}
                       onClick={() => handleMushafManualColorChange({ inkColor: preset.id })}
-                      className={`p-2 rounded-xl border text-center transition rwr-focus ${mushafAppearance.appearanceMode === 'custom' && mushafAppearance.inkColor === preset.id ? 'border-[#C59B27] ring-2 ring-[#C59B27]/40 font-bold' : 'border-[#D8D1C0] dark:border-[#243B34]'}`}
+                      className={`p-2 rounded-xl border text-center transition rwr-focus ${mushafAppearance.appearanceMode === 'custom' && mushafAppearance.inkColor === preset.id ? 'border-[var(--theme-hero-accent)] ring-2 ring-[var(--theme-hero-accent)]/40 font-bold' : 'border-[var(--theme-border)] dark:border-[var(--theme-border)]'}`}
                     >
                       <span
                         className="mx-auto block w-7 h-7 rounded-full border border-black/10 mb-1.5"
                         style={{ backgroundColor: isNightMode ? preset.nightHex : preset.dayHex }}
                       />
-                      <span className="text-[11px] text-[#0F2E26] dark:text-[#F6F2E9]">{preset.nameAr}</span>
+                      <span className="text-[11px] text-[var(--theme-text-heading)] dark:text-[var(--theme-text)]">{preset.nameAr}</span>
                     </button>
                   ))}
                 </div>
@@ -1012,10 +1012,10 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
 
               <div>
                 <div className="flex items-center justify-between gap-3">
-                  <label htmlFor="mushaf-display-scale" className="text-xs font-bold text-[#0F2E26] dark:text-[#F6F2E9]">
+                  <label htmlFor="mushaf-display-scale" className="text-xs font-bold text-[var(--theme-text-heading)] dark:text-[var(--theme-text)]">
                     مقياس عرض الصفحة
                   </label>
-                  <span className="text-xs font-bold text-[#047857] dark:text-[#D4AF47]">
+                  <span className="text-xs font-bold text-[var(--theme-primary-text)] dark:text-[var(--theme-accent)]">
                     {toArabicDigits(Math.round(mushafAppearance.displayScale * 100))}٪
                   </span>
                 </div>
@@ -1028,14 +1028,14 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                   value={mushafAppearance.displayScale}
                   onChange={(e) => handleMushafAppearanceChange({ displayScale: Number(e.target.value) })}
                   aria-label="مقياس عرض صفحة المصحف"
-                  className="w-full accent-[#059669] cursor-pointer"
+                  className="w-full accent-[var(--theme-primary)] cursor-pointer"
                 />
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] text-[#4A5D52] dark:text-[#B8B3A6]">٨٠٪ إلى ١٦٠٪</span>
+                  <span className="text-[10px] text-[var(--theme-text-muted)] dark:text-[var(--theme-text-muted)]">٨٠٪ إلى ١٦٠٪</span>
                   <button
                     type="button"
                     onClick={() => setMushafAppearance(resetMushafSettings())}
-                    className="text-[11px] font-bold text-[#047857] dark:text-[#D4AF47] inline-flex items-center gap-1 cursor-pointer"
+                    className="text-[11px] font-bold text-[var(--theme-primary-text)] dark:text-[var(--theme-accent)] inline-flex items-center gap-1 cursor-pointer"
                   >
                     <RotateCcw className="w-3 h-3" /> إعادة المظهر الافتراضي
                   </button>
@@ -1044,21 +1044,21 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
             </div>
 
             {/* 1. القراءة بالوضع الشاشي الكامل (وضع التركيز) */}
-            <div className="p-4 rounded-2xl bg-[#FFFDF8] dark:bg-[#0F2E26]/90 border border-[#D8D1C0] dark:border-[#D4AF47]/40 flex items-center justify-between gap-3">
+            <div className="p-4 rounded-2xl bg-[var(--theme-surface)] dark:bg-[var(--theme-surface)]/90 border border-[var(--theme-border)] dark:border-[var(--theme-accent)]/40 flex items-center justify-between gap-3">
               <div className="flex items-start gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[#059669]/15 dark:bg-[#142621] text-[#047857] dark:text-[#D4AF47] flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-10 h-10 rounded-xl bg-[var(--theme-primary)]/15 dark:bg-[var(--theme-surface-alt)] text-[var(--theme-primary-text)] dark:text-[var(--theme-accent)] flex items-center justify-center shrink-0 mt-0.5">
                   <Maximize2 className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="font-bold text-sm text-[#0F2E26] dark:text-[#F6F2E9]">
+                    <h3 className="font-bold text-sm text-[var(--theme-text-heading)] dark:text-[var(--theme-text)]">
                       وضع القراءة بتركيز (Focus Mode)
                     </h3>
-                    <span className="text-[10px] px-2 py-0.5 rounded-md bg-[#059669]/15 dark:bg-[#142621] text-[#047857] dark:text-[#D4AF47] font-bold">
+                    <span className="text-[10px] px-2 py-0.5 rounded-md bg-[var(--theme-primary)]/15 dark:bg-[var(--theme-surface-alt)] text-[var(--theme-primary-text)] dark:text-[var(--theme-accent)] font-bold">
                       Immersive Mode
                     </span>
                   </div>
-                  <p className="text-xs text-[#4A5D52] dark:text-[#B8B3A6] mt-1 leading-relaxed">
+                  <p className="text-xs text-[var(--theme-text-muted)] dark:text-[var(--theme-text-muted)] mt-1 leading-relaxed">
                     إخفاء كافة الأشرطة والأزرار عند النقر المزدوج على متن الصفحة داخل المصحف، وإظهارها مجدداً عند النقر مرة أخرى
                   </p>
                 </div>
@@ -1067,16 +1067,16 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
             </div>
 
             {/* إظهار أزرار التكبير دائماً لمن لا يستطيع القرص */}
-            <div className="p-4 rounded-2xl bg-[#FFFDF8] dark:bg-[#0F2E26]/90 border border-[#D8D1C0] dark:border-[#243B34] flex items-center justify-between gap-3">
+            <div className="p-4 rounded-2xl bg-[var(--theme-surface)] dark:bg-[var(--theme-surface)]/90 border border-[var(--theme-border)] dark:border-[var(--theme-border)] flex items-center justify-between gap-3">
               <div className="flex items-start gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[#059669]/15 dark:bg-[#142621] text-[#047857] dark:text-[#D4AF47] flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-10 h-10 rounded-xl bg-[var(--theme-primary)]/15 dark:bg-[var(--theme-surface-alt)] text-[var(--theme-primary-text)] dark:text-[var(--theme-accent)] flex items-center justify-center shrink-0 mt-0.5">
                   <ZoomIn className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="font-bold text-sm text-[#0F2E26] dark:text-[#F6F2E9]">
+                  <h3 className="font-bold text-sm text-[var(--theme-text-heading)] dark:text-[var(--theme-text)]">
                     إظهار أزرار التكبير دائماً
                   </h3>
-                  <p className="text-xs text-[#4A5D52] dark:text-[#B8B3A6] mt-1 leading-relaxed">
+                  <p className="text-xs text-[var(--theme-text-muted)] dark:text-[var(--theme-text-muted)] mt-1 leading-relaxed">
                     التكبير بفتح وضم إصبعين أو ضغطتين، وكبسولة مؤقتة عند التكبير؛ فعّل هذا لبقاء أزرار التكبير ظاهرة دائماً
                   </p>
                 </div>
@@ -1085,16 +1085,16 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
             </div>
 
             {/* 2. تلوين أحكام التجويد */}
-            <div className="p-4 rounded-2xl bg-[#FFFDF8] dark:bg-[#0F2E26]/90 border border-[#D8D1C0] dark:border-[#243B34] flex items-center justify-between gap-3">
+            <div className="p-4 rounded-2xl bg-[var(--theme-surface)] dark:bg-[var(--theme-surface)]/90 border border-[var(--theme-border)] dark:border-[var(--theme-border)] flex items-center justify-between gap-3">
               <div className="flex items-start gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[#059669]/15 dark:bg-[#142621] text-[#047857] dark:text-[#D4AF47] flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-10 h-10 rounded-xl bg-[var(--theme-primary)]/15 dark:bg-[var(--theme-surface-alt)] text-[var(--theme-primary-text)] dark:text-[var(--theme-accent)] flex items-center justify-center shrink-0 mt-0.5">
                   <Palette className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="font-bold text-sm text-[#0F2E26] dark:text-[#F6F2E9]">
+                  <h3 className="font-bold text-sm text-[var(--theme-text-heading)] dark:text-[var(--theme-text)]">
                     تلوين علامات التجويد في طبقة النص
                   </h3>
-                  <p className="text-xs text-[#4A5D52] dark:text-[#B8B3A6] mt-1 leading-relaxed">
+                  <p className="text-xs text-[var(--theme-text-muted)] dark:text-[var(--theme-text-muted)] mt-1 leading-relaxed">
                     عند التفعيل تُعرض طبقة النص العثماني بدل صورة الصفحة، ملوّنة علامات المد والغنة والقلقلة الظاهرة في الرسم؛ تلوين عرض فقط لا قواعد نصية
                   </p>
                 </div>
@@ -1103,16 +1103,16 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
             </div>
 
             {/* 3. التلاوة التلقائية للصفحة التالية */}
-            <div className="p-4 rounded-2xl bg-[#FFFDF8] dark:bg-[#0F2E26]/90 border border-[#D8D1C0] dark:border-[#243B34] flex items-center justify-between gap-3">
+            <div className="p-4 rounded-2xl bg-[var(--theme-surface)] dark:bg-[var(--theme-surface)]/90 border border-[var(--theme-border)] dark:border-[var(--theme-border)] flex items-center justify-between gap-3">
               <div className="flex items-start gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[#059669]/15 dark:bg-[#142621] text-[#047857] dark:text-[#D4AF47] flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-10 h-10 rounded-xl bg-[var(--theme-primary)]/15 dark:bg-[var(--theme-surface-alt)] text-[var(--theme-primary-text)] dark:text-[var(--theme-accent)] flex items-center justify-center shrink-0 mt-0.5">
                   <Volume2 className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="font-bold text-sm text-[#0F2E26] dark:text-[#F6F2E9]">
+                  <h3 className="font-bold text-sm text-[var(--theme-text-heading)] dark:text-[var(--theme-text)]">
                     التلاوة التلقائية للصفحة التالية
                   </h3>
-                  <p className="text-xs text-[#4A5D52] dark:text-[#B8B3A6] mt-1 leading-relaxed">
+                  <p className="text-xs text-[var(--theme-text-muted)] dark:text-[var(--theme-text-muted)] mt-1 leading-relaxed">
                     الانتقال التلقائي لتلاوة الصفحة التالية فور انتهاء تلاوة الصفحة الحالية
                   </p>
                 </div>
@@ -1121,10 +1121,10 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
             </div>
 
             {/* 5. كتاب التفسير الافتراضي */}
-            <div className="p-4 rounded-2xl bg-[#FFFDF8] dark:bg-[#0F2E26]/90 border border-[#D8D1C0] dark:border-[#243B34] space-y-2.5">
+            <div className="p-4 rounded-2xl bg-[var(--theme-surface)] dark:bg-[var(--theme-surface)]/90 border border-[var(--theme-border)] dark:border-[var(--theme-border)] space-y-2.5">
               <label
                 htmlFor="default-tafsir-select"
-                className="block text-xs sm:text-sm font-bold text-[#0F2E26] dark:text-[#F6F2E9]"
+                className="block text-xs sm:text-sm font-bold text-[var(--theme-text-heading)] dark:text-[var(--theme-text)]"
               >
                 المصدر الافتراضي للتفسير وعلوم القرآن:
               </label>
@@ -1132,7 +1132,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                 id="default-tafsir-select"
                 value={defaultTafsir}
                 onChange={(e) => handleDefaultTafsirChange(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-[#FFFDF8] dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#D4AF47]/40 rounded-xl text-xs sm:text-sm font-bold text-[#0F2E26] dark:text-[#F6F2E9] focus:outline-none focus:border-[#C59B27]"
+                className="w-full px-3.5 py-2.5 bg-[var(--theme-surface)] dark:bg-[var(--theme-surface-alt)] border border-[var(--theme-border)] dark:border-[var(--theme-accent)]/40 rounded-xl text-xs sm:text-sm font-bold text-[var(--theme-text-heading)] dark:text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-hero-accent)]"
               >
                 <option value="saadi">تيسير الكريم الرحمن في تفسير كلام المنان (تفسير السعدي)</option>
                 <option value="ibnkathir">تفسير القرآن العظيم (تفسير ابن كثير)</option>
@@ -1153,12 +1153,12 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
         {activeSection === 'prayer' && (
           <div className="space-y-3 animate-fade-in">
             {/* 1. معايرة التاريخ الهجري */}
-            <div className="p-4 rounded-2xl bg-[#FFFDF8] dark:bg-[#0F2E26]/90 border border-[#D8D1C0] dark:border-[#243B34] flex items-center justify-between gap-3 flex-wrap">
+            <div className="p-4 rounded-2xl bg-[var(--theme-surface)] dark:bg-[var(--theme-surface)]/90 border border-[var(--theme-border)] dark:border-[var(--theme-border)] flex items-center justify-between gap-3 flex-wrap">
               <div className="min-w-0">
-                <h3 className="font-bold text-sm text-[#0F2E26] dark:text-[#F6F2E9]">
+                <h3 className="font-bold text-sm text-[var(--theme-text-heading)] dark:text-[var(--theme-text)]">
                   معايرة التقويم الهجري (رؤية الهلال)
                 </h3>
-                <p className="text-xs text-[#4A5D52] dark:text-[#B8B3A6] mt-1">
+                <p className="text-xs text-[var(--theme-text-muted)] dark:text-[var(--theme-text-muted)] mt-1">
                   تقديم أو تأخير اليوم الهجري بمقدار يوم أو يومين لمطابقة الرؤية الشرعية في بلدك
                 </p>
               </div>
@@ -1166,20 +1166,20 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                 <button
                   type="button"
                   onClick={() => handleSaveHijriOffset(-1)}
-                  className="w-9 h-9 rounded-xl bg-[#FFFDF8] dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#D4AF47]/40 font-bold text-xs text-[#0F2E26] dark:text-[#F6F2E9] hover:border-[#C59B27] transition"
+                  className="w-9 h-9 rounded-xl bg-[var(--theme-surface)] dark:bg-[var(--theme-surface-alt)] border border-[var(--theme-border)] dark:border-[var(--theme-accent)]/40 font-bold text-xs text-[var(--theme-text-heading)] dark:text-[var(--theme-text)] hover:border-[var(--theme-hero-accent)] transition"
                 >
                   −١
                 </button>
                 <span
                   dir="ltr"
-                  className="w-14 h-9 rounded-xl bg-[#059669]/10 dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#243B34] flex items-center justify-center font-mono font-bold text-sm text-[#047857] dark:text-[#D4AF47]"
+                  className="w-14 h-9 rounded-xl bg-[var(--theme-primary)]/10 dark:bg-[var(--theme-surface-alt)] border border-[var(--theme-border)] dark:border-[var(--theme-border)] flex items-center justify-center font-mono font-bold text-sm text-[var(--theme-primary-text)] dark:text-[var(--theme-accent)]"
                 >
                   {hijriOffset > 0 ? `+${hijriOffset}` : hijriOffset}
                 </span>
                 <button
                   type="button"
                   onClick={() => handleSaveHijriOffset(1)}
-                  className="w-9 h-9 rounded-xl bg-[#FFFDF8] dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#D4AF47]/40 font-bold text-xs text-[#0F2E26] dark:text-[#F6F2E9] hover:border-[#C59B27] transition"
+                  className="w-9 h-9 rounded-xl bg-[var(--theme-surface)] dark:bg-[var(--theme-surface-alt)] border border-[var(--theme-border)] dark:border-[var(--theme-accent)]/40 font-bold text-xs text-[var(--theme-text-heading)] dark:text-[var(--theme-text)] hover:border-[var(--theme-hero-accent)] transition"
                 >
                   +١
                 </button>
@@ -1190,7 +1190,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                       setHijriOffset(0);
                       localStorage.setItem('rwr_hijri_offset_days_v1', '0');
                     }}
-                    className="w-9 h-9 rounded-xl bg-[#FFFDF8] dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#D4AF47]/40 flex items-center justify-center text-[#047857] dark:text-[#D4AF47]"
+                    className="w-9 h-9 rounded-xl bg-[var(--theme-surface)] dark:bg-[var(--theme-surface-alt)] border border-[var(--theme-border)] dark:border-[var(--theme-accent)]/40 flex items-center justify-center text-[var(--theme-primary-text)] dark:text-[var(--theme-accent)]"
                     title="إعادة الضبط إلى الصفر"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
@@ -1200,10 +1200,10 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
             </div>
 
             {/* 2. مرجعية الحساب الفلكي */}
-            <div className="p-4 rounded-2xl bg-[#FFFDF8] dark:bg-[#0F2E26]/90 border border-[#D8D1C0] dark:border-[#243B34] space-y-2.5">
+            <div className="p-4 rounded-2xl bg-[var(--theme-surface)] dark:bg-[var(--theme-surface)]/90 border border-[var(--theme-border)] dark:border-[var(--theme-border)] space-y-2.5">
               <label
                 htmlFor="calc-method-select"
-                className="block text-xs sm:text-sm font-bold text-[#0F2E26] dark:text-[#F6F2E9]"
+                className="block text-xs sm:text-sm font-bold text-[var(--theme-text-heading)] dark:text-[var(--theme-text)]"
               >
                 مرجعية الحساب الفلكي لمواقيت الصلاة:
               </label>
@@ -1211,7 +1211,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                 id="calc-method-select"
                 value={calcMethod}
                 onChange={(e) => handleSaveCalcMethod(e.target.value as CalculationMethodId)}
-                className="w-full px-3.5 py-2.5 bg-[#FFFDF8] dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#D4AF47]/40 rounded-xl text-xs sm:text-sm font-bold text-[#0F2E26] dark:text-[#F6F2E9] focus:outline-none focus:border-[#C59B27]"
+                className="w-full px-3.5 py-2.5 bg-[var(--theme-surface)] dark:bg-[var(--theme-surface-alt)] border border-[var(--theme-border)] dark:border-[var(--theme-accent)]/40 rounded-xl text-xs sm:text-sm font-bold text-[var(--theme-text-heading)] dark:text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-hero-accent)]"
               >
                 {CALCULATION_METHODS.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -1222,8 +1222,8 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
             </div>
 
             {/* 3. المذهب الفقهي لحساب العصر */}
-            <div className="p-4 rounded-2xl bg-[#FFFDF8] dark:bg-[#0F2E26]/90 border border-[#D8D1C0] dark:border-[#243B34] space-y-2.5">
-              <span className="block text-xs sm:text-sm font-bold text-[#0F2E26] dark:text-[#F6F2E9]">
+            <div className="p-4 rounded-2xl bg-[var(--theme-surface)] dark:bg-[var(--theme-surface)]/90 border border-[var(--theme-border)] dark:border-[var(--theme-border)] space-y-2.5">
+              <span className="block text-xs sm:text-sm font-bold text-[var(--theme-text-heading)] dark:text-[var(--theme-text)]">
                 المذهب الفقهي لحساب وقت صلاة العصر:
               </span>
               <div className="grid grid-cols-2 gap-2.5">
@@ -1232,8 +1232,8 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                   onClick={() => handleSaveAsrMethod('standard')}
                   className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 ${
                     asrMethod === 'standard'
-                      ? 'bg-[#047857] text-white border-[#C59B27] shadow-2xs'
-                      : 'bg-[#FFFDF8] dark:bg-[#142621] border-[#D8D1C0] dark:border-[#243B34] text-[#1C1B18] dark:text-[#B8B3A6]'
+                      ? 'bg-[var(--theme-primary)] text-[var(--theme-on-primary)] border-[var(--theme-hero-accent)] shadow-2xs'
+                      : 'bg-[var(--theme-surface)] dark:bg-[var(--theme-surface-alt)] border-[var(--theme-border)] dark:border-[var(--theme-border)] text-[var(--theme-text)] dark:text-[var(--theme-text-muted)]'
                   }`}
                 >
                   {asrMethod === 'standard' && <Check className="w-3.5 h-3.5" />}
@@ -1244,8 +1244,8 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                   onClick={() => handleSaveAsrMethod('hanafi')}
                   className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 ${
                     asrMethod === 'hanafi'
-                      ? 'bg-[#047857] text-white border-[#C59B27] shadow-2xs'
-                      : 'bg-[#FFFDF8] dark:bg-[#142621] border-[#D8D1C0] dark:border-[#243B34] text-[#1C1B18] dark:text-[#B8B3A6]'
+                      ? 'bg-[var(--theme-primary)] text-[var(--theme-on-primary)] border-[var(--theme-hero-accent)] shadow-2xs'
+                      : 'bg-[var(--theme-surface)] dark:bg-[var(--theme-surface-alt)] border-[var(--theme-border)] dark:border-[var(--theme-border)] text-[var(--theme-text)] dark:text-[var(--theme-text-muted)]'
                   }`}
                 >
                   {asrMethod === 'hanafi' && <Check className="w-3.5 h-3.5" />}
@@ -1262,7 +1262,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                   onClose();
                   onOpenAdhanStudio();
                 }}
-                className="w-full p-4 rounded-2xl bg-gradient-to-r from-[#C5A45E] to-amber-400 hover:brightness-105 text-[#0F2E26] border border-[#F5E1A4] font-bold text-xs sm:text-sm flex items-center justify-between gap-2 shadow-sm active:scale-99 transition rwr-focus"
+                className="w-full p-4 rounded-2xl bg-gradient-to-r from-[var(--theme-hero-accent)] to-[var(--theme-hero-accent)] hover:brightness-105 text-[var(--theme-text-heading)] border border-[var(--theme-border)] font-bold text-xs sm:text-sm flex items-center justify-between gap-2 shadow-sm active:scale-99 transition rwr-focus"
               >
                 <span className="flex items-center gap-2">
                   <Volume2 className="w-5 h-5 shrink-0" />
@@ -1280,28 +1280,28 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
         {activeSection === 'storage' && (
           <div className="space-y-3 animate-fade-in">
             {/* 1. المظهر والوضع الليلي */}
-            <div className="p-4 rounded-2xl bg-[#FFFDF8] dark:bg-[#0F2E26]/90 border border-[#D8D1C0] dark:border-[#243B34] flex items-center justify-between gap-3 flex-wrap">
+            <div className="p-4 rounded-2xl bg-[var(--theme-surface)] dark:bg-[var(--theme-surface)]/90 border border-[var(--theme-border)] dark:border-[var(--theme-border)] flex items-center justify-between gap-3 flex-wrap">
               <div className="min-w-0">
-                <h3 className="font-bold text-sm text-[#0F2E26] dark:text-[#F6F2E9]">
+                <h3 className="font-bold text-sm text-[var(--theme-text-heading)] dark:text-[var(--theme-text)]">
                   نمط العرض البصري (الوضع الليلي / النهاري)
                 </h3>
-                <p className="text-xs text-[#4A5D52] dark:text-[#B8B3A6] mt-1">
+                <p className="text-xs text-[var(--theme-text-muted)] dark:text-[var(--theme-text-muted)] mt-1">
                   التبديل الفوري بين السمة النهارية العاجية والسمة الليلية الزمردية المريحة للعين
                 </p>
               </div>
               <button
                 type="button"
                 onClick={onToggleNightMode}
-                className="h-10 px-4 rounded-xl bg-[#047857] hover:bg-[#065F46] border border-[#C59B27]/55 text-[#F6F2E9] text-xs font-bold flex items-center gap-2 transition active:scale-95 shrink-0"
+                className="h-10 px-4 rounded-xl bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] border border-[var(--theme-hero-accent)]/55 text-[var(--theme-hero-text)] text-xs font-bold flex items-center gap-2 transition active:scale-95 shrink-0"
               >
                 {isNightMode ? (
                   <>
-                    <Sun className="w-4 h-4 text-[#D4AF47]" />
+                    <Sun className="w-4 h-4 text-[var(--theme-accent-strong)]" />
                     <span>تفعيل الوضع النهاري</span>
                   </>
                 ) : (
                   <>
-                    <Moon className="w-4 h-4 text-[#D4AF47]" />
+                    <Moon className="w-4 h-4 text-[var(--theme-accent-strong)]" />
                     <span>تفعيل الوضع الليلي</span>
                   </>
                 )}
@@ -1309,13 +1309,13 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
             </div>
 
             {/* 2. تفريغ الذاكرة المؤقتة دون المساس بالختمات والعلامات */}
-            <div className="p-4 rounded-2xl bg-[#FFFDF8] dark:bg-[#0F2E26]/90 border border-rose-500/35 space-y-3">
+            <div className="p-4 rounded-2xl bg-[var(--theme-surface)] dark:bg-[var(--theme-surface)]/90 border border-rose-500/35 space-y-3">
               <div className="flex items-center justify-between gap-3 flex-wrap">
                 <div className="min-w-0">
                   <h3 className="font-bold text-sm text-rose-700 dark:text-rose-300">
                     إدارة وتفريغ الذاكرة المؤقتة (Cache)
                   </h3>
-                  <p className="text-xs text-[#4A5D52] dark:text-[#B8B3A6] mt-1">
+                  <p className="text-xs text-[var(--theme-text-muted)] dark:text-[var(--theme-text-muted)] mt-1">
                     حذف حزم التنزيل الاختيارية (التفسير الميسر وبيانات مركز تفسير) من الجهاز، دون المساس بالمصحف والخط وختماتك وعلاماتك
                   </p>
                 </div>
@@ -1347,7 +1347,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowClearConfirm(false)}
-                      className="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200"
+                      className="px-3.5 py-1.5 rounded-lg bg-[var(--theme-hero-bg)] hover:bg-[var(--theme-hero-bg)] text-[var(--theme-text-muted)]"
                     >
                       إلغاء
                     </button>
@@ -1356,25 +1356,25 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
               )}
 
               {clearSuccessNotice && (
-                <div className="p-3 rounded-xl bg-[#059669]/20 border border-[#0A9363] text-[#047857] dark:text-emerald-200 text-xs font-bold flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#0A9363] shrink-0" />
+                <div className="p-3 rounded-xl bg-[var(--theme-primary)]/20 border border-[var(--theme-primary)] text-[var(--theme-primary-text)] dark:text-[var(--theme-primary-text)] text-xs font-bold flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[var(--theme-primary-text)] shrink-0" />
                   <span>تم حذف حزم التنزيل الاختيارية من الجهاز مع الحفاظ على ختماتك وعلاماتك.</span>
                 </div>
               )}
             </div>
 
             {/* 3. بطاقة الوقف الخيري والصدقة الجارية بسطر مركزي واحد دون صناديق متداخلة */}
-            <div className="p-5 rounded-2xl bg-[#0F2E26] dark:bg-[#071D15] border border-[#C59B27]/55 text-center space-y-2 shadow-sm">
-              <span className="font-bold text-[#D4AF47] font-surah-title text-sm block leading-[1.8]">
+            <div className="p-5 rounded-2xl bg-[var(--theme-hero-bg)] dark:bg-[var(--theme-hero-bg)] border border-[var(--theme-hero-accent)]/55 text-center space-y-2 shadow-sm">
+              <span className="font-bold text-[var(--theme-accent-strong)] font-surah-title text-sm block leading-[1.8]">
                 رَوْحٌ وَرَيْحَانٌ • طبعة مجمع الملك فهد لطباعة المصحف الشريف
               </span>
-              <p className="text-emerald-300 text-xs font-semibold">
+              <p className="text-[var(--theme-primary-text)] text-xs font-semibold">
                 صَدَقَةٌ جَارِيَةٌ عَنْ رُوحِ المَرْحُومِ بِإِذْنِ اللهِ:
               </p>
-              <p className="font-surah-title font-bold text-[clamp(1.25rem,4.8vw,1.65rem)] text-[#C59B27] whitespace-nowrap tracking-normal leading-[1.85] overflow-visible">
+              <p className="font-surah-title font-bold text-[clamp(1.25rem,4.8vw,1.65rem)] text-[var(--theme-hero-accent)] whitespace-nowrap tracking-normal leading-[1.85] overflow-visible">
                 رَمَضَان أَحْمَد الشَّدَّاد
               </p>
-              <p className="text-[11px] text-[#B8B3A6]">
+              <p className="text-[11px] text-[var(--theme-hero-muted)]">
                 غفر الله له ورحمه وأسكنه فسيح جناته وجميع موتى المسلمين
               </p>
             </div>

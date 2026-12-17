@@ -826,7 +826,7 @@ export default function App() {
               aria-label="روح وريحان — الواجهة الرئيسية"
             >
               {/* الشعار دائرته في رسمه وما حولها شفاف، فلا إطار دائري مكرر حوله */}
-              <span className="relative w-9 h-9 sm:w-11 sm:h-11 rounded-2xl border overflow-hidden flex items-center justify-center shadow-sm bg-[#fdfcf8] p-0.5 shrink-0" style={{ borderColor: 'var(--theme-border)' }}>
+              <span className="relative w-9 h-9 sm:w-11 sm:h-11 rounded-2xl border overflow-hidden flex items-center justify-center shadow-sm bg-[var(--theme-surface)] p-0.5 shrink-0" style={{ borderColor: 'var(--theme-border)' }}>
                 <img
                   src={APP_LOGO_SRC}
                   alt="شعار روح وريحان"

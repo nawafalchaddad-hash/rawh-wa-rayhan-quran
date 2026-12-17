@@ -277,7 +277,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
         className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 min-h-[34px] border ${
           active
             ? 'bg-rose-900/60 text-rose-200 border-rose-500/50'
-            : 'bg-[#0F2E26] text-[#B8B3A6] border-[#4F936C]/30 hover:text-rose-200'
+            : 'bg-[var(--theme-hero-bg)] text-[var(--theme-hero-muted)] border-[var(--theme-border)]/30 hover:text-rose-200'
         }`}
       >
         <Star className={`w-3.5 h-3.5 ${active ? 'fill-current' : ''}`} />
@@ -296,8 +296,8 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
         onClick={() => handleToggleLibraryBookmark(bookmark)}
         className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 min-h-[34px] border ${
           active
-            ? 'bg-[#C59B27]/25 text-[#C59B27] border-[#C59B27]/60'
-            : 'bg-[#0F2E26] text-[#B8B3A6] border-[#4F936C]/30 hover:text-[#C59B27]'
+            ? 'bg-[var(--theme-hero-accent)]/25 text-[var(--theme-hero-accent)] border-[var(--theme-hero-accent)]/60'
+            : 'bg-[var(--theme-hero-bg)] text-[var(--theme-hero-muted)] border-[var(--theme-border)]/30 hover:text-[var(--theme-hero-accent)]'
         }`}
       >
         <Bookmark className={`w-3.5 h-3.5 ${active ? 'fill-current' : ''}`} />
@@ -373,7 +373,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#142621] text-[#F6F2E9] overflow-y-auto overflow-x-hidden flex flex-col animate-fade-in"
+      className="fixed inset-0 z-50 bg-[var(--theme-hero-surface)] text-[var(--theme-hero-text)] overflow-y-auto overflow-x-hidden flex flex-col animate-fade-in"
       dir="rtl"
       role="dialog"
       aria-modal="true"
@@ -381,27 +381,27 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
       aria-label="مركز المكتبة الإسلامية"
     >
       {/* شريط رأس المكتبة الثابت */}
-      <header className="sticky top-0 z-30 px-3 sm:px-6 py-3 border-b border-[#D8D1C0] bg-[#051C14]/95 backdrop-blur-md shadow-md">
+      <header className="sticky top-0 z-30 px-3 sm:px-6 py-3 border-b border-[var(--theme-border)] bg-[var(--theme-hero-bg)]/95 backdrop-blur-md shadow-md">
         <div className="max-w-4xl mx-auto flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] text-xs font-bold flex items-center gap-1.5 border border-[#C59B27]/55 transition shrink-0"
+              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-hero-text)] text-xs font-bold flex items-center gap-1.5 border border-[var(--theme-hero-accent)]/55 transition shrink-0"
               title="العودة للرئيسية"
               aria-label="العودة للرئيسية"
             >
-              <ArrowRight className="w-4 h-4 text-[#C59B27]" />
+              <ArrowRight className="w-4 h-4 text-[var(--theme-hero-accent)]" />
               <span>العودة</span>
             </button>
 
             <RuhCardEmblem variant="library-center" size="sm" />
 
             <div className="min-w-0 flex-1">
-              <h2 className="text-sm sm:text-base font-bold text-[#F6F2E9] truncate">
+              <h2 className="text-sm sm:text-base font-bold text-[var(--theme-hero-text)] truncate">
                 مركز المكتبة الإسلامية
               </h2>
-              <p className="text-[11px] text-[#B8B3A6] truncate">
+              <p className="text-[11px] text-[var(--theme-hero-muted)] truncate">
                 قراءات المتون والكتب الإسلامية المعتمدة
               </p>
             </div>
@@ -409,12 +409,12 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
 
           {/* أدوات حجم الخط وزر الإغلاق */}
           <div className="flex items-center gap-1.5 shrink-0">
-            <div className="flex items-center bg-[#0F2E26] border border-[#D8D1C0] rounded-xl p-0.5">
+            <div className="flex items-center bg-[var(--theme-hero-bg)] border border-[var(--theme-border)] rounded-xl p-0.5">
               <button
                 type="button"
                 onClick={() => handleFontChange(0.05)}
                 disabled={fontScale >= 1.4}
-                className="p-1.5 text-[#B8B3A6] hover:text-[#F6F2E9] disabled:opacity-30 rounded-lg hover:bg-[#047857]/30 transition-colors"
+                className="p-1.5 text-[var(--theme-hero-muted)] hover:text-[var(--theme-hero-text)] disabled:opacity-30 rounded-lg hover:bg-[var(--theme-primary)]/30 transition-colors"
                 title="تكبير الخط"
                 aria-label="تكبير الخط"
               >
@@ -423,7 +423,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
               <button
                 type="button"
                 onClick={handleResetFont}
-                className="px-1.5 text-[11px] font-bold text-[#C59B27] hover:text-[#F6F2E9] transition-colors"
+                className="px-1.5 text-[11px] font-bold text-[var(--theme-hero-accent)] hover:text-[var(--theme-hero-text)] transition-colors"
                 title="إعادة ضبط حجم الخط"
               >
                 {Math.round(fontScale * 100)}%
@@ -432,7 +432,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                 type="button"
                 onClick={() => handleFontChange(-0.05)}
                 disabled={fontScale <= 0.85}
-                className="p-1.5 text-[#B8B3A6] hover:text-[#F6F2E9] disabled:opacity-30 rounded-lg hover:bg-[#047857]/30 transition-colors"
+                className="p-1.5 text-[var(--theme-hero-muted)] hover:text-[var(--theme-hero-text)] disabled:opacity-30 rounded-lg hover:bg-[var(--theme-primary)]/30 transition-colors"
                 title="تصغير الخط"
                 aria-label="تصغير الخط"
               >
@@ -443,7 +443,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="w-9 h-9 text-[#B8B3A6] hover:text-red-300 bg-white/10 hover:bg-[#A82A2A]/25 rounded-xl transition-colors flex items-center justify-center"
+              className="w-9 h-9 text-[var(--theme-hero-muted)] hover:text-red-300 bg-white/10 hover:bg-[#A82A2A]/25 rounded-xl transition-colors flex items-center justify-center"
               data-dialog-close
             aria-label="إغلاق النافذة"
             >
@@ -459,7 +459,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
         style={{ fontSize: `${fontScale * 100}%` }}
       >
         {/* تبويبات أقسام المكتبة */}
-        <div className="flex items-center gap-1.5 p-2 rounded-2xl bg-[#0F2E26] border border-[#D8D1C0] overflow-x-auto no-scrollbar">
+        <div className="flex items-center gap-1.5 p-2 rounded-2xl bg-[var(--theme-hero-bg)] border border-[var(--theme-border)] overflow-x-auto no-scrollbar">
           {tabs.map((tab) => {
             const active = activeTab === tab.id;
             return (
@@ -469,8 +469,8 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all min-h-[40px] ${
                   active
-                    ? 'bg-[#047857] text-white shadow-sm border border-[#C59B27]/55'
-                    : 'bg-[#142621] text-[#B8B3A6] hover:bg-[#0F2E26] border border-[#4F936C]/20'
+                    ? 'bg-[var(--theme-primary)] text-[var(--theme-on-primary)] shadow-sm border border-[var(--theme-hero-accent)]/55'
+                    : 'bg-[var(--theme-hero-surface)] text-[var(--theme-hero-muted)] hover:bg-[var(--theme-hero-bg)] border border-[var(--theme-border)]/20'
                 }`}
               >
                 {tab.icon}
@@ -486,28 +486,28 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
             <div className="space-y-4">
               {/* بحث عابر للكتب يشمل الشرح وفلتر الموضوعات والمفضلة (دمج نافذة الحديث) */}
               <div className="relative">
-                <Search className="w-4 h-4 text-[#C59B27] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-[var(--theme-hero-accent)] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={hadithSearch}
                   onChange={(e) => { setHadithSearch(e.target.value); setActiveHadithIndex(0); }}
                   placeholder="ابحث بالمتن، الراوي، الكتاب، الباب، أو الشرح..."
-                  className="w-full pl-14 pr-10 py-2.5 bg-[#142621] border border-[#4F936C]/40 rounded-xl text-xs sm:text-sm text-[#F6F2E9] placeholder-[#D1C7AC]/50 focus:outline-none focus:ring-1 focus:ring-[#C59B27]"
+                  className="w-full pl-14 pr-10 py-2.5 bg-[var(--theme-hero-surface)] border border-[var(--theme-border)]/40 rounded-xl text-xs sm:text-sm text-[var(--theme-hero-text)] placeholder-[var(--theme-surface-alt)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--theme-hero-accent)]"
                 />
                 {hadithSearch && (
-                  <button type="button" onClick={() => setHadithSearch('')} className="absolute left-2.5 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded-lg bg-[#059669]/30 text-[#C59B27] text-xs font-bold">مسح</button>
+                  <button type="button" onClick={() => setHadithSearch('')} className="absolute left-2.5 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded-lg bg-[var(--theme-primary)]/30 text-[var(--theme-hero-accent)] text-xs font-bold">مسح</button>
                 )}
               </div>
               <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px]">
-                <span className="font-bold text-[#B8B3A6] shrink-0">الموضوع:</span>
+                <span className="font-bold text-[var(--theme-hero-muted)] shrink-0">الموضوع:</span>
                 {hadithTopics.map((top) => (
                   <button key={top} type="button" onClick={() => { setSelectedTopic(top); setActiveHadithIndex(0); }}
-                    className={`px-2.5 py-1 rounded-lg whitespace-nowrap font-bold border ${selectedTopic === top ? 'bg-[#C59B27] text-[#0F2E26] border-[#C59B27]' : 'bg-[#142621] text-[#B8B3A6] border-[#4F936C]/30'}`}>
+                    className={`px-2.5 py-1 rounded-lg whitespace-nowrap font-bold border ${selectedTopic === top ? 'bg-[var(--theme-hero-accent)] text-[var(--theme-text-heading)] border-[var(--theme-hero-accent)]' : 'bg-[var(--theme-hero-surface)] text-[var(--theme-hero-muted)] border-[var(--theme-border)]/30'}`}>
                     {top === 'all' ? 'الكل' : top}
                   </button>
                 ))}
                 <button type="button" onClick={() => { setShowFavoritesOnly(!showFavoritesOnly); setActiveHadithIndex(0); }}
-                  className={`px-2.5 py-1 rounded-lg whitespace-nowrap font-bold border flex items-center gap-1 ${showFavoritesOnly ? 'bg-[#A82A2A] text-white border-[#C59B27]' : 'bg-[#142621] text-rose-300 border-[#A82A2A]/40'}`}>
+                  className={`px-2.5 py-1 rounded-lg whitespace-nowrap font-bold border flex items-center gap-1 ${showFavoritesOnly ? 'bg-[#A82A2A] text-white border-[var(--theme-hero-accent)]' : 'bg-[var(--theme-hero-surface)] text-rose-300 border-[#A82A2A]/40'}`}>
                   <Star className={`w-3.5 h-3.5 ${showFavoritesOnly ? 'fill-current' : ''}`} />
                   المفضلة ({toArabicDigits(favoriteHadithIds.length)})
                 </button>
@@ -515,29 +515,29 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
 
               {/* بطاقة حديث اليوم */}
               {!hadithSearch && selectedBookFilter === 'all' && selectedTopic === 'all' && !showFavoritesOnly && (
-                <section className="rounded-3xl border-2 border-[#C59B27]/65 bg-gradient-to-br from-[#0F2E26] via-[#0E3124] to-[#0A261C] text-[#F6F2E9] p-4 sm:p-6 shadow-md space-y-3">
+                <section className="rounded-3xl border-2 border-[var(--theme-hero-accent)]/65 bg-gradient-to-br from-[var(--theme-hero-bg)] via-[var(--theme-hero-bg)] to-[var(--theme-hero-bg)] text-[var(--theme-hero-text)] p-4 sm:p-6 shadow-md space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C59B27]/20 text-[#C59B27] border border-[#C59B27]/55 text-xs font-bold">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--theme-hero-accent)]/20 text-[var(--theme-hero-accent)] border border-[var(--theme-hero-accent)]/55 text-xs font-bold">
                       <Scroll className="w-3.5 h-3.5" /><span>حديث اليوم الشريف</span>
                     </span>
-                    <span className="text-xs text-[#B8B3A6] font-bold flex items-center gap-1">
-                      <Calendar className="w-3.5 h-3.5 text-[#C59B27]" /><span>{hadithOfTheDay.bookNameAr}</span>
+                    <span className="text-xs text-[var(--theme-hero-muted)] font-bold flex items-center gap-1">
+                      <Calendar className="w-3.5 h-3.5 text-[var(--theme-hero-accent)]" /><span>{hadithOfTheDay.bookNameAr}</span>
                     </span>
                   </div>
-                  <p className="text-base sm:text-lg font-arabic leading-[2.15] select-text bg-[#10201C]/75 p-4 rounded-2xl border border-[#D8D1C0]">« {hadithOfTheDay.matn} »</p>
+                  <p className="text-base sm:text-lg font-arabic leading-[2.15] select-text bg-[var(--theme-hero-bg)]/75 p-4 rounded-2xl border border-[var(--theme-border)]">« {hadithOfTheDay.matn} »</p>
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="text-[#B8B3A6]">الراوي: <strong className="text-[#C59B27]">{hadithOfTheDay.narrator}</strong> • <span className="px-2 py-0.5 rounded-md bg-[#059669]/40 font-bold border border-[#D8D1C0]">{hadithOfTheDay.grading}</span></span>
+                    <span className="text-[var(--theme-hero-muted)]">الراوي: <strong className="text-[var(--theme-hero-accent)]">{hadithOfTheDay.narrator}</strong> • <span className="px-2 py-0.5 rounded-md bg-[var(--theme-primary)]/40 font-bold border border-[var(--theme-border)]">{hadithOfTheDay.grading}</span></span>
                     <span className="flex items-center gap-2">
-                      <button type="button" onClick={() => setFavoriteHadithIds(toggleFavoriteHadith(hadithOfTheDay.id))} className="min-h-[34px] px-3 py-1 rounded-xl bg-[#0F2E26] text-rose-300 text-xs font-bold flex items-center gap-1.5 border border-[#A82A2A]/40">
+                      <button type="button" onClick={() => setFavoriteHadithIds(toggleFavoriteHadith(hadithOfTheDay.id))} className="min-h-[34px] px-3 py-1 rounded-xl bg-[var(--theme-hero-bg)] text-rose-300 text-xs font-bold flex items-center gap-1.5 border border-[#A82A2A]/40">
                         <Star className={`w-3.5 h-3.5 ${favoriteHadithIds.includes(hadithOfTheDay.id) ? 'fill-current' : ''}`} />المفضلة
                       </button>
                       {onOpenShareStudio && (
-                        <button type="button" onClick={() => onOpenShareStudio(hadithOfTheDay.id)} className="min-h-[34px] px-3 py-1 rounded-xl bg-[#0F2E26] hover:bg-[#047857] text-[#F6F2E9] text-xs font-bold flex items-center gap-1.5 border border-[#C59B27]/55">
+                        <button type="button" onClick={() => onOpenShareStudio(hadithOfTheDay.id)} className="min-h-[34px] px-3 py-1 rounded-xl bg-[var(--theme-hero-bg)] hover:bg-[var(--theme-primary)] text-[var(--theme-hero-text)] text-xs font-bold flex items-center gap-1.5 border border-[var(--theme-hero-accent)]/55">
                           <span>بطاقة صورة</span>
                         </button>
                       )}
-                      <button type="button" onClick={() => shareHadith(hadithOfTheDay)} className="min-h-[34px] px-3 py-1 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] text-xs font-bold flex items-center gap-1.5 border border-[#C59B27]/55">
-                        {sharedId === hadithOfTheDay.id ? <Check className="w-3.5 h-3.5 text-[#C59B27]" /> : <Share2 className="w-3.5 h-3.5 text-[#C59B27]" />}
+                      <button type="button" onClick={() => shareHadith(hadithOfTheDay)} className="min-h-[34px] px-3 py-1 rounded-xl bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-hero-text)] text-xs font-bold flex items-center gap-1.5 border border-[var(--theme-hero-accent)]/55">
+                        {sharedId === hadithOfTheDay.id ? <Check className="w-3.5 h-3.5 text-[var(--theme-hero-accent)]" /> : <Share2 className="w-3.5 h-3.5 text-[var(--theme-hero-accent)]" />}
                         <span>{sharedId === hadithOfTheDay.id ? 'تمت المشاركة' : 'مشاركة الحديث'}</span>
                       </button>
                     </span>
@@ -546,7 +546,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
               )}
 
               {/* شريط اختيار الكتاب */}
-              <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-[#4F936C]/20">
+              <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-[var(--theme-border)]/20">
                 <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
                   <button
                     onClick={() => {
@@ -555,8 +555,8 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                     }}
                     className={`px-2.5 py-1 rounded-lg text-xs font-semibold ${
                       selectedBookFilter === 'all'
-                        ? 'bg-[#C59B27] text-[#0F2E26] font-bold'
-                        : 'bg-[#142621] text-[#B8B3A6] border border-[#4F936C]/30'
+                        ? 'bg-[var(--theme-hero-accent)] text-[var(--theme-text-heading)] font-bold'
+                        : 'bg-[var(--theme-hero-surface)] text-[var(--theme-hero-muted)] border border-[var(--theme-border)]/30'
                     }`}
                   >
                     الكل ({CANONICAL_HADITHS.length})
@@ -570,8 +570,8 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                       }}
                       className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap ${
                         selectedBookFilter === b.id
-                          ? 'bg-[#C59B27] text-[#0F2E26] font-bold'
-                          : 'bg-[#142621] text-[#B8B3A6] border border-[#4F936C]/30'
+                          ? 'bg-[var(--theme-hero-accent)] text-[var(--theme-text-heading)] font-bold'
+                          : 'bg-[var(--theme-hero-surface)] text-[var(--theme-hero-muted)] border border-[var(--theme-border)]/30'
                       }`}
                     >
                       {b.nameAr}
@@ -579,48 +579,48 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                   ))}
                 </div>
 
-                <div className="text-xs text-[#C59B27]">
+                <div className="text-xs text-[var(--theme-hero-accent)]">
                   الحديث {activeHadithIndex + 1} من {filteredHadiths.length}
                 </div>
               </div>
 
               {filteredHadiths.length === 0 ? (
-                <div className="p-8 rounded-2xl bg-[#142621] border border-[#4F936C]/30 text-center space-y-3">
-                  <BookOpen className="w-10 h-10 text-[#C59B27] mx-auto" />
-                  <p className="text-sm font-bold text-[#F6F2E9]">لم يتم العثور على أحاديث تطابق بحثك</p>
-                  <button type="button" onClick={() => { setHadithSearch(''); setSelectedBookFilter('all'); setSelectedTopic('all'); setShowFavoritesOnly(false); setActiveHadithIndex(0); }} className="px-4 py-2 rounded-xl bg-[#047857] text-[#F6F2E9] text-xs font-bold">إعادة ضبط عوامل التصفية</button>
+                <div className="p-8 rounded-2xl bg-[var(--theme-hero-surface)] border border-[var(--theme-border)]/30 text-center space-y-3">
+                  <BookOpen className="w-10 h-10 text-[var(--theme-hero-accent)] mx-auto" />
+                  <p className="text-sm font-bold text-[var(--theme-hero-text)]">لم يتم العثور على أحاديث تطابق بحثك</p>
+                  <button type="button" onClick={() => { setHadithSearch(''); setSelectedBookFilter('all'); setSelectedTopic('all'); setShowFavoritesOnly(false); setActiveHadithIndex(0); }} className="px-4 py-2 rounded-xl bg-[var(--theme-primary)] text-[var(--theme-hero-text)] text-xs font-bold">إعادة ضبط عوامل التصفية</button>
                 </div>
               ) : currentHadith && (<>
               {/* بطاقة الحديث النشط */}
-              <div className="bg-[#142621] border border-[#4F936C]/40 rounded-2xl p-4 sm:p-5 space-y-4 shadow-lg">
+              <div className="bg-[var(--theme-hero-surface)] border border-[var(--theme-border)]/40 rounded-2xl p-4 sm:p-5 space-y-4 shadow-lg">
                 <div className="flex items-center justify-between">
                   <div>
-                    <span className="text-xs font-bold text-[#C59B27]">{currentHadith.bookNameAr}</span>
-                    <h3 className="text-sm font-semibold text-[#F6F2E9]">{currentHadith.chapter}</h3>
+                    <span className="text-xs font-bold text-[var(--theme-hero-accent)]">{currentHadith.bookNameAr}</span>
+                    <h3 className="text-sm font-semibold text-[var(--theme-hero-text)]">{currentHadith.chapter}</h3>
                   </div>
-                  <span className="text-xs px-2.5 py-1 rounded-full bg-[#059669]/40 text-[#F6F2E9] border border-[#4F936C]/40">
+                  <span className="text-xs px-2.5 py-1 rounded-full bg-[var(--theme-primary)]/40 text-[var(--theme-hero-text)] border border-[var(--theme-border)]/40">
                     {currentHadith.grading}
                   </span>
                 </div>
 
                 {/* نص الحديث الشريف */}
-                <div className="p-4 bg-[#0F2E26]/60 rounded-xl border border-[#4F936C]/30">
-                  <p className="text-sm font-bold text-[#C59B27] mb-2">{currentHadith.narrator}:</p>
-                  <p className="text-base sm:text-lg font-arabic font-bold text-[#F6F2E9] leading-loose">
+                <div className="p-4 bg-[var(--theme-hero-bg)]/60 rounded-xl border border-[var(--theme-border)]/30">
+                  <p className="text-sm font-bold text-[var(--theme-hero-accent)] mb-2">{currentHadith.narrator}:</p>
+                  <p className="text-base sm:text-lg font-arabic font-bold text-[var(--theme-hero-text)] leading-loose">
                     {currentHadith.matn}
                   </p>
                 </div>
 
                 {/* التخريج */}
-                <div className="text-xs text-[#B8B3A6] bg-[#142621] p-2.5 rounded-lg border border-[#4F936C]/20">
-                  <span className="font-bold text-[#C59B27]">التخريج والمصدر: </span>
+                <div className="text-xs text-[var(--theme-hero-muted)] bg-[var(--theme-hero-surface)] p-2.5 rounded-lg border border-[var(--theme-border)]/20">
+                  <span className="font-bold text-[var(--theme-hero-accent)]">التخريج والمصدر: </span>
                   {currentHadith.takhrij}
                 </div>
 
                 {/* الشرح والبيان */}
                 <div className="space-y-1.5">
-                  <h4 className="text-xs font-bold text-[#C59B27]">الشرح والمعنى الإجمالي:</h4>
-                  <p className="text-xs sm:text-sm text-[#F6F2E9] leading-relaxed">
+                  <h4 className="text-xs font-bold text-[var(--theme-hero-accent)]">الشرح والمعنى الإجمالي:</h4>
+                  <p className="text-xs sm:text-sm text-[var(--theme-hero-text)] leading-relaxed">
                     {currentHadith.explanation}
                   </p>
                 </div>
@@ -628,11 +628,11 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                 {/* الفوائد المستنبطة */}
                 {currentHadith.benefits && currentHadith.benefits.length > 0 && (
                   <div className="space-y-1.5">
-                    <h4 className="text-xs font-bold text-[#C59B27]">من فوائد الحديث:</h4>
-                    <ul className="space-y-1 text-xs text-[#B8B3A6]">
+                    <h4 className="text-xs font-bold text-[var(--theme-hero-accent)]">من فوائد الحديث:</h4>
+                    <ul className="space-y-1 text-xs text-[var(--theme-hero-muted)]">
                       {currentHadith.benefits.map((benefit, i) => (
                         <li key={i} className="flex items-start">
-                          <span className="text-[#C59B27] ml-1.5">•</span>
+                          <span className="text-[var(--theme-hero-accent)] ml-1.5">•</span>
                           <span>{benefit}</span>
                         </li>
                       ))}
@@ -642,12 +642,12 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
 
                 {currentHadith.vocabulary && currentHadith.vocabulary.length > 0 && (
                   <div className="space-y-1.5">
-                    <h4 className="text-xs font-bold text-[#C59B27]">غريب المفردات:</h4>
+                    <h4 className="text-xs font-bold text-[var(--theme-hero-accent)]">غريب المفردات:</h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {currentHadith.vocabulary.map((vocab, vIdx) => (
-                        <div key={vIdx} className="bg-[#0F2E26]/60 border border-[#4F936C]/30 p-2.5 rounded-xl text-xs">
-                          <span className="font-bold text-[#C59B27]">{vocab.word}: </span>
-                          <span className="text-[#F6F2E9]">{vocab.meaning}</span>
+                        <div key={vIdx} className="bg-[var(--theme-hero-bg)]/60 border border-[var(--theme-border)]/30 p-2.5 rounded-xl text-xs">
+                          <span className="font-bold text-[var(--theme-hero-accent)]">{vocab.word}: </span>
+                          <span className="text-[var(--theme-hero-text)]">{vocab.meaning}</span>
                         </div>
                       ))}
                     </div>
@@ -655,7 +655,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                 )}
 
                 {/* أزرار الإجراءات والملاحة بين الأحاديث */}
-                <div className="pt-3 border-t border-[#4F936C]/20 flex items-center justify-between flex-wrap gap-2">
+                <div className="pt-3 border-t border-[var(--theme-border)]/20 flex items-center justify-between flex-wrap gap-2">
                   <div className="flex items-center space-x-1.5 space-x-reverse">
                     <button
                       onClick={() =>
@@ -665,11 +665,11 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                           currentHadith.id
                         )
                       }
-                      className="px-3 py-1.5 bg-[#0F2E26] hover:bg-[#047857] text-[#F6F2E9] rounded-lg text-xs font-semibold flex items-center transition-colors min-h-[36px]"
+                      className="px-3 py-1.5 bg-[var(--theme-hero-bg)] hover:bg-[var(--theme-primary)] text-[var(--theme-hero-text)] rounded-lg text-xs font-semibold flex items-center transition-colors min-h-[36px]"
                     >
                       {copiedId === currentHadith.id ? (
                         <>
-                          <Check className="w-3.5 h-3.5 ml-1 text-emerald-400" />
+                          <Check className="w-3.5 h-3.5 ml-1 text-[var(--theme-primary-text)]" />
                           تم النسخ
                         </>
                       ) : (
@@ -694,7 +694,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-colors min-h-[36px] ${
                         favoriteHadithIds.includes(currentHadith.id)
                           ? 'bg-rose-900/60 text-rose-200 border border-rose-500/50'
-                          : 'bg-[#0F2E26] text-[#B8B3A6] hover:bg-[#047857]'
+                          : 'bg-[var(--theme-hero-bg)] text-[var(--theme-hero-muted)] hover:bg-[var(--theme-primary)]'
                       }`}
                     >
                       <Star className={`w-3.5 h-3.5 ml-1 ${favoriteHadithIds.includes(currentHadith.id) ? 'fill-current' : ''}`} />
@@ -703,15 +703,15 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
 
                     <button
                       onClick={() => shareHadith(currentHadith)}
-                      className="px-3 py-1.5 bg-[#0F2E26] hover:bg-[#047857] text-[#F6F2E9] rounded-lg text-xs font-semibold flex items-center transition-colors min-h-[36px]"
+                      className="px-3 py-1.5 bg-[var(--theme-hero-bg)] hover:bg-[var(--theme-primary)] text-[var(--theme-hero-text)] rounded-lg text-xs font-semibold flex items-center transition-colors min-h-[36px]"
                     >
-                      {sharedId === currentHadith.id ? <Check className="w-3.5 h-3.5 ml-1 text-emerald-400" /> : <Share2 className="w-3.5 h-3.5 ml-1" />}
+                      {sharedId === currentHadith.id ? <Check className="w-3.5 h-3.5 ml-1 text-[var(--theme-primary-text)]" /> : <Share2 className="w-3.5 h-3.5 ml-1" />}
                       {sharedId === currentHadith.id ? 'تمت المشاركة' : 'مشاركة'}
                     </button>
                     {onOpenShareStudio && (
                       <button
                         onClick={() => onOpenShareStudio(currentHadith.id)}
-                        className="px-3 py-1.5 bg-[#0F2E26] hover:bg-[#047857] text-[#F6F2E9] rounded-lg text-xs font-semibold flex items-center transition-colors min-h-[36px]"
+                        className="px-3 py-1.5 bg-[var(--theme-hero-bg)] hover:bg-[var(--theme-primary)] text-[var(--theme-hero-text)] rounded-lg text-xs font-semibold flex items-center transition-colors min-h-[36px]"
                       >
                         بطاقة صورة
                       </button>
@@ -731,7 +731,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                         });
                       }}
                       disabled={activeHadithIndex <= 0}
-                      className="p-2 bg-[#0F2E26] hover:bg-[#047857] disabled:opacity-30 rounded-lg text-[#F6F2E9] transition-colors min-h-[40px] min-w-[40px] flex items-center justify-center"
+                      className="p-2 bg-[var(--theme-hero-bg)] hover:bg-[var(--theme-primary)] disabled:opacity-30 rounded-lg text-[var(--theme-hero-text)] transition-colors min-h-[40px] min-w-[40px] flex items-center justify-center"
                       title="الحديث السابق"
                     >
                       <ChevronRight className="w-4 h-4" />
@@ -748,7 +748,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                         });
                       }}
                       disabled={activeHadithIndex >= filteredHadiths.length - 1}
-                      className="p-2 bg-[#0F2E26] hover:bg-[#047857] disabled:opacity-30 rounded-lg text-[#F6F2E9] transition-colors min-h-[40px] min-w-[40px] flex items-center justify-center"
+                      className="p-2 bg-[var(--theme-hero-bg)] hover:bg-[var(--theme-primary)] disabled:opacity-30 rounded-lg text-[var(--theme-hero-text)] transition-colors min-h-[40px] min-w-[40px] flex items-center justify-center"
                       title="الحديث التالي"
                     >
                       <ChevronLeft className="w-4 h-4" />
@@ -763,22 +763,22 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
           {/* 2. تبويب غريب القرآن ومعجم المفردات */}
           {activeTab === 'lexicon' && (
             <div className="space-y-4">
-              <div className="flex items-center justify-between pb-2 border-b border-[#4F936C]/20">
+              <div className="flex items-center justify-between pb-2 border-b border-[var(--theme-border)]/20">
                 <div>
-                  <h3 className="text-sm font-bold text-[#F6F2E9]">معجم مفردات وغريب القرآن</h3>
-                  <p className="text-xs text-[#B8B3A6]">المفردات اللغوية في القرآن الكريم مأخوذة من معجم الراغب الأصفهاني</p>
+                  <h3 className="text-sm font-bold text-[var(--theme-hero-text)]">معجم مفردات وغريب القرآن</h3>
+                  <p className="text-xs text-[var(--theme-hero-muted)]">المفردات اللغوية في القرآن الكريم مأخوذة من معجم الراغب الأصفهاني</p>
                 </div>
                 <input
                   type="text"
                   value={lexiconSearch}
                   onChange={(e) => setLexiconSearch(e.target.value)}
                   placeholder="ابحث عن كلمة أو جذر..."
-                  className="px-3 py-1.5 bg-[#142621] border border-[#4F936C]/40 rounded-lg text-xs text-[#F6F2E9] placeholder-[#D1C7AC]/50 focus:outline-none focus:ring-1 focus:ring-[#C59B27]"
+                  className="px-3 py-1.5 bg-[var(--theme-hero-surface)] border border-[var(--theme-border)]/40 rounded-lg text-xs text-[var(--theme-hero-text)] placeholder-[var(--theme-surface-alt)]/50 focus:outline-none focus:ring-1 focus:ring-[var(--theme-hero-accent)]"
                 />
               </div>
 
               {lexiconNavigateMessage && (
-                <p role="alert" className="text-xs rounded-xl border border-amber-600/40 bg-amber-900/20 px-3 py-2 text-amber-200">
+                <p role="alert" className="text-xs rounded-xl border border-[var(--theme-accent)]/40 bg-[var(--theme-hero-accent)]/20 px-3 py-2 text-[var(--theme-hero-accent)]">
                   {lexiconNavigateMessage}
                 </p>
               )}
@@ -788,12 +788,12 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                     key={entry.word}
                     id={`library-lexicon-${entry.word}`}
                     data-selected={selectedLexiconWord?.word === entry.word ? 'true' : undefined}
-                    className={`p-3.5 bg-[#142621] border rounded-xl space-y-2 transition-all ${
+                    className={`p-3.5 bg-[var(--theme-hero-surface)] border rounded-xl space-y-2 transition-all ${
                       selectedLexiconWord?.word === entry.word
-                        ? 'border-[#C59B27] ring-2 ring-[#C59B27]/60'
+                        ? 'border-[var(--theme-hero-accent)] ring-2 ring-[var(--theme-hero-accent)]/60'
                         : highlightedLibraryId === `library-lexicon-${entry.word}`
-                          ? 'border-[#C59B27] ring-2 ring-[#C59B27]/50'
-                          : 'border-[#4F936C]/30 hover:border-[#C59B27]/55'
+                          ? 'border-[var(--theme-hero-accent)] ring-2 ring-[var(--theme-hero-accent)]/50'
+                          : 'border-[var(--theme-border)]/30 hover:border-[var(--theme-hero-accent)]/55'
                     }`}
                   >
                     <div className="flex items-center justify-between">
@@ -802,28 +802,28 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                         aria-label={`اختيار كلمة ${entry.word}`}
                         aria-pressed={selectedLexiconWord?.word === entry.word}
                         onClick={() => setSelectedLexiconWord(entry)}
-                        className="text-base font-arabic font-bold text-[#C59B27] min-h-12 px-2 -mx-2 rounded-lg cursor-pointer"
+                        className="text-base font-arabic font-bold text-[var(--theme-hero-accent)] min-h-12 px-2 -mx-2 rounded-lg cursor-pointer"
                       >
                         {entry.word}
                         {selectedLexiconWord?.word === entry.word && (
-                          <span className="mr-2 text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#C59B27] text-[#142621]">الكلمة المختارة</span>
+                          <span className="mr-2 text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--theme-hero-accent)] text-[var(--theme-text-heading)]">الكلمة المختارة</span>
                         )}
                       </button>
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#059669]/40 text-[#F6F2E9]">
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-[var(--theme-primary)]/40 text-[var(--theme-hero-text)]">
                         الجذر: {entry.root}
                       </span>
                     </div>
-                    <p className="text-xs text-[#F6F2E9] leading-relaxed">
-                      <strong className="text-[#B8B3A6]">المعنى: </strong>
+                    <p className="text-xs text-[var(--theme-hero-text)] leading-relaxed">
+                      <strong className="text-[var(--theme-hero-muted)]">المعنى: </strong>
                       {entry.meaning}
                     </p>
                     {entry.explanation && (
-                      <p className="text-[11px] text-[#B8B3A6]/90 italic">
+                      <p className="text-[11px] text-[var(--theme-hero-muted)]/90 italic">
                         {entry.explanation}
                       </p>
                     )}
-                    <div className="pt-2 border-t border-[#4F936C]/20 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                      <span className="text-[#B8B3A6]/70">{entry.partOfSpeech}</span>
+                    <div className="pt-2 border-t border-[var(--theme-border)]/20 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                      <span className="text-[var(--theme-hero-muted)]/70">{entry.partOfSpeech}</span>
                       <span className="flex items-center gap-1.5">
                         {renderLibraryFavoriteButton({
                           domain: 'lexicon',
@@ -844,7 +844,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                           e.stopPropagation();
                           void handleOpenLexiconWordInMushaf(entry);
                         }}
-                        className="text-[#C59B27] hover:underline flex items-center"
+                        className="text-[var(--theme-hero-accent)] hover:underline flex items-center"
                       >
                         <BookOpen className="w-3 h-3 ml-1" />
                         فتح أول موضع لها في المصحف
@@ -857,7 +857,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                             entry.word
                           )
                         }
-                        className="text-[#C59B27] hover:underline flex items-center"
+                        className="text-[var(--theme-hero-accent)] hover:underline flex items-center"
                       >
                         {copiedId === entry.word ? <Check className="w-3 h-3 ml-1" /> : <Copy className="w-3 h-3 ml-1" />}
                         نسخ
@@ -874,7 +874,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
           {activeTab === 'azkar' && (
             <div className="space-y-4">
               {/* تصنيفات الأذكار كلها، ومنها الزيادات المعتمدة بتوثيقها وتنبيهاتها */}
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 border-b border-[#4F936C]/20">
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 border-b border-[var(--theme-border)]/20">
                 {[
                   { id: 'morning', label: 'أذكار الصباح' },
                   { id: 'evening', label: 'أذكار المساء' },
@@ -896,8 +896,8 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                     onClick={() => setSelectedAzkarCategory(c.id)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap ${
                       selectedAzkarCategory === c.id
-                        ? 'bg-[#047857] text-white border border-[#C59B27]/55'
-                        : 'bg-[#142621] text-[#B8B3A6] border border-[#4F936C]/20'
+                        ? 'bg-[var(--theme-primary)] text-[var(--theme-on-primary)] border border-[var(--theme-hero-accent)]/55'
+                        : 'bg-[var(--theme-hero-surface)] text-[var(--theme-hero-muted)] border border-[var(--theme-border)]/20'
                     }`}
                   >
                     {c.label}
@@ -917,40 +917,40 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                       id={`library-zikr-${zikr.id}`}
                       className={`p-4 rounded-xl border transition-all ${
                         highlightedLibraryId === `library-zikr-${zikr.id}`
-                          ? 'bg-[#142621] border-[#C59B27] ring-2 ring-[#C59B27]/50'
+                          ? 'bg-[var(--theme-hero-surface)] border-[var(--theme-hero-accent)] ring-2 ring-[var(--theme-hero-accent)]/50'
                           : isCompleted
-                            ? 'bg-[#059669]/20 border-[#059669]/45'
-                            : 'bg-[#142621] border-[#4F936C]/30'
+                            ? 'bg-[var(--theme-primary)]/20 border-[var(--theme-primary)]/45'
+                            : 'bg-[var(--theme-hero-surface)] border-[var(--theme-border)]/30'
                       }`}
                     >
                       {zikr.title && (
-                        <h4 className="text-sm font-bold text-[#C59B27] mb-1.5">{zikr.title}</h4>
+                        <h4 className="text-sm font-bold text-[var(--theme-hero-accent)] mb-1.5">{zikr.title}</h4>
                       )}
-                      <p className="text-base font-arabic font-bold text-[#F6F2E9] leading-loose mb-2">
+                      <p className="text-base font-arabic font-bold text-[var(--theme-hero-text)] leading-loose mb-2">
                         {zikr.text}
                       </p>
 
                       {zikr.fadl && (
-                        <div className="text-xs text-[#C59B27] bg-[#0F2E26]/50 p-2 rounded-lg mb-3">
+                        <div className="text-xs text-[var(--theme-hero-accent)] bg-[var(--theme-hero-bg)]/50 p-2 rounded-lg mb-3">
                           <span className="font-bold">الفضل: </span>
                           {zikr.fadl}
                         </div>
                       )}
 
                       {(zikr.source || zikr.hisn || zikr.takhrij || zikr.note) && (
-                        <div className="text-xs leading-relaxed text-[#B8B3A6] space-y-1 mb-3">
+                        <div className="text-xs leading-relaxed text-[var(--theme-hero-muted)] space-y-1 mb-3">
                           {zikr.source && <p>المصدر: {zikr.source}</p>}
                           {zikr.hisn && <p>{zikr.hisn}</p>}
                           {zikr.takhrij && <p>التخريج: {zikr.takhrij}</p>}
                           {zikr.note && (
-                            <p className="rounded-lg border border-[#C59B27]/40 bg-[#0F2E26]/70 px-2.5 py-1.5" role="note">
+                            <p className="rounded-lg border border-[var(--theme-hero-accent)]/40 bg-[var(--theme-hero-bg)]/70 px-2.5 py-1.5" role="note">
                               {zikr.note}
                             </p>
                           )}
                         </div>
                       )}
 
-                      <div className="flex items-center justify-between pt-2 border-t border-[#4F936C]/20">
+                      <div className="flex items-center justify-between pt-2 border-t border-[var(--theme-border)]/20">
                         <div className="flex items-center space-x-2 space-x-reverse">
                           <button
                             onClick={() => {
@@ -960,8 +960,8 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                             disabled={isCompleted}
                             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all min-h-[40px] ${
                               isCompleted
-                                ? 'bg-[#047857] text-white'
-                                : 'bg-[#C59B27] hover:bg-[#C59B27]/90 text-[#0F2E26]'
+                                ? 'bg-[var(--theme-primary)] text-[var(--theme-on-primary)]'
+                                : 'bg-[var(--theme-hero-accent)] hover:bg-[var(--theme-hero-accent)]/90 text-[var(--theme-text-heading)]'
                             }`}
                           >
                             {isCompleted ? 'اكتمل الذكر ✓' : `تكرار (${currentCount}/${zikr.count})`}
@@ -972,7 +972,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                               onClick={() => {
                                 setAzkarCounters({ ...azkarCounters, [zikr.id]: 0 });
                               }}
-                              className="p-2 text-[#B8B3A6] hover:text-[#F6F2E9] rounded-lg"
+                              className="p-2 text-[var(--theme-hero-muted)] hover:text-[var(--theme-hero-text)] rounded-lg"
                               title="إعادة التصفير"
                             >
                               <RotateCcw className="w-3.5 h-3.5" />
@@ -1011,10 +1011,10 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                               zikr.id
                             )
                           }
-                          className="text-xs text-[#B8B3A6] hover:text-[#F6F2E9] flex items-center"
+                          className="text-xs text-[var(--theme-hero-muted)] hover:text-[var(--theme-hero-text)] flex items-center"
                         >
                           {copiedId === zikr.id ? (
-                            <span className="text-emerald-400">تم النسخ</span>
+                            <span className="text-[var(--theme-primary-text)]">تم النسخ</span>
                           ) : (
                             <>
                               <Copy className="w-3.5 h-3.5 ml-1" />
@@ -1035,7 +1035,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
           {activeTab === 'seerah' && (
             <div className="space-y-5">
               {/* شريط اختيار المحطة التاريخية بدون بتر للعناوين */}
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 border-b border-[#4F936C]/25">
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 border-b border-[var(--theme-border)]/25">
                 {SEERAH_DATA.map((ch, idx) => {
                   const active = ch.id === activeSeerahChapterId;
                   return (
@@ -1053,8 +1053,8 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                       }}
                       className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition shrink-0 ${
                         active
-                          ? 'bg-[#047857] text-white border border-[#C59B27]/55 shadow-2xs'
-                          : 'bg-[#0F2E26]/70 text-[#B8B3A6] hover:text-[#F6F2E9] border border-[#4F936C]/20'
+                          ? 'bg-[var(--theme-primary)] text-[var(--theme-on-primary)] border border-[var(--theme-hero-accent)]/55 shadow-2xs'
+                          : 'bg-[var(--theme-hero-bg)]/70 text-[var(--theme-hero-muted)] hover:text-[var(--theme-hero-text)] border border-[var(--theme-border)]/20'
                       }`}
                     >
                       المحطة {idx + 1}: {ch.title}
@@ -1066,14 +1066,14 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
               {/* عرض المحطة المختارة بتنسيق تحريري صافٍ دون صناديق مكدسة */}
               <article
                 id={`library-seerah-${currentSeerahChapter.id}`}
-                className={`bg-[#071D15] border rounded-3xl p-5 sm:p-7 space-y-5 shadow-md ${
+                className={`bg-[var(--theme-hero-bg)] border rounded-3xl p-5 sm:p-7 space-y-5 shadow-md ${
                   highlightedLibraryId === `library-seerah-${currentSeerahChapter.id}`
-                    ? 'border-[#C59B27] ring-2 ring-[#C59B27]/50'
-                    : 'border-[#D8D1C0]'
+                    ? 'border-[var(--theme-hero-accent)] ring-2 ring-[var(--theme-hero-accent)]/50'
+                    : 'border-[var(--theme-border)]'
                 }`}
               >
-                <header className="space-y-2 border-b border-[#D8D1C0] pb-4">
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#C59B27] font-semibold">
+                <header className="space-y-2 border-b border-[var(--theme-border)] pb-4">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--theme-hero-accent)] font-semibold">
                     <span>{currentSeerahChapter.period}</span>
                     <span aria-hidden="true">·</span>
                     <span>
@@ -1082,10 +1082,10 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                         : 'محور موثق'}
                     </span>
                   </div>
-                  <h3 className="text-lg sm:text-2xl font-bold text-[#F6F2E9] font-surah-title">
+                  <h3 className="text-lg sm:text-2xl font-bold text-[var(--theme-hero-text)] font-surah-title">
                     {currentSeerahChapter.title}
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#B8B3A6] leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[var(--theme-hero-muted)] leading-relaxed">
                     {currentSeerahChapter.summary}
                   </p>
                   <div className="flex flex-wrap items-center gap-1.5 pt-1">
@@ -1104,7 +1104,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                   </div>
                 </header>
 
-                <div className="divide-y divide-[#C5A45E]/15 text-sm sm:text-base text-[#F6F2E9] leading-[2.1]">
+                <div className="divide-y divide-[var(--theme-hero-accent)]/15 text-sm sm:text-base text-[var(--theme-hero-text)] leading-[2.1]">
                   {Array.isArray(currentSeerahChapter.content) ? (
                     currentSeerahChapter.content.map((paragraph, idx) => (
                       <div
@@ -1112,22 +1112,22 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                         id={`library-seerah-${currentSeerahChapter.id}-${idx}`}
                         className={`py-4 first:pt-1 last:pb-1 flex items-start gap-3 rounded-xl ${
                           highlightedLibraryId === `library-seerah-${currentSeerahChapter.id}-${idx}`
-                            ? 'ring-2 ring-[#C59B27]/50 px-2'
+                            ? 'ring-2 ring-[var(--theme-hero-accent)]/50 px-2'
                             : ''
                         }`}
                       >
-                        <span className="w-6 h-6 rounded-lg bg-[#059669]/25 text-[#D4AF47] text-xs font-mono font-bold flex items-center justify-center shrink-0 mt-1.5">
+                        <span className="w-6 h-6 rounded-lg bg-[var(--theme-primary)]/25 text-[var(--theme-accent-strong)] text-xs font-mono font-bold flex items-center justify-center shrink-0 mt-1.5">
                           {idx + 1}
                         </span>
                         <div className="flex-1 space-y-1.5">
                           <p className="select-text">{paragraph}</p>
                           {currentSeerahChapter.sources?.[idx] && (
-                            <p className="text-xs text-[#B8B3A6] leading-relaxed">
+                            <p className="text-xs text-[var(--theme-hero-muted)] leading-relaxed">
                               المصدر: {currentSeerahChapter.sources[idx]}
                             </p>
                           )}
                           {currentSeerahChapter.notes?.[idx] && (
-                            <p className="text-xs leading-relaxed rounded-xl border border-[#C59B27]/40 bg-[#0F2E26]/70 px-3 py-2">
+                            <p className="text-xs leading-relaxed rounded-xl border border-[var(--theme-hero-accent)]/40 bg-[var(--theme-hero-bg)]/70 px-3 py-2">
                               {currentSeerahChapter.notes[idx]}
                             </p>
                           )}
@@ -1145,14 +1145,14 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                   )}
                 </div>
 
-                <footer className="pt-4 border-t border-[#D8D1C0] flex flex-wrap items-center justify-between gap-2">
+                <footer className="pt-4 border-t border-[var(--theme-border)] flex flex-wrap items-center justify-between gap-2">
                   <button
                     type="button"
                     onClick={handleCopySeerahChapter}
-                    className="px-3.5 py-2 bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] rounded-xl text-xs font-bold flex items-center gap-1.5 transition"
+                    className="px-3.5 py-2 bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-hero-text)] rounded-xl text-xs font-bold flex items-center gap-1.5 transition"
                   >
                     {copiedId === currentSeerahChapter.id ? (
-                      <span className="text-emerald-200">تم النسخ ✓</span>
+                      <span className="text-[var(--theme-primary-text)]">تم النسخ ✓</span>
                     ) : (
                       <>
                         <Copy className="w-3.5 h-3.5 ml-1" />
@@ -1161,7 +1161,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                     )}
                   </button>
 
-                  <span className="text-xs text-[#B8B3A6]/80">
+                  <span className="text-xs text-[var(--theme-hero-muted)]/80">
                     مصدر كل فقرة وتنبيهها ظاهر تحتها ويشمله النسخ
                   </span>
                 </footer>
@@ -1172,9 +1172,9 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
           {/* 5. تبويب مفضلة وعلامات المكتبة (الخطوة 23) */}
           {activeTab === 'favorites' && (
             <div className="space-y-5">
-              <div className="pb-2 border-b border-[#4F936C]/20 space-y-1">
-                <h3 className="text-sm font-bold text-[#F6F2E9]">مفضلة وعلامات المكتبة</h3>
-                <p className="text-xs text-[#B8B3A6] leading-relaxed">
+              <div className="pb-2 border-b border-[var(--theme-border)]/20 space-y-1">
+                <h3 className="text-sm font-bold text-[var(--theme-hero-text)]">مفضلة وعلامات المكتبة</h3>
+                <p className="text-xs text-[var(--theme-hero-muted)] leading-relaxed">
                   أذكار وسيرة ومعجم محفوظة في مصدر تخزين واحد بالمكتبة، والنقر يفتح العنصر في موضعه.
                   مفضلة الأحاديث باقية بمفتاحها الموحد في تبويب السنة، ومفضلة القراء وعلامات مساحة
                   المستخدم في مواضعها، فلا نظامان متصارعان.
@@ -1182,24 +1182,24 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
               </div>
 
               <section className="space-y-3" aria-label="قائمة مفضلة المكتبة">
-                <h4 className="text-xs font-bold text-[#C59B27]">
+                <h4 className="text-xs font-bold text-[var(--theme-hero-accent)]">
                   المفضلة ({toArabicDigits(libraryFavorites.length)})
                 </h4>
                 {libraryFavorites.length === 0 ? (
-                  <p className="p-4 rounded-xl bg-[#142621] border border-[#4F936C]/30 text-xs text-[#B8B3A6]">
+                  <p className="p-4 rounded-xl bg-[var(--theme-hero-surface)] border border-[var(--theme-border)]/30 text-xs text-[var(--theme-hero-muted)]">
                     لا مفضلة مكتبة بعد؛ اضغط زر «المفضلة» على أي ذكر أو فصل سيرة أو كلمة معجم.
                   </p>
                 ) : libraryFavorites.map((favorite) => (
-                  <article key={favorite.id} className="p-4 rounded-xl bg-[#142621] border border-[#4F936C]/30 space-y-2">
+                  <article key={favorite.id} className="p-4 rounded-xl bg-[var(--theme-hero-surface)] border border-[var(--theme-border)]/30 space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-[#059669]/40 text-[#F6F2E9]">
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-[var(--theme-primary)]/40 text-[var(--theme-hero-text)]">
                         {favorite.domain === 'zikr' ? 'ذكر' : favorite.domain === 'seerah' ? 'سيرة' : 'معجم'}
                       </span>
                       <span className="flex items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => openLibraryFavorite(favorite)}
-                          className="px-3 py-1.5 rounded-lg bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] text-xs font-bold min-h-[34px]"
+                          className="px-3 py-1.5 rounded-lg bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-hero-text)] text-xs font-bold min-h-[34px]"
                         >
                           فتح العنصر
                         </button>
@@ -1208,38 +1208,38 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                           aria-label="إزالة من مفضلة المكتبة"
                           title="إزالة من مفضلة المكتبة"
                           onClick={() => handleToggleLibraryFavorite(favorite)}
-                          className="px-2.5 py-1.5 rounded-lg bg-[#0F2E26] text-rose-300 border border-[#A82A2A]/40 text-xs font-bold flex items-center gap-1 min-h-[34px]"
+                          className="px-2.5 py-1.5 rounded-lg bg-[var(--theme-hero-bg)] text-rose-300 border border-[#A82A2A]/40 text-xs font-bold flex items-center gap-1 min-h-[34px]"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           إزالة
                         </button>
                       </span>
                     </div>
-                    <h5 className="text-sm font-bold text-[#F6F2E9]">{favorite.title}</h5>
-                    <p className="text-xs text-[#B8B3A6] leading-relaxed line-clamp-3">{favorite.excerpt}</p>
+                    <h5 className="text-sm font-bold text-[var(--theme-hero-text)]">{favorite.title}</h5>
+                    <p className="text-xs text-[var(--theme-hero-muted)] leading-relaxed line-clamp-3">{favorite.excerpt}</p>
                   </article>
                 ))}
               </section>
 
               <section className="space-y-3" aria-label="قائمة علامات المكتبة">
-                <h4 className="text-xs font-bold text-[#C59B27]">
+                <h4 className="text-xs font-bold text-[var(--theme-hero-accent)]">
                   العلامات ({toArabicDigits(libraryBookmarks.length)})
                 </h4>
                 {libraryBookmarks.length === 0 ? (
-                  <p className="p-4 rounded-xl bg-[#142621] border border-[#4F936C]/30 text-xs text-[#B8B3A6]">
+                  <p className="p-4 rounded-xl bg-[var(--theme-hero-surface)] border border-[var(--theme-border)]/30 text-xs text-[var(--theme-hero-muted)]">
                     لا علامات مكتبة بعد؛ اضغط زر «علامة» على أي ذكر أو كلمة معجم أو فصل سيرة أو فقرة منها.
                   </p>
                 ) : libraryBookmarks.map((bookmark) => (
-                  <article key={bookmark.id} className="p-4 rounded-xl bg-[#142621] border border-[#4F936C]/30 space-y-2">
+                  <article key={bookmark.id} className="p-4 rounded-xl bg-[var(--theme-hero-surface)] border border-[var(--theme-border)]/30 space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-[#C59B27]/25 text-[#C59B27]">
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-[var(--theme-hero-accent)]/25 text-[var(--theme-hero-accent)]">
                         {bookmark.bookId === 'azkar' ? 'ذكر' : bookmark.bookId === 'seerah' ? 'سيرة' : 'معجم'}
                       </span>
                       <span className="flex items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => openLibraryBookmark(bookmark)}
-                          className="px-3 py-1.5 rounded-lg bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] text-xs font-bold min-h-[34px]"
+                          className="px-3 py-1.5 rounded-lg bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-hero-text)] text-xs font-bold min-h-[34px]"
                         >
                           فتح العلامة
                         </button>
@@ -1248,15 +1248,15 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                           aria-label="إزالة علامة المكتبة"
                           title="إزالة علامة المكتبة"
                           onClick={() => setLibraryBookmarks(removeLibraryBookmark(bookmark.id))}
-                          className="px-2.5 py-1.5 rounded-lg bg-[#0F2E26] text-rose-300 border border-[#A82A2A]/40 text-xs font-bold flex items-center gap-1 min-h-[34px]"
+                          className="px-2.5 py-1.5 rounded-lg bg-[var(--theme-hero-bg)] text-rose-300 border border-[#A82A2A]/40 text-xs font-bold flex items-center gap-1 min-h-[34px]"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           إزالة
                         </button>
                       </span>
                     </div>
-                    <h5 className="text-sm font-bold text-[#F6F2E9]">{bookmark.title}</h5>
-                    <p className="text-xs text-[#B8B3A6] leading-relaxed line-clamp-3">{bookmark.snippet}</p>
+                    <h5 className="text-sm font-bold text-[var(--theme-hero-text)]">{bookmark.title}</h5>
+                    <p className="text-xs text-[var(--theme-hero-muted)] leading-relaxed line-clamp-3">{bookmark.snippet}</p>
                   </article>
                 ))}
               </section>
@@ -1266,15 +1266,15 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
       </main>
 
       {/* تذييل الصفحة */}
-      <footer className="mt-auto p-3 bg-[#051C14] border-t border-[#D8D1C0]">
-        <div className="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs text-[#B8B3A6]">
+      <footer className="mt-auto p-3 bg-[var(--theme-hero-bg)] border-t border-[var(--theme-border)]">
+        <div className="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--theme-hero-muted)]">
           <span>
             تطبيق روح وريحان • جميع المتون والمراجع معزوة لمصادرها المعتمدة
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-1.5 bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] rounded-xl font-bold transition-colors"
+            className="px-4 py-1.5 bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-hero-text)] rounded-xl font-bold transition-colors"
           >
             العودة للرئيسية
           </button>

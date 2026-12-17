@@ -525,23 +525,23 @@ export const ShareStudioModal: React.FC<ShareStudioModalProps> = ({
   return (
     <div
       dir="rtl"
-      className="fixed inset-0 z-50 bg-[#F6F2E9] dark:bg-[#0C1815] text-[#1C1B18] dark:text-[#F6F2E9] overflow-y-auto overflow-x-hidden flex flex-col animate-fade-in"
+      className="fixed inset-0 z-50 bg-[var(--theme-surface)] dark:bg-[var(--theme-hero-bg)] text-[var(--theme-text)] dark:text-[var(--theme-hero-text)] overflow-y-auto overflow-x-hidden flex flex-col animate-fade-in"
       role="dialog"
       aria-modal="true"
         data-dialog-variant="fullscreen"
       aria-labelledby="share-studio-title"
     >
-      <header className="sticky top-0 z-30 px-3 sm:px-6 py-3 bg-[#0F2E26]/95 dark:bg-[#10201C]/95 backdrop-blur-md border-b border-[#D8D1C0] shadow-md text-[#F6F2E9]">
+      <header className="sticky top-0 z-30 px-3 sm:px-6 py-3 bg-[var(--theme-hero-bg)]/95 dark:bg-[var(--theme-hero-bg)]/95 backdrop-blur-md border-b border-[var(--theme-border)] shadow-md text-[var(--theme-hero-text)]">
         <div className="max-w-4xl mx-auto flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] text-xs font-bold flex items-center gap-1.5 border border-[#C59B27]/55 transition shrink-0 rwr-focus"
+              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[var(--theme-hero-bg)] hover:bg-[var(--theme-hero-bg)] text-[var(--theme-hero-text)] text-xs font-bold flex items-center gap-1.5 border border-[var(--theme-border)]/55 transition shrink-0 rwr-focus"
               title="العودة للرئيسية"
               aria-label="العودة للرئيسية"
             >
-              <ArrowRight className="w-4 h-4 text-[#C59B27]" />
+              <ArrowRight className="w-4 h-4 text-[var(--theme-text-muted)]" />
               <span>العودة</span>
             </button>
 
@@ -551,7 +551,7 @@ export const ShareStudioModal: React.FC<ShareStudioModalProps> = ({
               <h2 id="share-studio-title" className="text-sm sm:text-base font-bold truncate">
                 استوديو النشر والمشاركة الدعوية
               </h2>
-              <p className="text-[11px] text-[#B8B3A6] truncate">
+              <p className="text-[11px] text-[var(--theme-text-muted)] truncate">
                 بطاقات الآيات والأحاديث والأذكار والإهداء من مصادر التطبيق الموثقة
               </p>
             </div>
@@ -560,7 +560,7 @@ export const ShareStudioModal: React.FC<ShareStudioModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-xl text-[#B8B3A6] hover:text-red-300 bg-white/10 hover:bg-[#A82A2A]/25 flex items-center justify-center transition shrink-0 rwr-focus"
+            className="w-9 h-9 rounded-xl text-[var(--theme-text-muted)] hover:text-red-300 bg-white/10 hover:bg-[#A82A2A]/25 flex items-center justify-center transition shrink-0 rwr-focus"
             data-dialog-close
             aria-label="إغلاق استوديو النشر"
           >
@@ -576,7 +576,7 @@ export const ShareStudioModal: React.FC<ShareStudioModalProps> = ({
             className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center justify-between gap-2 ${
               statusNotice.kind === 'error'
                 ? 'bg-[#A82A2A] text-white'
-                : 'bg-[#047857] text-[#F6F2E9]'
+                : 'bg-[var(--theme-hero-bg)] text-[var(--theme-hero-text)]'
             }`}
           >
             <span className="flex items-center gap-1.5">
@@ -610,8 +610,8 @@ export const ShareStudioModal: React.FC<ShareStudioModalProps> = ({
                 }}
                 className={`min-h-[44px] px-3 py-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 transition ${
                   isSelected
-                    ? 'bg-[#047857] text-[#F6F2E9] border-[#C59B27] shadow-sm'
-                    : 'bg-[#FAF7F0] dark:bg-[#142621] text-[#1C1B18] dark:text-[#B8B3A6] border-[#D8D1C0] dark:border-[#243B34]'
+                    ? 'bg-[var(--theme-hero-bg)] text-[var(--theme-hero-text)] border-[var(--theme-border)] shadow-sm'
+                    : 'bg-[var(--theme-surface)] dark:bg-[var(--theme-hero-bg)] text-[var(--theme-text)] dark:text-[var(--theme-text-muted)] border-[var(--theme-border)] dark:border-[var(--theme-border)]'
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
@@ -635,7 +635,7 @@ export const ShareStudioModal: React.FC<ShareStudioModalProps> = ({
                 onChange={(e) => setSelectorSearch(e.target.value)}
                 placeholder="ابحث في محتوى هذا القسم…"
                 aria-label="البحث في محتوى قسم البطاقة"
-                className="w-full min-h-[44px] pr-9 pl-3 rounded-xl border bg-[#FAF7F0] dark:bg-[#142621] border-[#D8D1C0] dark:border-[#243B34] text-sm rwr-focus"
+                className="w-full min-h-[44px] pr-9 pl-3 rounded-xl border bg-[var(--theme-surface)] dark:bg-[var(--theme-hero-bg)] border-[var(--theme-border)] dark:border-[var(--theme-border)] text-sm rwr-focus"
               />
             </div>
           )}
@@ -648,7 +648,7 @@ export const ShareStudioModal: React.FC<ShareStudioModalProps> = ({
               setStatusNotice(null);
             }}
             disabled={categoryItems.length === 0}
-            className="w-full min-h-[44px] px-3 rounded-xl border bg-[#FAF7F0] dark:bg-[#142621] border-[#D8D1C0] dark:border-[#243B34] text-sm rwr-focus disabled:opacity-50"
+            className="w-full min-h-[44px] px-3 rounded-xl border bg-[var(--theme-surface)] dark:bg-[var(--theme-hero-bg)] border-[var(--theme-border)] dark:border-[var(--theme-border)] text-sm rwr-focus disabled:opacity-50"
           >
             {filteredItems.length === 0 && (
               <option value="">
@@ -671,7 +671,7 @@ export const ShareStudioModal: React.FC<ShareStudioModalProps> = ({
         </div>
 
         {/* خيارات المظهر والأبعاد */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#FAF7F0]/80 dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#243B34]">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-[var(--theme-surface)]/80 dark:bg-[var(--theme-hero-bg)] border border-[var(--theme-border)] dark:border-[var(--theme-border)]">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-xs font-bold">لون البطاقة:</span>
             {THEMES.map((t) => (
@@ -681,8 +681,8 @@ export const ShareStudioModal: React.FC<ShareStudioModalProps> = ({
                 onClick={() => setSelectedTheme(t.id)}
                 className={`px-3 py-1 rounded-lg text-xs font-bold border transition ${
                   selectedTheme === t.id
-                    ? 'bg-[#0F2E26] text-[#C59B27] border-[#C59B27]'
-                    : 'bg-white/70 dark:bg-[#0F2E26]/50 border-transparent'
+                    ? 'bg-[var(--theme-hero-bg)] text-[var(--theme-text-muted)] border-[var(--theme-border)]'
+                    : 'bg-white/70 dark:bg-[var(--theme-hero-bg)]/50 border-transparent'
                 }`}
               >
                 {t.label}
@@ -697,8 +697,8 @@ export const ShareStudioModal: React.FC<ShareStudioModalProps> = ({
               onClick={() => setSelectedAspect('square')}
               className={`px-3 py-1 rounded-lg text-xs font-bold border transition ${
                 selectedAspect === 'square'
-                  ? 'bg-[#047857] text-[#F6F2E9] border-[#C59B27]'
-                  : 'bg-white/70 dark:bg-[#0F2E26]/50 border-transparent'
+                  ? 'bg-[var(--theme-hero-bg)] text-[var(--theme-hero-text)] border-[var(--theme-border)]'
+                  : 'bg-white/70 dark:bg-[var(--theme-hero-bg)]/50 border-transparent'
               }`}
             >
               مربع (1:1)
@@ -708,8 +708,8 @@ export const ShareStudioModal: React.FC<ShareStudioModalProps> = ({
               onClick={() => setSelectedAspect('story')}
               className={`px-3 py-1 rounded-lg text-xs font-bold border transition ${
                 selectedAspect === 'story'
-                  ? 'bg-[#047857] text-[#F6F2E9] border-[#C59B27]'
-                  : 'bg-white/70 dark:bg-[#0F2E26]/50 border-transparent'
+                  ? 'bg-[var(--theme-hero-bg)] text-[var(--theme-hero-text)] border-[var(--theme-border)]'
+                  : 'bg-white/70 dark:bg-[var(--theme-hero-bg)]/50 border-transparent'
               }`}
             >
               قصة / حالة (9:16)
@@ -718,12 +718,12 @@ export const ShareStudioModal: React.FC<ShareStudioModalProps> = ({
         </div>
 
         {/* معاينة حية للبطاقة */}
-        <div className="flex flex-col items-center justify-center p-4 rounded-2xl bg-black/10 dark:bg-black/30 border border-[#D8D1C0]">
+        <div className="flex flex-col items-center justify-center p-4 rounded-2xl bg-black/10 dark:bg-black/30 border border-[var(--theme-border)]">
           {activeItem ? (
             <canvas
               ref={canvasRef}
               data-testid="share-studio-canvas"
-              className={`rounded-2xl shadow-xl border border-[#C59B27]/55 ${
+              className={`rounded-2xl shadow-xl border border-[var(--theme-border)]/55 ${
                 selectedAspect === 'story' ? 'max-h-[340px] w-auto' : 'max-h-[290px] w-auto'
               }`}
             />
@@ -741,7 +741,7 @@ export const ShareStudioModal: React.FC<ShareStudioModalProps> = ({
 
         {/* عزو البطاقة وتنبيهها ظاهراً قبل النشر */}
         {activeItem && (
-          <div className="p-3.5 rounded-2xl bg-[#FAF7F0]/80 dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#243B34] text-xs leading-relaxed space-y-1">
+          <div className="p-3.5 rounded-2xl bg-[var(--theme-surface)]/80 dark:bg-[var(--theme-hero-bg)] border border-[var(--theme-border)] dark:border-[var(--theme-border)] text-xs leading-relaxed space-y-1">
             <p className="font-bold">مصدر هذه البطاقة:</p>
             {activeItem.sourceLines.map((line, i) => (
               <p key={i}>{line}</p>
@@ -760,9 +760,9 @@ export const ShareStudioModal: React.FC<ShareStudioModalProps> = ({
             type="button"
             onClick={handleShareCard}
             disabled={actionsDisabled}
-            className="min-h-[46px] px-4 py-2.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition active:scale-95 disabled:opacity-50"
+            className="min-h-[46px] px-4 py-2.5 rounded-xl bg-[var(--theme-hero-bg)] hover:bg-[var(--theme-hero-bg)] text-[var(--theme-hero-text)] font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition active:scale-95 disabled:opacity-50"
           >
-            <Share2 className="w-4 h-4 text-[#C59B27]" />
+            <Share2 className="w-4 h-4 text-[var(--theme-text-muted)]" />
             <span>مشاركة البطاقة الآن</span>
           </button>
 
@@ -770,9 +770,9 @@ export const ShareStudioModal: React.FC<ShareStudioModalProps> = ({
             type="button"
             onClick={handleDownloadCard}
             disabled={actionsDisabled}
-            className="min-h-[46px] px-4 py-2.5 rounded-xl bg-[#0F2E26] hover:bg-[#142621] text-[#F6F2E9] border border-[#C59B27]/55 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition active:scale-95 disabled:opacity-50"
+            className="min-h-[46px] px-4 py-2.5 rounded-xl bg-[var(--theme-hero-bg)] hover:bg-[var(--theme-hero-bg)] text-[var(--theme-hero-text)] border border-[var(--theme-border)]/55 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition active:scale-95 disabled:opacity-50"
           >
-            <Download className="w-4 h-4 text-[#C59B27]" />
+            <Download className="w-4 h-4 text-[var(--theme-text-muted)]" />
             <span>تنزيل كصورة (PNG)</span>
           </button>
 
@@ -780,11 +780,11 @@ export const ShareStudioModal: React.FC<ShareStudioModalProps> = ({
             type="button"
             onClick={handleCopyText}
             disabled={actionsDisabled}
-            className="min-h-[46px] px-4 py-2.5 rounded-xl bg-[#FAF7F0] dark:bg-[#142621] text-[#0F2E26] dark:text-[#F6F2E9] border border-[#D8D1C0] dark:border-[#D4AF47]/40 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-95 disabled:opacity-50"
+            className="min-h-[46px] px-4 py-2.5 rounded-xl bg-[var(--theme-surface)] dark:bg-[var(--theme-hero-bg)] text-[var(--theme-text)] dark:text-[var(--theme-hero-text)] border border-[var(--theme-border)] dark:border-[var(--theme-border)]/40 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-95 disabled:opacity-50"
           >
             {copiedText ? (
               <>
-                <Check className="w-4 h-4 text-[#0A9363]" />
+                <Check className="w-4 h-4 text-[var(--theme-text-muted)]" />
                 <span>تم نسخ النص</span>
               </>
             ) : (

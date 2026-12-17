@@ -166,11 +166,11 @@ export const AyahBottomSheet: React.FC<{
   // الانسدال أبيض بإطار أزرق كما الصورة في الوضعين، و«المزيد»
   // يوسعه بنفس الشكل فتبقى لوحته فاتحة دائماً
   void isDark;
-  const cardClass = 'bg-white';
-  const titleClass = 'text-[#1f2421]';
-  const subClass = 'text-[#5b5f59]';
-  const rowHover = 'hover:bg-[#faf9f5]';
-  const chipClass = 'bg-[#f3f2ed] hover:bg-[#e6e4dc] text-[#1f2421]';
+  const cardClass = 'bg-[var(--theme-surface)]';
+  const titleClass = 'text-[var(--theme-text)]';
+  const subClass = 'text-[var(--theme-text-muted)]';
+  const rowHover = 'hover:bg-[var(--theme-surface)]';
+  const chipClass = 'bg-[var(--theme-surface)] hover:bg-[var(--theme-surface)] text-[var(--theme-text)]';
 
   const openLibrary = () => {
     setActiveLibraryTab(defaultTafsirOption(mushafPrefs.defaultTafsirId));
@@ -191,10 +191,10 @@ export const AyahBottomSheet: React.FC<{
   // انسدال الصورة حرفياً: بنود عمودية بارتفاع نحو 54px
   // ونص 17px وأيقونة 22px يمين النص وفاصل داخلي بينها
   const menuRow =
-    'relative flex h-[54px] shrink-0 w-full items-center gap-3 px-5 text-right text-[17px] leading-[1.2] whitespace-nowrap font-medium text-[#1f2421] cursor-pointer transition-colors hover:bg-[#f2f7fb] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0b6fa4]';
-  const menuIcon = 'w-[22px] h-[22px] shrink-0 text-[#333a40]';
+    'relative flex h-[54px] shrink-0 w-full items-center gap-3 px-5 text-right text-[17px] leading-[1.2] whitespace-nowrap font-medium text-[var(--theme-text)] cursor-pointer transition-colors hover:bg-[var(--theme-surface)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--theme-accent)]';
+  const menuIcon = 'w-[22px] h-[22px] shrink-0 text-[var(--theme-text)]';
   const menuDivider = (
-    <span aria-hidden="true" className="pointer-events-none absolute bottom-0 left-5 right-5 border-b border-[#d8dde1]" />
+    <span aria-hidden="true" className="pointer-events-none absolute bottom-0 left-5 right-5 border-b border-[var(--theme-border)]" />
   );
 
   const bookmarkRows: Array<{
@@ -282,14 +282,14 @@ export const AyahBottomSheet: React.FC<{
         }
         data-testid="ayah-menu"
         data-anchor-placement={sheetExpanded ? (placeBelow ? 'expanded-below-ayah' : 'expanded-above-ayah') : placeBelow ? 'below-ayah' : 'above-ayah'}
-        className={`pointer-events-auto absolute flex flex-col transition-all duration-200 ease-out outline-none ayah-menu-pop ${sheetExpanded ? '' : 'w-[210px]'} rounded-[22px] border-[5px] border-[#0b6fa4] bg-white shadow-[0_10px_28px_rgba(11,111,164,0.28)] text-[#1f2421]`}
+        className={`pointer-events-auto absolute flex flex-col transition-all duration-200 ease-out outline-none ayah-menu-pop ${sheetExpanded ? '' : 'w-[210px]'} rounded-[22px] border-[5px] border-[var(--theme-primary)] bg-[var(--theme-surface)] shadow-[0_10px_28px_color-mix(in_srgb,var(--theme-primary)_28%,transparent)] text-[var(--theme-text)]`}
       >
         {/* سهم الانسدال يشير إلى الآية المضغوطة كما الصورة */}
         {anchor && (
           <span
             aria-hidden="true"
             data-testid="ayah-menu-arrow"
-            className={`absolute z-10 h-5 w-5 rotate-45 bg-white ${placeBelow ? '-top-[13px] border-l-[5px] border-t-[5px]' : '-bottom-[13px] border-b-[5px] border-r-[5px]'} border-[#0b6fa4]`}
+            className={`absolute z-10 h-5 w-5 rotate-45 bg-[var(--theme-surface)] ${placeBelow ? '-top-[13px] border-l-[5px] border-t-[5px]' : '-bottom-[13px] border-b-[5px] border-r-[5px]'} border-[var(--theme-border)]`}
             style={{ left: arrowX - 15 }}
           />
         )}
@@ -376,7 +376,7 @@ export const AyahBottomSheet: React.FC<{
               {/* قائمة المفضلة وتفاصيل التقدم: نُقلتا من الانسدال
                   العلوي المكرر المحذوف إلى «المزيد» فلا تضيع وظيفة */}
               {groupHeading('المفضلة والتقدم')}
-              <div className={`rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.06)] divide-y overflow-hidden ${cardClass} divide-[#f0efea]`}>
+              <div className={`rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.06)] divide-y overflow-hidden ${cardClass} divide-[var(--theme-surface)]`}>
                 <button
                   type="button"
                   data-testid="ayah-more-favorites-list-btn"
@@ -385,7 +385,7 @@ export const AyahBottomSheet: React.FC<{
                   aria-haspopup="dialog"
                   className={`w-full min-h-12 px-4 py-3 flex items-center gap-3.5 text-right cursor-pointer ${rowHover}`}
                 >
-                  <Star className="w-5 h-5 text-[#1b8a4e] shrink-0" aria-hidden="true" />
+                  <Star className="w-5 h-5 text-[var(--theme-primary-text)] shrink-0" aria-hidden="true" />
                   <span className={`text-[17px] font-medium ${titleClass}`}>قائمة المفضلة</span>
                 </button>
                 <button
@@ -399,7 +399,7 @@ export const AyahBottomSheet: React.FC<{
                   aria-haspopup="dialog"
                   className={`w-full min-h-12 px-4 py-3 flex items-center gap-3.5 text-right cursor-pointer ${rowHover}`}
                 >
-                  <TrendingUp className="w-5 h-5 text-[#1b8a4e] shrink-0" aria-hidden="true" />
+                  <TrendingUp className="w-5 h-5 text-[var(--theme-primary-text)] shrink-0" aria-hidden="true" />
                   <span className={`text-[17px] font-medium ${titleClass}`}>
                     تقدم سورة {currentSurahName} {toArabicDigits(Math.round(sideProgressPercent))}٪
                   </span>
@@ -407,7 +407,7 @@ export const AyahBottomSheet: React.FC<{
               </div>
               {/* لا تكرار: المشاركة والاستماع والتفسير ونسخ التشكيل وتثبيت الأحمر في القائمة الأولى فقط، والمزيد لما عداها */}
               {/* المفضلة والسابقة والتالية داخل المزيد فقط لا ظاهرة */}
-              <div className={`rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.06)] divide-y overflow-hidden ${cardClass} divide-[#f0efea]`}>
+              <div className={`rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.06)] divide-y overflow-hidden ${cardClass} divide-[var(--theme-surface)]`}>
                 <button
                   type="button"
                   onClick={() => handleToggleFavoriteAyah(selectedAyah)}
@@ -415,7 +415,7 @@ export const AyahBottomSheet: React.FC<{
                   aria-pressed={isSelectedAyahFavorited}
                   className={`w-full min-h-12 px-4 py-3 flex items-center gap-3.5 text-right cursor-pointer ${rowHover}`}
                 >
-                  <Star className={`w-5 h-5 text-[#1b8a4e] shrink-0 ${isSelectedAyahFavorited ? 'fill-[#1b8a4e]' : ''}`} aria-hidden="true" />
+                  <Star className={`w-5 h-5 text-[var(--theme-primary-text)] shrink-0 ${isSelectedAyahFavorited ? 'fill-[var(--theme-primary)]' : ''}`} aria-hidden="true" />
                   <span className={`text-[17px] font-medium ${titleClass}`}>{isSelectedAyahFavorited ? 'في المفضلة' : 'مفضلة'}</span>
                 </button>
                 <div className="flex">
@@ -431,10 +431,10 @@ export const AyahBottomSheet: React.FC<{
               </div>
               {/* الاستماع */}
               {groupHeading('الاستماع')}
-              <div className={`rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.06)] divide-y overflow-hidden ${cardClass} divide-[#f0efea]`}>
+              <div className={`rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.06)] divide-y overflow-hidden ${cardClass} divide-[var(--theme-surface)]`}>
                 <div className={`w-full px-4 py-2 flex items-center justify-between gap-3 ${rowHover}`}>
                   <div className="flex min-h-12 flex-1 items-center gap-3.5 text-right">
-                    <Headphones className="w-5 h-5 text-[#1b8a4e] shrink-0" aria-hidden="true" />
+                    <Headphones className="w-5 h-5 text-[var(--theme-primary-text)] shrink-0" aria-hidden="true" />
                     <span className="flex-1">
                       <span className={`text-[17px] font-semibold block ${titleClass}`}>القارئ الحالي</span>
                       <span className={`text-[14px] block ${subClass}`}>{selectedReciter.name}</span>
@@ -444,7 +444,7 @@ export const AyahBottomSheet: React.FC<{
                     type="button"
                     onClick={() => setIsAudioRecitersOpen(true)}
                     aria-label={`تغيير القارئ، الحالي ${selectedReciter.name}`}
-                    className={`min-h-12 shrink-0 rounded-xl px-4 text-[15px] font-bold text-[#1b8a4e] cursor-pointer ${chipClass}`}
+                    className={`min-h-12 shrink-0 rounded-xl px-4 text-[15px] font-bold text-[var(--theme-primary-text)] cursor-pointer ${chipClass}`}
                   >
                     تغيير القارئ
                   </button>
@@ -455,7 +455,7 @@ export const AyahBottomSheet: React.FC<{
                   aria-label={`تشغيل التلاوة من ${ayahRef} حتى آية تختارها من هذه السورة`}
                   className={`w-full min-h-12 px-4 py-3 flex items-center gap-3.5 text-right cursor-pointer ${rowHover}`}
                 >
-                  <Play className="w-5 h-5 text-[#1b8a4e] shrink-0" aria-hidden="true" />
+                  <Play className="w-5 h-5 text-[var(--theme-primary-text)] shrink-0" aria-hidden="true" />
                   <span className={`text-[17px] font-medium ${titleClass}`}>
                     تشغيل حتى آية من هذه السورة…
                   </span>
@@ -464,7 +464,7 @@ export const AyahBottomSheet: React.FC<{
 
               {/* الحفظ والتمييز */}
               {groupHeading('الحفظ والتمييز')}
-              <div className={`rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.06)] divide-y overflow-hidden ${cardClass} divide-[#f0efea]`}>
+              <div className={`rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.06)] divide-y overflow-hidden ${cardClass} divide-[var(--theme-surface)]`}>
                 {bookmarkRows.map(({ color, name, hex }) => {
                   const bm = bookmarks[color];
                   return (
@@ -500,7 +500,7 @@ export const AyahBottomSheet: React.FC<{
                             type="button"
                             onClick={() => handleJumpToBookmark(bm)}
                             aria-label={`انتقال إلى ${name} في ${bm.surahName}: ${toArabicDigits(bm.ayahNumberInSurah)} صفحة ${toArabicDigits(bm.page)}`}
-                            className={`min-h-12 flex-1 rounded-xl text-[15px] font-bold text-[#1b8a4e] cursor-pointer ${chipClass}`}
+                            className={`min-h-12 flex-1 rounded-xl text-[15px] font-bold text-[var(--theme-primary-text)] cursor-pointer ${chipClass}`}
                           >
                             انتقال إليه
                           </button>
@@ -515,7 +515,7 @@ export const AyahBottomSheet: React.FC<{
                   aria-label="كل الفواصل الملونة"
                   className={`w-full min-h-12 px-4 py-3 flex items-center gap-3.5 text-right cursor-pointer ${rowHover}`}
                 >
-                  <Bookmark className="w-5 h-5 text-[#1b8a4e] shrink-0" aria-hidden="true" />
+                  <Bookmark className="w-5 h-5 text-[var(--theme-primary-text)] shrink-0" aria-hidden="true" />
                   <span className={`text-[17px] font-medium ${titleClass}`}>كل الفواصل…</span>
                 </button>
                 <div className="px-4 py-3">
@@ -536,7 +536,7 @@ export const AyahBottomSheet: React.FC<{
                               : `تمييز ${ayahRef} باللون ${c.labelAr}`
                           }
                           onClick={() => handleSetAyahHighlight(active ? null : c.id)}
-                          className={`min-h-12 flex-1 rounded-xl border px-3 text-[15px] font-bold cursor-pointer ${c.swatchClass} ${active ? 'ring-2 ring-offset-1 ring-[#1b8a4e]' : ''}`}
+                          className={`min-h-12 flex-1 rounded-xl border px-3 text-[15px] font-bold cursor-pointer ${c.swatchClass} ${active ? 'ring-2 ring-offset-1 ring-[var(--theme-primary)]' : ''}`}
                         >
                           {c.labelAr}
                         </button>
@@ -546,7 +546,7 @@ export const AyahBottomSheet: React.FC<{
                       type="button"
                       onClick={() => handleSetAyahHighlight(null)}
                       aria-label={`إزالة تمييز ${ayahRef}`}
-                      className={`min-h-12 rounded-xl border px-3 text-[15px] font-bold cursor-pointer border-[#e5e3dc] text-[#1f2421]`}
+                      className={`min-h-12 rounded-xl border px-3 text-[15px] font-bold cursor-pointer border-[var(--theme-border)] text-[var(--theme-text)]`}
                     >
                       إزالة التمييز
                     </button>
@@ -556,13 +556,13 @@ export const AyahBottomSheet: React.FC<{
 
               {/* الدراسة */}
               {groupHeading('الدراسة')}
-              <div className={`rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.06)] divide-y overflow-hidden ${cardClass} divide-[#f0efea]`}>
+              <div className={`rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.06)] divide-y overflow-hidden ${cardClass} divide-[var(--theme-surface)]`}>
                 <details className="group">
                   <summary
                     aria-label="معجم كلمة من الآية: افتح لاختيار كلمة"
                     className={`flex min-h-12 cursor-pointer list-none items-center gap-3.5 px-4 py-3 ${rowHover}`}
                   >
-                    <BookOpen className="w-5 h-5 text-[#1b8a4e] shrink-0" aria-hidden="true" />
+                    <BookOpen className="w-5 h-5 text-[var(--theme-primary-text)] shrink-0" aria-hidden="true" />
                     <span className="flex-1">
                       <span className={`text-[17px] font-semibold block ${titleClass}`}>
                         معجم كلمة من الآية
@@ -601,11 +601,11 @@ export const AyahBottomSheet: React.FC<{
                   className={`w-full min-h-12 px-4 py-3 flex items-center justify-between gap-3.5 text-right cursor-pointer ${rowHover}`}
                 >
                   <span className="flex items-center gap-3.5">
-                    <Pencil className="w-5 h-5 text-[#1b8a4e] shrink-0" aria-hidden="true" />
+                    <Pencil className="w-5 h-5 text-[var(--theme-primary-text)] shrink-0" aria-hidden="true" />
                     <span>
                       <span className={`text-[17px] font-medium block ${titleClass}`}>الملاحظات</span>
                       {selectedAyahSavedNote && (
-                        <span className="text-[14px] text-[#1b8a4e] line-clamp-1 block">
+                        <span className="text-[14px] text-[var(--theme-primary-text)] line-clamp-1 block">
                           {selectedAyahSavedNote.noteText}
                         </span>
                       )}
@@ -621,7 +621,7 @@ export const AyahBottomSheet: React.FC<{
 
               {/* النسخ */}
               {groupHeading('النسخ')}
-              <div className={`rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.06)] divide-y overflow-hidden ${cardClass} divide-[#f0efea]`}>
+              <div className={`rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.06)] divide-y overflow-hidden ${cardClass} divide-[var(--theme-surface)]`}>
                 <button
                   type="button"
                   onClick={() => handleCopyAyah(selectedAyah, false)}
@@ -637,7 +637,7 @@ export const AyahBottomSheet: React.FC<{
                   aria-label={`نسخ نص الصفحة ${toArabicDigits(currentPage)} كاملة`}
                   className={`w-full min-h-12 px-4 py-3 flex items-center gap-3.5 text-right cursor-pointer ${rowHover}`}
                 >
-                  <Copy className="w-5 h-5 text-[#1b8a4e] shrink-0" aria-hidden="true" />
+                  <Copy className="w-5 h-5 text-[var(--theme-primary-text)] shrink-0" aria-hidden="true" />
                   <span className={`text-[17px] font-medium ${titleClass}`}>نسخ نص الصفحة كاملة</span>
                 </button>
               </div>

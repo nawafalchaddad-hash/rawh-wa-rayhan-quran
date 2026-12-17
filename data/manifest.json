@@ -46,7 +46,7 @@
         },
         {
           "path": "src/views/MushafView.tsx",
-          "sha256": "e31c45c93a439a1bc44e28351d993dfada969d50f0242945126b897c17d4b5ff"
+          "sha256": "6c5d120d2af4842413547aabb1aa23edacc126925fbfe02589b9a07e9e15dada"
         },
         {
           "path": "src/views/useMushafAudio.ts",
@@ -70,35 +70,35 @@
         },
         {
           "path": "src/views/mushafOrnaments.tsx",
-          "sha256": "b35f67cb9443f65c03b5e207266955d9d8a637e2b134041c41cec326c57f1e98"
+          "sha256": "4b77f318f7f3b7bb6da15a630a75ef7326058c256fd0d53b67fdeeed6c7421ae"
         },
         {
           "path": "src/views/mushafIndexes.tsx",
-          "sha256": "1ffb67f49643390a8d841ae1795cd92ff74d7cf72350097e3f13bcde66550910"
+          "sha256": "9b5043821508c7f5ff5991a62231bd006e627e58cf2a75d3552d9b23db545c51"
         },
         {
           "path": "src/views/mushafAyahSheet.tsx",
-          "sha256": "174af3e82a314933c89446f6c378657519173e065727b5c62cc45bd41262a293"
+          "sha256": "4f9ddc0f9565b957ce4f65c353cf1136c433ab3703b88560dce323d99c96fb7c"
         },
         {
           "path": "src/views/mushafShareDialog.tsx",
-          "sha256": "2dfc525bcff392a5fc74468d214ab2122e53cfcbb6e052687daeec39a70892e4"
+          "sha256": "d1408c8a811e2f946885ea16b085b36256158ba89fb48cc2545838489bd60989"
         },
         {
           "path": "src/views/mushafBookmarksSheet.tsx",
-          "sha256": "d9120d64d9557c149be4fcdd1d85974ea52e41a639ff38e11d94d1a001264bdd"
+          "sha256": "c0a49cb61e09305bc648b33b3eaeea2d114d77fba77b3133fd33c2cd20969857"
         },
         {
           "path": "src/views/mushafNotesFavorites.tsx",
-          "sha256": "4670c30985ceaec34e24db0df5f2a64f634c6790243f79bf9bc37071e260d5c6"
+          "sha256": "a2c041f5049144b56caf2696fe5b203a536f38fb0dc9ba8a2bad2d931552b3b7"
         },
         {
           "path": "src/views/mushafLibraryModal.tsx",
-          "sha256": "af91a583c179b0c14fbba21ae28d75c6f681d1aa2435be75182ef108ce1ed41c"
+          "sha256": "c3bdd417741f1ace4326e1ced3e53c38d680306aad254f60e0ffb9076bb2f6b7"
         },
         {
           "path": "src/views/mushafPageFrame.tsx",
-          "sha256": "9bb8b3b84b57509de03586902c42dfc39a9b1f382b089cf3abe0cf62c8630b65"
+          "sha256": "4b37110741f23d0fffea9f910631f4bc51b3c59b01297b83814d5003a7cb4374"
         },
         {
           "path": "src/views/mushafPageViewport.tsx",
@@ -106,7 +106,7 @@
         },
         {
           "path": "src/views/mushafTextHighlightLayers.tsx",
-          "sha256": "3ebdd996fc535f17790633ea798efaa505497a7358d8fd996c0f6b5359b77c9e"
+          "sha256": "89a9524f39c2c37147be27fa4a3a9c90a36ff138e14761146f891b75e2dacac3"
         },
         {
           "path": "src/views/mushafTarteelLoadErrorLayers.tsx",
@@ -118,23 +118,23 @@
         },
         {
           "path": "src/views/mushafPageHeader.tsx",
-          "sha256": "85f165a60527cfb217eb34a7e64fc513ef2f6cb1a86c9350871f3a08ba8a84d3"
+          "sha256": "277467a7356215135507093036375a919fc389c609e786772f91671ce766f7b9"
         },
         {
           "path": "src/views/mushafSideProgress.tsx",
-          "sha256": "b68db6325f3ca403a2015bed4c607182f0c6fb4cf43c8a4ddb69e0a23ad8ee9e"
+          "sha256": "215811138878f7c5dd1f77b1a4e4eb7129efca8ef4ebd1f00ccb28a139e23326"
         },
         {
           "path": "src/views/mushafBottomBar.tsx",
-          "sha256": "bf70cd8abd6a3724a99dede54523d9159d4186629982951b28a006a33e8389f4"
+          "sha256": "7699a59f6af5b6706191f2ee69058a3a1e3b025868cac796ae7d5bbccd4f1042"
         },
         {
           "path": "src/views/mushafPlayerBar.tsx",
-          "sha256": "3373abde6a0cdde10cc28ee67ac7e146811bd44038ce5d9a12ed732e6f636572"
+          "sha256": "cf78936305259b5f3948cd89a845314d22415e901d0f656d7554f84376c6e918"
         },
         {
           "path": "src/components/IslamicSettingsModal.tsx",
-          "sha256": "003de613c487911ac7479b1143b59c2ddb4c8b175d48c2b2dc34209f2e6b5eb8"
+          "sha256": "d951f4ecd1712a1e13942d005556076e074d9729bb61419b440b66a8dddbfda8"
         },
         {
           "path": "src/data/hizb-quarters.ts",
@@ -204,7 +204,7 @@
         },
         {
           "path": "src/components/IslamicSettingsModal.tsx",
-          "sha256": "003de613c487911ac7479b1143b59c2ddb4c8b175d48c2b2dc34209f2e6b5eb8"
+          "sha256": "d951f4ecd1712a1e13942d005556076e074d9729bb61419b440b66a8dddbfda8"
         }
       ],
       "status": "مصدّق جزئياً",
@@ -429,7 +429,7 @@
         },
         {
           "path": "src/components/AudioRecitersBottomSheet.tsx",
-          "sha256": "0fa625d5c38bffe1dea25d0c69859ad4e63e5ebdcb41aaf3da99a1a2efe7863f"
+          "sha256": "3e6346d3892453affc6ab81dd769ab0d6d0ab0cbca19539b810ac16d9e4c5715"
         }
       ],
       "status": "مصدّق جزئياً",
@@ -508,7 +508,7 @@
         },
         {
           "path": "src/components/AdhanView.tsx",
-          "sha256": "182b93d6512a6b04c12cf7e11a585090e283a42d40ddde4e7366a13fed262aef"
+          "sha256": "8429ceee463981effe5614670d49555679e892277a136d045359d771fcd9eab7"
         }
       ],
       "status": "غير موثق بعد — حقوق التسجيلات غير موثقة؛ الخطة: بحث مصدر كل تسجيل وتوثيقه، وما تعذر إثباته يُستبدل من مصدر مرخص دون إلغاء الميزة",
@@ -527,7 +527,7 @@
       "localFiles": [
         {
           "path": "src/utils/prayerTimes.ts",
-          "sha256": "4c7114a41dea6f5189785eb81f1fad0229b535ac6b93c877dbb5aec387e567ea"
+          "sha256": "2ff27a5ef18760007b731944235c717d87c953a4332d7ab56c184abc9ba7d891"
         }
       ],
       "status": "مصدّق جزئياً",
@@ -584,7 +584,7 @@
       "localFiles": [
         {
           "path": "src/components/TarteelTrainingOverlay.tsx",
-          "sha256": "e4aa18ab96797662e991eadd5fae15b651171426a808deef44752c7c16212b4e"
+          "sha256": "25a6bd56d3ba5a2db955e35beb06c3f43256795bc0802f64123d54a969273087"
         },
         {
           "path": "src/services/unifiedSearchService.ts",
@@ -592,7 +592,7 @@
         },
         {
           "path": "src/components/UnifiedSearchModal.tsx",
-          "sha256": "2d2ffb6e17d4dfc97040504c9d41cb1fdfd20da0e9d994f0d7412b26c9be1dad"
+          "sha256": "99ea175210beafb5bc5c47689387d5947ac9a3f46f0e50ee087b7b458e92c927"
         },
         {
           "path": "src/repositories/searchHistoryRepository.ts",
@@ -619,11 +619,11 @@
         },
         {
           "path": "src/components/IslamicSettingsModal.tsx",
-          "sha256": "003de613c487911ac7479b1143b59c2ddb4c8b175d48c2b2dc34209f2e6b5eb8"
+          "sha256": "d951f4ecd1712a1e13942d005556076e074d9729bb61419b440b66a8dddbfda8"
         },
         {
           "path": "public/sw.js",
-          "sha256": "1316a2b8c70f332e07bce15850430f81a54563480b44daa9830ef4a1094a929f"
+          "sha256": "3ab6f77ca8bf59f8b55a14417645cca563f5be0961b671dbc66d50637d1a0880"
         },
         {
           "path": "src/services/repoDataSource.ts",
@@ -718,7 +718,7 @@
         },
         {
           "path": "src/components/LicensedHadithReader.tsx",
-          "sha256": "1b6b5838c96b787a098ee2877cd7708493beda18d2a540ce95e937bf5253e2cd"
+          "sha256": "15eb8db20bbb9aa10961f3a5457c410c389921969956b7c3d261441dad50af69"
         }
       ],
       "status": "مصدّق جزئياً",
@@ -761,7 +761,7 @@
         },
         {
           "path": "src/components/IslamicLibraryCenter.tsx",
-          "sha256": "c53d3a3c301ed0562437624b5da9d712da4905ef8dddad968fa884c6c786b653"
+          "sha256": "2448bf1e0b50dadd73a30417d1d0c1719ff649e93222e77ad4e9bcf72985b2d5"
         },
         {
           "path": "src/repositories/libraryRepository.ts",

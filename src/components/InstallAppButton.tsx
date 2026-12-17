@@ -22,7 +22,7 @@ export const InstallAppButton: React.FC<{ variant?: 'card' | 'inline' }> = ({
     return (
       <div
         data-testid="install-app-card"
-        className="w-full rounded-[24px] border p-4 sm:p-5 text-right flex items-center justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)]"
+        className="w-full rounded-[24px] border p-4 sm:p-5 text-right flex items-center justify-between gap-3.5 shadow-[0_8px_24px_-16px_color-mix(in_srgb,var(--theme-hero-bg)_12%,transparent)]"
         style={{
           backgroundColor: 'var(--theme-surface)',
           borderColor: 'var(--theme-border)',
