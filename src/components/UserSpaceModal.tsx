@@ -16,7 +16,9 @@ import {
   Mic,
   Play,
   Plus,
-  Check
+  Check,
+  ChevronDown,
+  ChevronUp
 } from 'lucide-react';
 import { UserSpaceRepository, UserSpaceData, FAVORITE_RECITERS_EVENT } from '../repositories/userSpaceRepository';
 import { RECITERS_LIST } from '../data/recitersData';
@@ -24,6 +26,8 @@ import { toArabicDigits } from '../utils/arabicNumbers';
 import { Reciter } from '../types';
 import { MUSHAF_BOOKMARKS_EVENT } from '../utils/mushafBookmarks';
 import { LISTENING_HISTORY_EVENT } from '../repositories/listeningHistoryRepository';
+import { useBackHandler } from '../hooks/useBackHandler';
+import { BACK_PRIORITY } from '../utils/accessibility';
 import {
   OfflinePackStatus,
   formatBytes,
@@ -60,6 +64,8 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
   onBookmarksChanged
 }) => {
   const [activeTab, setActiveTab] = useState<TabType>('overview');
+  // «مساحتي» بسيطة عند الفتح: ثلاث بطاقات فقط، و«المزيد» يكشف الباقي كله
+  const [showMore, setShowMore] = useState<boolean>(false);
   const [data, setData] = useState<UserSpaceData>(UserSpaceRepository.getOverview());
   const [showClearHistoryConfirm, setShowClearHistoryConfirm] = useState<boolean>(false);
   const [reciterActionNotice, setReciterActionNotice] = useState<string | null>(null);
@@ -70,6 +76,9 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
   // تحديث البيانات عند فتح النافذة أو تغير القراء المفضلين
   useEffect(() => {
     if (isOpen) {
+      // إعادة الحالة البسيطة عند كل فتح
+      setShowMore(false);
+      setActiveTab('overview');
       setData(UserSpaceRepository.getOverview());
       setShowClearHistoryConfirm(false);
       // قائمة التنزيلات بفحص Cache Storage المباشر، لا من سجل محلي
@@ -95,6 +104,18 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
       window.removeEventListener('storage', handleSync);
     };
   }, [isOpen]);
+
+  // زر رجوع الهاتف وEscape يطويان «المزيد» الموسع أولاً
+  // (collapse أعلى من النافذة نفسها)، ثم يغلق الرجوع التالي النافذة
+  useBackHandler(isOpen && showClearHistoryConfirm, BACK_PRIORITY.confirm, () => {
+    setShowClearHistoryConfirm(false);
+    return true;
+  });
+  useBackHandler(isOpen && showMore, BACK_PRIORITY.collapse, () => {
+    setShowMore(false);
+    setActiveTab('overview');
+    return true;
+  });
 
   if (!isOpen) return null;
 
@@ -211,11 +232,8 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
             </div>
             <div>
               <h2 id="user-space-title" className="text-xl font-bold text-[#F6F2E9] tracking-wide">
-                مساحتي — مساحة المستخدم الموحدة
+                مساحتي
               </h2>
-              <p className="text-xs text-[#B8B3A6] mt-0.5">
-                القراء المفضلون • حفظ القراءة • العلامات • الختمات • سجل الاستماع
-              </p>
             </div>
           </div>
 
@@ -229,7 +247,8 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
           </button>
         </div>
 
-        {/* شريط التبويبات الموحد */}
+        {/* شريط التبويبات الموحد — يكشفه «المزيد» */}
+        {showMore && (
         <div className="px-4 sm:px-6 py-2.5 border-b border-[#D8D1C0] bg-[#FAF7F0] flex items-center gap-2 overflow-x-auto scrollbar-none">
           <button
             onClick={() => setActiveTab('overview')}
@@ -314,10 +333,20 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
             <Download className="w-3.5 h-3.5" />
             التنزيلات
           </button>
+
+          <button
+            onClick={() => { setShowMore(false); setActiveTab('overview'); }}
+            aria-expanded={showMore}
+            className="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 bg-white/60 text-[#545149] hover:bg-white ms-auto"
+          >
+            <ChevronUp className="w-3.5 h-3.5" />
+            طي المزيد
+          </button>
         </div>
+        )}
 
         {/* إشعار التفاعل السريع */}
-        {reciterActionNotice && (
+        {showMore && reciterActionNotice && (
           <div className="mx-4 sm:mx-6 mt-3 px-4 py-2 rounded-xl bg-[#047857] text-[#F6F2E9] text-xs font-semibold flex items-center justify-between shadow-sm animate-fade-in">
             <span className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-[#C59B27] shrink-0" />
@@ -328,6 +357,62 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
 
         {/* محتوى التبويبات */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
+          {/* العرض البسيط عند الفتح: ثلاث بطاقات فقط وزر المزيد */}
+          {!showMore && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <button
+                  type="button"
+                  onClick={() => handleJumpToPage(data.lastPage)}
+                  className="p-5 rounded-xl border border-[#C59B27]/55 bg-white/90 hover:bg-white hover:border-[#059669] cursor-pointer transition-all shadow-sm text-right space-y-2 rwr-focus"
+                >
+                  <BookOpen className="w-6 h-6 text-[#059669]" />
+                  <span className="block text-base font-bold text-[#0F2E26]">أكمل القراءة</span>
+                  <span className="block text-xs text-[#545149]">
+                    الصفحة {toArabicDigits(data.lastPage)} من المصحف الشريف
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => { setActiveTab('favorites'); setShowMore(true); }}
+                  className="p-5 rounded-xl border border-[#D8D1C0] bg-white/90 hover:bg-white hover:border-[#059669] cursor-pointer transition-all shadow-sm text-right space-y-2 rwr-focus"
+                >
+                  <Star className="w-6 h-6 text-[#059669]" />
+                  <span className="block text-base font-bold text-[#0F2E26]">مفضلتي</span>
+                  <span className="block text-xs text-[#545149]">
+                    أحاديث مفضلة {toArabicDigits(data.favoriteHadiths.length)} • قراء مفضلون {toArabicDigits(data.favoriteReciters.length)}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => { setActiveTab('khatmah'); setShowMore(true); }}
+                  className="p-5 rounded-xl border border-[#D8D1C0] bg-white/90 hover:bg-white hover:border-[#059669] cursor-pointer transition-all shadow-sm text-right space-y-2 rwr-focus"
+                >
+                  <Award className="w-6 h-6 text-[#059669]" />
+                  <span className="block text-base font-bold text-[#0F2E26]">ختمتي</span>
+                  <span className="block text-xs text-[#545149]">
+                    {data.khatmahs.length > 0
+                      ? `${data.khatmahs[0].title} — الصفحة ${toArabicDigits(data.khatmahs[0].currentPage)} من ${toArabicDigits(data.khatmahs[0].totalPages)}`
+                      : 'ابدأ ختمة وتابع وردك اليومي'}
+                  </span>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowMore(true)}
+                aria-expanded={showMore}
+                className="w-full px-5 py-3 rounded-xl border border-[#D8D1C0] bg-white/70 hover:bg-white text-sm font-semibold text-[#0F2E26] transition-all flex items-center justify-center gap-2 rwr-focus"
+              >
+                <span>المزيد</span>
+                <ChevronDown className="w-4 h-4 text-[#059669]" />
+              </button>
+            </div>
+          )}
+
+          {showMore && (<>
           {/* تبويب النظرة العامة */}
           {activeTab === 'overview' && (
             <div className="space-y-5">
@@ -1208,6 +1293,7 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
               </div>
             </div>
           )}
+          </>)}
         </div>
 
         {/* تذييل مساحة المستخدم */}
