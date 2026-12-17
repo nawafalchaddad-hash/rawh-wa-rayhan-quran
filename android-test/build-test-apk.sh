@@ -18,7 +18,7 @@ APP="$ROOT/android-test"
 OUT="$APP/out"
 BUILD="$OUT/build"
 VERSION_CODE="${1:-4}"
-VERSION_NAME="${2:-0.1.3}"
+VERSION_NAME="${2:-0.1.4}"
 
 BUILD_TOOLS="${BUILD_TOOLS:-$(ls -d "${ANDROID_HOME:-$HOME/Android/Sdk}"/build-tools/* 2>/dev/null | sort -V | tail -1)}"
 ANDROID_JAR="${ANDROID_JAR:-${ANDROID_HOME:-$HOME/Android/Sdk}/platforms/android-34/android.jar}"

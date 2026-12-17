@@ -3771,6 +3771,35 @@ async function runTests() {
     console.log('  ✓ Mushaf zoom + fullscreen isolation verified.');
   }
 
+  // وضع «صفحة فقط» (2026-12-17): صفحة القرآن وحدها ملء
+  // الشاشة، هامش/رجوع/Escape يعيد الأشرطة، والتكبير ونقر
+  // الآية والتقليب كما هي دون مساس بالإعدادات
+  {
+    const view = readText('src/views/MushafView.tsx');
+    assert.ok(view.includes('isPureReading'), 'pure reading state must exist');
+    assert.ok(view.includes('data-pure-reading'), 'pure reading must be observable');
+    assert.ok(view.includes('rwrPureReadingGuard'), 'fallback back guard must exist');
+    assert.ok(view.includes('صفحة فقط داخل التطبيق'), 'fallback must announce honestly');
+    const controls = readText('src/views/mushafViewportControls.tsx');
+    assert.ok(controls.includes('صفحة فقط: ملء الشاشة بلا أشرطة ولا أزرار'),
+      'clear pure reading button must exist');
+    assert.ok(controls.includes('if (isPureReading) return null'),
+      'lens and capsule must vanish in pure reading');
+    assert.ok(!controls.includes('mushaf-fullscreen-exit-btn'),
+      'no exit button may remain over the pure page');
+    const frame = readText('src/views/mushafPageFrame.tsx');
+    assert.ok(frame.includes('!isPureReading && ('), 'frame chrome must unmount in pure reading');
+    assert.ok(frame.includes('!isPureReading && toastMessage'), 'toast must hide in pure reading');
+    const gestures = readText('src/views/useMushafNavigationGestures.ts');
+    assert.ok(gestures.includes('هامش بلا آية في «صفحة فقط»'), 'margin tap must exit pure reading');
+    assert.ok(gestures.includes('حافة الشاشة نفسها في «صفحة فقط»'), 'screen edge must flip in pure reading');
+    assert.ok(gestures.includes('preserveZoomOnPageChange: isPureReading'),
+      'zoom must survive page flip in pure reading');
+    const zoomHook = readText('src/views/useMushafZoom.ts');
+    assert.ok(zoomHook.includes('preserveZoomOnPageChange'), 'zoom unit must support preservation');
+    console.log('  ✓ Pure reading (صفحة فقط) verified.');
+  }
+
   console.log('\n=== ALL BATCH 4B/C & DEDICATION TESTS PASSED SUCCESSFULLY ===');
 }
 
