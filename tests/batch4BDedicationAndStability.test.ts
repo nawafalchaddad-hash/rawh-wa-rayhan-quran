@@ -1026,6 +1026,11 @@ async function runTests() {
     handleCopyFullPage: () => sheetCalls.push(['copyPage']),
     ayahHighlights: {},
     handleSetAyahHighlight: (c: any) => sheetCalls.push(['highlight', c]),
+    setIsFavoritesModalOpen: (v: any) => sheetCalls.push(['favoritesListOpen', v]),
+    currentSurahName: 'البقرة',
+    sideProgressPercent: 6,
+    setIsConfirmingProgressReset: (v: any) => sheetCalls.push(['confirmProgressReset', v]),
+    setIsSideProgressDetailsOpen: (v: any) => sheetCalls.push(['progressDetailsOpen', v]),
   });
   const sheetEls = walkElements(sheetTree);
   const sheetText = JSON.stringify(sheetTree);
@@ -1039,6 +1044,15 @@ async function runTests() {
   assert.ok(lessButton, 'Less button must render inside expanded popover');
   lessButton.props.onClick();
   assert.ok(sheetCalls.some((c) => c[0] === 'expand'), 'Less must collapse back to the small popover');
+  // قائمة المفضلة وتفاصيل التقدم منقولة إلى «المزيد» (2026-12-17)
+  const moreFavoritesBtn = sheetEls.find((el) => el.props && el.props['data-testid'] === 'ayah-more-favorites-list-btn');
+  const moreProgressBtn = sheetEls.find((el) => el.props && el.props['data-testid'] === 'ayah-more-progress-details-btn');
+  assert.ok(moreFavoritesBtn && JSON.stringify(moreFavoritesBtn.props.children).includes('قائمة المفضلة'), 'More must carry favorites list entry');
+  assert.ok(moreProgressBtn && JSON.stringify(moreProgressBtn.props.children).includes('تقدم سورة'), 'More must carry surah progress entry');
+  sheetCalls.length = 0;
+  moreFavoritesBtn.props.onClick();
+  moreProgressBtn.props.onClick();
+  assert.deepEqual(sheetCalls, [['favoritesListOpen', true], ['confirmProgressReset', false], ['progressDetailsOpen', true]], 'More favorites/progress must open their windows');
   const sheetButtonByText = (label: string) =>
     sheetEls.find((el) => el.type === 'button' && JSON.stringify(el.props.children).includes(label));
   sheetCalls.length = 0;

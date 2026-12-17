@@ -1597,6 +1597,11 @@ export const MushafView: React.FC<MushafViewProps> = ({
         handleCopyFullPage={handleCopyFullPage}
         ayahHighlights={ayahHighlights}
         handleSetAyahHighlight={handleSetAyahHighlight}
+        setIsFavoritesModalOpen={setIsFavoritesModalOpen}
+        currentSurahName={currentSurahName}
+        sideProgressPercent={sideProgressPercent}
+        setIsConfirmingProgressReset={setIsConfirmingProgressReset}
+        setIsSideProgressDetailsOpen={setIsSideProgressDetailsOpen}
         onCloseSheet={() => setIsAyahSheetOpen(false)}
       />
 

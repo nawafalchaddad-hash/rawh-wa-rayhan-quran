@@ -17,6 +17,7 @@ import {
   NotebookText,
   SquarePlay,
   Library,
+  TrendingUp,
 } from 'lucide-react';
 import { LinguisticOption } from '../data/quranLinguistics';
 import { Reciter } from '../types';
@@ -97,6 +98,13 @@ export const AyahBottomSheet: React.FC<{
   handleCopyFullPage: () => void;
   ayahHighlights: Record<string, AyahHighlightRecord>;
   handleSetAyahHighlight: (color: AyahHighlightColor | null) => void;
+  /** قائمة الآيات المفضلة كلها، نُقلت من الانسدال العلوي المكرر إلى «المزيد» */
+  setIsFavoritesModalOpen: Dispatch<SetStateAction<boolean>>;
+  /** تفاصيل تقدم السورة وتصفيره، نُقلت من الانسدال العلوي المكرر إلى «المزيد» */
+  currentSurahName: string;
+  sideProgressPercent: number;
+  setIsConfirmingProgressReset: Dispatch<SetStateAction<boolean>>;
+  setIsSideProgressDetailsOpen: Dispatch<SetStateAction<boolean>>;
   onCloseSheet?: () => void;
 }> = ({
   isAyahSheetOpen,
@@ -139,6 +147,11 @@ export const AyahBottomSheet: React.FC<{
   handleCopyFullPage,
   ayahHighlights,
   handleSetAyahHighlight,
+  setIsFavoritesModalOpen,
+  currentSurahName,
+  sideProgressPercent,
+  setIsConfirmingProgressReset,
+  setIsSideProgressDetailsOpen,
   onCloseSheet,
 }) => {
   if (!isAyahSheetOpen || !selectedAyah) return <></>;
@@ -360,6 +373,38 @@ export const AyahBottomSheet: React.FC<{
                 <MoreHorizontal className="w-5 h-5" aria-hidden="true" />
                 أقل
               </button>
+              {/* قائمة المفضلة وتفاصيل التقدم: نُقلتا من الانسدال
+                  العلوي المكرر المحذوف إلى «المزيد» فلا تضيع وظيفة */}
+              {groupHeading('المفضلة والتقدم')}
+              <div className={`rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.06)] divide-y overflow-hidden ${cardClass} divide-[#f0efea]`}>
+                <button
+                  type="button"
+                  data-testid="ayah-more-favorites-list-btn"
+                  onClick={() => setIsFavoritesModalOpen(true)}
+                  aria-label="الآيات المفضلة: فتح قائمة المفضلة كلها"
+                  aria-haspopup="dialog"
+                  className={`w-full min-h-12 px-4 py-3 flex items-center gap-3.5 text-right cursor-pointer ${rowHover}`}
+                >
+                  <Star className="w-5 h-5 text-[#1b8a4e] shrink-0" aria-hidden="true" />
+                  <span className={`text-[17px] font-medium ${titleClass}`}>قائمة المفضلة</span>
+                </button>
+                <button
+                  type="button"
+                  data-testid="ayah-more-progress-details-btn"
+                  onClick={() => {
+                    setIsConfirmingProgressReset(false);
+                    setIsSideProgressDetailsOpen(true);
+                  }}
+                  aria-label={`تفاصيل تقدم سورة ${currentSurahName}: موضع القراءة ${toArabicDigits(Math.round(sideProgressPercent))}٪`}
+                  aria-haspopup="dialog"
+                  className={`w-full min-h-12 px-4 py-3 flex items-center gap-3.5 text-right cursor-pointer ${rowHover}`}
+                >
+                  <TrendingUp className="w-5 h-5 text-[#1b8a4e] shrink-0" aria-hidden="true" />
+                  <span className={`text-[17px] font-medium ${titleClass}`}>
+                    تقدم سورة {currentSurahName} {toArabicDigits(Math.round(sideProgressPercent))}٪
+                  </span>
+                </button>
+              </div>
               {/* المفضلة والسابقة والتالية داخل المزيد فقط لا ظاهرة */}
               <div className={`rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.06)] divide-y overflow-hidden ${cardClass} divide-[#f0efea]`}>
                 <button
