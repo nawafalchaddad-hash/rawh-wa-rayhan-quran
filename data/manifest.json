@@ -627,7 +627,7 @@
         },
         {
           "path": "public/sw.js",
-          "sha256": "c028d90ec8ed19e6843f77fca7cb3eadffec3502a06d09d4a3b07be263dcb431"
+          "sha256": "6ca561bcf861d400505f9651e621dbb5f1349c1cea84304d373b1942bb97fd8b"
         },
         {
           "path": "src/services/repoDataSource.ts",
@@ -749,7 +749,7 @@
         },
         {
           "path": ".github/workflows/ci.yml",
-          "sha256": "2460ec5bca698e13bc7cf49e3c5d7c874c3014d62bbacc263a44d7155fdfa2cd"
+          "sha256": "534e030e00980f4456d49879947368dff8dc95f850b651027ceac6d80611d9bd"
         },
         {
           "path": "scripts/run-tests.mjs",
