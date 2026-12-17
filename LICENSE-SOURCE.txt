@@ -587,3 +587,143 @@ Manus: القرطبي QUL 23 بلا ترخيص تجاري محسوم ويطلب 
 - دفعة MP3Quran 0a85264be19aa80b64a72079faf6019d0e269a0b: مسار «إضافة MP3Quran» خيار صريح بجانب المسار الحالي، ملف سورة وتوقيتات آية، وغياب التوقيتات يرجع معلناً إلى EveryAyah الحالي؛ لا حذف قارئ أو مصدر.
 - دفعة قرطبي OpenITI 308fc6187f11e36d6b8a8aa3b1776b168c8d16a6: تبويب مستقل CC BY-NC-SA 4.0 بنسبة ومشاركة بالمثل وبيان تغييرات، جلب عند الطلب فقط، وتبويب القرطبي الحالي PENDING_PERMISSION باقٍ كما هو.
 الدمج في main قرار صاحب المشروع وحده، ولم يحدث في هذه الدفعات.
+
+
+خامساً: نصوص الأذونات المنشورة كما نشرتها مصادرها (توثيق 2026-12-17)
+----------------------------------------------------------------------
+بقرار صاحب المشروع «وثق المنشور»، وعلى فرع uiux/rawh-wa-rayhan فقط بلا دمج.
+القاعدة: النص الحاسم القصير حرفياً كما نشر، ورابطه، وتاريخ الاطلاع
+2026-12-17، ونطاقه، وحده الصادق. توثيق النص المنشور لا يرفع تعليقاً
+ولا يوسع إذناً فوق نطاقه، ولا يحل محل إذن كتابي حيث اشترطه المصدر.
+
+[published-tanzil]
+APPLIES_TO=نص القرآن العثماني 1.1 في public/data/quran.json
+SOURCE_URL=https://tanzil.net/download/
+PUBLISHED_TEXT="Permission is granted to copy and distribute verbatim copies of this text, but CHANGING IT IS NOT ALLOWED." و"This Quran text can be used in any website or application, provided that its source (Tanzil Project) is clearly indicated, and a link is made to tanzil.net"
+LICENSE_NAME=Creative Commons Attribution 3.0
+LIMIT=نسخ حرفية فقط وإبقاء إشعار الحقوق كاملاً؛ الإشعار الكامل في LICENSE وdocs/TANZIL_NOTICE_AND_ENCODING.md وصفحة المصادر، فلا يعاد هنا مختصراً على أنه الكامل.
+
+[published-kfgqpc-digital-mushaf]
+APPLIES_TO=نسخة مجمع الملك فهد الرقمية لمصحف المدينة (حفص) إن اعتمدت مصدراً للصفحات؛ لا صور files.quran.app الحالية بذاتها
+SOURCE_URL=https://qurancomplex.gov.sa/mushaf-printing
+PUBLISHED_TEXT="ويمكن استخدام النسخة المذكورة مجانا في المجالات الشخصية والأعمال الفردية كافة، وأعمال الجهات الحكومية والجهات والمؤسسات الخاصة والأهلية، وأعمال الطباعة الورقية، والنشر المكتبي والإعلامي، ومواقع الإنترنت والبرامج الحاسوبية وغيرها، وذلك داخل المملكة العربية السعودية وخارجها."
+PUBLISHED_LIMIT_TEXT="أعمال طباعة المصاحف داخل المملكة واستيرادها من الخارج لغرض البيع التجاري تخضع للأمر السامي الكريم ذي الرقم 136 / 8 المؤرخ في 1 / 2 / 1406هـ" و"منع طباعة المصاحف في الداخل في غير المجمع، وكذلك منع استيرادها من الخارج لغرض البيع التجاري"
+LIMIT=الإذن لنسخة المجمع الرقمية نفسها كما هي مع نسبتها والتحقق أنها طبعته؛ لا يثبت إذن صور مزود آخر، وتبديل مصدر الصور قرار صاحب المشروع ولم ينفذ.
+
+[published-kfgqpc-font-eula]
+APPLIES_TO=public/fonts/UthmanicHafs_V22.ttf الإصدار الرسمي 2.2
+SOURCE_URL=https://qurancomplex.gov.sa/fonts/hafs
+PUBLISHED_TEXT=النص المضمّن داخل ملف الخط نفسه: "Permission is hereby granted, Free of Cost, to any person obtaining a copy of this Font accompanying this license, the rights to Use, Copy, Distribute, subject to the following conditions:" و"The Font Software cannot be Sold, Modified, Altered, Translated"
+LIMIT=استعمال ونسخ وتوزيع مجاناً بشرط عدم البيع وعدم التعديل أو التحويل؛ الملف موزع كما هو حرفياً وبصمته aa68bffc…f145.
+
+[published-tafsir-center-ccby]
+APPLIES_TO=قاعدة مركز تفسير المنشورة: الطبري وابن كثير والبغوي والسعدي والميسر والمختصر والإعراب والمعاني وأسباب النزول كما في القاعدة
+SOURCE_URL=https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data
+PUBLISHED_TEXT="License — CC BY 4.0" و"Share, adapt, use commercially" و"Attribution required: Tafsir Center for Quranic Studies (https://tafsir.net)"
+LIMIT=القرطبي غير مدرج في قائمة القاعدة القابلة للتنزيل المنشورة، فلا يغطيه هذا النص؛ خدمة MCP الموسعة وحدها في قسم البحث العميق أدناه.
+
+[published-openiti]
+APPLIES_TO=تبويب القرطبي — OpenITI الإضافة المستقلة، نسخة Tafsir01005-ara1 عند 8224be4f76e930bc40b76365473366f5b20c4608
+SOURCE_URL=https://kitab-project.org/docs/openITI
+PUBLISHED_TEXT="OpenITI is published under the CC BY-NC-SA 4.0 license. You can use the corpus and publish or share your works based on it according to the license."
+LIMIT=نسبة وغير تجاري ومشاركة بالمثل وبيان تغييرات؛ المجانية غير الربحية تدخل في غير التجاري ما لم توجد إعلانات أو شراء أو تبرع مرتبط بالوصول. حدود مقاطع altafsir.com مذكورة صراحة ولا يدعى ترخيص تقسيمه بذاته، وتبويب القرطبي الأصلي PENDING_PERMISSION باقٍ.
+
+[published-mp3quran]
+APPLIES_TO=مسار إضافة MP3Quran وملفات السور وتوقيتاتها بثاً منسوباً
+SOURCE_URL=https://www.mp3quran.net/ar/privacy
+PUBLISHED_TEXT="الحقوق: جميع الحقوق متاحة للجميع و يحق لأي زائر أو مطور استخدام اي مادة أو رابط من الموقع"
+SOURCE_URL_2=https://www.mp3quran.net/ar/contact-us
+PUBLISHED_TEXT_2="نشكركم على تواصلكم معنا ونفيدكم بأن حقوق الموقع متاحة للجميع حتى ولو كانت لإغراض تجارية"
+LIMIT=إذن موقع منشور حتى تجارياً، لا رخصة قياسية ولا وثيقة تنازل كل قارئ أو ناشر تسجيل؛ تأكيد كتابي قبل تضمين أو مرآة أو دون اتصال غير محدود يشمل التوقيتات والقص والتنزيل.
+
+[published-quran-foundation]
+APPLIES_TO=بث quranicaudio وEveryAyah بحسب أسئلة المؤسسة، وعرض محتوى المؤسسة داخل التطبيق، وصور المصحف والخطوط بشروطها
+SOURCE_URL=https://api-docs.quran.com/legal/developer-terms/
+VERSION=Last updated: 2026-11-20
+PUBLISHED_TEXT="Developer may display Quran Foundation Content to end users within the Application" و"Quran Foundation Content is not sold, sublicensed, or redistributed" و"A Developer may charge for an Application, offer subscriptions or in-app purchases, display advertising, accept donations"
+PUBLISHED_TEXT_AUDIO="Recordings streamed or downloaded directly from Quran Foundation audio hosts, including quranicaudio.com, download.quranicaudio.com, verses.quran.com, verses.quran.foundation, and audio.qurancdn.com, are Quran Foundation Content under these Terms whether or not they are obtained through the APIs. Credit Quran Foundation and the reciter, keep downloaded files no longer than 1 week unless they meet the offline download conditions above, and do not rehost them."
+PUBLISHED_TEXT_IMAGES="A Developer may cache or bundle font files and Mushaf images obtained through Quran Foundation APIs or documented CDN URLs for use in an Application if the Developer maintains an active account in the Developer Console and credits Quran Foundation in a reasonably accessible place"
+SOURCE_URL_FAQ=https://api-docs.quran.com/docs/tutorials/faq/
+PUBLISHED_TEXT_FAQ="QuranicAudio and EveryAyah are operated by Quran Foundation" وأن التسجيلات من مضيفات منها everyayah.com مشمولة بشروط المطورين بنسبة المؤسسة والقارئ وبلا إعادة استضافة وتنزيل أسبوع إلا بشروط دون اتصال.
+LIMIT=قائمة Direct audio URLs في الشروط لا تسمي everyayah.com، فيعامل بالأشد حتى تأكيد كتابي. صور files.quran.app غير مسماة في الشروط؛ إذن التضمين للصور من API أو رابط CDN موثق فقط مع حساب مطور فعال ونسبة وداخل التطبيق وحده، لا أصول منفصلة ولا مستودع عام. التخزين العام أسبوع أو Content Sync بمزامنة كل 7 أيام، والترخيص قابل للسحب.
+
+[published-adhan-cc0]
+APPLIES_TO=Beautiful adhan (Adam-synagda) وعاقب عزيز (Atcovi) الإضافتان الاختياريتان
+SOURCE_URL=https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg
+SOURCE_URL_2=https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3
+PUBLISHED_TEXT="I, the copyright holder of this work, hereby publish it under the following license:" و"CC0 1.0 Universal Public Domain Dedication" و"You can copy, modify, distribute and perform the work, even for commercial purposes, all without asking permission."
+LIMIT=لا نسبة ولا مشاركة بالمثل قانوناً، والنسبة عندنا طوعاً؛ لا أذان فجر مخصصاً بلا تثويب وسماع بشري موثق، والأربعة عشر الأصلية باقية بلا ادعاء ترخيص.
+
+[published-sanadset]
+APPLIES_TO=سبع حزم متون حديث مرخصة من Sanadset 650K إصدار 5، DOI 10.17632/5xth87zwb5.5، منشور 2022-11-02
+SOURCE_URL=https://data.mendeley.com/datasets/5xth87zwb5/5
+PUBLISHED_TEXT=صفحة Mendeley المفتوحة تثبت النشر والإصدار وDOI والمؤلفين، وحقل الترخيص لم يظهر في النص المستخرج منها؛ وصف CC BY 4.0 منسوب للمجموعة في استشهادات ثانوية متعددة وورقة البيانات مفتوحة CC BY، وذلك ترخيص المقال لا مشاهدة مباشرة لحقل ترخيص المجموعة.
+LIMIT=يبقى PARTIALLY_VERIFIED بهذا الحد الصريح؛ نسبة وDOI وإصدار وبيان تغييرات، ولا أبواب ولا درجات، وتنبيه أن محتوى طرف ثالث قد يحتاج إذناً إضافياً.
+
+[published-open-hadith-data]
+APPLIES_TO=حزمة سنن النسائي الصغرى المنفصلة
+SOURCE_URL=https://github.com/mhashim6/Open-Hadith-Data/raw/refs/heads/master/LICENSE
+PUBLISHED_TEXT="This Open-Hadith-Data project is made available under the Open Database License" و"Any rights in individual contents of the database are licensed under the Database Contents License"
+LIMIT=ODbL 1.0 لقاعدة البيانات وDbCL 1.0 لمحتواها: نسبة ومشاركة بالمثل لقاعدة البيانات المشتقة، وحزمتها منفصلة لهذا؛ لا تخلط بفروع ذات LICENSE مختلف.
+
+[published-hadeethenc-quranenc]
+APPLIES_TO=مرشح مختارات فقط، غير معتمد محرك درجات عاماً
+SOURCE_URL=https://hadeethenc.com/en
+PUBLISHED_TEXT="Contents of the translations can be downloaded and re-published" بشرط "No modification, addition, or deletion of the content" و"Clearly referring to the publisher and the source (HadeethEnc.com)"
+LIMIT=إعادة نشر حرفي لمختاراتها مع الإصدار والتحديث والإشعار، ودرجتها تقييمها بلا اسم عالم لكل حديث؛ استخراج الدرجة وحدها يصطدم بعدم الحذف والتعديل. QuranEnc بالشروط نفسها للترجمات والمختصر والميسر، ولا قرطبي عنده.
+
+[published-opendua]
+APPLIES_TO=مرشح بيانات أدعية، غير معتمد بديلاً عن حصن المسلم الأصلي
+SOURCE_URL=https://opendua.org/
+PUBLISHED_TEXT="Data and audio · CC BY 4.0" و"OpenDua editorial text and dataset structure are licensed CC BY 4.0" و"OpenDua makes no ownership claim over the underlying religious texts"
+LIMIT=CC BY لنص OpenDua التحريري وبنية بياناته وصوته في إصداراته الأحدث مع النسبة؛ لا يمنح حق ترتيب حصن المسلم الأصلي ولا يحل محل إذن مؤلفه أو ناشره.
+
+[published-aladhan-parameters]
+APPLIES_TO=معاملات طرق حساب المواقيت المنشورة، لا محتوى صوتي
+SOURCE_URL=https://aladhan.com/calculation-methods
+SOURCE_URL_TERMS=https://aladhan.com/credits-and-terms
+PUBLISHED_TEXT="AlAdhan.com and the AlAdhan API are free and work without an account" و"Therefore, we do not give express permission or written authorisation for any specific use cases" و"All audio files and third-party libraries used here own and retain their respective copyrights"
+LIMIT=مجاني بلا حساب لا يساوي إذناً صريحاً لحالة محددة ولا رخصة بيانات؛ حسابنا محلي بمعاملات منشورة واسم الطريقة ظاهر، وأصوات AlAdhan ليست مرخصة لنا بهذا النص.
+
+سادساً: بحث عميق عن تصريح منشور للمعلق قبل تصنيفه طلباً (2026-12-17)
+----------------------------------------------------------------------
+تنبيه صاحب المشروع: الذي يطلب من أصحابه ربما ترك تصريحه بمكان لم نبحث به.
+بحثت أربعة فرق في المصادر الأولية والمنشورة. الخلاصة: وجدت تصاريح قريبة
+ومشروطة ومرشحين جدداً، ولم يوجد تصريح منشور واحد نظيف يرفع تعليقاً كاملاً
+بلا تأكيد أو قرار. التصنيف أدناه بعد البحث لا قبله.
+
+[deep-qurtubi]
+FOUND_NEAR_PERMISSION=مركز تفسير MCP الموسع: أعلن المركز 2026-07-23 توسعة 36 مصدراً منها القرطبي عبر https://mcp.tafsir.net/mcp ، ودليل برعاية علمية رسمية من المركز على https://tafsirmcp.netlify.app/ يدرج القرطبي ويقترح تطبيق جوال وتضمين SQLite ودون إنترنت ويقول المحتوى القرآني CC BY 4.0 بشرط نسبة مركز تفسير.
+GAP=الدليل على netlify لا tafsir.net، ولا جملة صريحة القرطبي مرخص CC BY، والقاعدة القابلة للتنزيل v1.0 بلا قرطبي، وطبعة مصدره غير ظاهرة. لا سحب جماعي من الخدمة قبل تأكيد.
+EXPLICIT_NO=QUL مورد 23: "We have not confirmed the licence of this resource yet. Until we do, treat it as all rights reserved" https://qul.tarteel.ai/resources/tafsir/tafseer-al-qurtubi?tab=licence محدث 2025-03-16. altafsir.com: ترخيص شخصي محدود ومنع نسخ وتنزيل آلي وتوزيع عام دون إذن كتابي مسبق http://www.Altafsir.com/TafsirTerms.asp . الشاملة لا رخصة إعادة استعمال منشورة لنسخها، والوقفية نسخها المتداولة طبعة الرسالة الحديثة لا تملك منحها، وarchive.org لا يضمن حالة الحقوق، وQuranEnc لا قرطبي عنده.
+OLD_EDITION_ARGUMENT=متن القرطبي ملك عام؛ طبعة دار الكتب المصرية الثانية 1964 بتحقيق البردوني وأطفيش حجة ملك عام محتملة في مصر والأردن (أطفيش ت 1965، مصنف جماعي 50 سنة من 1964) لكن وفاة البردوني وملكية جهاز التحقيق ودول حياة+70 غير محسومة، وتحتاج توثيقاً ورأياً لا تصريحاً منشوراً.
+CLASSIFICATION=يبقى PENDING_PERMISSION. الطلب المحدد الآن: تأكيد كتابي من mcp@tafsir.net هل قرطبي MCP مشمول CC BY 4.0 ويجوز تضمينه دون اتصال في تطبيق مجاني ومن أي طبعة وبأي طريق تسليم يقرّه المركز. مسار Quran Foundation Content Sync قانوني مزامنة لا تضمين.
+
+[deep-hadith-grades]
+FOUND_NEAR_PERMISSION=HadeethEnc إعادة نشر حرفي لمختاراته كما أعلاه. مرشح جديد Rasikh https://rasikh.ai/en/terms بتاريخ 2026-11-30: "Caching and offline copies are welcome in a free, non-commercial app" وتنزيل كتب كاملة bulk وتخزينها مع نسبة كل عنصر، و"Grades are always the named grader's" مع إظهار اسم المحكم.
+GAP_RASIKH=لا إعادة توزيع كقاعدة أو API أو تنزيل للغير، وإعلانات أو دفع يجعله تجارياً، وهو نفسه يقول إنه لا يمنح إذناً نيابة عن ناشر؛ فلا يلغي حقوق الدرر أو sunnah.com أو دار السلام إن كانت الدرجة منها، ويحتاج فحص نسبة كل كتاب ودرجة قبل اعتماد.
+EXPLICIT_NO=الدرر https://dorar.net/api-services/terms : حظر سحب جماعي وتخزين كامل وإعادة نشر، تخزين مؤقت 24-48 ساعة، API بطلب ومراجعة ومفتاح خادمي ونسبة ورابط وعدم عرض متن مجرد من حكم المحدث. sunnah.com https://sunnah.com/about : منع كشط وإعادة إنتاج كتب كاملة، وإجازة أحاديث مفردة أو مختارات، وAPI بمفتاح وdump غير متاح بعد. إسلام ويب وجوامع الكلم: وقف للبرنامج لا ترخيص بيانات، والاستخراج نفسه يقول البيانات ليست لنا لنرخصها.
+CHAIN_UNPROVEN=fawazahmed0 Unlicense من المشرف ودرجات بأسماء علماء لكن أصلها sunnah.com ودار السلام؛ الجامع emadjumaah CC BY معلنة وأصل 2017 غير معلن وحكمه بلا اسم عالم. إذن تقني واسع لا براءة حقوق كاملة.
+CLASSIFICATION=لا تصريح منشور نظيف لدرجات كاملة بأسماء العلماء وتضمين وإعادة توزيع ودون اتصال. يبقى طلباً محدداً من الدرر أو sunnah.com أو إسلام ويب، أو اعتماد مختارات HadeethEnc حرفياً، أو فحص Rasikh بشروطه المجانية غير التجارية بقرار صاحب المشروع.
+
+[deep-adhan-14]
+FOUND_NEAR_PERMISSION=فتوى إسلام ويب 379009 بتاريخ 2018-07-11 https://www.islamweb.net/amp/en/fatwa/379009/ تجيز الانتفاع بملفاته متعددة الوسائط غير تجارياً مع ذكر المصدر.
+EXPLICIT_NO=شروط إسلام ويب الحالية آخر تحديث 2026-04-28 https://www.islamweb.net/ar/article/226933/ : اطلاع وتنزيل وطباعة للاستخدام الشخصي غير التجاري فقط، ومنع نسخ وتوزيع وإعادة نشر عام دون موافقة كتابية صريحة مسبقة؛ والموقع ملك وزارة أوقاف قطر. الفتوى الأقدم لا تذكر تضمين تطبيق أو إعادة توزيع، والشروط الأحدث أضيق.
+NOT_FOUND=Assabile لا شروط أو ترخيص أو إذن إعادة توزيع منشور وجد، وإتاحة تنزيل لا تساوي ترخيص تضمين. لا إذن مستقل من وزارة أوقاف قطر، ولا إذن منشور لعبد الباسط أو قطر أو المدينة بلا مصدر، وحقوق 2006 وسم حق لا ترخيص.
+CLASSIFICATION=يبقى PENDING_PERMISSION للأربعة عشر؛ الطلب من إدارة إسلام ويب بتسمية التطبيق والتسجيلات والتضمين والنشر، ومن Assabile مع إثبات سلطته أو صاحب كل تسجيل، وتحديد منتج الثلاثة أو استبدالها بمرخص بقرار صاحب المشروع. الإضافتان CC0 باقيتان بجانبها بلا حذف.
+
+[deep-mushaf-images]
+FOUND_PERMISSION_CONDITIONAL=Quran Foundation تجيز تخزين وتضمين خطوط وصور مصحف من API أو روابط CDN موثقة مع حساب Developer Console فعال ونسبة وداخل التطبيق وحده، كما في published-quran-foundation أعلاه. مجمع الملك فهد يجيز نسخته الرقمية نفسها مجاناً لمواقع الإنترنت والبرامج الحاسوبية داخل المملكة وخارجها كما في published-kfgqpc-digital-mushaf.
+GAP=files.quran.app غير مسمى في شروط المؤسسة، فلا يثبت أن صوره الحالية مشمولة؛ ومشروع Quran for Android يذكر صور المدينة من مشروع صور القرآن وبيانات بتراخيص مؤلفيها غالباً CC BY-NC-ND وكود GPL لا يرخص الصور.
+CLASSIFICATION=لا رفع تعليق للصور الحالية بذاتها. الطريقان الموثقان: إثبات أن files.quran.app رابط CDN موثق لدى المؤسسة أو تأكيدها كتابياً مع حساب ونسبة، أو تبديل المصدر إلى نسخة المجمع الرقمية نفسها بنسبة وتحقق، بقرار صاحب المشروع.
+
+[deep-hisn-duas-asma]
+FOUND_SPECIFIC_ONLY=حصن المسلم: إذن IslamHouse كتابي خاص بتطبيق وتر وحده بشروطه أعلن 2026-12-13، وادعاء اعتماد Arabia-IT من الشيخ سعيد بن علي القحطاني في صفحة متجره، وإذنا طباعة وفسح سعوديان 1409هـ؛ لا إذن رقمي عام من المؤلف أو ورثته أو binwahaf.com أو IslamHouse لأي تطبيق.
+FOUND_CANDIDATES=OpenDua CC BY لبياناته التحريرية فقط كما أعلاه. Masnun Dua بيان حرية استعمال تجاري بلا نسبة في README بلا ملف LICENSE قياسي ومصادره تشمل حصن المسلم، فلا يثبت إذن أصحاب المصادر. 99-names MIT للكود لا الشروح والترجمات بالضرورة.
+CLASSIFICATION=ترخيص تضمين حصن المسلم الرقمي وصياغة جمع الأدعية ومعاني الأسماء يبقى جزئياً معلقاً؛ النصوص المأثورة ملك عام ومواضع الحصن للتوثيق والمقابلة، ولا تعميم لإذن تطبيق بعينه.
+
+[deep-everyayah]
+FOUND_PERMISSION_CONDITIONAL=أسئلة Quran Foundation الحالية تقول EveryAyah وQuranicAudio تديرهما المؤسسة وتسجيلات everyayah.com مشمولة بشروط المطورين بثاً منسوباً وبلا إعادة استضافة وتنزيل أسبوع إلا بشروط دون اتصال. شرط توقيتات VerseByVerseQuran.com المنشور: "You must link back to our site from your product and web-site to use these timings."
+GAP=قائمة Direct audio URLs في الشروط لا تسمي everyayah.com، ولا ترخيص شامل على الموقع نفسه، ورابط ترخيص التوقيتات القديم ميت.
+CLASSIFICATION=STREAM_ONLY_ATTRIBUTED بالأشد حتى تأكيد كتابي؛ لا تضمين دائم ولا مرآة ولا دون اتصال غير محدود لغير قراء API المؤسسة بشروطهم.
+
