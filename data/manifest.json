@@ -46,7 +46,7 @@
         },
         {
           "path": "src/views/MushafView.tsx",
-          "sha256": "1c93a9cc73a16f54a1191d714307a7787fe82d67a7c4ddd7fa4786b14200036d"
+          "sha256": "e970bfbee68f1f1f5f2a675fd4a7216d84d3f6d3b0cba8bc99302ba285e79fc6"
         },
         {
           "path": "src/views/useMushafAudio.ts",
@@ -78,7 +78,7 @@
         },
         {
           "path": "src/views/mushafAyahSheet.tsx",
-          "sha256": "992b6864a328727f4e14899e80f655a17e7b979efcb0ce70261d49077af6efd1"
+          "sha256": "6e9a1afb6a271882679541155f7a8f8c9a7930eee1a7e83ffcbde7399db132cd"
         },
         {
           "path": "src/views/mushafShareDialog.tsx",
@@ -98,7 +98,7 @@
         },
         {
           "path": "src/views/mushafPageFrame.tsx",
-          "sha256": "d2a34f5d821768e71e789399c1f6d05c5693069502909a69eb967bf1fa6b8791"
+          "sha256": "9bb8b3b84b57509de03586902c42dfc39a9b1f382b089cf3abe0cf62c8630b65"
         },
         {
           "path": "src/views/mushafPageViewport.tsx",
@@ -117,16 +117,12 @@
           "sha256": "0572389373d50cc8880bd90bba668deeb35bbf0e638d20866fe523fd910cc7ed"
         },
         {
-          "path": "src/views/mushafTopBar.tsx",
-          "sha256": "c8812f7841e1f0846861b82cea2dfb7dbafc92521face406cff674379a6cd2a8"
-        },
-        {
           "path": "src/views/mushafPageHeader.tsx",
           "sha256": "85f165a60527cfb217eb34a7e64fc513ef2f6cb1a86c9350871f3a08ba8a84d3"
         },
         {
           "path": "src/views/mushafSideProgress.tsx",
-          "sha256": "d06c0c6c6cabed115a4ce28b2cb083769d40eda40d1b188a3fe9fb0d277c0f2c"
+          "sha256": "b68db6325f3ca403a2015bed4c607182f0c6fb4cf43c8a4ddb69e0a23ad8ee9e"
         },
         {
           "path": "src/views/mushafBottomBar.tsx",
@@ -603,7 +599,7 @@
         },
         {
           "path": "public/sw.js",
-          "sha256": "d14a85ba9df1bc73200dcda6310517a6f3161f09198118fc1e56c2a3826b6ee3"
+          "sha256": "2c9b26b2ba4c3439eb015bfde28f225809332ec2fe52c52bf6bf333eecbd49ac"
         },
         {
           "path": "src/services/repoDataSource.ts",
