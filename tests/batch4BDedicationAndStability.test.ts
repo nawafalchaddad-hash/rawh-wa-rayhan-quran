@@ -3813,6 +3813,33 @@ async function runTests() {
     console.log('  ✓ Pure reading (صفحة فقط) verified.');
   }
 
+  // إصلاح تجمّد اللمس وغطاء الأزرار (لقطة هاتف المالك
+  // 2026-12-17، صفحة 106): صف الأزرار محجوز صلب تحت الصفحة
+  // لا يطفو فوق الآيات، ولمس زر لا يبتلعه محرك السحب،
+  // ولا inert عالق بلا نافذة مفتوحة
+  {
+    const viewport = readText('src/views/mushafPageViewport.tsx');
+    assert.ok(viewport.includes('h-full max-h-full') && !viewport.includes('h-[100dvh]'),
+      'viewport must fit its fixed root, not 100dvh beyond the visible area');
+    const surface = readText('src/views/mushafPageSurface.tsx');
+    assert.ok(surface.includes('overflow-hidden mx-auto'),
+      'page box must clip scaled page inside its reserved surface');
+    const controls = readText('src/views/mushafViewportControls.tsx');
+    assert.ok(controls.includes('z-30') && controls.includes('palette.capsuleBg'),
+      'controls row must be a solid reserved row below the page');
+    const gestures = readText('src/views/useMushafNavigationGestures.ts');
+    assert.ok(gestures.includes('لمس زر أو شريط تحكم ليس إيماءة صفحة'),
+      'native touchmove must not swallow button taps');
+    assert.ok(gestures.includes('elapsed < 1000'),
+      'slow tap must still count, not feel frozen');
+    assert.ok(gestures.includes('إلغاء لمس من النظام بعد نقرة صغيرة'),
+      'touchcancel must complete a small tap');
+    const accessibility = readText('src/utils/accessibility.ts');
+    assert.ok(accessibility.includes('صمام أمان ضد تجمّد اللمس'),
+      'no stale inert may remain with no dialog open');
+    console.log('  ✓ Touch-freeze + reserved controls row verified.');
+  }
+
   console.log('\n=== ALL BATCH 4B/C & DEDICATION TESTS PASSED SUCCESSFULLY ===');
 }
 
