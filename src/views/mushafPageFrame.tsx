@@ -59,6 +59,7 @@ export const MushafPageFrame: React.FC<{
   stepMushafZoom: (direction: 1 | -1) => void;
   resetMushafZoom: () => void;
   onEnterPureReading: () => void;
+  isZoomCapsuleVisible?: boolean;
   hasAudioTrack: boolean;
   isDark: boolean;
   audioCurrentTime: number;
@@ -162,6 +163,7 @@ export const MushafPageFrame: React.FC<{
   stepMushafZoom,
   resetMushafZoom,
   onEnterPureReading,
+  isZoomCapsuleVisible = false,
   hasAudioTrack,
   isDark,
   audioCurrentTime,
@@ -458,12 +460,11 @@ export const MushafPageFrame: React.FC<{
         <MushafViewportControls
             isDark={isDark}
             colorTheme={colorTheme}
-            isControlsVisible={isControlsVisible}
             mushafZoomScale={mushafZoomScale}
             stepMushafZoom={stepMushafZoom}
             resetMushafZoom={resetMushafZoom}
             isPureReading={isPureReading}
-            onEnterPureReading={onEnterPureReading}
+            isZoomCapsuleVisible={isZoomCapsuleVisible}
           />
         )}
 
@@ -487,6 +488,8 @@ export const MushafPageFrame: React.FC<{
             setJuzModalTab={setJuzModalTab}
             setIsJuzModalOpen={setIsJuzModalOpen}
             showToast={showToast}
+            onEnterPureReading={onEnterPureReading}
+            colorTheme={colorTheme}
           />
         )}
       </MushafPageViewport>

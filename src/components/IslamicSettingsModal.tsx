@@ -15,6 +15,7 @@ import {
   CheckCircle2,
   HardDrive,
   Maximize2,
+  ZoomIn,
   Palette,
   Sliders,
   ChevronLeft,
@@ -95,6 +96,9 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
     if (legacy !== null) return legacy !== 'false';
     return true;
   });
+  const [showZoomButtons, setShowZoomButtons] = useState<boolean>(() => {
+    return localStorage.getItem('rwr_show_zoom_buttons_v1') === 'true';
+  });
   const [defaultTafsir, setDefaultTafsir] = useState<string>(() => {
     return localStorage.getItem('rwr_default_tafsir_source_v1') || 'saadi';
   });
@@ -164,6 +168,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
         focusPrimary !== null ? focusPrimary !== 'false' : focusLegacy !== null ? focusLegacy !== 'false' : true
       );
       setDefaultTafsir(localStorage.getItem('rwr_default_tafsir_source_v1') || 'saadi');
+      setShowZoomButtons(localStorage.getItem('rwr_show_zoom_buttons_v1') === 'true');
       setMushafAppearance(getMushafSettings());
       setColorTheme(getSavedColorTheme());
       setShowClearConfirm(false);
@@ -240,6 +245,12 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
     localStorage.setItem('rwr_mushaf_focus_mode_v1', String(enabled));
     localStorage.setItem('rwr_default_focus_mode_v1', String(enabled));
     window.dispatchEvent(new CustomEvent('rwr-focus-mode-changed', { detail: enabled }));
+  };
+
+  const handleToggleShowZoomButtons = (enabled: boolean) => {
+    setShowZoomButtons(enabled);
+    localStorage.setItem('rwr_show_zoom_buttons_v1', String(enabled));
+    window.dispatchEvent(new CustomEvent('rwr-show-zoom-buttons-changed', { detail: enabled }));
   };
 
   const handleToggleAutoPlayNextPage = (enabled: boolean) => {
@@ -1037,6 +1048,24 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                 </div>
               </div>
               {renderTechnicalSwitch(focusModePref, handleToggleFocusMode, 'تفعيل وضع التركيز والوضع الشاشي الكامل')}
+            </div>
+
+            {/* إظهار أزرار التكبير دائماً لمن لا يستطيع القرص */}
+            <div className="p-4 rounded-2xl bg-[#FFFDF8] dark:bg-[#0F2E26]/90 border border-[#D8D1C0] dark:border-[#243B34] flex items-center justify-between gap-3">
+              <div className="flex items-start gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-[#059669]/15 dark:bg-[#142621] text-[#047857] dark:text-[#D4AF47] flex items-center justify-center shrink-0 mt-0.5">
+                  <ZoomIn className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-bold text-sm text-[#0F2E26] dark:text-[#F6F2E9]">
+                    إظهار أزرار التكبير دائماً
+                  </h3>
+                  <p className="text-xs text-[#4A5D52] dark:text-[#B8B3A6] mt-1 leading-relaxed">
+                    التكبير بفتح وضم إصبعين أو ضغطتين، وكبسولة مؤقتة عند التكبير؛ فعّل هذا لبقاء أزرار التكبير ظاهرة دائماً
+                  </p>
+                </div>
+              </div>
+              {renderTechnicalSwitch(showZoomButtons, handleToggleShowZoomButtons, 'إظهار أزرار التكبير دائماً')}
             </div>
 
             {/* 2. تلوين أحكام التجويد */}

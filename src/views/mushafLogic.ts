@@ -639,6 +639,8 @@ export interface MushafDisplayPrefs {
   sideProgressEnabled: boolean;
   autoPlayNextPage: boolean;
   defaultTafsirId: string;
+  /** إظهار أزرار التكبير دائماً لمن لا يستطيع القرص (افتراضياً كبسولة مؤقتة فقط) */
+  showZoomButtons: boolean;
 }
 
 // استهلاك إعدادات عرض المصحف الموصولة (الخطوة 23): كانت مفاتيحها تحفظ
@@ -665,6 +667,7 @@ export function readMushafDisplayPrefs(): MushafDisplayPrefs {
       sideProgressEnabled: false, // إزالة حاسمة بطلب المالك: الخط الجانبي لا يظهر مهما كان الاختيار القديم
       autoPlayNextPage: localStorage.getItem('rwr_auto_play_next_page_v1') !== 'false',
       // معرف الإعدادات saadi يقابل تبويب المكتبة saddi
+      showZoomButtons: localStorage.getItem('rwr_show_zoom_buttons_v1') === 'true',
       defaultTafsirId: (() => {
         const raw = localStorage.getItem('rwr_default_tafsir_source_v1') || 'saadi';
         return raw === 'saadi' ? 'saddi' : raw;
@@ -678,6 +681,7 @@ export function readMushafDisplayPrefs(): MushafDisplayPrefs {
       sideProgressEnabled: false,
       autoPlayNextPage: true,
       defaultTafsirId: 'saddi',
+      showZoomButtons: false,
     };
   }
 }

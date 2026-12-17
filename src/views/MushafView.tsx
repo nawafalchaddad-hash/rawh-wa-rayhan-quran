@@ -188,6 +188,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
       'rwr-side-progress-changed',
       'rwr-auto-play-next-page-changed',
       'rwr-default-tafsir-changed',
+      'rwr-show-zoom-buttons-changed',
       'storage',
     ];
     events.forEach((name) => window.addEventListener(name, syncPrefs));
@@ -246,6 +247,10 @@ export const MushafView: React.FC<MushafViewProps> = ({
   isPureReadingRef.current = isPureReading;
   const exitPureReadingRef = useRef<() => void>(() => {});
   const effectiveControlsVisible = isControlsVisible && !isPureReading;
+  // كبسولة تكبير مؤقتة: تظهر عند التكبير وتختفي وحدها،
+  // أو تبقى بخيار «إظهار أزرار التكبير دائماً»
+  const [isZoomCapsuleVisible, setIsZoomCapsuleVisible] = useState<boolean>(false);
+  const zoomCapsuleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Preload & track Mushaf font readiness so text displays immediately with fast fallback then swaps seamlessly
   const isUthmaniFontReady = useMushafFontReady();
@@ -290,6 +295,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
   const [isBookmarksSheetOpen, setIsBookmarksSheetOpen] = useState(false);
   const [isPlayUntilOpen, setIsPlayUntilOpen] = useState(false);
   const [isLibraryOpen, setIsLibraryOpen] = useState(false);
+  const [isTafsirSheetExpanded, setIsTafsirSheetExpanded] = useState(false);
   const [isNotesOpen, setIsNotesOpen] = useState(false);
   const [isFavoritesModalOpen, setIsFavoritesModalOpen] = useState(false);
   // معجم كلمة من الآية: نقر كلمة في ورقة الآية يفتح معناها
@@ -1316,6 +1322,25 @@ export const MushafView: React.FC<MushafViewProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [enterPureReading, exitPureReading, resetMushafZoom, stepMushafZoom]);
 
+  useEffect(() => {
+    if (mushafPrefs.showZoomButtons) {
+      setIsZoomCapsuleVisible(true);
+      return;
+    }
+    if (isZoomGestureActive || mushafZoom.scale > 1) {
+      setIsZoomCapsuleVisible(true);
+      if (zoomCapsuleTimerRef.current) clearTimeout(zoomCapsuleTimerRef.current);
+      if (!isZoomGestureActive) {
+        zoomCapsuleTimerRef.current = setTimeout(() => setIsZoomCapsuleVisible(false), 3000);
+      }
+    } else {
+      setIsZoomCapsuleVisible(false);
+    }
+    return () => {
+      if (zoomCapsuleTimerRef.current) clearTimeout(zoomCapsuleTimerRef.current);
+    };
+  }, [isZoomGestureActive, mushafZoom.scale, mushafPrefs.showZoomButtons]);
+
   // Bottom Sheet Drag Handlers (سحب اللوحة لأعلى لتوسيعها أو لأسفل لإغلاقها بسلاسة)
   const handleSheetDragStart = (clientY: number) => {
     sheetDragStartYRef.current = clientY;
@@ -1412,6 +1437,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
         stepMushafZoom={stepMushafZoom}
         resetMushafZoom={resetMushafZoom}
         onEnterPureReading={() => void enterPureReading()}
+        isZoomCapsuleVisible={isZoomCapsuleVisible}
         hasAudioTrack={hasAudioTrack}
         isDark={isDark}
         audioCurrentTime={audioCurrentTime}
@@ -1732,6 +1758,8 @@ export const MushafView: React.FC<MushafViewProps> = ({
         libraryIrabData={libraryIrabData}
         libraryContent={libraryContent}
         handleStepAyah={handleStepAyah}
+        isSheetExpanded={isTafsirSheetExpanded}
+        setIsSheetExpanded={setIsTafsirSheetExpanded}
       />
 
       <MushafNotesModal
