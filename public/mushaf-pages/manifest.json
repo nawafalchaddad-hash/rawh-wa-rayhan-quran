@@ -15,9 +15,9 @@
   "tool": "pdftoppm (Poppler) + Pillow",
   "renderDpi": 225,
   "output": "WebP 800x1294 quality 58",
-  "cropAr": "قصّت منطقة النص البيضاء الداخلية من كل صفحة رسمية (الصفحتان 1-2 لوحتهما كاملة بلا تشويه) لتطابق صندوق صفحة التطبيق ومقاطع لمس الآيات؛ لم يغيّر رسم أي حرف.",
+  "cropAr": "الصفحتان 1-2 محفوظتان كلوحتين كاملتين دون الاقتصار على منطقة النص؛ الصفحات 3-604 مقصوصة إلى الصندوق الأبيض الداخلي الذي يضم النص والعلامات، مع إزالة الإطار والهوامش الخارجية دون تعديل الرسم أو أي حرف.",
   "pageCount": 604,
-  "totalBytes": 53314684,
+  "totalBytes": 56570122,
   "verifiedAt": "2026-12-17",
   "sourceArchiveVerified": true
  },
@@ -39,4215 +39,4215 @@
   {
    "page": 3,
    "path": "public/mushaf-pages/page003.webp",
-   "bytes": 91106,
-   "sha256": "0f4b7ef37139cde8ffce8e3c53c9f6a17b7e52888aefe91f8a44ce54d32f1ca8",
+   "bytes": 102212,
+   "sha256": "184fd2db81ba32e24a2c6b1f6b19bc9e7d7ddf379c1daa8c9fcf8956acf69cf5",
    "sourceFile": "003___Hafs39__DM.ai"
   },
   {
    "page": 4,
    "path": "public/mushaf-pages/page004.webp",
-   "bytes": 93824,
-   "sha256": "a697e5ec81b25242551717c79fa8b5a4bdfab659476801dfae2eef7c5eae1f84",
+   "bytes": 105354,
+   "sha256": "1d1257a35695fcc989a0721606024dcb98cc20f9a4943b73a88b5c88b7b2d70d",
    "sourceFile": "004___Hafs39__DM.ai"
   },
   {
    "page": 5,
    "path": "public/mushaf-pages/page005.webp",
-   "bytes": 76752,
-   "sha256": "387c4e0a9edc21dc7744f3ef0caba620333e64f2a0e11e132fbee33cc9e64894",
+   "bytes": 55006,
+   "sha256": "df5bf72edc191c9c9074e6d755996d70b1c10b85528ff34cf33e3f778bb54f75",
    "sourceFile": "005___Hafs39__DM.ai"
   },
   {
    "page": 6,
    "path": "public/mushaf-pages/page006.webp",
-   "bytes": 96040,
-   "sha256": "61f151f6c86ac11b4d46707a4fbb383c48ebd4f94b6318a5f80b1348cc204ce3",
+   "bytes": 108364,
+   "sha256": "e61dbc0420319fab0600ea0c687fc84e9b0bc9ba85ea6a583b313ae12e0d0888",
    "sourceFile": "006___Hafs39__DM.ai"
   },
   {
    "page": 7,
    "path": "public/mushaf-pages/page007.webp",
-   "bytes": 87548,
-   "sha256": "08c763b07dbb79eb945acb4e988268cfad89d53cbaeb29ae7e8209ea55404f1c",
+   "bytes": 112226,
+   "sha256": "5700607d435bb41e81dc98bca702eb4b7b399b83152cf01ec09d96e676ae5962",
    "sourceFile": "007___Hafs39__DM.ai"
   },
   {
    "page": 8,
    "path": "public/mushaf-pages/page008.webp",
-   "bytes": 94336,
-   "sha256": "4b262fc637328bfa0e80ef3ef83b4c3fbb5f9706686bcd856541182680596de1",
+   "bytes": 106222,
+   "sha256": "b01ae93b79e99543ab2a287a5858e6828882aec0eddfac646e60936609642162",
    "sourceFile": "008___Hafs39__DM.ai"
   },
   {
    "page": 9,
    "path": "public/mushaf-pages/page009.webp",
-   "bytes": 80268,
-   "sha256": "21fca070b820a37c02a94cd17cf2c6ff4a495f167ba01779cadc9945b7606367",
+   "bytes": 54232,
+   "sha256": "05ee97a39e0f72d154a1e2969d9ca7cd8785460b0b90b746bb3a05a65b569185",
    "sourceFile": "009___Hafs39__DM.ai"
   },
   {
    "page": 10,
    "path": "public/mushaf-pages/page010.webp",
-   "bytes": 94388,
-   "sha256": "64f1b41ffdd37f2c734e2f7afebcb531d967e0c4dbc7a6b203010e56ef513a6d",
+   "bytes": 105960,
+   "sha256": "31202c4a823f24bcc40c284a59e27476d1ce7ab9bf375c47e06d6817c5bede15",
    "sourceFile": "010___Hafs39__DM.ai"
   },
   {
    "page": 11,
    "path": "public/mushaf-pages/page011.webp",
-   "bytes": 83352,
-   "sha256": "fa6f9ee45b5fbac6534f032dc97dfd6bccdf057868f8b0165b4ad1a9ec9b3e15",
+   "bytes": 84780,
+   "sha256": "0b92755296da61301884690921b73848d1ca14534f85d6b7b9405e2e19b9a2b9",
    "sourceFile": "011___Hafs39__DM.ai"
   },
   {
    "page": 12,
    "path": "public/mushaf-pages/page012.webp",
-   "bytes": 87968,
-   "sha256": "7d80f1831e1522baa36dd3ff59878fb1baa18d9e7584112c267b39be74b661ff",
+   "bytes": 97780,
+   "sha256": "b2031b1204e45d8d079513563578b13156878ae6d2cd5bd6c0e9fa4a308d3be4",
    "sourceFile": "012___Hafs39__DM.ai"
   },
   {
    "page": 13,
    "path": "public/mushaf-pages/page013.webp",
-   "bytes": 91824,
-   "sha256": "91fb1d271cace93638398d5a9476359a837f09833b77da51c93852354cc8b5bc",
+   "bytes": 102480,
+   "sha256": "67d3271b5bfaac6e5e19dc0d1ebb2c755c12f6f5e8a7c52660410c6fcf85d0dc",
    "sourceFile": "013___Hafs39__DM.ai"
   },
   {
    "page": 14,
    "path": "public/mushaf-pages/page014.webp",
-   "bytes": 75282,
-   "sha256": "b2fee79c791d24a83ba80b4796e4f99578bb2fed885a213c3a2294686316a20e",
+   "bytes": 95114,
+   "sha256": "212a24af4fa94fc647ce3b07cfb897932550bb93ecaf504dcf1820384ff0edb8",
    "sourceFile": "014___Hafs39__DM.ai"
   },
   {
    "page": 15,
    "path": "public/mushaf-pages/page015.webp",
-   "bytes": 88366,
-   "sha256": "de76685acff05d276c281864361fc747f09c58dab46638b8dd59b16733c2ddf5",
+   "bytes": 97926,
+   "sha256": "7d1ead192952c5fe2ea10997037f680709b7f0899e6f4366ba452cf766c21f91",
    "sourceFile": "015___Hafs39__DM.ai"
   },
   {
    "page": 16,
    "path": "public/mushaf-pages/page016.webp",
-   "bytes": 87356,
-   "sha256": "2bdb9923f8c1538bc53820674b7cf9e9a4c6cc281728558d3bddd5b1f5d35ba0",
+   "bytes": 97020,
+   "sha256": "da497427277e92047085e19a37e516a44fbbfe00d4b4d86f2391673256e7958a",
    "sourceFile": "016___Hafs39__DM.ai"
   },
   {
    "page": 17,
    "path": "public/mushaf-pages/page017.webp",
-   "bytes": 77604,
-   "sha256": "67d3762cb228e02a5273d619ae64746c16f9943955d9373fba3d361fbe16c765",
+   "bytes": 72700,
+   "sha256": "38b14e436171cfe01849d334142228f7134df15a71795f9dc850452002e996e5",
    "sourceFile": "017___Hafs39__DM.ai"
   },
   {
    "page": 18,
    "path": "public/mushaf-pages/page018.webp",
-   "bytes": 93402,
-   "sha256": "fd1320cd68b617209755d06b136d95d978ca5b83c304885de4de8342172de193",
+   "bytes": 105086,
+   "sha256": "2b9e084a255486d96b5922b2c7e42b227a227b252a2363b92b51f4ff1585ea31",
    "sourceFile": "018___Hafs39__DM.ai"
   },
   {
    "page": 19,
    "path": "public/mushaf-pages/page019.webp",
-   "bytes": 87596,
-   "sha256": "b015728bb9727682d8ee30a6a6c172060b639f4df23802c16ff90375f59ce5a4",
+   "bytes": 112060,
+   "sha256": "2bf41a017650f20e05956046546d14909d199d6511b9f4f252256127b7ade1ba",
    "sourceFile": "019___Hafs39__DM.ai"
   },
   {
    "page": 20,
    "path": "public/mushaf-pages/page020.webp",
-   "bytes": 92248,
-   "sha256": "8104db6877513d2d1dcc3e6e24cd672ad1760fd97be52d2d8be7050f01fb4971",
+   "bytes": 103542,
+   "sha256": "17c20fcbf5e673e6694d5bbbade0b0a31a6a590ceb32542b6564d4a83d8c644b",
    "sourceFile": "020___Hafs39__DM.ai"
   },
   {
    "page": 21,
    "path": "public/mushaf-pages/page021.webp",
-   "bytes": 92610,
-   "sha256": "7937f0cbf6008a7c5f9b07f5eb4801aed8d63e2a1b85dbf6398d0cc3691681d6",
+   "bytes": 103808,
+   "sha256": "91971409e2dd72be0acdf5e06f5ae8cae5576785b7710845fd14c6c4bb56b6d2",
    "sourceFile": "021___Hafs39__DM.ai"
   },
   {
    "page": 22,
    "path": "public/mushaf-pages/page022.webp",
-   "bytes": 81960,
-   "sha256": "e6dfe439cb4dc75dddf80bdb3138fd74a33d9488a5616b73810b69281a27ceac",
+   "bytes": 72338,
+   "sha256": "02e9df38fa8d0b881eecb330e53083d38a6267a6225fdd13575b4c1854b48a2e",
    "sourceFile": "022___Hafs39__DM.ai"
   },
   {
    "page": 23,
    "path": "public/mushaf-pages/page023.webp",
-   "bytes": 95262,
-   "sha256": "7364472fc204b65112fb22ec87cab58b9ac0e8805d49c50188e9ff816d3fca09",
+   "bytes": 107808,
+   "sha256": "eed7860bc9a32b01efd584c4604af42cd22385d65247b5bb23167dad197b4b83",
    "sourceFile": "023___Hafs39__DM.ai"
   },
   {
    "page": 24,
    "path": "public/mushaf-pages/page024.webp",
-   "bytes": 84604,
-   "sha256": "ba66d5de0061241b41598b40b7d3abc4bf034ecaee8ead360595ba906ed7884d",
+   "bytes": 108400,
+   "sha256": "0b84df59aeda8c30dabc5d4d226eda70e8a10aac185da1e67e20bc6447ce6419",
    "sourceFile": "024___Hafs39__DM.ai"
   },
   {
    "page": 25,
    "path": "public/mushaf-pages/page025.webp",
-   "bytes": 92808,
-   "sha256": "3046e8108d0a45479fe0b0ae1d6fe3d33954a62c7ec5097b7e08f9b58ec37eda",
+   "bytes": 104998,
+   "sha256": "2fafedce570cd23984371d619e89ee4ea202027c96bdd1f1860f7ab44e385c63",
    "sourceFile": "025___Hafs39__DM.ai"
   },
   {
    "page": 26,
    "path": "public/mushaf-pages/page026.webp",
-   "bytes": 92230,
-   "sha256": "69d2f0b58b955dd338f14b64d45ff51bc8bb9e56af45ac32f1ab06aefae4c41a",
+   "bytes": 103268,
+   "sha256": "04f0b8628f26f501793e5c13fb33b4fff70f7453fd4c0b8c545a45fd17652968",
    "sourceFile": "026___Hafs39__DM.ai"
   },
   {
    "page": 27,
    "path": "public/mushaf-pages/page027.webp",
-   "bytes": 85710,
-   "sha256": "3b017e45297135013934f772fed33ef1c23918d22bebaab9c61b862efa62e92e",
+   "bytes": 81188,
+   "sha256": "539dfee1a97184b85d708f465c83c86720ad58813d2553ab8b71084bff49c251",
    "sourceFile": "027___Hafs39__DM.ai"
   },
   {
    "page": 28,
    "path": "public/mushaf-pages/page028.webp",
-   "bytes": 88204,
-   "sha256": "cc4c7494f33591c654cb0022e178d895b9a7002e49f545523df0a9a757df5e60",
+   "bytes": 98054,
+   "sha256": "edf9e929664b5fd9c3e122c0fa71fa37469da40afb6d4d8e543ff6f49633532a",
    "sourceFile": "028___Hafs39__DM.ai"
   },
   {
    "page": 29,
    "path": "public/mushaf-pages/page029.webp",
-   "bytes": 82132,
-   "sha256": "f0146b0b6aed24ec5b9d2812c5f98a2f80ef8c16c8bd0e7255a0f72c499798c4",
+   "bytes": 82800,
+   "sha256": "bd1db246c7857241a37cb56f65c8f2f5cc54c4dd20d0e11ecabf2fca937406f0",
    "sourceFile": "029___Hafs39__DM.ai"
   },
   {
    "page": 30,
    "path": "public/mushaf-pages/page030.webp",
-   "bytes": 107820,
-   "sha256": "01c7de1a0f71c4fd1ceeada3cd656405d05c2248e0f1d7e3a95d5d7133b7405e",
+   "bytes": 122920,
+   "sha256": "4daad5e1cf9d45cb966c50d84330c00276d13f534ea2ab0fe0fdfe1b40d63888",
    "sourceFile": "030___Hafs39__DM.ai"
   },
   {
    "page": 31,
    "path": "public/mushaf-pages/page031.webp",
-   "bytes": 83628,
-   "sha256": "808d76e1ed719d6813f6b283cf7e7dc582761daf6b86fc28de6bcb772c4925a6",
+   "bytes": 92590,
+   "sha256": "6798b2db7cd7ef1a1c56756c03f40d5d8dfe158907f1de5541feefa1aa8b4121",
    "sourceFile": "031___Hafs39__DM.ai"
   },
   {
    "page": 32,
    "path": "public/mushaf-pages/page032.webp",
-   "bytes": 77614,
-   "sha256": "db3ec41c6d823515ffe00e7fecc7cf48ae0459a3ec8fd7481ab3c2e2e9f31982",
+   "bytes": 69194,
+   "sha256": "5568b7659b5caff80927662bed89b7b086a09cccfdc54d2c2a1a8a4dc812b905",
    "sourceFile": "032___Hafs39__DM.ai"
   },
   {
    "page": 33,
    "path": "public/mushaf-pages/page033.webp",
-   "bytes": 98688,
-   "sha256": "8a13b41619ccf7acc0f719389a69818e3af5619f61cca09ca9a383ebb06ee9d6",
+   "bytes": 110406,
+   "sha256": "8832aa55bb3b9a7c8453f9dd66d1e614a4f5a48994960c5eeff1417ced9c9251",
    "sourceFile": "033___Hafs39__DM.ai"
   },
   {
    "page": 34,
    "path": "public/mushaf-pages/page034.webp",
-   "bytes": 80836,
-   "sha256": "7267748722107dfe636bf52221f3469af2d3c10fc0438c50a08caadb4b788159",
+   "bytes": 58000,
+   "sha256": "42cdfad0e187c43c5c99109753e701fb8b11bde168237bb9f4629aa85bd868f6",
    "sourceFile": "034___Hafs39__DM.ai"
   },
   {
    "page": 35,
    "path": "public/mushaf-pages/page035.webp",
-   "bytes": 99460,
-   "sha256": "7ccb6f49f25617b245b8b8e01b907ff94eeae03a73ccab36576e8e9351e2a922",
+   "bytes": 111332,
+   "sha256": "e8e6bce44fd1880e7175af087347d1805e6e4cdde6a2801166755b1878441531",
    "sourceFile": "035___Hafs39__DM.ai"
   },
   {
    "page": 36,
    "path": "public/mushaf-pages/page036.webp",
-   "bytes": 104180,
-   "sha256": "01dbed086c32832c425ffdf74ee13f8b8aea8d965caee2eacdf1a13813f5adf7",
+   "bytes": 117054,
+   "sha256": "cd5e453b08e4b804cc02ebea10a925286f74ecc9d7fb895a75401790ed805776",
    "sourceFile": "036___Hafs39__DM.ai"
   },
   {
    "page": 37,
    "path": "public/mushaf-pages/page037.webp",
-   "bytes": 92190,
-   "sha256": "51050ec5e35ad945fa34d16335d4a77348623e796b6b5b4c0b80fc2bbeb8a903",
+   "bytes": 119436,
+   "sha256": "8ef23cd2adf84256d0af17d3b6fa998339b8867705db21c31a60c70a68933e2d",
    "sourceFile": "037___Hafs39__DM.ai"
   },
   {
    "page": 38,
    "path": "public/mushaf-pages/page038.webp",
-   "bytes": 97916,
-   "sha256": "3b63bbb37f41f27de2594bee79a6f10a83ee5196b9e69d4dfdc40d273ee78429",
+   "bytes": 110166,
+   "sha256": "09964fa7a138e7d4320535cb1c0459f2450401782df40380f6c04dc102467c63",
    "sourceFile": "038___Hafs39__DM.ai"
   },
   {
    "page": 39,
    "path": "public/mushaf-pages/page039.webp",
-   "bytes": 78064,
-   "sha256": "781f6c0d16a68e36948cc62915bc08d448164d4b1700fdc5ea17d5e8b08390fa",
+   "bytes": 99734,
+   "sha256": "440064293d269e306687d7bcb6a54244e3b463df3f764540bc2e6e38d333e5e8",
    "sourceFile": "039___Hafs39__DM.ai"
   },
   {
    "page": 40,
    "path": "public/mushaf-pages/page040.webp",
-   "bytes": 87626,
-   "sha256": "1019b851b335214ec438d85645559bb4ee30f27ca87a52fb9a96c6cbe56d906e",
+   "bytes": 98434,
+   "sha256": "8f0946e5814e65014dfe57cbf120fb71e203dfbcde9fa73b9a10abef6ab9a05c",
    "sourceFile": "040___Hafs39__DM.ai"
   },
   {
    "page": 41,
    "path": "public/mushaf-pages/page041.webp",
-   "bytes": 84906,
-   "sha256": "f63a283d42175c8f0d7258375402004da9e7350e957cd85e466dd256ed2dfc1b",
+   "bytes": 94118,
+   "sha256": "bb9da9657165dbd935bf9bc78d4823411722faa8c528100e3d55d4269cde9e80",
    "sourceFile": "041___Hafs39__DM.ai"
   },
   {
    "page": 42,
    "path": "public/mushaf-pages/page042.webp",
-   "bytes": 86504,
-   "sha256": "f6827809b8c04bf1f9867664de9ee97db94b538dd6adc0fa7f0eb2aa7ee41c29",
+   "bytes": 77506,
+   "sha256": "8fe657f76fa6fecb2c17be0c00ec92db42015f34a6d09696e9980d71f539af02",
    "sourceFile": "042___Hafs39__DM.ai"
   },
   {
    "page": 43,
    "path": "public/mushaf-pages/page043.webp",
-   "bytes": 93150,
-   "sha256": "6d85eb20788da1edd43225659f04154f7ae095d12915584e7b9cb74a0c542096",
+   "bytes": 104036,
+   "sha256": "c066a7a7ca652a84503b7a6db8eac7b0b05cf17188667d91a3df3be00334a598",
    "sourceFile": "043___Hafs39__DM.ai"
   },
   {
    "page": 44,
    "path": "public/mushaf-pages/page044.webp",
-   "bytes": 83700,
-   "sha256": "c0b3e6240f6fa5da7a0a34e15c792115a2f6e8526cd281c023054040599872f8",
+   "bytes": 107140,
+   "sha256": "5a2b8fbe610585efe1769f00080ddd58fdccd6ba3d4ced1a35b92106a0840751",
    "sourceFile": "044___Hafs39__DM.ai"
   },
   {
    "page": 45,
    "path": "public/mushaf-pages/page045.webp",
-   "bytes": 91806,
-   "sha256": "1b87a5195ca52066b3ed38783bd882fcd826f4b0939b36794ecf155fd1416b0f",
+   "bytes": 102678,
+   "sha256": "7ca9b65efcc1fe09b4ae1a7f62ba3bc71386744df95fee2c841a6d196b4e6455",
    "sourceFile": "045___Hafs39__DM.ai"
   },
   {
    "page": 46,
    "path": "public/mushaf-pages/page046.webp",
-   "bytes": 73406,
-   "sha256": "26c0d1dbc4b2aec4fd0f775c2f0b92186558fba9d854cf826c2b75fb5a994dff",
+   "bytes": 49870,
+   "sha256": "fb01b0707c622a1c40ed121e56893cba2cd2c3d047a16a92b8863be59d3e54cf",
    "sourceFile": "046___Hafs39__DM.ai"
   },
   {
    "page": 47,
    "path": "public/mushaf-pages/page047.webp",
-   "bytes": 95400,
-   "sha256": "64cfb535a03aa39d739be8d6aa37af3af14e1d7ac90a5874d1aeb1b019ec0dfd",
+   "bytes": 107286,
+   "sha256": "864e03ae3cfde07fe239d914264d0e8a89c32235ed7bb2c4237f8fa6c3866acc",
    "sourceFile": "047___Hafs39__DM.ai"
   },
   {
    "page": 48,
    "path": "public/mushaf-pages/page048.webp",
-   "bytes": 95658,
-   "sha256": "065f8bfadf5e3b4b1040f37276c018e67476e5f63bf8569dac1e093ebc0768d3",
+   "bytes": 107062,
+   "sha256": "57bdd4290693ea03f3e810d5f85fb2003311503bfbd1360ae0fa8ce07eb4f261",
    "sourceFile": "048___Hafs39__DM.ai"
   },
   {
    "page": 49,
    "path": "public/mushaf-pages/page049.webp",
-   "bytes": 81326,
-   "sha256": "0fa5dc7aecf87976aa98b6e97a631eac5dd2d414df8df1e4be43badeeb80b942",
+   "bytes": 75594,
+   "sha256": "bfffc0814e4dc09171979e40ce80016c507de81838d6b43e19f597e4b0ef3df1",
    "sourceFile": "049___Hafs39__DM.ai"
   },
   {
    "page": 50,
    "path": "public/mushaf-pages/page050.webp",
-   "bytes": 92918,
-   "sha256": "2c908c5d1dc13977dbbf11ca36278385b77b9994eb228202eb3794430a979aac",
+   "bytes": 103604,
+   "sha256": "84c704f123addbac2fff398718d0d57e0430bccf7e8f94f32d40f4634c59c2c3",
    "sourceFile": "050___Hafs39__DM.ai"
   },
   {
    "page": 51,
    "path": "public/mushaf-pages/page051.webp",
-   "bytes": 79106,
-   "sha256": "c051aba2fd90eb1f678b47432f56d9d9cf6f70e0c048d779e99e34c08726f3fc",
+   "bytes": 56694,
+   "sha256": "73a85344ff18d8372267611c2c515eefdd7af5671746d20cdd411728050a0b01",
    "sourceFile": "051___Hafs39__DM.ai"
   },
   {
    "page": 52,
    "path": "public/mushaf-pages/page052.webp",
-   "bytes": 91112,
-   "sha256": "da902fc6c40005b4ba05430568d41ea64f470b96c1291c478b680cf931874d5e",
+   "bytes": 100816,
+   "sha256": "904ac4c61fa6e1553cf37c6a87ae68efe9f700d36d56eeda4873904e679d3ac2",
    "sourceFile": "052___Hafs39__DM.ai"
   },
   {
    "page": 53,
    "path": "public/mushaf-pages/page053.webp",
-   "bytes": 96122,
-   "sha256": "d682ba6ebcc1ea963b13414566fcbcd2661bf6225fd5a256e51e7460e0457679",
+   "bytes": 106642,
+   "sha256": "0727f663bb41ab06faeedba1266d9353f1ddff12048fb2e3bcd1b8a5910933d4",
    "sourceFile": "053___Hafs39__DM.ai"
   },
   {
    "page": 54,
    "path": "public/mushaf-pages/page054.webp",
-   "bytes": 85412,
-   "sha256": "7b66b2a324d1437905478624792e5fa86bc3b3631202ac1eaae437c2e453b541",
+   "bytes": 109650,
+   "sha256": "0ba891aa000dc72e844efb6e17bf42a7b5a088bf7fb69d7cb52aa7bdfe77af0f",
    "sourceFile": "054___Hafs39__DM.ai"
   },
   {
    "page": 55,
    "path": "public/mushaf-pages/page055.webp",
-   "bytes": 93724,
-   "sha256": "1584abc54e3e180a083a96c530aeadbbe01360324c4a700e352f555238dc26c6",
+   "bytes": 104870,
+   "sha256": "51b021cccf5387b5af9516cb518b73695f07e9436cceb97d9da717914b3e8e24",
    "sourceFile": "055___Hafs39__DM.ai"
   },
   {
    "page": 56,
    "path": "public/mushaf-pages/page056.webp",
-   "bytes": 81114,
-   "sha256": "e875376ecfe4aa47ff0aa78c6e1ad4b867c934e05683261216effb44853536bb",
+   "bytes": 64906,
+   "sha256": "b97a54af0e23b2c03f4787a3c626cff9bc5608ddcd6efb7cedbcba065da79e20",
    "sourceFile": "056___Hafs39__DM.ai"
   },
   {
    "page": 57,
    "path": "public/mushaf-pages/page057.webp",
-   "bytes": 91666,
-   "sha256": "627dd8c4d245e3fecdc292426cd4fcc4490b8e6d8fb219ee71c7fe6b7b0f6b7d",
+   "bytes": 102542,
+   "sha256": "1e8be7bb64c6f16ca09f9f2ff76caaf7c582e85093781c7967a9554d425d7a7c",
    "sourceFile": "057___Hafs39__DM.ai"
   },
   {
    "page": 58,
    "path": "public/mushaf-pages/page058.webp",
-   "bytes": 94616,
-   "sha256": "1ae274fd513ef3b151788cb560055fb11ea1d43cc79ec6601a0dca0b8ce9601c",
+   "bytes": 105798,
+   "sha256": "0dec3beb4b366f6ccafd7a04d5ec2f943b6259d0dadb2ac6480082fc06a83ded",
    "sourceFile": "058___Hafs39__DM.ai"
   },
   {
    "page": 59,
    "path": "public/mushaf-pages/page059.webp",
-   "bytes": 84512,
-   "sha256": "d9b846201b569b9ed89a15d861c10faf198f0a869854b8e4d3d00e8a50a4d1b9",
+   "bytes": 107616,
+   "sha256": "720ae3c474bfd0a96a7515d33ff9b7f2c69314e3e2d2082d0724d28d52fc51be",
    "sourceFile": "059___Hafs39__DM.ai"
   },
   {
    "page": 60,
    "path": "public/mushaf-pages/page060.webp",
-   "bytes": 90856,
-   "sha256": "d25bff9e88333ba6fa544da14b646a7202412752735d32dd9e850f13af4f9012",
+   "bytes": 101232,
+   "sha256": "dafda8e29e596686b0c4729961370f3d75c14d2255d2c4ef85db6d4549a1e60d",
    "sourceFile": "060___Hafs39__DM.ai"
   },
   {
    "page": 61,
    "path": "public/mushaf-pages/page061.webp",
-   "bytes": 90742,
-   "sha256": "02dee4bc5fbf728111dc8c351d799c5235e4be84fcbd2c70853aa66a02e860a0",
+   "bytes": 101248,
+   "sha256": "d622106b15b4f27dc8c11c21139206f2265aaf6550c6152214c5b7cf7f1b065f",
    "sourceFile": "061___Hafs39__DM.ai"
   },
   {
    "page": 62,
    "path": "public/mushaf-pages/page062.webp",
-   "bytes": 83066,
-   "sha256": "d50feb8afd99f47a3913df26d6651cc8e2a0cb98a596c031d89a9affad143e95",
+   "bytes": 68442,
+   "sha256": "7f2ed12f60ef81d6cb8e6624886d5f6e54d4770626902c5eaacc8c65865fd43c",
    "sourceFile": "062___Hafs39__DM.ai"
   },
   {
    "page": 63,
    "path": "public/mushaf-pages/page063.webp",
-   "bytes": 97588,
-   "sha256": "ab2c21005abaaa2b3ee6378aee0134e4ba75788a6ebdef0de3af5b05382021e2",
+   "bytes": 109522,
+   "sha256": "fd706b50a194286604f11aaca0286781ebaab62978169306ad9490ff5f2d4159",
    "sourceFile": "063___Hafs39__DM.ai"
   },
   {
    "page": 64,
    "path": "public/mushaf-pages/page064.webp",
-   "bytes": 79648,
-   "sha256": "c866f698eaed6dfab891adc78f9487307b8d5fc00443f697a67c54b30c6e9b23",
+   "bytes": 101732,
+   "sha256": "a9f813d8f06e6c531e91af1395f7d21bda243970d215bcfd335ac82ba2111d0e",
    "sourceFile": "064___Hafs39__DM.ai"
   },
   {
    "page": 65,
    "path": "public/mushaf-pages/page065.webp",
-   "bytes": 95062,
-   "sha256": "4106a0c87f6be2f262893ffe261be2e11627a58a5889175a6af04768fdc86737",
+   "bytes": 106226,
+   "sha256": "558c2f613738436e24ce642b31949764d326327b9f355180192fd4e11a908d12",
    "sourceFile": "065___Hafs39__DM.ai"
   },
   {
    "page": 66,
    "path": "public/mushaf-pages/page066.webp",
-   "bytes": 95828,
-   "sha256": "5bd52e0f44b4b31951e53da9086917b5c65b6a564adfce5a5d436294871640e7",
+   "bytes": 107384,
+   "sha256": "d3669cd321317237dc73012a4c4f1032dce4d5d47de8b8fe784c7044e3fafa9d",
    "sourceFile": "066___Hafs39__DM.ai"
   },
   {
    "page": 67,
    "path": "public/mushaf-pages/page067.webp",
-   "bytes": 79314,
-   "sha256": "1da3ab107ed80bd13fd8dd62165f1ecd514723c7ae90c92ca755429d69e6ba1e",
+   "bytes": 75508,
+   "sha256": "60a69ed3b55f44b2e31fcd83a6634fc746f855b28ed3c90ab3792a0645328c30",
    "sourceFile": "067___Hafs39__DM.ai"
   },
   {
    "page": 68,
    "path": "public/mushaf-pages/page068.webp",
-   "bytes": 93874,
-   "sha256": "bbabfa519e08b2d1312eb2c7194a3f7efcfe11c12ca224e0f613609c4387f301",
+   "bytes": 104834,
+   "sha256": "f63bfa71f6b8eec168f80fd542f8622e8d6e2da070e6077c62b7d6915e3932b2",
    "sourceFile": "068___Hafs39__DM.ai"
   },
   {
    "page": 69,
    "path": "public/mushaf-pages/page069.webp",
-   "bytes": 71168,
-   "sha256": "39993445caa163d7fdb04e30b311ec9ae21f35f9cb49c821df28b8d172af991a",
+   "bytes": 51950,
+   "sha256": "3e21023385d219fb838df9044d427960d8172c9644e23edd4e996b1444cd87ba",
    "sourceFile": "069___Hafs39__DM.ai"
   },
   {
    "page": 70,
    "path": "public/mushaf-pages/page070.webp",
-   "bytes": 97532,
-   "sha256": "7a8f37747a7c651ef4d2598483c5c3611ba421c9b809e33a920f20b8e20c5b35",
+   "bytes": 109826,
+   "sha256": "45a47f82a2104e8c985c5528a4235fc0b0ecb88958583c690283c51f94d1e1d5",
    "sourceFile": "070___Hafs39__DM.ai"
   },
   {
    "page": 71,
    "path": "public/mushaf-pages/page071.webp",
-   "bytes": 95104,
-   "sha256": "a53a1d04a7e48f0132a02b1319aeb0c3dca64273f7950804c0ef88cfc8943618",
+   "bytes": 106524,
+   "sha256": "bfd0fa0557208aa065f4692179191d33dc7edc598e4eeef32f9b4884d1b392bb",
    "sourceFile": "071___Hafs39__DM.ai"
   },
   {
    "page": 72,
    "path": "public/mushaf-pages/page072.webp",
-   "bytes": 85284,
-   "sha256": "653c1f45695c67e825c04c1cb08a3406e344631e037af7a420122f0d9c04ef78",
+   "bytes": 108496,
+   "sha256": "fd63f18aa8c45735773fc4f0ecfbf597ac74f1d8f7c6d06f23076d025e05e0da",
    "sourceFile": "072___Hafs39__DM.ai"
   },
   {
    "page": 73,
    "path": "public/mushaf-pages/page073.webp",
-   "bytes": 98786,
-   "sha256": "605eef5d28be604a8bcaed8d755d1062ca00c57b3666a8dffac2fdf7f7747eb4",
+   "bytes": 109838,
+   "sha256": "d565025265d276bee1fcef3853d4722e4f91c1eb123068e752916d22df6841ad",
    "sourceFile": "073___Hafs39__DM.ai"
   },
   {
    "page": 74,
    "path": "public/mushaf-pages/page074.webp",
-   "bytes": 77990,
-   "sha256": "e54a813db1e76c1000cace80effdaaaab7a1e03e06a111f16c4ab598f3978654",
+   "bytes": 56974,
+   "sha256": "5836eb4e04cd95aa5519921a8ad4c3b347263f4ee3f9b7408066359c92c9ce7b",
    "sourceFile": "074___Hafs39__DM.ai"
   },
   {
    "page": 75,
    "path": "public/mushaf-pages/page075.webp",
-   "bytes": 92966,
-   "sha256": "13104b67685c94e97224ca26fabd93b78d04318c7467101f48a680556a04f748",
+   "bytes": 104344,
+   "sha256": "3fd35f850a743cc38ed9f5890ea47eaa275576b196d616aba73d10d7105efdf9",
    "sourceFile": "075___Hafs39__DM.ai"
   },
   {
    "page": 76,
    "path": "public/mushaf-pages/page076.webp",
-   "bytes": 87582,
-   "sha256": "9eca61131b9dfc1134cc5e55003dc28647082ed3cbe1cf3a2106772462a7667e",
+   "bytes": 96786,
+   "sha256": "8e7ff95094fdbc9c0eca3926099a911e78143c1dbc33207eeb08abbb8a04bddb",
    "sourceFile": "076___Hafs39__DM.ai"
   },
   {
    "page": 77,
    "path": "public/mushaf-pages/page077.webp",
-   "bytes": 88444,
-   "sha256": "a63186415e724a742e391b0ee95d28f563e066c202554795e9d8d88f68fa088e",
+   "bytes": 77964,
+   "sha256": "45f6e193d82440dbc6b1beb5d7f640d9263ca950575a0c8b2ab438ef223b4049",
    "sourceFile": "077___Hafs39__DM.ai"
   },
   {
    "page": 78,
    "path": "public/mushaf-pages/page078.webp",
-   "bytes": 94620,
-   "sha256": "13a8a643922c467f3c160cda161c13965339bc58ead2fb618ac17bea4cff1394",
+   "bytes": 105850,
+   "sha256": "065a664414eb23db80918112a16e579c9c341162582b4b4afc02b648cf01c4fc",
    "sourceFile": "078___Hafs39__DM.ai"
   },
   {
    "page": 79,
    "path": "public/mushaf-pages/page079.webp",
-   "bytes": 71922,
-   "sha256": "b67195b6d6339629a3c6c3e0b1e7c31932e6a60eef5958e87aa4fd6cae639b4b",
+   "bytes": 67544,
+   "sha256": "1c6d4be634807adc48b750d805ca10b6ed72312df78350b9a8d7d4a9350b777b",
    "sourceFile": "079___Hafs39__DM.ai"
   },
   {
    "page": 80,
    "path": "public/mushaf-pages/page080.webp",
-   "bytes": 90504,
-   "sha256": "af4b1ca4433f8bd4011f103b5a10cc181bbb055d8c93cf9cc9a46ce0e6cfaf36",
+   "bytes": 101114,
+   "sha256": "df125762581c0e51bf55878dc5874a51b470e0d3a7950b133146df9fce77995e",
    "sourceFile": "080___Hafs39__DM.ai"
   },
   {
    "page": 81,
    "path": "public/mushaf-pages/page081.webp",
-   "bytes": 83110,
-   "sha256": "1768134866e4b57f146bbb73307e9d58ee901cfc6b00e4e18c3e2a088b13e8a3",
+   "bytes": 91728,
+   "sha256": "4952d2344da64a56717b68554b7bdc175e6ca80b7d88d4143a48d3a8e507629f",
    "sourceFile": "081___Hafs39__DM.ai"
   },
   {
    "page": 82,
    "path": "public/mushaf-pages/page082.webp",
-   "bytes": 78210,
-   "sha256": "c57ee562f67ab8e431d677b44b89b97dfaddcbcfb0a3251585951e6df9b9e9d8",
+   "bytes": 68600,
+   "sha256": "6443d8001b8027704560a34b80dcf4799715893906d78300bc763a45e37f2947",
    "sourceFile": "082___Hafs39__DM.ai"
   },
   {
    "page": 83,
    "path": "public/mushaf-pages/page083.webp",
-   "bytes": 86786,
-   "sha256": "18f7c829be626665cae63158d01293df57a13093f972260c330926dabe6043c2",
+   "bytes": 96680,
+   "sha256": "56200ab3f61647859342fbb29b962e427b712cf57b90afcbc154028bf05c429b",
    "sourceFile": "083___Hafs39__DM.ai"
   },
   {
    "page": 84,
    "path": "public/mushaf-pages/page084.webp",
-   "bytes": 76816,
-   "sha256": "d0e735356e5eb406588a273472ab36fe8564804baf08f0b3f9af8c7c38610568",
+   "bytes": 97032,
+   "sha256": "4f868cc9f19a5bc979fe0104a481eb636a8f4a30573d8b4ae79191f1b0dda38f",
    "sourceFile": "084___Hafs39__DM.ai"
   },
   {
    "page": 85,
    "path": "public/mushaf-pages/page085.webp",
-   "bytes": 95012,
-   "sha256": "5d1f33dd0f97b554109799f98b033afdde58fc5268a60d3167b9c0badaa14a06",
+   "bytes": 106238,
+   "sha256": "e4d584915d94ee4a52b01c27a74321c694db3e5941439b705b1378bf9c97812e",
    "sourceFile": "085___Hafs39__DM.ai"
   },
   {
    "page": 86,
    "path": "public/mushaf-pages/page086.webp",
-   "bytes": 97136,
-   "sha256": "f64e5b2a9ce590d9df99c5d726907fc602d4a07bb7e3eb7e301ff10604764020",
+   "bytes": 109022,
+   "sha256": "720f465868d90da512e2da8a1c6560f4d43f24913b2c9bed219f9979c4e9e10c",
    "sourceFile": "086___Hafs39__DM.ai"
   },
   {
    "page": 87,
    "path": "public/mushaf-pages/page087.webp",
-   "bytes": 88006,
-   "sha256": "1abc3d5d69700b3511f19b045c098676e1ab7d09a2d19835a74705f3dd0d7f33",
+   "bytes": 112804,
+   "sha256": "7ad7d4167a9dd88b9d773bebe388e46e3d4722151686e677725d58b1d073069d",
    "sourceFile": "087___Hafs39__DM.ai"
   },
   {
    "page": 88,
    "path": "public/mushaf-pages/page088.webp",
-   "bytes": 87416,
-   "sha256": "193f0eaabe53c4606cf48ed75459265d826d3f4c8eea73036a856b06ad02dba1",
+   "bytes": 96028,
+   "sha256": "a52b1ecebc815b71278a10dc5c4865bbb1ad6d5329d1373236ad89d3b1ced14e",
    "sourceFile": "088___Hafs39__DM.ai"
   },
   {
    "page": 89,
    "path": "public/mushaf-pages/page089.webp",
-   "bytes": 81670,
-   "sha256": "985a5af27ba4408d7e9d07359dcab9e75de741234522f95dd9be80fd4c0c67f4",
+   "bytes": 65262,
+   "sha256": "0acd902b54c2d15a3a5bddfdb24ca00f5ce39a6c08b94a48dde21c973e9a4e7f",
    "sourceFile": "089___Hafs39__DM.ai"
   },
   {
    "page": 90,
    "path": "public/mushaf-pages/page090.webp",
-   "bytes": 105754,
-   "sha256": "0337b6f509d1afe6cc456b237f892600b0382af2b78c64de5e971743aabfd3c3",
+   "bytes": 118878,
+   "sha256": "781cb34f51fdcfeb5f0f32bbc474fa0ee20b27fa68e9c18afa13482f6c341f38",
    "sourceFile": "090___Hafs39__DM.ai"
   },
   {
    "page": 91,
    "path": "public/mushaf-pages/page091.webp",
-   "bytes": 96814,
-   "sha256": "caa1bccc5e0f3090006af209e915afb2deece39382fbf9bfffff94d84a949f9d",
+   "bytes": 108422,
+   "sha256": "215db9dc8e98e230342ec3f8de80b8ebd84fae798806a9661441e79ba98cac4c",
    "sourceFile": "091___Hafs39__DM.ai"
   },
   {
    "page": 92,
    "path": "public/mushaf-pages/page092.webp",
-   "bytes": 88312,
-   "sha256": "c7356daac380bcf490dd400ddfe9b47f1d9dda69ddca52cca3c128d1ee9aefc4",
+   "bytes": 73854,
+   "sha256": "811ffc97db5d548e55497c255f6be6b0ed982d9fde4fa0f638be8f184cc0439e",
    "sourceFile": "092___Hafs39__DM.ai"
   },
   {
    "page": 93,
    "path": "public/mushaf-pages/page093.webp",
-   "bytes": 85292,
-   "sha256": "3ff63dd57e154cd37468cb6f988972badb328ca8bd4a082192b38b6bc5442849",
+   "bytes": 93814,
+   "sha256": "38206b134dc195809ae8e17102b862dc20c17eab95e39b9a25769112a4389aa5",
    "sourceFile": "093___Hafs39__DM.ai"
   },
   {
    "page": 94,
    "path": "public/mushaf-pages/page094.webp",
-   "bytes": 90428,
-   "sha256": "a89d611784d85fc01f6a50c9651f6eae671c10b306cb6de05ddbf4f32dab2a22",
+   "bytes": 116988,
+   "sha256": "f7953f7d332041f5bb3621e79aaf61d6512166949956a3038cf1f1c1b3f090ef",
    "sourceFile": "094___Hafs39__DM.ai"
   },
   {
    "page": 95,
    "path": "public/mushaf-pages/page095.webp",
-   "bytes": 93296,
-   "sha256": "74a9430d0bdd5087a0cee8e2ee68b0960c256b537251da545d75087512ef9c03",
+   "bytes": 104484,
+   "sha256": "2b9edb9c43cff4c038fbc4b4e84c9443e3394790b3d2cad53558014361722897",
    "sourceFile": "095___Hafs39__DM.ai"
   },
   {
    "page": 96,
    "path": "public/mushaf-pages/page096.webp",
-   "bytes": 90116,
-   "sha256": "6a7280ff7f43178135b4d1cfadcd185244525ae432196c5e463c438927d8f2c6",
+   "bytes": 101094,
+   "sha256": "d73b56070c7d6fe88ae585f3e9179f83c96274f69701488712933ae2c2cd03b7",
    "sourceFile": "096___Hafs39__DM.ai"
   },
   {
    "page": 97,
    "path": "public/mushaf-pages/page097.webp",
-   "bytes": 76604,
-   "sha256": "4848c5d7eaf75a7ced6f0f798488c1ede88923471d1504993f7a01322470fe04",
+   "bytes": 71914,
+   "sha256": "9e24fc7b870dd7a373662868f5aee7cd3f4b78b08c9d92536ade94a8ec46bd59",
    "sourceFile": "097___Hafs39__DM.ai"
   },
   {
    "page": 98,
    "path": "public/mushaf-pages/page098.webp",
-   "bytes": 89472,
-   "sha256": "bdf9a2c9d83c7b7fab0069a293b5227fd3bfebb2d043efa49e40983967fb4758",
+   "bytes": 98866,
+   "sha256": "7c0078b1ef93b88ada087e3a46fe3b1f33b6f216bf9f7df7341f32e42680f60b",
    "sourceFile": "098___Hafs39__DM.ai"
   },
   {
    "page": 99,
    "path": "public/mushaf-pages/page099.webp",
-   "bytes": 91636,
-   "sha256": "c4592c785d148d0ac07642c69431c0873e2b8786e833f9e8cb6e81a86061aa15",
+   "bytes": 102476,
+   "sha256": "f85c2d7acd85b5cc8d1beb418064bc8e420d8aa4c0894eb81faa0d84e2679925",
    "sourceFile": "099___Hafs39__DM.ai"
   },
   {
    "page": 100,
    "path": "public/mushaf-pages/page100.webp",
-   "bytes": 85690,
-   "sha256": "88cb1c1db600f2d95b468a9950ea5f0848a54f3dcc630beb0c7595824df12239",
+   "bytes": 80366,
+   "sha256": "402f84fd4bc5df446e9214d70d873f9458a394b9de0732b3cbb2edd3e23bbac3",
    "sourceFile": "100___Hafs39__DM.ai"
   },
   {
    "page": 101,
    "path": "public/mushaf-pages/page101.webp",
-   "bytes": 94960,
-   "sha256": "bf78054929c18f20a3b6ca191fd541e790ab127221805598b3f95fbf503ca7e3",
+   "bytes": 106552,
+   "sha256": "a466a0a527adb09ac766aa115c04e5687a5b79ffdeab811e35716eed7be35bfe",
    "sourceFile": "101___Hafs39__DM.ai"
   },
   {
    "page": 102,
    "path": "public/mushaf-pages/page102.webp",
-   "bytes": 82852,
-   "sha256": "794e236b548b9093df38234ba95359d2a310a880c59ac4d784ecf8d362680cf1",
+   "bytes": 73084,
+   "sha256": "15c7301813bf45c726d4032f23bceec339bc1b08159e54e8ee8b774deffe98ad",
    "sourceFile": "102___Hafs39__DM.ai"
   },
   {
    "page": 103,
    "path": "public/mushaf-pages/page103.webp",
-   "bytes": 101158,
-   "sha256": "12087e30b7e1d1366e34c73fc6cd2c01fb34177376b870e54736af4465c14092",
+   "bytes": 113114,
+   "sha256": "ae9b1c3302f59f73745689059b2bb81643281f743ce0f0e2b4566afa512ea475",
    "sourceFile": "103___Hafs39__DM.ai"
   },
   {
    "page": 104,
    "path": "public/mushaf-pages/page104.webp",
-   "bytes": 80826,
-   "sha256": "3fa2bbbb198f7385c024d9b32dcd82c29e223a8050c76cc542d931b05c49cef1",
+   "bytes": 76096,
+   "sha256": "2189f32f5c44884d402994427a975828831e8c60627d1a6a9d9c79afddf9a601",
    "sourceFile": "104___Hafs39__DM.ai"
   },
   {
    "page": 105,
    "path": "public/mushaf-pages/page105.webp",
-   "bytes": 92260,
-   "sha256": "5e190d3441a36ec241e06db50a6c2d130f5d9c640fd140b14ec752f49dfcd163",
+   "bytes": 102638,
+   "sha256": "d1993413c99eecc70ed076e0969b34d7ec1198795079b6fb160329d20d9e3a9d",
    "sourceFile": "105___Hafs39__DM.ai"
   },
   {
    "page": 106,
    "path": "public/mushaf-pages/page106.webp",
-   "bytes": 80542,
-   "sha256": "6da5323779ed9fd3217847e1febd4dcf54c849399ac5a028e567d748a19f1c6a",
+   "bytes": 102460,
+   "sha256": "3c24887dac9ff618a0757f6238612f3a6a56e8a1fc697d2d80b8c0805f57d3c9",
    "sourceFile": "106___Hafs39__DM.ai"
   },
   {
    "page": 107,
    "path": "public/mushaf-pages/page107.webp",
-   "bytes": 102022,
-   "sha256": "e676a43d0106089eeda63e5c61194b88ec228d035eb0e68faacd696f743015b4",
+   "bytes": 113186,
+   "sha256": "c3cfe45618844847e0128789073c70c7ba8f75746957c61f45e0a2d95db58faf",
    "sourceFile": "107___Hafs39__DM.ai"
   },
   {
    "page": 108,
    "path": "public/mushaf-pages/page108.webp",
-   "bytes": 90476,
-   "sha256": "0ffb59ab0956e2381db88eea6dc5298ce9d92f879bedf2b65d49927395dd3a46",
+   "bytes": 101326,
+   "sha256": "e6ff0ce95b636925c9cc8971c174eabc31edfe66c340a0588a7a6bd3922e4fd0",
    "sourceFile": "108___Hafs39__DM.ai"
   },
   {
    "page": 109,
    "path": "public/mushaf-pages/page109.webp",
-   "bytes": 77206,
-   "sha256": "7ffc65e9366d0b4f4474af74e4a63f31ac0fa1ab79b4f737524702e7652954d1",
+   "bytes": 50838,
+   "sha256": "8e3cb66eaa0c9b86b0f9643c9c175bde83e3bf96bb6744d4152442f831829afc",
    "sourceFile": "109___Hafs39__DM.ai"
   },
   {
    "page": 110,
    "path": "public/mushaf-pages/page110.webp",
-   "bytes": 80992,
-   "sha256": "64410e38b5fb4602be954be2c11ac394cc1c6bcefdcad3893d66327e688afc4d",
+   "bytes": 88740,
+   "sha256": "405f5d6c3f19d82ecc675a8578b087cd964f5fae00d57eff67a2dd02d718a608",
    "sourceFile": "110___Hafs39__DM.ai"
   },
   {
    "page": 111,
    "path": "public/mushaf-pages/page111.webp",
-   "bytes": 95690,
-   "sha256": "59f1bee372858ab773c85dadb15fbaf200047b32a98a1f4564837c9a42541c5f",
+   "bytes": 107106,
+   "sha256": "c671b80ca95a7b06f49a843b336e0757390d8a620bc67b70b66b0375a6b5c71e",
    "sourceFile": "111___Hafs39__DM.ai"
   },
   {
    "page": 112,
    "path": "public/mushaf-pages/page112.webp",
-   "bytes": 81200,
-   "sha256": "7eebbceb6727a1d4b40c29f1eb50d0daa7b53f8d2d05bc3d0e66814bdda06c46",
+   "bytes": 103734,
+   "sha256": "4c8ff3b82a097ece74d325a879f5104677d338d7443e0443b8ceb2095ad01178",
    "sourceFile": "112___Hafs39__DM.ai"
   },
   {
    "page": 113,
    "path": "public/mushaf-pages/page113.webp",
-   "bytes": 89076,
-   "sha256": "4ab6babfe5a46080d3c92ffefe57adb935c24838e74c33c5e859816cb52511bb",
+   "bytes": 97908,
+   "sha256": "cad1df9d19d07e494713462487171a48eb5bca0143f343f7fa8528cecb5b8d5c",
    "sourceFile": "113___Hafs39__DM.ai"
   },
   {
    "page": 114,
    "path": "public/mushaf-pages/page114.webp",
-   "bytes": 78102,
-   "sha256": "7d95da037eb97f8f15bfbabb2a8874cf80a5163adac382c6d7ae9e7f615a3ab3",
+   "bytes": 98968,
+   "sha256": "d0788edf6dc0ef93532bc3368b8971d8eb0ce01282d86fa386627994ebe8018a",
    "sourceFile": "114___Hafs39__DM.ai"
   },
   {
    "page": 115,
    "path": "public/mushaf-pages/page115.webp",
-   "bytes": 90854,
-   "sha256": "d5673e3d05739b20115ece79ed3dd1e5109d92b7a997ae35e71130a9433a391a",
+   "bytes": 100378,
+   "sha256": "8350b52bda91ec8566e0fb8b11c60a5e51e06f8b36a65da362ff6831bf5d06e5",
    "sourceFile": "115___Hafs39__DM.ai"
   },
   {
    "page": 116,
    "path": "public/mushaf-pages/page116.webp",
-   "bytes": 97284,
-   "sha256": "17282cb3c5b0b80389be15fe4cf75da3a60cbf7a4c9b05293b51612bd3ec0aa0",
+   "bytes": 109082,
+   "sha256": "243768468a3d2ffb6fdc9bb9321fa08ac3e13e63da4875112f395779ff122e27",
    "sourceFile": "116___Hafs39__DM.ai"
   },
   {
    "page": 117,
    "path": "public/mushaf-pages/page117.webp",
-   "bytes": 93050,
-   "sha256": "b1e70c38cf4305253cc37397128b08865482726e8adaea318b578b8fc744a6ec",
+   "bytes": 88014,
+   "sha256": "d65544c6081085b0b3032d2eae25ad8f7e9ef023f4f7c8e05941d5b799e1417d",
    "sourceFile": "117___Hafs39__DM.ai"
   },
   {
    "page": 118,
    "path": "public/mushaf-pages/page118.webp",
-   "bytes": 105322,
-   "sha256": "052ee421fad3b58e13f5e980a005e47f8eaa80b1a8bfed00e8982e6ecb5ac834",
+   "bytes": 118222,
+   "sha256": "5e311719f16f66da9e479d5e49f5699c7979eeb9f0d2afffdff6ead61e1dfffb",
    "sourceFile": "118___Hafs39__DM.ai"
   },
   {
    "page": 119,
    "path": "public/mushaf-pages/page119.webp",
-   "bytes": 83340,
-   "sha256": "b056f6975e45e20451e30ed99adf3628aa00eaab7f376eae8a7966e9a4abb0fd",
+   "bytes": 57268,
+   "sha256": "5675f477b635e0def6bd39e896e306e42dbe7ed2783f591f7b13acaf3930591d",
    "sourceFile": "119___Hafs39__DM.ai"
   },
   {
    "page": 120,
    "path": "public/mushaf-pages/page120.webp",
-   "bytes": 99754,
-   "sha256": "20c465dbdedd278f91755ae9d45b5175dfdd7dbfd6f1e424a477334f04179e30",
+   "bytes": 110308,
+   "sha256": "8620450772864ed0c58331a09c8b12aa1f154faa89f9edb3506b78fb27f0c087",
    "sourceFile": "120___Hafs39__DM.ai"
   },
   {
    "page": 121,
    "path": "public/mushaf-pages/page121.webp",
-   "bytes": 74728,
-   "sha256": "aa8f20cf07f84de1149fd5dd3f4ccf83f0cfbcf77ed76588619673f7249fa79f",
+   "bytes": 93718,
+   "sha256": "77ced9025f9dcc7e62a976146e332905ea791c9997331d9a51763aebc2bb57b7",
    "sourceFile": "121___Hafs39__DM.ai"
   },
   {
    "page": 122,
    "path": "public/mushaf-pages/page122.webp",
-   "bytes": 95966,
-   "sha256": "acce2a5512ed0a8b2fd0179da2c0b451102c9ce139c068fa0888fd83f51c027b",
+   "bytes": 107532,
+   "sha256": "8de0a5103cf76cf73f0cc736d086b87ea07a55683c19f05880aef28882e5952c",
    "sourceFile": "122___Hafs39__DM.ai"
   },
   {
    "page": 123,
    "path": "public/mushaf-pages/page123.webp",
-   "bytes": 94802,
-   "sha256": "0e59038507ef3436cfd0384edd424ebe808bd5afc8702e464bd210d3cdeca0ba",
+   "bytes": 105794,
+   "sha256": "6701c8a63cc66de6f0e0035cc5e63bca91ec626331a18ee0fad87897bebd2283",
    "sourceFile": "123___Hafs39__DM.ai"
   },
   {
    "page": 124,
    "path": "public/mushaf-pages/page124.webp",
-   "bytes": 84272,
-   "sha256": "b18f4ba7cc7d39bcb70d5f4426b0c7006cba3202970b0a6e0fae37b2e257275f",
+   "bytes": 68108,
+   "sha256": "ecf623c0558668da04da2ba9652336012e187fd995843ba38295826ad7ff530d",
    "sourceFile": "124___Hafs39__DM.ai"
   },
   {
    "page": 125,
    "path": "public/mushaf-pages/page125.webp",
-   "bytes": 100630,
-   "sha256": "c0f33326f2d330a33b181114f74eb1ca39a576675f149e7c92d4156f6f162dfc",
+   "bytes": 111978,
+   "sha256": "a596a45d4141500212fd253ec9bd79a207894f6ea02025bfc4db448ee0ae0766",
    "sourceFile": "125___Hafs39__DM.ai"
   },
   {
    "page": 126,
    "path": "public/mushaf-pages/page126.webp",
-   "bytes": 80942,
-   "sha256": "820ae55cfb84548fd05e4e30f65056cdea63f952261a6fd385d1697cdf76b6c9",
+   "bytes": 75380,
+   "sha256": "0d02bf432469fdf914539c1dd66af9ea038583b26a8923b79c490ec52c81d4e5",
    "sourceFile": "126___Hafs39__DM.ai"
   },
   {
    "page": 127,
    "path": "public/mushaf-pages/page127.webp",
-   "bytes": 102322,
-   "sha256": "721a0969d2ee11c98d7a99e0ee6abd487329df5cc943c13220cdc5f982327cb2",
+   "bytes": 115110,
+   "sha256": "fc9ee03ae27104377fbf36a743d4f8f3c4c9754441ef31ccdcfa7bb5be12c0fd",
    "sourceFile": "127___Hafs39__DM.ai"
   },
   {
    "page": 128,
    "path": "public/mushaf-pages/page128.webp",
-   "bytes": 91656,
-   "sha256": "88474702c732a513d629c8b66747237bc8afc6a74b4ec95f726a7471a619a0e4",
+   "bytes": 101982,
+   "sha256": "7579d1f000004a68f15354c1193ca9fa2dddeb2bc94c3ea99fa17858da3e72a1",
    "sourceFile": "128___Hafs39__DM.ai"
   },
   {
    "page": 129,
    "path": "public/mushaf-pages/page129.webp",
-   "bytes": 81192,
-   "sha256": "a9f4c2a090abebe09e9293a9e4e9f1f6a29aa9009b241ce73d61773fa8e806a3",
+   "bytes": 103822,
+   "sha256": "2496ff95521ccfca0355e4bfc5019f3fd00044cdbf256aa6393b6614eb663273",
    "sourceFile": "129___Hafs39__DM.ai"
   },
   {
    "page": 130,
    "path": "public/mushaf-pages/page130.webp",
-   "bytes": 107024,
-   "sha256": "6051cf0c6346315d55bae890029b20292493526aeac1133de6ba15fecafe29f3",
+   "bytes": 121582,
+   "sha256": "85ccfccbb263fe010377d143cb1b0619c35fd052faea00028158df9cbbee3e55",
    "sourceFile": "130___Hafs39__DM.ai"
   },
   {
    "page": 131,
    "path": "public/mushaf-pages/page131.webp",
-   "bytes": 102158,
-   "sha256": "8d2da17c6bd855d1fc5223c5842a67cf3cf89a480efd0a044bc7bc1ec8e0ce84",
+   "bytes": 115036,
+   "sha256": "e4890fab5ebf8095d288b445afc4a3a40e55807d4511f53a41eecec020c5ec95",
    "sourceFile": "131___Hafs39__DM.ai"
   },
   {
    "page": 132,
    "path": "public/mushaf-pages/page132.webp",
-   "bytes": 86010,
-   "sha256": "699e249722aab433e1523f05b265844606bacb60a88afa08d6668732792e0ed5",
+   "bytes": 75844,
+   "sha256": "498a5f3caf37d1cc69455fa8e5a67c34fbdb792469c7955ce122534c79351c1b",
    "sourceFile": "132___Hafs39__DM.ai"
   },
   {
    "page": 133,
    "path": "public/mushaf-pages/page133.webp",
-   "bytes": 96876,
-   "sha256": "f5aa65368d8bc14ab029b8af7e3c4220c831215c80a92e817614ada01582d11d",
+   "bytes": 108642,
+   "sha256": "5fc05c63e6707673f40d6ed2074be25c4151c4ff8dab4379aede96e9d4aa8697",
    "sourceFile": "133___Hafs39__DM.ai"
   },
   {
    "page": 134,
    "path": "public/mushaf-pages/page134.webp",
-   "bytes": 79734,
-   "sha256": "2419660e81ddb5d99c59121cb16d594dcc1d6bb56f094c7e122d1ecbfd4f6350",
+   "bytes": 57468,
+   "sha256": "90d5c05ae05ce55a8940d753a263bb316d90cca02fd223b8711d958ea01ab0cf",
    "sourceFile": "134___Hafs39__DM.ai"
   },
   {
    "page": 135,
    "path": "public/mushaf-pages/page135.webp",
-   "bytes": 99148,
-   "sha256": "917681484b9587d9d47120004f1163addedaf797c3c0ba0ff11b315c2fae284d",
+   "bytes": 111294,
+   "sha256": "4a6a1ec9df52b6d7689c87e1614af57c6d29466462be3b8959aca567e5a38edb",
    "sourceFile": "135___Hafs39__DM.ai"
   },
   {
    "page": 136,
    "path": "public/mushaf-pages/page136.webp",
-   "bytes": 89462,
-   "sha256": "9a4bbe69554a09d072ff9a5df63c05abe0b4806a47405afe896442017776127c",
+   "bytes": 99818,
+   "sha256": "7f7400f2597981cfecf02683e000c69e057a47b61c9a0e8ebdf2bae266de2c99",
    "sourceFile": "136___Hafs39__DM.ai"
   },
   {
    "page": 137,
    "path": "public/mushaf-pages/page137.webp",
-   "bytes": 80074,
-   "sha256": "81576ed65075b2ef71bc8dde2e8f9841e5a8b0623dc37b52651762962481755b",
+   "bytes": 74778,
+   "sha256": "cdbe9a28605e0be39368624c33e17179ae8b8ac34a03146046ea0e24e587b51e",
    "sourceFile": "137___Hafs39__DM.ai"
   },
   {
    "page": 138,
    "path": "public/mushaf-pages/page138.webp",
-   "bytes": 92004,
-   "sha256": "5b89f6219bcd88f786c547bf18cc83958b8a39831be0225376c5a633824bb4eb",
+   "bytes": 102710,
+   "sha256": "48cfc2e501337398a86f9455b8830745cf24e468808b1cc9fb2a19714dbde384",
    "sourceFile": "138___Hafs39__DM.ai"
   },
   {
    "page": 139,
    "path": "public/mushaf-pages/page139.webp",
-   "bytes": 98178,
-   "sha256": "b1a62c18840e6d329ef43ad8054ad4edeb41f7bb7caf8543c769777893e930f0",
+   "bytes": 110434,
+   "sha256": "dea961998189bd85e2c260ea08c6eeb4f95525780ab81f8cfed8ff2809c3de21",
    "sourceFile": "139___Hafs39__DM.ai"
   },
   {
    "page": 140,
    "path": "public/mushaf-pages/page140.webp",
-   "bytes": 83996,
-   "sha256": "5b2ff91edea4e58c36a88fcb4dd66ebc40bc1852f4e183260aa0a7a4082ea110",
+   "bytes": 78306,
+   "sha256": "2c23cf404faf6f667529f572ccac111f57a5927d7cae4ddec1daf4a5451abc13",
    "sourceFile": "140___Hafs39__DM.ai"
   },
   {
    "page": 141,
    "path": "public/mushaf-pages/page141.webp",
-   "bytes": 92884,
-   "sha256": "13b6760a04e5bb0150f6b539b011803e6dcbc5d156468a8cc3e80d3901840079",
+   "bytes": 104498,
+   "sha256": "9969fe66c6a966d956a563599a926c65ac7d1a9abd401e36aa8b538afb1481aa",
    "sourceFile": "141___Hafs39__DM.ai"
   },
   {
    "page": 142,
    "path": "public/mushaf-pages/page142.webp",
-   "bytes": 82710,
-   "sha256": "9a2bbd9ed9e4e29ecf0d9e83ddec034f063f1c8935957ab7ba2052e4346c324b",
+   "bytes": 72070,
+   "sha256": "1aeda8f0b9d5c57e228dd9a2c47cc6884e72360c3b5b4620154e20060f95d3a5",
    "sourceFile": "142___Hafs39__DM.ai"
   },
   {
    "page": 143,
    "path": "public/mushaf-pages/page143.webp",
-   "bytes": 93094,
-   "sha256": "3455326eb5d9b75974d845a6c3bdfabf7b412c439e5b01bd1dacd9621083e561",
+   "bytes": 104122,
+   "sha256": "f14252ab3d9cc82181166a3929c948e33c3e7516ed6a98a0004b0d0528fc984b",
    "sourceFile": "143___Hafs39__DM.ai"
   },
   {
    "page": 144,
    "path": "public/mushaf-pages/page144.webp",
-   "bytes": 77832,
-   "sha256": "14481c0dfa2606c6d6ded1c9fda39569fb80b191df7f517c2d285df991f6e140",
+   "bytes": 52884,
+   "sha256": "5d92ae70206b9e4d9754d0c19fca218faf41957203c29962bb67e7c4c7e97f73",
    "sourceFile": "144___Hafs39__DM.ai"
   },
   {
    "page": 145,
    "path": "public/mushaf-pages/page145.webp",
-   "bytes": 84360,
-   "sha256": "a7b6e1e7b486d2c712e75dd0c089785b73e21e4ff09f45eb9c53d5e34d3bc07d",
+   "bytes": 93182,
+   "sha256": "8529e160259b377a9d7e5df65f24df26ebdb2fc4302d4ed007e2fc92fada7531",
    "sourceFile": "145___Hafs39__DM.ai"
   },
   {
    "page": 146,
    "path": "public/mushaf-pages/page146.webp",
-   "bytes": 76994,
-   "sha256": "74975a852df272275acc8083dd9409239d2005b557912d33a7954f58ac4e3dcf",
+   "bytes": 97138,
+   "sha256": "abad765d0937890a6115ee232055639089d52fb5bc1213d19c04794ba0bc344b",
    "sourceFile": "146___Hafs39__DM.ai"
   },
   {
    "page": 147,
    "path": "public/mushaf-pages/page147.webp",
-   "bytes": 89494,
-   "sha256": "4ae8b3ea156183ea4cc0b6c72d56c30409bc3c25437bdf5f55a2d6fd12f815dd",
+   "bytes": 99962,
+   "sha256": "778aadc36624d7cf6de12be468a2f03eb1c689edf4997a1698b9484f4dd6ef77",
    "sourceFile": "147___Hafs39__DM.ai"
   },
   {
    "page": 148,
    "path": "public/mushaf-pages/page148.webp",
-   "bytes": 79600,
-   "sha256": "0d4b755e76fa288eab65063131670f1de3d0926cb8efef7d68ed1eab827f938e",
+   "bytes": 102252,
+   "sha256": "652882ae348d83576b65e864bcc5b549b56f79a0847cbd43e4e03282ee06653a",
    "sourceFile": "148___Hafs39__DM.ai"
   },
   {
    "page": 149,
    "path": "public/mushaf-pages/page149.webp",
-   "bytes": 91744,
-   "sha256": "d9e64152ec5ceaf4b693333008a0a0db3f1c6409d380ca09678e53555f00fbee",
+   "bytes": 103392,
+   "sha256": "3b297df66ca41105b72a30d79631c3bfbccc26b37c8108cad88f542832aedc8f",
    "sourceFile": "149___Hafs39__DM.ai"
   },
   {
    "page": 150,
    "path": "public/mushaf-pages/page150.webp",
-   "bytes": 99016,
-   "sha256": "405d48ac5f26a76caa3d8b6c7290103c668aad77fb665adbbb09c614968f5e19",
+   "bytes": 110594,
+   "sha256": "448837e6764fab03ea4b312c4e43384d35371e56d90430a4744043b9392af759",
    "sourceFile": "150___Hafs39__DM.ai"
   },
   {
    "page": 151,
    "path": "public/mushaf-pages/page151.webp",
-   "bytes": 75588,
-   "sha256": "5f2b81efbe4d20a314681deddb956dd1cca5a1e94f4852c43f315d2c7cf7072d",
+   "bytes": 61364,
+   "sha256": "12e9ff052a615358de94344febe2298f3a3af7b8529e186233a3f7f01594afd6",
    "sourceFile": "151___Hafs39__DM.ai"
   },
   {
    "page": 152,
    "path": "public/mushaf-pages/page152.webp",
-   "bytes": 100892,
-   "sha256": "23189ab3f898d11aac26ef9716017f7e24e99e5f9a57a93bd47cc88678a27a66",
+   "bytes": 112944,
+   "sha256": "9aa3c459d18b6ad0e4d5e84cf8d5c491ad215df7babf309bdfee8c4ace65ebb9",
    "sourceFile": "152___Hafs39__DM.ai"
   },
   {
    "page": 153,
    "path": "public/mushaf-pages/page153.webp",
-   "bytes": 96350,
-   "sha256": "eab49f584c70cb3d4aa9d09aa63395ca07324232adaaacf164236decd2a28949",
+   "bytes": 108352,
+   "sha256": "3588a9a693208cca10389f7b7bd93fc1488163235a067983ed65d8a502e1fde2",
    "sourceFile": "153___Hafs39__DM.ai"
   },
   {
    "page": 154,
    "path": "public/mushaf-pages/page154.webp",
-   "bytes": 87386,
-   "sha256": "59a544c6bc5395db5e2187a00560f632b03c8b7af33d44cc13a44a7a2c54a1d0",
+   "bytes": 82574,
+   "sha256": "ab3eca5b06c13a426e617bb3d4a3fd486e85e4220e5e6e0019367bf52068764f",
    "sourceFile": "154___Hafs39__DM.ai"
   },
   {
    "page": 155,
    "path": "public/mushaf-pages/page155.webp",
-   "bytes": 94850,
-   "sha256": "cedbf4d04b01b86c244f46af924be9bb89c3224bea3713a8105bf4fc1b6c9b95",
+   "bytes": 106190,
+   "sha256": "b1c3bb9440a5cd15228e89b27984ab47d906b373733d8d22c67093123d864379",
    "sourceFile": "155___Hafs39__DM.ai"
   },
   {
    "page": 156,
    "path": "public/mushaf-pages/page156.webp",
-   "bytes": 85630,
-   "sha256": "c6235561ff4d9c0ebddd6096fc0f9b491c0f7cf87336a0b87924b318d29a78fa",
+   "bytes": 109952,
+   "sha256": "ed1bf8b7515bfd615562981cb082618364e65ece6c100ba9bf65f50da4c32678",
    "sourceFile": "156___Hafs39__DM.ai"
   },
   {
    "page": 157,
    "path": "public/mushaf-pages/page157.webp",
-   "bytes": 93510,
-   "sha256": "87af44c40765da75adc49d67471f1f6123c6cf9713e20b038d58a90e6591635d",
+   "bytes": 104676,
+   "sha256": "76d2366b58353835cc088c9cb43e532a98c90644a051e2ac3af31c3065ec4e69",
    "sourceFile": "157___Hafs39__DM.ai"
   },
   {
    "page": 158,
    "path": "public/mushaf-pages/page158.webp",
-   "bytes": 81816,
-   "sha256": "1b7e2e96324a698c8df2a7d3b2e78130d656d58cedf6bbc22da80c28b7e1aded",
+   "bytes": 82240,
+   "sha256": "9adf45f58a81a9070e1355740b75ae59f0b5f2ddf8377417c1b26a51244f99a7",
    "sourceFile": "158___Hafs39__DM.ai"
   },
   {
    "page": 159,
    "path": "public/mushaf-pages/page159.webp",
-   "bytes": 89412,
-   "sha256": "a94e2a1aac50b63750a8e064f86e5cfb9494441b958de79dcd131a4a69ef18c5",
+   "bytes": 99774,
+   "sha256": "335eb13dec40d33cc7de4e3a75f0053acd19281f1ffa7a6ae2195df6c220677d",
    "sourceFile": "159___Hafs39__DM.ai"
   },
   {
    "page": 160,
    "path": "public/mushaf-pages/page160.webp",
-   "bytes": 87308,
-   "sha256": "41310826ace48ea8e655abbf7f1846541b947da68b7a70bb09d9dd505cfe24a2",
+   "bytes": 96276,
+   "sha256": "e35838cdecff3471559e48457c4439fed6187b7837e1e898aae31a733e27cfc8",
    "sourceFile": "160___Hafs39__DM.ai"
   },
   {
    "page": 161,
    "path": "public/mushaf-pages/page161.webp",
-   "bytes": 86114,
-   "sha256": "5e1806b300e5033f1d375a497eb689652934eaa94b451c49cdef63a16cbd7e3b",
+   "bytes": 95076,
+   "sha256": "1d48e33c0f2cdaa0315d7c63ba69356bf96f686f2d7b9bb414f12c524ca1b17d",
    "sourceFile": "161___Hafs39__DM.ai"
   },
   {
    "page": 162,
    "path": "public/mushaf-pages/page162.webp",
-   "bytes": 84926,
-   "sha256": "78febd5cbc5a4873f98c2674e288768cae23ef0dba40d16221465d1cffe18c44",
+   "bytes": 74352,
+   "sha256": "b0d148fd135d26ee0baecc6ebcbb8644fb8d9de6fa71dbb556fe50c713ad9d16",
    "sourceFile": "162___Hafs39__DM.ai"
   },
   {
    "page": 163,
    "path": "public/mushaf-pages/page163.webp",
-   "bytes": 91366,
-   "sha256": "269970d4ffb9e06f6fb69d65ab27de8496499df78c70a30b735103fad69ddfcd",
+   "bytes": 101728,
+   "sha256": "343e6850aa24bd05a9487e0704277e4a0d80eef9091a4b24788c83be9ef6e008",
    "sourceFile": "163___Hafs39__DM.ai"
   },
   {
    "page": 164,
    "path": "public/mushaf-pages/page164.webp",
-   "bytes": 80102,
-   "sha256": "fdc8a7ee5215ca7a540db27b92c03b9f46458047d70b2aaf2ff8ec260e844311",
+   "bytes": 62776,
+   "sha256": "f5c1c81e921e0bac44baa23bee49e26c71c0ef14e6c2e421f7d53e332544d560",
    "sourceFile": "164___Hafs39__DM.ai"
   },
   {
    "page": 165,
    "path": "public/mushaf-pages/page165.webp",
-   "bytes": 92898,
-   "sha256": "f490efef3cc9cd751a5e58e1ef2c927789297dd4a70e1e138cced309bff9cf48",
+   "bytes": 103610,
+   "sha256": "e659b64a415ad4d700655ceea3a9616f5d00116d45a62b3becad4f930ef3a42b",
    "sourceFile": "165___Hafs39__DM.ai"
   },
   {
    "page": 166,
    "path": "public/mushaf-pages/page166.webp",
-   "bytes": 92098,
-   "sha256": "f4a1cfe29eee5e0407a5f45635959b247601ae6ebe369b8a407f4a94f4bdb791",
+   "bytes": 102194,
+   "sha256": "639a70663ef81954a3db8faf1d3cca045ecd330227edddf9400abc1074572fe0",
    "sourceFile": "166___Hafs39__DM.ai"
   },
   {
    "page": 167,
    "path": "public/mushaf-pages/page167.webp",
-   "bytes": 79762,
-   "sha256": "f7f540c9edba4760da8c679b1ebcb668091af3ef230ad38ed5743a885164139c",
+   "bytes": 102260,
+   "sha256": "abbe0d5eec258ba0775d752514f1b0ae70b0676098c2ef0f78a08f2c996a53cd",
    "sourceFile": "167___Hafs39__DM.ai"
   },
   {
    "page": 168,
    "path": "public/mushaf-pages/page168.webp",
-   "bytes": 90646,
-   "sha256": "23b3bae19408b2d97bd9ba2690b9091b156d0463e8eee5d3966cb0e2f9adb45c",
+   "bytes": 101562,
+   "sha256": "4bd8fc85b1fb6c69e0753075539cfbb52a44b0f2723c95d29f176940ca23c72e",
    "sourceFile": "168___Hafs39__DM.ai"
   },
   {
    "page": 169,
    "path": "public/mushaf-pages/page169.webp",
-   "bytes": 96296,
-   "sha256": "f6a6fb52728f080787f83c4c94198e34194a9d589a3297027210f329621c660b",
+   "bytes": 108546,
+   "sha256": "628dc63c7bfb9a76ee1bbb9d2c750045cffbf3550c41f880471fec303069d941",
    "sourceFile": "169___Hafs39__DM.ai"
   },
   {
    "page": 170,
    "path": "public/mushaf-pages/page170.webp",
-   "bytes": 79358,
-   "sha256": "348a0c3c51c0f7d66c86cede0957e922cb16f13a15561239842f7f7551c963dc",
+   "bytes": 74624,
+   "sha256": "7ef9b556ff9df3ebca0cbd7e7f5cfcccee45a575bf3f0031274a706a0e042781",
    "sourceFile": "170___Hafs39__DM.ai"
   },
   {
    "page": 171,
    "path": "public/mushaf-pages/page171.webp",
-   "bytes": 85082,
-   "sha256": "92b5c1bcb8708754977072d96a5ce2c211754b1c0aabbaa589c69e684cbb4fb5",
+   "bytes": 93856,
+   "sha256": "19ef8c006f59ed0d7d0b7289e202c83baa2bf3f0933e3f7b68ccf8cd39fa286c",
    "sourceFile": "171___Hafs39__DM.ai"
   },
   {
    "page": 172,
    "path": "public/mushaf-pages/page172.webp",
-   "bytes": 95392,
-   "sha256": "58864b82f410667d7af90c8b65b0e45399317cc3b5488a655cfdcb981d31a6b3",
+   "bytes": 106716,
+   "sha256": "416adfcd027470fc2fbbf8a7b92eb5ca1d1ea276d35d2444ecd2b3515835e5c5",
    "sourceFile": "172___Hafs39__DM.ai"
   },
   {
    "page": 173,
    "path": "public/mushaf-pages/page173.webp",
-   "bytes": 84408,
-   "sha256": "9e904357b96260c12b52b9ff85f52714218db6c688e491d427949df88561e1d1",
+   "bytes": 73718,
+   "sha256": "99fdad7ff928c70397ca54428b2ba1270e8f2f4a5138e3993bc026569d44fe49",
    "sourceFile": "173___Hafs39__DM.ai"
   },
   {
    "page": 174,
    "path": "public/mushaf-pages/page174.webp",
-   "bytes": 99700,
-   "sha256": "2d31cf6723931358837db2057dd9d043ef1629c7ca4b27c7ce5ac9475eafc1b9",
+   "bytes": 111584,
+   "sha256": "986024157a49d8475696afe4b1bb9b2e5f5508ccd0c95189dd5d75e4fbeb03b7",
    "sourceFile": "174___Hafs39__DM.ai"
   },
   {
    "page": 175,
    "path": "public/mushaf-pages/page175.webp",
-   "bytes": 83376,
-   "sha256": "52ac8421dabd67aba9f8dc49d6a08bb0b9fdabf6fd5d0ac8bb0c34ef6196f8b6",
+   "bytes": 67028,
+   "sha256": "f5fce5a530818844133e9b3b4cbe28d4ae00a0506eadec525049bf16ccedf602",
    "sourceFile": "175___Hafs39__DM.ai"
   },
   {
    "page": 176,
    "path": "public/mushaf-pages/page176.webp",
-   "bytes": 82054,
-   "sha256": "7d7b3c5d71302086c9ad29e8051294a2a04221451fba4192c97f87ff559d71bd",
+   "bytes": 76388,
+   "sha256": "775fd8531a3cbfb0ad8cff7238b41621c2eab45f52d29c342a0767b033ea7a2e",
    "sourceFile": "176___Hafs39__DM.ai"
   },
   {
    "page": 177,
    "path": "public/mushaf-pages/page177.webp",
-   "bytes": 77104,
-   "sha256": "7ea086a6604a60b4367130b3605a71d156367f2f2dda041e29c61ae4c2543eb7",
+   "bytes": 65884,
+   "sha256": "3cc9ba79df613ac22a64981b2475fa9b5426f775bc15c0d840a87a283e526dca",
    "sourceFile": "177___Hafs39__DM.ai"
   },
   {
    "page": 178,
    "path": "public/mushaf-pages/page178.webp",
-   "bytes": 91716,
-   "sha256": "3aa29275d08f9af1e27db90511fec227004128368d8819700ea7f4dcd81e711d",
+   "bytes": 102944,
+   "sha256": "7549826b28daa08ed0f1705d61fc6185913443a93003ff1b7c87ab62f4c0f9b5",
    "sourceFile": "178___Hafs39__DM.ai"
   },
   {
    "page": 179,
    "path": "public/mushaf-pages/page179.webp",
-   "bytes": 80062,
-   "sha256": "e0a3f4d8aa6591f5c74d2801554a3ac9227162dd987bdda98c9f5d7ff5d2275e",
+   "bytes": 102448,
+   "sha256": "353f6b311878689f3f3d13740dbd9f9c1217ffdc5d6f4de4698ac468e348442f",
    "sourceFile": "179___Hafs39__DM.ai"
   },
   {
    "page": 180,
    "path": "public/mushaf-pages/page180.webp",
-   "bytes": 92238,
-   "sha256": "f20f31c55e088d6791b94e1d28e2812cafd91b43e256324addfdea881bce6c81",
+   "bytes": 104190,
+   "sha256": "12a89f9bb1bb7c71153a9a99046c2b191ee0b8042048b6dde4ee9d4e31f1942f",
    "sourceFile": "180___Hafs39__DM.ai"
   },
   {
    "page": 181,
    "path": "public/mushaf-pages/page181.webp",
-   "bytes": 87400,
-   "sha256": "33772271805fe8166375b35fb12503104add04ae93e4ff7ef1d3d1cbd9843638",
+   "bytes": 97200,
+   "sha256": "e38d95382118e3d7876380d4fb6e6897686bf2ca9df84ed9773a1f861acbf87e",
    "sourceFile": "181___Hafs39__DM.ai"
   },
   {
    "page": 182,
    "path": "public/mushaf-pages/page182.webp",
-   "bytes": 79162,
-   "sha256": "50abe1b2e105287a9c1853f34766a361ffe6f94f81ff93b268b1e4a0fabcd75f",
+   "bytes": 69772,
+   "sha256": "3d764bc660cfb9f140e8e9f445a6dbf05fe0cdf7c849b4781ee91d9f2c1628c2",
    "sourceFile": "182___Hafs39__DM.ai"
   },
   {
    "page": 183,
    "path": "public/mushaf-pages/page183.webp",
-   "bytes": 89942,
-   "sha256": "3139d29dc433f75812b4d37eb9b87636fed1873c40ec62727aad9ebf57384659",
+   "bytes": 100660,
+   "sha256": "54db7b14e01bfc161d5a900aa17000db2e067829331ee86278a6d48fa5965b9e",
    "sourceFile": "183___Hafs39__DM.ai"
   },
   {
    "page": 184,
    "path": "public/mushaf-pages/page184.webp",
-   "bytes": 81872,
-   "sha256": "1926a89cbc05029a7e3a8e70ccffd61620327f7155a069dd7c2ba6d48f049f7f",
+   "bytes": 69860,
+   "sha256": "3c0e172604ae0dc0028e96287362071148ede259b050a568d4318851319eee11",
    "sourceFile": "184___Hafs39__DM.ai"
   },
   {
    "page": 185,
    "path": "public/mushaf-pages/page185.webp",
-   "bytes": 94838,
-   "sha256": "1603d50d8aab380627f2746f01e707b0726cb833886e2014d418d075eb735d7c",
+   "bytes": 106164,
+   "sha256": "243a0adc509abb807c43f8ee8a1947c0f8f65b5b37cf92b506d9520d9c68773b",
    "sourceFile": "185___Hafs39__DM.ai"
   },
   {
    "page": 186,
    "path": "public/mushaf-pages/page186.webp",
-   "bytes": 98118,
-   "sha256": "c7c34cc778a9de450123c4db83257fd542effb1f24e7838428b2ac8fce31376e",
+   "bytes": 110468,
+   "sha256": "864612d7c74cf8eef1b3b1b91f0959b385da42daf97f0792e25a8a646621c504",
    "sourceFile": "186___Hafs39__DM.ai"
   },
   {
    "page": 187,
    "path": "public/mushaf-pages/page187.webp",
-   "bytes": 81826,
-   "sha256": "7c2c480b04c8c038cfea22f74a03beff49db86ebcd5492a82fa61046e855e104",
+   "bytes": 74314,
+   "sha256": "4f17851dafc64f025bf4a9d62cc987d0237dbc566bdbead2e53a4efba0f844f0",
    "sourceFile": "187___Hafs39__DM.ai"
   },
   {
    "page": 188,
    "path": "public/mushaf-pages/page188.webp",
-   "bytes": 89410,
-   "sha256": "32df552550db91c1c340056efcab27b0cf7eadafcdf7c907c1b5b9cbf7a816a6",
+   "bytes": 99352,
+   "sha256": "7303d92665728dc80696b26094caf8d9804ab29e5a4d1a4067dab96a9832cc50",
    "sourceFile": "188___Hafs39__DM.ai"
   },
   {
    "page": 189,
    "path": "public/mushaf-pages/page189.webp",
-   "bytes": 82298,
-   "sha256": "94579ed5697192c9c549d93f80698e4d3a5e39eb4e2c82ed28c6f80882606358",
+   "bytes": 83102,
+   "sha256": "c4be940f73b28b9431699bf432f9bc3a7497bc282e1afa6e55d8c69610f8280a",
    "sourceFile": "189___Hafs39__DM.ai"
   },
   {
    "page": 190,
    "path": "public/mushaf-pages/page190.webp",
-   "bytes": 89994,
-   "sha256": "4836abb158efc5b3b2dfb33b34918042e8923e5fa47ad0a5cb5abbc29b31dd88",
+   "bytes": 99856,
+   "sha256": "febbfb8f74bae940384158324129ba6d689efe9eae7383ae97528a9fab36628f",
    "sourceFile": "190___Hafs39__DM.ai"
   },
   {
    "page": 191,
    "path": "public/mushaf-pages/page191.webp",
-   "bytes": 84764,
-   "sha256": "6a42bd525d1ef6abea4c0d5dd915b18d64b399de339f00acdcd6b5ff77e2e57b",
+   "bytes": 93416,
+   "sha256": "388c8fa60d0c2d201b5def241106f2171de552153bb15aa74c007eeb1a9b664d",
    "sourceFile": "191___Hafs39__DM.ai"
   },
   {
    "page": 192,
    "path": "public/mushaf-pages/page192.webp",
-   "bytes": 77416,
-   "sha256": "734d3cd0eb3797f1f27f852395f6ff164d7a29973a1833d4655b4fb0eafe9509",
+   "bytes": 53148,
+   "sha256": "5425279dad06123951cdc696cfbc4fea76425f20899283f6d40631b0c95a2b26",
    "sourceFile": "192___Hafs39__DM.ai"
   },
   {
    "page": 193,
    "path": "public/mushaf-pages/page193.webp",
-   "bytes": 86460,
-   "sha256": "103f165ae1d90c6335fa9fff207772f063e1a0bce0d2a094ea63e4c0e3043edd",
+   "bytes": 95556,
+   "sha256": "bbe4855d203d947bcf4699f3cdf8c627de25be36b15bbe8ab1f5f5ab91fbc044",
    "sourceFile": "193___Hafs39__DM.ai"
   },
   {
    "page": 194,
    "path": "public/mushaf-pages/page194.webp",
-   "bytes": 79382,
-   "sha256": "b7c7bac41641c2f4c711c43d7888755a5723ff2af4424b64a8106f6774b05afb",
+   "bytes": 80326,
+   "sha256": "19c73141eab77c4d5ecf354fb58fb372b7bfff6f16d5844a6520e1844eeee4c5",
    "sourceFile": "194___Hafs39__DM.ai"
   },
   {
    "page": 195,
    "path": "public/mushaf-pages/page195.webp",
-   "bytes": 86772,
-   "sha256": "448159500fe24ce1af746392ca6da9d4df20ca5e00f64d2627064be1391cf26a",
+   "bytes": 95454,
+   "sha256": "904323d16ae4c59800ba4adb9f07f01777b3d233a3eda23bc9431ed80087d4ca",
    "sourceFile": "195___Hafs39__DM.ai"
   },
   {
    "page": 196,
    "path": "public/mushaf-pages/page196.webp",
-   "bytes": 80034,
-   "sha256": "d1e0a025ead7fffd9cb55a400b102305af8dfda9521644a1f819dd9be2a53853",
+   "bytes": 102356,
+   "sha256": "c8afa2ca88cd4f46bc37157da4ab0fd431a08e99cb732bcff47bcb514bc5ce02",
    "sourceFile": "196___Hafs39__DM.ai"
   },
   {
    "page": 197,
    "path": "public/mushaf-pages/page197.webp",
-   "bytes": 88122,
-   "sha256": "1ede12e57c08e00133dfe3e4141efbc49b8483d214044f3806a1b21393a8e152",
+   "bytes": 97348,
+   "sha256": "02e90aaec75cce1b92c2c8a33d103db14e6c10434235c5d7fed5b9c38c101ab5",
    "sourceFile": "197___Hafs39__DM.ai"
   },
   {
    "page": 198,
    "path": "public/mushaf-pages/page198.webp",
-   "bytes": 90842,
-   "sha256": "08640add37dab060714d7b3aafea0665b5109dd412da03159b36f585475019aa",
+   "bytes": 101614,
+   "sha256": "1aa0887c2937ee75d4b6e19894dcb930153543d8566034981035f06194155371",
    "sourceFile": "198___Hafs39__DM.ai"
   },
   {
    "page": 199,
    "path": "public/mushaf-pages/page199.webp",
-   "bytes": 80300,
-   "sha256": "d16ca4bf28d179999e5ed78ac55c9935f7cba9169939bfd6ff794ce5619fc2d0",
+   "bytes": 102092,
+   "sha256": "b9374219189295c8d32dd434c9443b8f4425457cda450eed7661fa657dbb8e5d",
    "sourceFile": "199___Hafs39__DM.ai"
   },
   {
    "page": 200,
    "path": "public/mushaf-pages/page200.webp",
-   "bytes": 97588,
-   "sha256": "39aeee7f1f468f5bb1c329939425094f7ada4b70074eccb0f343c1b2b6d76478",
+   "bytes": 109478,
+   "sha256": "28cbef5770fbac708de14f0305a4798fc72ab4a97d045b43967a39185bd6a31d",
    "sourceFile": "200___Hafs39__DM.ai"
   },
   {
    "page": 201,
    "path": "public/mushaf-pages/page201.webp",
-   "bytes": 80024,
-   "sha256": "1d3da273dcd06d619de08e805582c7c8db88991910a168af9c0c94d8468e7bfc",
+   "bytes": 63016,
+   "sha256": "0e2d6400ba979b0cd71bf2f383c8ca704c3d63438bcc52e599fb1d8256924b33",
    "sourceFile": "201___Hafs39__DM.ai"
   },
   {
    "page": 202,
    "path": "public/mushaf-pages/page202.webp",
-   "bytes": 90626,
-   "sha256": "38e6c8ebd6bb83e03dff09194abb3bf6d27c4e855a1b591b12cb7e4eb1402d7c",
+   "bytes": 100798,
+   "sha256": "21447b613e0a5e2c58440b112d74240a43ffb7ba169f3ed2586939933475606e",
    "sourceFile": "202___Hafs39__DM.ai"
   },
   {
    "page": 203,
    "path": "public/mushaf-pages/page203.webp",
-   "bytes": 94880,
-   "sha256": "45c1744d3a58f468d6ebd7b30902e472825e81bd5818ac2b4d25da9c415ae5f6",
+   "bytes": 106100,
+   "sha256": "9d7774eaeff1c88df04da5cd58b33fe0928e94a00a16bac8f84fd807b363fba7",
    "sourceFile": "203___Hafs39__DM.ai"
   },
   {
    "page": 204,
    "path": "public/mushaf-pages/page204.webp",
-   "bytes": 79948,
-   "sha256": "24a776ddf4e6cdb0c41cee357200a0e52780bd4bee6f8051521d9591b141bb16",
+   "bytes": 80038,
+   "sha256": "2652fa418e63637d6e26875cf2827bfa567af3082117858b26f6baf4c82ff346",
    "sourceFile": "204___Hafs39__DM.ai"
   },
   {
    "page": 205,
    "path": "public/mushaf-pages/page205.webp",
-   "bytes": 86600,
-   "sha256": "2ed5af5baa7e8df166793c26428e4f97d3fd0e8cd68c75d38a48ea73d1671600",
+   "bytes": 95266,
+   "sha256": "7938b236e84a76543017c89ebdf003eec00d4dab6c4a13a6a812a737a7fd1e70",
    "sourceFile": "205___Hafs39__DM.ai"
   },
   {
    "page": 206,
    "path": "public/mushaf-pages/page206.webp",
-   "bytes": 80036,
-   "sha256": "2f3cc454b003c69e8f3a5a45b76cd4a81b5d05cf650949a9c4d28a3e161d5e4f",
+   "bytes": 63562,
+   "sha256": "f92f85c3e866d490ff43068484ce4f174d5404a8706eff3b9603a415049fd578",
    "sourceFile": "206___Hafs39__DM.ai"
   },
   {
    "page": 207,
    "path": "public/mushaf-pages/page207.webp",
-   "bytes": 84448,
-   "sha256": "752f8e5e94bd53e9d51789734a5ec80cbb059e4f0ed460f4ffc51ca568f61aa4",
+   "bytes": 93142,
+   "sha256": "252e805a8aa5f68e61fcba3dfd991aaec4a3994078d7da93e9bfa53fc16c66ed",
    "sourceFile": "207___Hafs39__DM.ai"
   },
   {
    "page": 208,
    "path": "public/mushaf-pages/page208.webp",
-   "bytes": 91576,
-   "sha256": "dfb1607731a983b1f118876009d9b76165e6b27d947fd72bb55213cae345aac2",
+   "bytes": 101374,
+   "sha256": "11d94ce98b49a07344fa5872d349f15873ca1f20acdccd2e303847bf28b857e5",
    "sourceFile": "208___Hafs39__DM.ai"
   },
   {
    "page": 209,
    "path": "public/mushaf-pages/page209.webp",
-   "bytes": 80776,
-   "sha256": "61bc25d303e64b3d5c34e9c953cec4954bf49e9b75fd2797e1d87395b935b125",
+   "bytes": 103164,
+   "sha256": "92a6cf6fc66ef617735e97e4fceb8037aef17a1ad8f4aac3968d14619ac38712",
    "sourceFile": "209___Hafs39__DM.ai"
   },
   {
    "page": 210,
    "path": "public/mushaf-pages/page210.webp",
-   "bytes": 89674,
-   "sha256": "90407ad90af53bb23520bcccb50b1095d11d3cc451eebb787a4ce1b3b7af8771",
+   "bytes": 99564,
+   "sha256": "556e06865339c7bf297f518bb3b325985d4b6434a04fba4f7c625be55e9ee6c2",
    "sourceFile": "210___Hafs39__DM.ai"
   },
   {
    "page": 211,
    "path": "public/mushaf-pages/page211.webp",
-   "bytes": 99042,
-   "sha256": "cb2a3ab81ed65ce97b8bb54a0204d9cd8d9fa0e48b85244ca9e6cc7e407f069b",
+   "bytes": 110624,
+   "sha256": "3c280a7e03a7895ccbabd6365f8d0fac66a904bf53b58a650d17bc575baff224",
    "sourceFile": "211___Hafs39__DM.ai"
   },
   {
    "page": 212,
    "path": "public/mushaf-pages/page212.webp",
-   "bytes": 87766,
-   "sha256": "45c6b0ab1ffc36d3a48c3ecbc8f749982ee4ad9b46e0994ded0390ed36b3926e",
+   "bytes": 77322,
+   "sha256": "ded0e2462661e16d1712ad933ba92c0e239b791fe7c545c1fb8b50c59ec8ad30",
    "sourceFile": "212___Hafs39__DM.ai"
   },
   {
    "page": 213,
    "path": "public/mushaf-pages/page213.webp",
-   "bytes": 101408,
-   "sha256": "65e8142ae2b4db6a8e2fd4d10b287e3210b07cba11fbe596ea62f2cf9562332e",
+   "bytes": 113928,
+   "sha256": "67fd240c1c76f29d5a0d68325a9bd5379819bc90daeeae81afaec0eea9e46e25",
    "sourceFile": "213___Hafs39__DM.ai"
   },
   {
    "page": 214,
    "path": "public/mushaf-pages/page214.webp",
-   "bytes": 85214,
-   "sha256": "68d8d63adfe0b9f7416955df0a5d98ec05e53a168cd3ba8cfe289ccebdf577d7",
+   "bytes": 73396,
+   "sha256": "1e8ad2453b2a2655bb046b2e7c2480a54e504ff31e5c4bf097e0e276da9f0c10",
    "sourceFile": "214___Hafs39__DM.ai"
   },
   {
    "page": 215,
    "path": "public/mushaf-pages/page215.webp",
-   "bytes": 95390,
-   "sha256": "588b6c9b76039746694c17df5486162365c74aa89301dabec7a54c51cd2e1616",
+   "bytes": 105994,
+   "sha256": "fb80cece3bbfb2e1337014945eae89f9d590a77b4780150540e9d8d3d0b56219",
    "sourceFile": "215___Hafs39__DM.ai"
   },
   {
    "page": 216,
    "path": "public/mushaf-pages/page216.webp",
-   "bytes": 87880,
-   "sha256": "e10c9ef799496043aae19a0156877babc72747bc657fdc464348376e4bb2674a",
+   "bytes": 97826,
+   "sha256": "c3ebdc2fb61331ab121f19ea1dfd94fa1ad5e3dd789f613a5556f1f32bd43706",
    "sourceFile": "216___Hafs39__DM.ai"
   },
   {
    "page": 217,
    "path": "public/mushaf-pages/page217.webp",
-   "bytes": 86310,
-   "sha256": "2d6115b3af43e4f0b2489f53e80af4639384395f9fd96ef3a741d4eadfdbfd0a",
+   "bytes": 82072,
+   "sha256": "9c1957067a62173c3ec9d51441dc18c23a485464f13371bdfd394b8feb1b9ec9",
    "sourceFile": "217___Hafs39__DM.ai"
   },
   {
    "page": 218,
    "path": "public/mushaf-pages/page218.webp",
-   "bytes": 95964,
-   "sha256": "4b2596329c5a67889b4c1317fd686374e5c9db92c434a3630a341566928951b9",
+   "bytes": 107290,
+   "sha256": "3b2b0e95c5824bd00bead6173535f1809c375819e349806a9cf03b03075a9a63",
    "sourceFile": "218___Hafs39__DM.ai"
   },
   {
    "page": 219,
    "path": "public/mushaf-pages/page219.webp",
-   "bytes": 81366,
-   "sha256": "bebcac88f443b104f6ea8c1b60aaf04eb96fc35dc9ff7adb6603809bc6f83801",
+   "bytes": 70958,
+   "sha256": "0612651996b99719bea94e4b4e66410d177d9ee7d3a755f1b9921452e2e41794",
    "sourceFile": "219___Hafs39__DM.ai"
   },
   {
    "page": 220,
    "path": "public/mushaf-pages/page220.webp",
-   "bytes": 94790,
-   "sha256": "62cfccf87bd079619bfbe65decde5b8be2a1789fac60962fbaa4d87d78db1677",
+   "bytes": 106078,
+   "sha256": "2d63c215411dbca8c2455c549161ae917aba7c025d1a2a5c56ff9938d24db335",
    "sourceFile": "220___Hafs39__DM.ai"
   },
   {
    "page": 221,
    "path": "public/mushaf-pages/page221.webp",
-   "bytes": 90066,
-   "sha256": "4f5c6daca2a26d1b48e6a73c110b310763c54bbecdb84273ac3b3b69dac1f3fc",
+   "bytes": 100746,
+   "sha256": "c87aa1228b36c128eb3b4c621bd744afa71da93ac00b125a473023c0532e16c2",
    "sourceFile": "221___Hafs39__DM.ai"
   },
   {
    "page": 222,
    "path": "public/mushaf-pages/page222.webp",
-   "bytes": 80206,
-   "sha256": "45cc0eb30eff6aa0aeb7917c67b1dd29b7d07248b7b46b6cc6eb90fbc3939b5f",
+   "bytes": 71020,
+   "sha256": "94a98eebf21623eb45c8cd60cd73358230a85250eaaa32541179fb5725c92d54",
    "sourceFile": "222___Hafs39__DM.ai"
   },
   {
    "page": 223,
    "path": "public/mushaf-pages/page223.webp",
-   "bytes": 94246,
-   "sha256": "b87212918ac56d724088fb38edf9bf41e0912f63fbceddebd69fb39190b42327",
+   "bytes": 105116,
+   "sha256": "f20b271fae26464945954bb96082a88b75025c66252b8eb4c1a23ec5ffcd9fef",
    "sourceFile": "223___Hafs39__DM.ai"
   },
   {
    "page": 224,
    "path": "public/mushaf-pages/page224.webp",
-   "bytes": 82238,
-   "sha256": "49abedac1a3e0de645d1de644baa2b81feb1b71e09fabc6cd44266f5d8b96979",
+   "bytes": 105146,
+   "sha256": "aade680e2e786d68ede598da46ffc73e7b5ff648e076bdf6176ceff5ebc5f54a",
    "sourceFile": "224___Hafs39__DM.ai"
   },
   {
    "page": 225,
    "path": "public/mushaf-pages/page225.webp",
-   "bytes": 95314,
-   "sha256": "36eff91c2dbb535b81ad0a88fa121e3aea86a417ee3547c126b1aedaafe94ca5",
+   "bytes": 106978,
+   "sha256": "50b3b0e2a0b643b810669b154611006604b975d4983bc26727455a9f479210ba",
    "sourceFile": "225___Hafs39__DM.ai"
   },
   {
    "page": 226,
    "path": "public/mushaf-pages/page226.webp",
-   "bytes": 82028,
-   "sha256": "9cdba5328514581d8a9a2e204c457ee937f3342aa237bba65dfa5a79f805088f",
+   "bytes": 104016,
+   "sha256": "f56e993eac9eb5264daa9dc3fa9cad26807176131300f4799d9024f1cb11f06f",
    "sourceFile": "226___Hafs39__DM.ai"
   },
   {
    "page": 227,
    "path": "public/mushaf-pages/page227.webp",
-   "bytes": 93172,
-   "sha256": "c9057f2aa2474bc559444774658106c72002f755b378b9d63bcb7a88dc4651f9",
+   "bytes": 103758,
+   "sha256": "bd9920645935d7f2688e85f12a7f16e5da2fafd73ec3aee2a1ec3f68dc858250",
    "sourceFile": "227___Hafs39__DM.ai"
   },
   {
    "page": 228,
    "path": "public/mushaf-pages/page228.webp",
-   "bytes": 87104,
-   "sha256": "5bde793dcb908d6241007ca04bfb53e746bd87a59e36eec0fa7cc3a33e9bb351",
+   "bytes": 87838,
+   "sha256": "ee9af3bda98578d5317bdff0a3b2238d4bcff8ae80f8f8e4b39c680f5e307ca5",
    "sourceFile": "228___Hafs39__DM.ai"
   },
   {
    "page": 229,
    "path": "public/mushaf-pages/page229.webp",
-   "bytes": 91066,
-   "sha256": "72fbc239df4bbd99ed828541fbead332fdc26fed93a2686a4acb397b864d4136",
+   "bytes": 101668,
+   "sha256": "bb83f83b9f4797908e2a1238bfe12c04bd1e7ec73d1007017c0a48d03a3b3d00",
    "sourceFile": "229___Hafs39__DM.ai"
   },
   {
    "page": 230,
    "path": "public/mushaf-pages/page230.webp",
-   "bytes": 97414,
-   "sha256": "efab8d214ecb66ffe6e1f2582cf440985149cde4a875d37312634bdf7f014dc9",
+   "bytes": 108672,
+   "sha256": "533622da15187f1389358160edf3ec1df0b5dc3bae43ced8fd0fc63d23e11527",
    "sourceFile": "230___Hafs39__DM.ai"
   },
   {
    "page": 231,
    "path": "public/mushaf-pages/page231.webp",
-   "bytes": 78712,
-   "sha256": "239e9a730a1cca6ed4701982b45733217adfb709bd7d46bab03e6879757ae36f",
+   "bytes": 59380,
+   "sha256": "88fda678bf38515cb24e26fd173a4ab555d3ba1eaffbc6b72205fbb14f3ce223",
    "sourceFile": "231___Hafs39__DM.ai"
   },
   {
    "page": 232,
    "path": "public/mushaf-pages/page232.webp",
-   "bytes": 91110,
-   "sha256": "560844ad07cc4927aa7478c944d62dc3e1fe6715fc79cb7b31b69cad2af9aa22",
+   "bytes": 101804,
+   "sha256": "ecf8f55a7662c201d0865f5677cbf3d9c171012ee9ef77b48b92e9468f650765",
    "sourceFile": "232___Hafs39__DM.ai"
   },
   {
    "page": 233,
    "path": "public/mushaf-pages/page233.webp",
-   "bytes": 82226,
-   "sha256": "90608e44b738eb7befe701ac4612e3eece33330d32aeab02a2c9eff575a9e448",
+   "bytes": 71010,
+   "sha256": "00f21f401ffda7240d123bb55df4dd87b798a76fd65bf5fceb375018096f5d40",
    "sourceFile": "233___Hafs39__DM.ai"
   },
   {
    "page": 234,
    "path": "public/mushaf-pages/page234.webp",
-   "bytes": 92602,
-   "sha256": "8a829c500a64fa9eb58a80782bb1cdfdded06b5bcda46eeb2bf71b40838d0f7c",
+   "bytes": 103298,
+   "sha256": "8aa39b7743e67709a528d0a0b181f6bca2aa7f97a9046bff70dc058dfdcda984",
    "sourceFile": "234___Hafs39__DM.ai"
   },
   {
    "page": 235,
    "path": "public/mushaf-pages/page235.webp",
-   "bytes": 87674,
-   "sha256": "fd68056ed85a944c95bbc9c09e7c174b834baddf9a51d4ec3dac3a88032b1ac1",
+   "bytes": 97394,
+   "sha256": "2b81e0eb708d92d18c247c6ce67d21e2f810deae783875c8548079f87836ec82",
    "sourceFile": "235___Hafs39__DM.ai"
   },
   {
    "page": 236,
    "path": "public/mushaf-pages/page236.webp",
-   "bytes": 81338,
-   "sha256": "f45fbe2cd16b1a9139a5d352abe9573f79a77845a16d352ce4510c400275c71a",
+   "bytes": 54038,
+   "sha256": "23c547df16edee0ca2b7c89900818c6e03f6e54d945e1a89adca203f65b046c2",
    "sourceFile": "236___Hafs39__DM.ai"
   },
   {
    "page": 237,
    "path": "public/mushaf-pages/page237.webp",
-   "bytes": 92438,
-   "sha256": "ee3fbd58cac09d3b148ac80218206a7a05afa27015010e0241e5d2b254d1368d",
+   "bytes": 102368,
+   "sha256": "580cd699d85af8cb41a46763ded0b8343e562de014309fe7c336e41aaf2c44b8",
    "sourceFile": "237___Hafs39__DM.ai"
   },
   {
    "page": 238,
    "path": "public/mushaf-pages/page238.webp",
-   "bytes": 79018,
-   "sha256": "997d25227c7273a30f77d482333a287af79b519c0b4000df837f69fd4ced8b5d",
+   "bytes": 66818,
+   "sha256": "e9cbfaf9de739e26636357749b5bef7b5a198df0600c3badb2f39f6f346c7a25",
    "sourceFile": "238___Hafs39__DM.ai"
   },
   {
    "page": 239,
    "path": "public/mushaf-pages/page239.webp",
-   "bytes": 99572,
-   "sha256": "b39f7da8a61888809227ffbdca2d13ba71207856b1381f1cb265d6a21aa052e9",
+   "bytes": 110984,
+   "sha256": "ccc34cb78d481c53d4a0e7681bdb42d8ed65deeb0fe38ff529de8486cc0cd741",
    "sourceFile": "239___Hafs39__DM.ai"
   },
   {
    "page": 240,
    "path": "public/mushaf-pages/page240.webp",
-   "bytes": 90326,
-   "sha256": "ea197d1f2ffbb26dbe45b09c6fe4fa679d3a691b1dd02b0d5c80c6f7b8e9b066",
+   "bytes": 100554,
+   "sha256": "08546e4aade63aa4390b937ed7239a83691a14b0120edd153de50da5ca623f46",
    "sourceFile": "240___Hafs39__DM.ai"
   },
   {
    "page": 241,
    "path": "public/mushaf-pages/page241.webp",
-   "bytes": 96782,
-   "sha256": "e21b83cff3266af69e5bf54165d5240616e80daa6534610db996edadacb8ed70",
+   "bytes": 107354,
+   "sha256": "f98231369792c8ce2d51716016496ba30f0544901e0bd572c09234ca1283598b",
    "sourceFile": "241___Hafs39__DM.ai"
   },
   {
    "page": 242,
    "path": "public/mushaf-pages/page242.webp",
-   "bytes": 83466,
-   "sha256": "cfd7b9a21cb79c95e36a3e0a0d4c823794017ba25e6e777170c6449fe946726f",
+   "bytes": 73640,
+   "sha256": "9ef3f567b04993727d0d3c00780ea405a9105e44027b9179c52230ebdf29f1cc",
    "sourceFile": "242___Hafs39__DM.ai"
   },
   {
    "page": 243,
    "path": "public/mushaf-pages/page243.webp",
-   "bytes": 93170,
-   "sha256": "0f3b37c5edb705882c581a7c3c6c7a64f54d742be4d1bd0616001a8c52ef9cc0",
+   "bytes": 103676,
+   "sha256": "fca86dbab70eb93fb18d17c285b353ef5a4aaf1c2036e25a8ab9140a0fdd041c",
    "sourceFile": "243___Hafs39__DM.ai"
   },
   {
    "page": 244,
    "path": "public/mushaf-pages/page244.webp",
-   "bytes": 79414,
-   "sha256": "0dde826fcb754c04cfc68259dcd02ed5c9356d565a54be2f347a898d3d511867",
+   "bytes": 79346,
+   "sha256": "63dcd855ea16f2e336e26ef2812f5a0a024aee3d2b7b929bd1a3aec650a7d968",
    "sourceFile": "244___Hafs39__DM.ai"
   },
   {
    "page": 245,
    "path": "public/mushaf-pages/page245.webp",
-   "bytes": 91570,
-   "sha256": "870adb111d4a6d9e3cd3bd7b35067199d84066121269389362820da49b454989",
+   "bytes": 101314,
+   "sha256": "efb878bac42d4ab836b38352b4a66c2a921051539a5feee29eab0974fd462709",
    "sourceFile": "245___Hafs39__DM.ai"
   },
   {
    "page": 246,
    "path": "public/mushaf-pages/page246.webp",
-   "bytes": 89042,
-   "sha256": "e0677291fa03e5db2782074e200510037400bc637acd0cb4ea577d3e5bb2d8f2",
+   "bytes": 97928,
+   "sha256": "906e1704ca07050cb16a806d9e8c7de60af1e6007b578d4468b723a8f574f6c3",
    "sourceFile": "246___Hafs39__DM.ai"
   },
   {
    "page": 247,
    "path": "public/mushaf-pages/page247.webp",
-   "bytes": 81942,
-   "sha256": "a14859fb6e25cf7bcae66b019a49936dbdd46f010eb956af8bd646d0a91cb808",
+   "bytes": 103834,
+   "sha256": "a440c46f01b2ce0163be7aa7b7722f9213d692d0c1ff82a29998551480347507",
    "sourceFile": "247___Hafs39__DM.ai"
   },
   {
    "page": 248,
    "path": "public/mushaf-pages/page248.webp",
-   "bytes": 93080,
-   "sha256": "b8a43303611677ffd31ead63f2b1115b583049ed7058fb072dbe64aa52f5a37c",
+   "bytes": 103586,
+   "sha256": "167be853f1b2b72b68e98d70762e5608573b87424122eceffd574506c60b4c4c",
    "sourceFile": "248___Hafs39__DM.ai"
   },
   {
    "page": 249,
    "path": "public/mushaf-pages/page249.webp",
-   "bytes": 80160,
-   "sha256": "bc26090b8d802a64e9a5b2b6c6b16b44a5e4d144c81ac85384d280b1d43d5c60",
+   "bytes": 56092,
+   "sha256": "c472ca61863d084fd7d2c5d2e24a4299d98b94e33e77c0e76d2b35820992760e",
    "sourceFile": "249___Hafs39__DM.ai"
   },
   {
    "page": 250,
    "path": "public/mushaf-pages/page250.webp",
-   "bytes": 91526,
-   "sha256": "3da44e3ebba77564b5e71257ca7b038ef7bb01eb6fbe7cb4e82b847766d3208c",
+   "bytes": 101542,
+   "sha256": "1ab8daa67c4a72ed8c85a4d0ff080f61e59a0b9321e3d2b95649ca947e05df8c",
    "sourceFile": "250___Hafs39__DM.ai"
   },
   {
    "page": 251,
    "path": "public/mushaf-pages/page251.webp",
-   "bytes": 90666,
-   "sha256": "46b7aa8423b6f81512f44ddcdeae0e3359e699d87a07ada2345e39c7ca6db619",
+   "bytes": 67430,
+   "sha256": "9af52d69dae9e16edf7597984189f7aac06f11f37b049580d91bcb79ddade0b8",
    "sourceFile": "251___Hafs39__DM.ai"
   },
   {
    "page": 252,
    "path": "public/mushaf-pages/page252.webp",
-   "bytes": 89188,
-   "sha256": "325581ce299639417d266f58bb831d481f736ca9711d61d7bd2f7bf6d17a1ae2",
+   "bytes": 78222,
+   "sha256": "35abc2bf71c23657367440f23e0fa86eebae498d3448305d5ecb909fd049c4e5",
    "sourceFile": "252___Hafs39__DM.ai"
   },
   {
    "page": 253,
    "path": "public/mushaf-pages/page253.webp",
-   "bytes": 98356,
-   "sha256": "2756a274a3d17262c29b74731d7319497dcfa48564fcb85739862f607b10ecb2",
+   "bytes": 109652,
+   "sha256": "da2b349c55fcba25f7eb45447be659482cbd6e84a821f57571a415ad4c354390",
    "sourceFile": "253___Hafs39__DM.ai"
   },
   {
    "page": 254,
    "path": "public/mushaf-pages/page254.webp",
-   "bytes": 84800,
-   "sha256": "ebe4c027e8bc74a4da030d9f843100101d3237394921f40b43824062f4d7af18",
+   "bytes": 78958,
+   "sha256": "fced17b964a308a3ab39abfa1e94dc9ea78a5b61d4fcdfbba8a4768ad60f352e",
    "sourceFile": "254___Hafs39__DM.ai"
   },
   {
    "page": 255,
    "path": "public/mushaf-pages/page255.webp",
-   "bytes": 79558,
-   "sha256": "5763a1f6a6723af55cecf6dba1d032cabac8dab83cc38b6157f17dcee80c1d84",
+   "bytes": 86962,
+   "sha256": "b1acffae65a09a6c073b3d8a9b508a66b05dfdcfa4dd416091b27d6382156214",
    "sourceFile": "255___Hafs39__DM.ai"
   },
   {
    "page": 256,
    "path": "public/mushaf-pages/page256.webp",
-   "bytes": 78718,
-   "sha256": "c835b2247b502c09f9a122ef980bbd009b8f3fae9afbb37b27526c38eabf4172",
+   "bytes": 55622,
+   "sha256": "3fde369c8138f823f9fe0016014d6b8a8c83994de1b31589a1a3d6772308031b",
    "sourceFile": "256___Hafs39__DM.ai"
   },
   {
    "page": 257,
    "path": "public/mushaf-pages/page257.webp",
-   "bytes": 89296,
-   "sha256": "f1ffd51d50c0077e3855f82223f3254513418d710e3708596f81d6204f72b7e1",
+   "bytes": 98500,
+   "sha256": "28fddedbeff067c67d97041425376ca85ae7bb25a6ea52c5b821a53298a0f213",
    "sourceFile": "257___Hafs39__DM.ai"
   },
   {
    "page": 258,
    "path": "public/mushaf-pages/page258.webp",
-   "bytes": 92204,
-   "sha256": "8e61776d5112de4b9101b25f2854805f1fa158968df95cde9e0759da61bb62bd",
+   "bytes": 102112,
+   "sha256": "c4e58346f532494c973e95bc7780be1dcef73b3c6feabab273b0fae8454415ed",
    "sourceFile": "258___Hafs39__DM.ai"
   },
   {
    "page": 259,
    "path": "public/mushaf-pages/page259.webp",
-   "bytes": 81206,
-   "sha256": "633a9cf1bd87cd576a7d3871d30db5100398a31b8227d0e1b251bbbb85aad3b0",
+   "bytes": 103344,
+   "sha256": "5ddf0db2d846cb370bc2c552b641412291ceff69accb1dad6345c6a52b0017ab",
    "sourceFile": "259___Hafs39__DM.ai"
   },
   {
    "page": 260,
    "path": "public/mushaf-pages/page260.webp",
-   "bytes": 91250,
-   "sha256": "ccc2adb338f62f55d056dc87053d16c5611987c2ff26e151e0f00189edb98ebb",
+   "bytes": 101732,
+   "sha256": "6bc0eaae54f379d36c1112ab70a62c13aca6347f76ac446dcbd92349dfa0da24",
    "sourceFile": "260___Hafs39__DM.ai"
   },
   {
    "page": 261,
    "path": "public/mushaf-pages/page261.webp",
-   "bytes": 90574,
-   "sha256": "e9c8c664fbfd99cc6d91d66d6a4fb585f72453d88a70bc53c50f120f278b8d36",
+   "bytes": 100368,
+   "sha256": "4545932547c8754303d4907088fb51527b07cf762357a25286d3b4eaede19347",
    "sourceFile": "261___Hafs39__DM.ai"
   },
   {
    "page": 262,
    "path": "public/mushaf-pages/page262.webp",
-   "bytes": 75094,
-   "sha256": "5656525f6bdf1d71f0265325ad3be7d6731605b1e1670f83eae39719c1c3ebde",
+   "bytes": 61810,
+   "sha256": "2037c298f3beb4dc0a2cbac6da4b7b1d24e0a2d9971e7abb0c61463bffc3fcfb",
    "sourceFile": "262___Hafs39__DM.ai"
   },
   {
    "page": 263,
    "path": "public/mushaf-pages/page263.webp",
-   "bytes": 92440,
-   "sha256": "ca525e449bec851b00e2efbb0541cdeaf1f14264b2588f9067c931a3c4931e5f",
+   "bytes": 102234,
+   "sha256": "69757de39354e632c0a08bf4ea44f81ebf61775d56834a7ada25889744ddc7b5",
    "sourceFile": "263___Hafs39__DM.ai"
   },
   {
    "page": 264,
    "path": "public/mushaf-pages/page264.webp",
-   "bytes": 79162,
-   "sha256": "e434238a1a208223919a6fa81e537bf464e62e90961daa95f7d2e764d35f00f8",
+   "bytes": 67928,
+   "sha256": "30b64573fe0000fbacc0314c280d33c12140d58724cd2d415aa4cdf2a94c0d87",
    "sourceFile": "264___Hafs39__DM.ai"
   },
   {
    "page": 265,
    "path": "public/mushaf-pages/page265.webp",
-   "bytes": 93106,
-   "sha256": "d28dab628120aef081a33aa17d2a069370fe11e70b86b16d7540d69620eae070",
+   "bytes": 103610,
+   "sha256": "8fe257b963c0766ef379d8543a108a63d9420a822af2e356ff809d543a76ab83",
    "sourceFile": "265___Hafs39__DM.ai"
   },
   {
    "page": 266,
    "path": "public/mushaf-pages/page266.webp",
-   "bytes": 95594,
-   "sha256": "6657507f07b3096ca80036fd9ec343e12ec0021994202fd26ddd6701ffc946e1",
+   "bytes": 106430,
+   "sha256": "e174aedb4bcfbe438646eb3d9c08c3cfe4cd92e5036d2199e3e05a929f88ef54",
    "sourceFile": "266___Hafs39__DM.ai"
   },
   {
    "page": 267,
    "path": "public/mushaf-pages/page267.webp",
-   "bytes": 73886,
-   "sha256": "e562ce3f209bfcfddda052ba87261cdfa5b92754ad94cb228e869b949e26c5ed",
+   "bytes": 92428,
+   "sha256": "39d4422b03dd478c01cac85666f6712abc018506330c5c04f622bbedb7731e54",
    "sourceFile": "267___Hafs39__DM.ai"
   },
   {
    "page": 268,
    "path": "public/mushaf-pages/page268.webp",
-   "bytes": 87896,
-   "sha256": "1269fd7848994f72509969c014e5e7c3b36d621a16119b348ae3ad431e30c7c9",
+   "bytes": 97468,
+   "sha256": "e08ead094eff73cf864c021905e051c36eb0730165312505f2d494f62d4f988b",
    "sourceFile": "268___Hafs39__DM.ai"
   },
   {
    "page": 269,
    "path": "public/mushaf-pages/page269.webp",
-   "bytes": 91552,
-   "sha256": "eea554949bcf801aa5868855cd2213537193744fe0dca3a89827f9bdd3d9e6fc",
+   "bytes": 101460,
+   "sha256": "f0727b5399defb243ee8bbb8adefa8037cb6a027bca788b7f16ea6943f1a24ec",
    "sourceFile": "269___Hafs39__DM.ai"
   },
   {
    "page": 270,
    "path": "public/mushaf-pages/page270.webp",
-   "bytes": 84208,
-   "sha256": "e66456571989e720c71952d5b7791f4e64f727c8ddf4cf82e1285eaed09faa25",
+   "bytes": 107786,
+   "sha256": "28861f8d41ab84cee27fc34aa2b0fded69556ba6078776dac95ce725d474c2f4",
    "sourceFile": "270___Hafs39__DM.ai"
   },
   {
    "page": 271,
    "path": "public/mushaf-pages/page271.webp",
-   "bytes": 93130,
-   "sha256": "812359ab76a6665af0f5c66749272cc5455d501fceb7b23139b1c71e548148d4",
+   "bytes": 103708,
+   "sha256": "64f5885171b05a128d200c160f552eab7d63765aba0a01ff6ff7b70da5f4166a",
    "sourceFile": "271___Hafs39__DM.ai"
   },
   {
    "page": 272,
    "path": "public/mushaf-pages/page272.webp",
-   "bytes": 86200,
-   "sha256": "36fbfd557131ae0d318d45bc075dd1bfe761784459c3e0496107c11d0a585c47",
+   "bytes": 87196,
+   "sha256": "843b196131d98b5d071c71c607133c137799c00f265747f76ec986a38c3948be",
    "sourceFile": "272___Hafs39__DM.ai"
   },
   {
    "page": 273,
    "path": "public/mushaf-pages/page273.webp",
-   "bytes": 99220,
-   "sha256": "4ebb66844caa9d3860750ea637915fb9fbbb535aa379e8bd4cdc41d60d630bd4",
+   "bytes": 110026,
+   "sha256": "0f8b14ecfd6becc71f98dab97f7a9ef0a9e4386012974e069e7546660b4a429d",
    "sourceFile": "273___Hafs39__DM.ai"
   },
   {
    "page": 274,
    "path": "public/mushaf-pages/page274.webp",
-   "bytes": 100420,
-   "sha256": "3b6b216db643edf9634808af85ec4c9734e24cbb5fbd08622e9b4cc2c5ea4a11",
+   "bytes": 111646,
+   "sha256": "d8cea7ec250913f47049a5e0d20577d0df433e803ff7d71a28eb0d436891fe68",
    "sourceFile": "274___Hafs39__DM.ai"
   },
   {
    "page": 275,
    "path": "public/mushaf-pages/page275.webp",
-   "bytes": 80020,
-   "sha256": "ba4fff487fdb7976e040bfa8f4193892fff812364a01351978beaebe3866f5b9",
+   "bytes": 64006,
+   "sha256": "2d339e3dbaf420b0e563c953e64c252e6d1828d16399d86764f42fa5c991e023",
    "sourceFile": "275___Hafs39__DM.ai"
   },
   {
    "page": 276,
    "path": "public/mushaf-pages/page276.webp",
-   "bytes": 91732,
-   "sha256": "7ee6c1b9b4866ceeee9af076347707ea9ae07c299396130447c6382f3b3f7383",
+   "bytes": 102406,
+   "sha256": "c8d06b579b88c7f23cd76d3ed925fb94dbe6c38254c9c2c31844bbf0f7bd4fe4",
    "sourceFile": "276___Hafs39__DM.ai"
   },
   {
    "page": 277,
    "path": "public/mushaf-pages/page277.webp",
-   "bytes": 79530,
-   "sha256": "0e75a5b1e859a536dbde8c8bcecc12ec49702545d35a2d15ec9ff7d06a2c2742",
+   "bytes": 54574,
+   "sha256": "75c41805b306862cd0bca14c84f209f3737a83d17acf9f19e29d46ca3fdf733a",
    "sourceFile": "277___Hafs39__DM.ai"
   },
   {
    "page": 278,
    "path": "public/mushaf-pages/page278.webp",
-   "bytes": 90050,
-   "sha256": "23e49a612b0ebed225cd2a5afa8a444938ea36b3d62940597a8f7d3bd9c9bd73",
+   "bytes": 99828,
+   "sha256": "bf1ccc17ce3ce24e1837408730eb6278902e16afb4d146e613e5997aabdb4c2f",
    "sourceFile": "278___Hafs39__DM.ai"
   },
   {
    "page": 279,
    "path": "public/mushaf-pages/page279.webp",
-   "bytes": 85102,
-   "sha256": "5c548213fd9047df9ca3656f30c567a318b294d1be9db206dae00ac714fae479",
+   "bytes": 93396,
+   "sha256": "b38a1601c4e83095326988335ddfc3ac88e71a63979fd27f58b0a9ac4069ec10",
    "sourceFile": "279___Hafs39__DM.ai"
   },
   {
    "page": 280,
    "path": "public/mushaf-pages/page280.webp",
-   "bytes": 78932,
-   "sha256": "9fa64a0c1e4ab2007af0dd32aa5274ae85d461e3d2a5a5bde55895a13cc4f43a",
+   "bytes": 73998,
+   "sha256": "5e348968bee862041f16811d04730e7653284776627ec3e6686943f170efe4aa",
    "sourceFile": "280___Hafs39__DM.ai"
   },
   {
    "page": 281,
    "path": "public/mushaf-pages/page281.webp",
-   "bytes": 91848,
-   "sha256": "4b87c9a1be4d934cd5c128f1319f9bd55d7cb14f4882f3c5b8ca9ccd846dcdb4",
+   "bytes": 102232,
+   "sha256": "cad0705d17690a4300d500e66ee9c46be135894ae8c66fefd554e192b0e5f982",
    "sourceFile": "281___Hafs39__DM.ai"
   },
   {
    "page": 282,
    "path": "public/mushaf-pages/page282.webp",
-   "bytes": 74316,
-   "sha256": "6bbd1983b493c7a2b03c4c8915c9c5dbf9bacb3acf7f4ff564c4d3e1eead51f1",
+   "bytes": 59102,
+   "sha256": "2ab1de69d9b8d9154c6f4ba7f4b2cf7c5c1832bc6438fe75035dba3e6d659741",
    "sourceFile": "282___Hafs39__DM.ai"
   },
   {
    "page": 283,
    "path": "public/mushaf-pages/page283.webp",
-   "bytes": 98526,
-   "sha256": "92dde3ce889b298788daa7d41bdb86e85076b4b5e8a88a35a0a65fb1e19c8710",
+   "bytes": 109796,
+   "sha256": "252525e0f395622f49852ce5bbe689ed04254772871d9131df924edd32c741d0",
    "sourceFile": "283___Hafs39__DM.ai"
   },
   {
    "page": 284,
    "path": "public/mushaf-pages/page284.webp",
-   "bytes": 81120,
-   "sha256": "4dad17bab62f11498188b533afa5c211bca8c24a9c04998c245d9bb284f900cd",
+   "bytes": 103910,
+   "sha256": "49d01b25b8a4bdb0b60334c89b7b649359f4e4c80948d5d3b0242e932306c1b8",
    "sourceFile": "284___Hafs39__DM.ai"
   },
   {
    "page": 285,
    "path": "public/mushaf-pages/page285.webp",
-   "bytes": 99636,
-   "sha256": "4f0a530068460b14e0bb00e47979ffe7341267135e2f32f75faa6ad9373e6fd2",
+   "bytes": 110664,
+   "sha256": "2884a24a11e46f54204215219b1254436892e0621f4c564736004434b5b48587",
    "sourceFile": "285___Hafs39__DM.ai"
   },
   {
    "page": 286,
    "path": "public/mushaf-pages/page286.webp",
-   "bytes": 101826,
-   "sha256": "4b0be78c431e204b7fbb6060c3ec9980000ac24675580b712d40bd5883834ba7",
+   "bytes": 114672,
+   "sha256": "bbbcb3254022f69596d47d46c475391dee416cf5d5080b0c1212b07acae4036d",
    "sourceFile": "286___Hafs39__DM.ai"
   },
   {
    "page": 287,
    "path": "public/mushaf-pages/page287.webp",
-   "bytes": 84002,
-   "sha256": "d9ca3ed81a05b6d9726cc0552d3cb33814fff4311e2158dd9bfaea4debd4d28d",
+   "bytes": 79340,
+   "sha256": "ce0621fee843d2620c044ff0d8c2121b86e4df85270bc71c89b024d8f10e6361",
    "sourceFile": "287___Hafs39__DM.ai"
   },
   {
    "page": 288,
    "path": "public/mushaf-pages/page288.webp",
-   "bytes": 93146,
-   "sha256": "476d8bebc417eb14363635f1da0396a9299b66cd08cf58eed18312b88c8a7e0e",
+   "bytes": 104228,
+   "sha256": "007f76a284ead2ab0c20580fb2d3b2f2f34dbed010cf6362ebeb9f8d23585f82",
    "sourceFile": "288___Hafs39__DM.ai"
   },
   {
    "page": 289,
    "path": "public/mushaf-pages/page289.webp",
-   "bytes": 82062,
-   "sha256": "1edb453f1c3082c0295f08e462d8eecd14e93633fa7f025da2390ed24810db0a",
+   "bytes": 104650,
+   "sha256": "afdcbf145f9e9454029c2e9d4cff4e5dfe591c391219119fa35c3d506a94bd27",
    "sourceFile": "289___Hafs39__DM.ai"
   },
   {
    "page": 290,
    "path": "public/mushaf-pages/page290.webp",
-   "bytes": 93600,
-   "sha256": "f9f75819e6f38fe40d0efd4d772c5e4f6a9504a8be3b348a913081cf7d41cedc",
+   "bytes": 104702,
+   "sha256": "0326d4ba9aaf3513064fa1e8381cf7b33f76525d00d57e0878d966f3f4568a1c",
    "sourceFile": "290___Hafs39__DM.ai"
   },
   {
    "page": 291,
    "path": "public/mushaf-pages/page291.webp",
-   "bytes": 94144,
-   "sha256": "5bc79dfe9d3274241e95b20af8280399df2a83b39a9078718f2c69d4ae75f1ea",
+   "bytes": 104616,
+   "sha256": "1f80dca4ea33474ef6b8973816b7eacee30ef3f881c950b3d8c092017e849f9c",
    "sourceFile": "291___Hafs39__DM.ai"
   },
   {
    "page": 292,
    "path": "public/mushaf-pages/page292.webp",
-   "bytes": 84038,
-   "sha256": "c2b82ca4dd93c5b09d3754ae7679713b0e8eef4dda6491d14c06197b19d7ff94",
+   "bytes": 84208,
+   "sha256": "3ae032941bc2161c201395f000a47fba55110657402e873d92deaa7c4b969f6a",
    "sourceFile": "292___Hafs39__DM.ai"
   },
   {
    "page": 293,
    "path": "public/mushaf-pages/page293.webp",
-   "bytes": 81956,
-   "sha256": "6b93fe8a5cc02dbc441f2c52f498ac0fb991e1a6dc2cd999422df993f2338106",
+   "bytes": 103452,
+   "sha256": "c01ea44b9c3c0fd48b64c0d780f577e0bfb9e4d1b83b63e24b6b2dcb0de584ae",
    "sourceFile": "293___Hafs39__DM.ai"
   },
   {
    "page": 294,
    "path": "public/mushaf-pages/page294.webp",
-   "bytes": 92614,
-   "sha256": "791c75a6dfc4659a6a82ad6d19df7c5f0eefd5c07577e536011368aa68f05204",
+   "bytes": 102910,
+   "sha256": "2a10cadba61bb50f81bcd9ba3e089449edec02a2cce7f4bb07cd846c38977a0f",
    "sourceFile": "294___Hafs39__DM.ai"
   },
   {
    "page": 295,
    "path": "public/mushaf-pages/page295.webp",
-   "bytes": 80632,
-   "sha256": "b563947241cdd5a7f07ed13cc91799398cf34e4758028406f04f6eb306b9c4e2",
+   "bytes": 64310,
+   "sha256": "948be69be7a9d58266eeffc17946c84e6d3d6f1e1227e5dac1fc4a6501a2275b",
    "sourceFile": "295___Hafs39__DM.ai"
   },
   {
    "page": 296,
    "path": "public/mushaf-pages/page296.webp",
-   "bytes": 92040,
-   "sha256": "55b8cd20800f903f8304c2eee1abfecc09060d15cd681995c66ca608fa7f61c1",
+   "bytes": 102778,
+   "sha256": "e6047b09841a18e6d7711f8f86b4b87579e9dbfed704da2efc17ad2d780df15b",
    "sourceFile": "296___Hafs39__DM.ai"
   },
   {
    "page": 297,
    "path": "public/mushaf-pages/page297.webp",
-   "bytes": 85034,
-   "sha256": "9606e4994aea59e64681b589737105a3dca69e6967f7365054be5d89c3809657",
+   "bytes": 85898,
+   "sha256": "ad8091790f52f9d7ea62eb00eed9d3adfaa77591e780200ee250cd5ef0588abf",
    "sourceFile": "297___Hafs39__DM.ai"
   },
   {
    "page": 298,
    "path": "public/mushaf-pages/page298.webp",
-   "bytes": 97980,
-   "sha256": "210e7f84d514ca752cc4deaaafb18664fb5f83dfee2e98101244e4ff55bb1f79",
+   "bytes": 108728,
+   "sha256": "e5bbf282331f2ab881efd059b978fc4205af193ffc4551191b45025be684e9ce",
    "sourceFile": "298___Hafs39__DM.ai"
   },
   {
    "page": 299,
    "path": "public/mushaf-pages/page299.webp",
-   "bytes": 84208,
-   "sha256": "cdec66b9f6f0203047517d645498a9ac29bf363720d186471ab437d231d00650",
+   "bytes": 84852,
+   "sha256": "affc2cf514ab0aa04d917e7d0ba117e7f4a9c8b76f0d72bfba0b36cc02e41245",
    "sourceFile": "299___Hafs39__DM.ai"
   },
   {
    "page": 300,
    "path": "public/mushaf-pages/page300.webp",
-   "bytes": 94026,
-   "sha256": "a06d22bc7735fbce125d82091fda4b0f482b9d5bb959be48e19f1c8914e96a7c",
+   "bytes": 105600,
+   "sha256": "91ea2872c014f885f0d3e51eab29d8bba95a507fe118401f04064695edf95339",
    "sourceFile": "300___Hafs39__DM.ai"
   },
   {
    "page": 301,
    "path": "public/mushaf-pages/page301.webp",
-   "bytes": 93632,
-   "sha256": "1f5f715ecd1854fdd487d60e1c28d884702eb1516effc8075b475060cc103337",
+   "bytes": 103802,
+   "sha256": "e93d89173394194c938fcd6e149d34a6549882b596955b3f4078abd9ff244305",
    "sourceFile": "301___Hafs39__DM.ai"
   },
   {
    "page": 302,
    "path": "public/mushaf-pages/page302.webp",
-   "bytes": 84348,
-   "sha256": "b3c3ab8380b00eec8ff432f16d0bf4606fa6bd471f8e614205a06ec7c57e1513",
+   "bytes": 73988,
+   "sha256": "dfd1af72cc2aef088266215a12f50b825767834b675ebb7d14bd110ab53f7d96",
    "sourceFile": "302___Hafs39__DM.ai"
   },
   {
    "page": 303,
    "path": "public/mushaf-pages/page303.webp",
-   "bytes": 100650,
-   "sha256": "e7ea3bc12628166d414463da484942e528d701880b1a00eb467b2b1d520f00fb",
+   "bytes": 112038,
+   "sha256": "80ef1c1df27171255b2242880b415033dd7a63bd16c0eee45df89c893cca705e",
    "sourceFile": "303___Hafs39__DM.ai"
   },
   {
    "page": 304,
    "path": "public/mushaf-pages/page304.webp",
-   "bytes": 89878,
-   "sha256": "a112fbf212fe1f28c607867b9991725cc839bbf95d43500b1706252667f1597f",
+   "bytes": 78448,
+   "sha256": "ffe1f868661445384997a014dd749b5d713c7b2b97fbe664fa549426c968cb19",
    "sourceFile": "304___Hafs39__DM.ai"
   },
   {
    "page": 305,
    "path": "public/mushaf-pages/page305.webp",
-   "bytes": 79572,
-   "sha256": "22647c4c6f2179b55fcfb3d36a4dd477f69b700a6783ce628a181baaea8025d0",
+   "bytes": 86738,
+   "sha256": "981eb85bdaa59ec5553cfdf840be1dcf1f2a40aae44f06adf156925ed07a958d",
    "sourceFile": "305___Hafs39__DM.ai"
   },
   {
    "page": 306,
    "path": "public/mushaf-pages/page306.webp",
-   "bytes": 79844,
-   "sha256": "8a205d57f60d134650b7761c98514aab0b0c3a13facbbe3c56dddbadf57b1493",
+   "bytes": 79838,
+   "sha256": "6fbeea8b65161e6bceef6f308ae1ec39ce62e513a2c8cdf1bbc876c0a05d6b8f",
    "sourceFile": "306___Hafs39__DM.ai"
   },
   {
    "page": 307,
    "path": "public/mushaf-pages/page307.webp",
-   "bytes": 94996,
-   "sha256": "75752a0fa8c36862eb8d3a99463d11c18ad5c74007ee105ef9c3612b361fce19",
+   "bytes": 105796,
+   "sha256": "dfb1177106db330529bb9515f293a076ad4b0d01890db1154421cc0432cad945",
    "sourceFile": "307___Hafs39__DM.ai"
   },
   {
    "page": 308,
    "path": "public/mushaf-pages/page308.webp",
-   "bytes": 95994,
-   "sha256": "1b05b579d0fab94098e4abb573fada51fb62e843eafc2ea85e6d934ad60cb0d0",
+   "bytes": 106588,
+   "sha256": "b17ff455e836f57d2cafa299ace26f8c9b719454b97ad55cc856a6843d08cadd",
    "sourceFile": "308___Hafs39__DM.ai"
   },
   {
    "page": 309,
    "path": "public/mushaf-pages/page309.webp",
-   "bytes": 87522,
-   "sha256": "b5eb8eeb676d3547d6ea06e5baf031e21c66ac5cdabcc4df00eec413a14bcae3",
+   "bytes": 110228,
+   "sha256": "ff3286329d36710dbc14224b285c4cf24943194a4439fa2086f3cc0d0e678d36",
    "sourceFile": "309___Hafs39__DM.ai"
   },
   {
    "page": 310,
    "path": "public/mushaf-pages/page310.webp",
-   "bytes": 95256,
-   "sha256": "9d7fe22ffb1a9220f64945f1b30ff6b7af7943b8a64f0f83abc82c3cfa95c125",
+   "bytes": 106458,
+   "sha256": "f4458cdf591e988e15b24d2e9d57690b5ff91fa98dd2240324d5ef553ff2bdc5",
    "sourceFile": "310___Hafs39__DM.ai"
   },
   {
    "page": 311,
    "path": "public/mushaf-pages/page311.webp",
-   "bytes": 92268,
-   "sha256": "7418c0fc81ad20c2820ce14410eba36aa743508bcf9828616f419b5db5dbef2c",
+   "bytes": 102574,
+   "sha256": "acd81e6718550da99f21338b50cad7cad2f5f9068921940a627faebc3ed0095f",
    "sourceFile": "311___Hafs39__DM.ai"
   },
   {
    "page": 312,
    "path": "public/mushaf-pages/page312.webp",
-   "bytes": 73934,
-   "sha256": "ceeaac846969b180c5113ece1edbeb709f2eee51157987fc549991c67aea753d",
+   "bytes": 93176,
+   "sha256": "faa8bb921b8501344de4bef3a78f3c460c54f42b753dbc7fb21278c95a474ac2",
    "sourceFile": "312___Hafs39__DM.ai"
   },
   {
    "page": 313,
    "path": "public/mushaf-pages/page313.webp",
-   "bytes": 92696,
-   "sha256": "51f93465f8aff36beb67c3339c774de2f0250290f441400dc8f0462117f58708",
+   "bytes": 102938,
+   "sha256": "0ed297f7570625846def330deb729c759b6a8e8eb24a4e2b88b8e3a2fb27452b",
    "sourceFile": "313___Hafs39__DM.ai"
   },
   {
    "page": 314,
    "path": "public/mushaf-pages/page314.webp",
-   "bytes": 99848,
-   "sha256": "c7b779c953db0faaf6856951ae6e95c36a302671db0b07abe0437011bf6ced28",
+   "bytes": 110814,
+   "sha256": "d67fc091cdcb91af949008c2cfab30899d6802ad8600f17c7a9fa4e38ca56f59",
    "sourceFile": "314___Hafs39__DM.ai"
   },
   {
    "page": 315,
    "path": "public/mushaf-pages/page315.webp",
-   "bytes": 81982,
-   "sha256": "631d8f9374f62b5b3ef5e3d10cd93922c3edc8c3d024d74ad5e1c4a8b648658c",
+   "bytes": 60260,
+   "sha256": "6b0572ffedbf003f428f8aa322af5449b1b86311989e7f8f287a911715c44f68",
    "sourceFile": "315___Hafs39__DM.ai"
   },
   {
    "page": 316,
    "path": "public/mushaf-pages/page316.webp",
-   "bytes": 100754,
-   "sha256": "3c102c501c9d043b18ba0534b85080480d6d628a05f594af89c0c504b0cc4d8c",
+   "bytes": 112286,
+   "sha256": "e0b4192f121c53c9ac18d5b74e219b3eedf9f930171429f073e75401137479f3",
    "sourceFile": "316___Hafs39__DM.ai"
   },
   {
    "page": 317,
    "path": "public/mushaf-pages/page317.webp",
-   "bytes": 83558,
-   "sha256": "11795d8982ff1eeb093699951797c66977908cf6134a3756c217e411c098562f",
+   "bytes": 107038,
+   "sha256": "8792abd62fd30d689baf0b17615af41b90fc23fa9d97c0a62026e2dc05de1160",
    "sourceFile": "317___Hafs39__DM.ai"
   },
   {
    "page": 318,
    "path": "public/mushaf-pages/page318.webp",
-   "bytes": 93584,
-   "sha256": "05a11a234a8dc5e322b6faa25052b9b9f3602f0549a76af516539348b15f6d12",
+   "bytes": 103906,
+   "sha256": "e11074b571ee2a4ecc3c9e8cef19a5f6c16d7e905f6234aeb1b5c2c04000525a",
    "sourceFile": "318___Hafs39__DM.ai"
   },
   {
    "page": 319,
    "path": "public/mushaf-pages/page319.webp",
-   "bytes": 82756,
-   "sha256": "d4c8fc65b4b3390a8936474e0c3cf3299a102d890a0f396f28106ae53e6c7e34",
+   "bytes": 59540,
+   "sha256": "dd2e7bccdc22e628dcb7eee9d46d8b940c8c7a7d7643364378a674e1bf5143c2",
    "sourceFile": "319___Hafs39__DM.ai"
   },
   {
    "page": 320,
    "path": "public/mushaf-pages/page320.webp",
-   "bytes": 91810,
-   "sha256": "c59c5ac767b82b3c4aacad5937f0f1300f6fd0614a6cbac1dc7d5efcfb7f35ed",
+   "bytes": 102604,
+   "sha256": "8a66dfc81e7a5b390d6ee32eb3dedea44c722fcd4db8db7c9b5a67debea23c91",
    "sourceFile": "320___Hafs39__DM.ai"
   },
   {
    "page": 321,
    "path": "public/mushaf-pages/page321.webp",
-   "bytes": 101126,
-   "sha256": "f1cec6b22fa95d87aa2726f626591a956607ee7b3ab4b67928fb95cef46d0da0",
+   "bytes": 111972,
+   "sha256": "290b81ef0a2125b71737e2cc220e9bd67ead29acf357249190b41b34296dde90",
    "sourceFile": "321___Hafs39__DM.ai"
   },
   {
    "page": 322,
    "path": "public/mushaf-pages/page322.webp",
-   "bytes": 74554,
-   "sha256": "6ed1cd8b8181ad2e49a03a11a2b307dd6f70d3a5f1c1fab9e76919755c60bc69",
+   "bytes": 60416,
+   "sha256": "522349cbba4b917bdeeebddc3a1b91efafde6ebcdbcd8c79631e3c29af23b255",
    "sourceFile": "322___Hafs39__DM.ai"
   },
   {
    "page": 323,
    "path": "public/mushaf-pages/page323.webp",
-   "bytes": 95266,
-   "sha256": "4ae4c463dff8485e4576f1ba4fdc9d5c73d9a3f287f63299a13294e9b3acf1de",
+   "bytes": 105896,
+   "sha256": "6d0239cbfc32d347a13101dd161dc8dff054e513823b090464360510823a5615",
    "sourceFile": "323___Hafs39__DM.ai"
   },
   {
    "page": 324,
    "path": "public/mushaf-pages/page324.webp",
-   "bytes": 81800,
-   "sha256": "35a30a5e40869edfb3647e7ff8b3aaefaf9d94037413df05a71687ec2936a341",
+   "bytes": 103450,
+   "sha256": "ef12059b1709090f3aab13d6123faef142ab92691db0d8125470bcaf5df03094",
    "sourceFile": "324___Hafs39__DM.ai"
   },
   {
    "page": 325,
    "path": "public/mushaf-pages/page325.webp",
-   "bytes": 87034,
-   "sha256": "37762ba4c2b0646db6d1181608be4affb248b0ba4ba7314e77ac95e18d7ca91b",
+   "bytes": 96758,
+   "sha256": "adb78ea63f2bfe95891fbd3a23d3c15469caa0c0de5cf4e3b8b76e071eff6084",
    "sourceFile": "325___Hafs39__DM.ai"
   },
   {
    "page": 326,
    "path": "public/mushaf-pages/page326.webp",
-   "bytes": 81114,
-   "sha256": "064d237416656d20e4a20f1ad277f27b1101a1bec89166c4ba70f128f3825ab0",
+   "bytes": 102934,
+   "sha256": "20db0321d4a23e7b2ba5702df8c3ceb2ba2bd48ec15231efb70d73aa9fcd02e7",
    "sourceFile": "326___Hafs39__DM.ai"
   },
   {
    "page": 327,
    "path": "public/mushaf-pages/page327.webp",
-   "bytes": 90162,
-   "sha256": "cf20a890ef93e777d74391c94b743f80a1a10ebc59b0213ab53dcb5bc2017d20",
+   "bytes": 100696,
+   "sha256": "8272c42a03b71a46125dec69cf0522ccba0b23bc2e9dcd845ff038cac8af009f",
    "sourceFile": "327___Hafs39__DM.ai"
   },
   {
    "page": 328,
    "path": "public/mushaf-pages/page328.webp",
-   "bytes": 91288,
-   "sha256": "416043fa79c7726b903dfa50bdcc4da29bbc40394ad25484d5100904c962b3e8",
+   "bytes": 101278,
+   "sha256": "c5834b57eaec770172e76105742c0bfd772e165a257988f9f5e502b5fa1d434a",
    "sourceFile": "328___Hafs39__DM.ai"
   },
   {
    "page": 329,
    "path": "public/mushaf-pages/page329.webp",
-   "bytes": 74210,
-   "sha256": "cf8f1ac23278e57510a1d86c9911214b252647b117deb4b0dcbfc252d206780c",
+   "bytes": 63768,
+   "sha256": "f408522678a12b40505f143a89a9c722a1429c0e37e1bcf605a72ad53f6b9010",
    "sourceFile": "329___Hafs39__DM.ai"
   },
   {
    "page": 330,
    "path": "public/mushaf-pages/page330.webp",
-   "bytes": 82654,
-   "sha256": "60172f626b7737bb436ae014ae86d6b43f5813932e35b3077cc81526e7367c8a",
+   "bytes": 91082,
+   "sha256": "d9d7dd5922d0e39b294be5ca1ef48610956cb39cb8e0202ddca6d976b317e15e",
    "sourceFile": "330___Hafs39__DM.ai"
   },
   {
    "page": 331,
    "path": "public/mushaf-pages/page331.webp",
-   "bytes": 83588,
-   "sha256": "9cc2a51af1ad00f354bce77b0879532679e88e110fd6404e506ec0e2be901339",
+   "bytes": 91862,
+   "sha256": "695f8d55c676bf61e0c8e936538de7ff01230344c003a00c214ff076d2fd3fb2",
    "sourceFile": "331___Hafs39__DM.ai"
   },
   {
    "page": 332,
    "path": "public/mushaf-pages/page332.webp",
-   "bytes": 76556,
-   "sha256": "21dc8b93b8a97cbca08a90e51a4dfd5dcf36125d7d58f0346ff2b2dd1cf92136",
+   "bytes": 61166,
+   "sha256": "53882e279baa294ce7138e0ad578a7b572d532cf3afbbe937c453d418936c307",
    "sourceFile": "332___Hafs39__DM.ai"
   },
   {
    "page": 333,
    "path": "public/mushaf-pages/page333.webp",
-   "bytes": 95726,
-   "sha256": "70d5f72645658cc9ee7b2514239984e40e26aa3c42ed771c4949d4c2f04a61c1",
+   "bytes": 105532,
+   "sha256": "b20989561abdcdb479745fd6e2cf2e63c68e1de804001dd2702e7910660790c3",
    "sourceFile": "333___Hafs39__DM.ai"
   },
   {
    "page": 334,
    "path": "public/mushaf-pages/page334.webp",
-   "bytes": 80142,
-   "sha256": "fd89db4dc88b1b6c972baa85bc75e2d7608492d65eec82c3ada908c004a672fb",
+   "bytes": 100332,
+   "sha256": "3bbaf43704dfb0f6a24125d7ec0b232b6e0ca7371a0e809bd2e85f33cfca2d60",
    "sourceFile": "334___Hafs39__DM.ai"
   },
   {
    "page": 335,
    "path": "public/mushaf-pages/page335.webp",
-   "bytes": 88484,
-   "sha256": "6cad179a810d9d354762bd91c6b5fd003329f47882da51828a3c003db70e024a",
+   "bytes": 96938,
+   "sha256": "08add21b8bf58ebd4701ea0e7577194422edbc37083e59cc695528c13155d409",
    "sourceFile": "335___Hafs39__DM.ai"
   },
   {
    "page": 336,
    "path": "public/mushaf-pages/page336.webp",
-   "bytes": 85316,
-   "sha256": "e1cfde726bd5ef6669b7b4bfe8ce11d793cd5e1bf5c931c2d89e0f1de1fa8f8c",
+   "bytes": 73500,
+   "sha256": "0f5aa94e3ea4b5362a4ccacf6833a79a3107bafcf3464af988355818d1262e66",
    "sourceFile": "336___Hafs39__DM.ai"
   },
   {
    "page": 337,
    "path": "public/mushaf-pages/page337.webp",
-   "bytes": 93968,
-   "sha256": "66a37f6ee1d72ceb7dedac8f02fa6b67126e5247fc62ecbc7b8cffb8c5e4a17c",
+   "bytes": 104656,
+   "sha256": "3715cdf8f8dcae588a55e2e102c828e75d86064a0d5c3baeb34f53c59eaad29f",
    "sourceFile": "337___Hafs39__DM.ai"
   },
   {
    "page": 338,
    "path": "public/mushaf-pages/page338.webp",
-   "bytes": 93698,
-   "sha256": "5c773ed542a41cee87234db1365b4eebfd463bab80813f65a4bb94b5e00231f4",
+   "bytes": 104200,
+   "sha256": "4778f657c07ecc2f6ad604905dd72c214aa8aec2a59e8e3b2d263d1adab54cdd",
    "sourceFile": "338___Hafs39__DM.ai"
   },
   {
    "page": 339,
    "path": "public/mushaf-pages/page339.webp",
-   "bytes": 75566,
-   "sha256": "8ccfc1b45acee40a67fd11a20f41b07a8348261a1132c59a1cfe0f7ce35c843b",
+   "bytes": 94448,
+   "sha256": "36d152468a05bfd285b7d287cbd9c09717d059e5d3242513bb86de52e10724d5",
    "sourceFile": "339___Hafs39__DM.ai"
   },
   {
    "page": 340,
    "path": "public/mushaf-pages/page340.webp",
-   "bytes": 91874,
-   "sha256": "849893e8a9f332e5f06e60e003731a179f9c93741d613fc8484562ef4863e847",
+   "bytes": 102494,
+   "sha256": "fdb86c4ab689f4c5bac7983a81a026932cbce7d036cb02219ae046d36217091d",
    "sourceFile": "340___Hafs39__DM.ai"
   },
   {
    "page": 341,
    "path": "public/mushaf-pages/page341.webp",
-   "bytes": 76056,
-   "sha256": "364bf035edd6f55d5bd3afaf585b7e3543b6e26506452e92902f3c1fc7d24aeb",
+   "bytes": 95760,
+   "sha256": "14ba044e3c7d0102d8cb569a4c4e39efb9bbac3ad65252c7aa521c022aafed9c",
    "sourceFile": "341___Hafs39__DM.ai"
   },
   {
    "page": 342,
    "path": "public/mushaf-pages/page342.webp",
-   "bytes": 79662,
-   "sha256": "1ec478fd8c147c42ee572c64cd50022879bab494584bea5f5d979e4b869bee56",
+   "bytes": 64960,
+   "sha256": "9638fbe13dd05fd0709f092574d785834735818737d3f9b40cc41e38b7a645b9",
    "sourceFile": "342___Hafs39__DM.ai"
   },
   {
    "page": 343,
    "path": "public/mushaf-pages/page343.webp",
-   "bytes": 98618,
-   "sha256": "08bc28c06a1086e275e71766e540ab0defc6db5867c4f54abc1d4a521693b3fa",
+   "bytes": 109728,
+   "sha256": "dd3a80c11b6f3d62d472d7cf3e0fd1040feaad1db2bfdb094713306d02b88e28",
    "sourceFile": "343___Hafs39__DM.ai"
   },
   {
    "page": 344,
    "path": "public/mushaf-pages/page344.webp",
-   "bytes": 84444,
-   "sha256": "01a3bf5b56945f326aaeb56e689997a1ee635a131f241f9acee623bc1a674ec6",
+   "bytes": 108312,
+   "sha256": "4cd2bc038548e3823c5770e3601562658d0d663003d118651e2f0ba7b3540686",
    "sourceFile": "344___Hafs39__DM.ai"
   },
   {
    "page": 345,
    "path": "public/mushaf-pages/page345.webp",
-   "bytes": 96978,
-   "sha256": "aedd3c376f64db2d39a4d11e82ba685d357c4ad9a9668b70e5d57fe0bdff677a",
+   "bytes": 108738,
+   "sha256": "100fa4c6e3c394ad35a3d64108b0ff03c1b4b83acbbf289fd8bf0f325c2ff1c5",
    "sourceFile": "345___Hafs39__DM.ai"
   },
   {
    "page": 346,
    "path": "public/mushaf-pages/page346.webp",
-   "bytes": 98120,
-   "sha256": "f0b36ad6badb6e21c507cf4dcfd8bfd0e8955c53520db2b7b250a4aa12d5f9b0",
+   "bytes": 108886,
+   "sha256": "78b36c73d81853270b1ad22aba70bcf4b65b5798d8404100de3d0f0a6c11cc7e",
    "sourceFile": "346___Hafs39__DM.ai"
   },
   {
    "page": 347,
    "path": "public/mushaf-pages/page347.webp",
-   "bytes": 80480,
-   "sha256": "de9e77fc2055e6a47826fdd2a27353b8a81925957d8bc8cebc74d4b96602cc2c",
+   "bytes": 75100,
+   "sha256": "81e0f2279cec244feb23604e5ed178508954372d467c9073eec9ab2a9699cd11",
    "sourceFile": "347___Hafs39__DM.ai"
   },
   {
    "page": 348,
    "path": "public/mushaf-pages/page348.webp",
-   "bytes": 91132,
-   "sha256": "72b89adcf501ecbc1489e888e32fe799f9fd43c70da25e26365096a0d8241d82",
+   "bytes": 101384,
+   "sha256": "df76feea8d348946b217bc91f4e8c89a5507b6e3cf54b53c02d15a044b506259",
    "sourceFile": "348___Hafs39__DM.ai"
   },
   {
    "page": 349,
    "path": "public/mushaf-pages/page349.webp",
-   "bytes": 90346,
-   "sha256": "9ab34a268afd0666cbaa5459e43af124fad2a469a4f4091cee4fef06600da8d5",
+   "bytes": 100586,
+   "sha256": "8f66183b83e16185286d0ad868b4f4ad63c90f0190bd358769e204b0f63c3f69",
    "sourceFile": "349___Hafs39__DM.ai"
   },
   {
    "page": 350,
    "path": "public/mushaf-pages/page350.webp",
-   "bytes": 86836,
-   "sha256": "52d38260f21babd61ef4795c35b1762feadf2edf5e9e0bfff938c4b60cc0cfff",
+   "bytes": 75476,
+   "sha256": "ee59141128d07a18fefa6b5b42f89b01fb3783f50903db3658238f3ed9724c05",
    "sourceFile": "350___Hafs39__DM.ai"
   },
   {
    "page": 351,
    "path": "public/mushaf-pages/page351.webp",
-   "bytes": 98870,
-   "sha256": "5c3b16216586741c62064d9e045241ee3b0c47f6421f2dc43894e45ef0831f3e",
+   "bytes": 110440,
+   "sha256": "5da04259bd5723c652e32461a4b83d92626c2d35bafa519d0c7b17e0356a3d82",
    "sourceFile": "351___Hafs39__DM.ai"
   },
   {
    "page": 352,
    "path": "public/mushaf-pages/page352.webp",
-   "bytes": 88306,
-   "sha256": "e4b3f43c8b555a4091cdaff67647046fe54674a9e28021332490c114c617882a",
+   "bytes": 77828,
+   "sha256": "b5eabb5cacf88d14d36cf89cc78ff9be8118165265e54c7d31a26d3ac8e75ad2",
    "sourceFile": "352___Hafs39__DM.ai"
   },
   {
    "page": 353,
    "path": "public/mushaf-pages/page353.webp",
-   "bytes": 96560,
-   "sha256": "502e75f9ea0c7dd977f9216d473012fe8af9b9ba488269dc79bbd129e6b391e0",
+   "bytes": 107418,
+   "sha256": "c840f8321fe6dcea45dbbde105c4de3b001d582f695e7dfeb9f468c1d0678653",
    "sourceFile": "353___Hafs39__DM.ai"
   },
   {
    "page": 354,
    "path": "public/mushaf-pages/page354.webp",
-   "bytes": 87460,
-   "sha256": "88442d2799a46d118795ee959a514b9aa9adf93b271aa1842f986a3efb146d03",
+   "bytes": 112496,
+   "sha256": "872ab3fbcbe6a7934e0d4e35bc1f43248a4677b60bc5713373da49b5a30362b8",
    "sourceFile": "354___Hafs39__DM.ai"
   },
   {
    "page": 355,
    "path": "public/mushaf-pages/page355.webp",
-   "bytes": 98158,
-   "sha256": "bbaeff594cddeadb10963198f151d813320c7c380fe9017bbbf97b290c71d75c",
+   "bytes": 110692,
+   "sha256": "0dd684dee54fce4c088ba0d5de8b308d7b0dc1e4bca232f192f5b63dff35a6ef",
    "sourceFile": "355___Hafs39__DM.ai"
   },
   {
    "page": 356,
    "path": "public/mushaf-pages/page356.webp",
-   "bytes": 87868,
-   "sha256": "894e3633c5dafb39a4f88640590422a9ea7de31bdfe9e55606bc1dc2748539df",
+   "bytes": 75552,
+   "sha256": "60e4992707b98429799faf9ccd9c18b9119713ec0f90e101c2834665d9a12c0e",
    "sourceFile": "356___Hafs39__DM.ai"
   },
   {
    "page": 357,
    "path": "public/mushaf-pages/page357.webp",
-   "bytes": 98126,
-   "sha256": "a49e8dec683c138e2b3c31ce095a783ebffb1e0e7fa75edb10b334bd85a8d834",
+   "bytes": 109254,
+   "sha256": "877429802e07f9ace8ce2d2933d360299a69eb38dfea918eaa4d3bb8f77dcc80",
    "sourceFile": "357___Hafs39__DM.ai"
   },
   {
    "page": 358,
    "path": "public/mushaf-pages/page358.webp",
-   "bytes": 89380,
-   "sha256": "9222e40d60cb0aa7ffda72b20b99c7d01d105c33a92549791dd58799f8524180",
+   "bytes": 98930,
+   "sha256": "9663b7f3ad664893fb740fb20fe70b3203a47337eb1cd051f8c45af01ed44abf",
    "sourceFile": "358___Hafs39__DM.ai"
   },
   {
    "page": 359,
    "path": "public/mushaf-pages/page359.webp",
-   "bytes": 78342,
-   "sha256": "c70542751235390de241c6a2fa2bd6ff3ea6e5d1df88af85a6353d75b7205d35",
+   "bytes": 61258,
+   "sha256": "152d586b21bf92946726edfded789ef837608813355b7ff902bcc4b40d8ab610",
    "sourceFile": "359___Hafs39__DM.ai"
   },
   {
    "page": 360,
    "path": "public/mushaf-pages/page360.webp",
-   "bytes": 91512,
-   "sha256": "9518dc61c8a9e70558042f3e8a9c7f3c3f222a4bcbf3473e935586c019b0b9a4",
+   "bytes": 101574,
+   "sha256": "4f89689c3da41217cfce787a08bf3d0a2ab1866d602e43f9b23c336c1eba9711",
    "sourceFile": "360___Hafs39__DM.ai"
   },
   {
    "page": 361,
    "path": "public/mushaf-pages/page361.webp",
-   "bytes": 88626,
-   "sha256": "89b53f6ab5b296ea8030a569598cbff8786309af3e8f58f20767ddd69f4f60d9",
+   "bytes": 97886,
+   "sha256": "d1973a62ff3a153dc6758ced745dbed728a5da2ea63c722d8a5d67d6c698c6c9",
    "sourceFile": "361___Hafs39__DM.ai"
   },
   {
    "page": 362,
    "path": "public/mushaf-pages/page362.webp",
-   "bytes": 83758,
-   "sha256": "d0fbdfd4868878262ed6a607a39e0a374f0cc669ed392c9dfac2022f8b23cc6d",
+   "bytes": 74028,
+   "sha256": "65b66f3d89916a8f0e06c4c05d4ec4616b5b79f0181b5c35f6a383b5b6e0cf4d",
    "sourceFile": "362___Hafs39__DM.ai"
   },
   {
    "page": 363,
    "path": "public/mushaf-pages/page363.webp",
-   "bytes": 91022,
-   "sha256": "737d3e24ccb1a31cec1b850365827fc8e3a2fa131e21b815c63e70efb2abe771",
+   "bytes": 100636,
+   "sha256": "81e1d8c49d5578c299b96f1f73441057927efdb4bcc51849dac94f5aaf69af90",
    "sourceFile": "363___Hafs39__DM.ai"
   },
   {
    "page": 364,
    "path": "public/mushaf-pages/page364.webp",
-   "bytes": 82074,
-   "sha256": "e2214a0a31d73c2cb6c3e8cdbedc93eef56216439b3ffdbd57f97fe79508f847",
+   "bytes": 81810,
+   "sha256": "9a88005321355529968414cf2961b102993a5b6f01eef311497b0ac45d95be60",
    "sourceFile": "364___Hafs39__DM.ai"
   },
   {
    "page": 365,
    "path": "public/mushaf-pages/page365.webp",
-   "bytes": 79420,
-   "sha256": "a16746cf2fdb95744a172d8e118327f38f31637512c5ce928f41751b570cfa5b",
+   "bytes": 101434,
+   "sha256": "96248b6d35f64576e4f6d51f1ac196c34d0c56337d6b676b53e016ed3e628a95",
    "sourceFile": "365___Hafs39__DM.ai"
   },
   {
    "page": 366,
    "path": "public/mushaf-pages/page366.webp",
-   "bytes": 85562,
-   "sha256": "3c4fcc658eade9333f0b1d9604badb164bdcfdf5f4b5e8e6847a797f2e0f0ff0",
+   "bytes": 93516,
+   "sha256": "b3f0c49b95953baa0644f25700a6e10019452eba4f5b1647786b5e907b68eda1",
    "sourceFile": "366___Hafs39__DM.ai"
   },
   {
    "page": 367,
    "path": "public/mushaf-pages/page367.webp",
-   "bytes": 82174,
-   "sha256": "a92a27f10ab9fd6ad1b33885e9afd65c77baf2847dfd16ff6e4b9275773c06f3",
+   "bytes": 71436,
+   "sha256": "80f4852c6084282eac4304ab6b71a264e9090cf501da7fc02fc4a84c27acbc15",
    "sourceFile": "367___Hafs39__DM.ai"
   },
   {
    "page": 368,
    "path": "public/mushaf-pages/page368.webp",
-   "bytes": 94860,
-   "sha256": "bf1524b3652860b6d407a9b67c6e397ac8f44015e28e48ff9670eb1888beec1a",
+   "bytes": 106052,
+   "sha256": "d7cd75ff30ad20731876afd8476afc1ad583545d8519339790c6c18fdbb4d3b6",
    "sourceFile": "368___Hafs39__DM.ai"
   },
   {
    "page": 369,
    "path": "public/mushaf-pages/page369.webp",
-   "bytes": 87268,
-   "sha256": "a3f0789cf4edcab7c4491795b2893289fd7af3408e3546d06b6f60fd651513cb",
+   "bytes": 87764,
+   "sha256": "aeade7ecf07dc383faa3bbd007b4e2c836c30e776b89b161f3a30c2c7f390a0f",
    "sourceFile": "369___Hafs39__DM.ai"
   },
   {
    "page": 370,
    "path": "public/mushaf-pages/page370.webp",
-   "bytes": 93994,
-   "sha256": "acc064876ea7ae43270d90542a02787c7aab1aebd00ceb136bcd9d7dca9e508b",
+   "bytes": 104458,
+   "sha256": "65ed899f17a4bb6e9c0b47c603142277a50b5e79bec449fd53ef8cc45c9aecc3",
    "sourceFile": "370___Hafs39__DM.ai"
   },
   {
    "page": 371,
    "path": "public/mushaf-pages/page371.webp",
-   "bytes": 85114,
-   "sha256": "bd4342f12a6b3259495e0a450a1af03c60b75c4304bcf15fea88c85eb60f42ee",
+   "bytes": 78538,
+   "sha256": "c6eb600f8105ebecfcf5124e917ba145b2d9471fa2be00906d4bfbf4c5eb4b92",
    "sourceFile": "371___Hafs39__DM.ai"
   },
   {
    "page": 372,
    "path": "public/mushaf-pages/page372.webp",
-   "bytes": 97972,
-   "sha256": "7c56558686cf9f263d4b46c13f86eef9b357cfd6afb4745a6c20fbbcc7023ce5",
+   "bytes": 110086,
+   "sha256": "79957d2883c8dffbacdbe1f32afa17ac01e585bc8b9f61d17d984c3f8a25c8d0",
    "sourceFile": "372___Hafs39__DM.ai"
   },
   {
    "page": 373,
    "path": "public/mushaf-pages/page373.webp",
-   "bytes": 96242,
-   "sha256": "47fbf07fc379ee27a91b657b25260f8bcbd08073d7c61b31d0c708867d2a5fe3",
+   "bytes": 107200,
+   "sha256": "ac23abbd0cd97459b185e6b3208e10f89e97a97cde46289b8d97b49ecf50747a",
    "sourceFile": "373___Hafs39__DM.ai"
   },
   {
    "page": 374,
    "path": "public/mushaf-pages/page374.webp",
-   "bytes": 86412,
-   "sha256": "d0e993310d46f0121e44b08d50418c015594263555fdd01d01c174ebbb57b7cc",
+   "bytes": 68400,
+   "sha256": "333b87d12c1ff89b640febbaf232259463ef684f6455a436574611c8f9dc3708",
    "sourceFile": "374___Hafs39__DM.ai"
   },
   {
    "page": 375,
    "path": "public/mushaf-pages/page375.webp",
-   "bytes": 93844,
-   "sha256": "a9ed00c54f39631dde8dc3b9aff789c57afb1bd7fa4e4727a6616e80098494fa",
+   "bytes": 105240,
+   "sha256": "a81765101305eb6484f8bf788ba80bfc5929fa73d77a1f69bea422e71a9f962d",
    "sourceFile": "375___Hafs39__DM.ai"
   },
   {
    "page": 376,
    "path": "public/mushaf-pages/page376.webp",
-   "bytes": 91010,
-   "sha256": "756beb25b3cadfbc1a95f817f7e373ffeac33855458b352934633c9eb9e81066",
+   "bytes": 101574,
+   "sha256": "3a8ac15e4e7e27556bbfd196870ec22dd0ff9480052b381b97558b20befdef8e",
    "sourceFile": "376___Hafs39__DM.ai"
   },
   {
    "page": 377,
    "path": "public/mushaf-pages/page377.webp",
-   "bytes": 83344,
-   "sha256": "430e8294cbb816df13762c8c24a79982a597d350912394153a1a0ce181b43e2b",
+   "bytes": 73400,
+   "sha256": "62356cc8d1f377f71c2503c97a49b69c440f22ce0c1672e86c17fae902883552",
    "sourceFile": "377___Hafs39__DM.ai"
   },
   {
    "page": 378,
    "path": "public/mushaf-pages/page378.webp",
-   "bytes": 94128,
-   "sha256": "85329833e3717ca85cad486cc2a3b555d041924759ee063de6440faf47f3ea61",
+   "bytes": 104762,
+   "sha256": "e3f9955ee9fb0eed9e97b2f6b1a4bdeca672c5143a519a18f4075dc9193b0751",
    "sourceFile": "378___Hafs39__DM.ai"
   },
   {
    "page": 379,
    "path": "public/mushaf-pages/page379.webp",
-   "bytes": 85414,
-   "sha256": "30102666acf48d6cae006a2f670b624817f319818aafeea2bceaec5c62a8853d",
+   "bytes": 108440,
+   "sha256": "9f518b195899ffbf23e11769362c2e94cba86d1cb8c0df4525b64e61933fa9aa",
    "sourceFile": "379___Hafs39__DM.ai"
   },
   {
    "page": 380,
    "path": "public/mushaf-pages/page380.webp",
-   "bytes": 101558,
-   "sha256": "6ac76458a27bb4feb66b47da3a57d7ce329e37cf4790f0822701aabcea6f13e4",
+   "bytes": 113694,
+   "sha256": "df3dc947fe1ec02ed7355ce560638696fad81cc7a1feb724b9bf4388bb27e85e",
    "sourceFile": "380___Hafs39__DM.ai"
   },
   {
    "page": 381,
    "path": "public/mushaf-pages/page381.webp",
-   "bytes": 89074,
-   "sha256": "caf13ba355b23838945abbe7a9453b8889526235baff981164c15b1735d58cfd",
+   "bytes": 98722,
+   "sha256": "99624c291ba5fe8eb5b8812de97730aa3411383d4714a3be9fd4963b86c78dd9",
    "sourceFile": "381___Hafs39__DM.ai"
   },
   {
    "page": 382,
    "path": "public/mushaf-pages/page382.webp",
-   "bytes": 78560,
-   "sha256": "7632303d567438cd77d325d6ab9250c9e180df6db2ca509162d95a476d770d5a",
+   "bytes": 70024,
+   "sha256": "62e2f7ae730735caec57458a8333e16dbed3d2cd61d7b25ba6d159867d5f92bd",
    "sourceFile": "382___Hafs39__DM.ai"
   },
   {
    "page": 383,
    "path": "public/mushaf-pages/page383.webp",
-   "bytes": 93864,
-   "sha256": "eb472d59b35085e9f87fcd544485fd6b45bc4513a7f2c635dc6d64c7971c3c91",
+   "bytes": 104528,
+   "sha256": "831330e0ce8530f3744109a56d3cf59331e1e80e29197c06741fc1e814eaa3b2",
    "sourceFile": "383___Hafs39__DM.ai"
   },
   {
    "page": 384,
    "path": "public/mushaf-pages/page384.webp",
-   "bytes": 84318,
-   "sha256": "bf13f37529ee453297eecefdb6bd5c4c99285cb33b3bb84daacd9fa5d3391db5",
+   "bytes": 56200,
+   "sha256": "6a34d412f7a93f26cf54603e914454fcca91fcb7a2e00f6a8a53db494eb0d488",
    "sourceFile": "384___Hafs39__DM.ai"
   },
   {
    "page": 385,
    "path": "public/mushaf-pages/page385.webp",
-   "bytes": 86222,
-   "sha256": "3a9d2681bbccb467d02723c6fea9dc8a9e714badead389744302b456ed01c84d",
+   "bytes": 95016,
+   "sha256": "775094b9921f3452c04cb29f917db4596e9cef69f27513f966b2b2191c47faad",
    "sourceFile": "385___Hafs39__DM.ai"
   },
   {
    "page": 386,
    "path": "public/mushaf-pages/page386.webp",
-   "bytes": 77134,
-   "sha256": "ecaab60403905009ecf4cc7b4c3d9a400100bbedbdb74ef610f4a2a196081dc7",
+   "bytes": 55440,
+   "sha256": "ed0f4341deb8b44fc816673f3fb897c6f2aee2635b647fe964340f96b2f50839",
    "sourceFile": "386___Hafs39__DM.ai"
   },
   {
    "page": 387,
    "path": "public/mushaf-pages/page387.webp",
-   "bytes": 98248,
-   "sha256": "de6fefca610fbb37df1e49c10023ffcea5b0679b9b265126938966b342465f46",
+   "bytes": 108856,
+   "sha256": "395f478dc7b77bf2fafca1458a970ecf38f51c5e44af1ab08c419bf883d08b75",
    "sourceFile": "387___Hafs39__DM.ai"
   },
   {
    "page": 388,
    "path": "public/mushaf-pages/page388.webp",
-   "bytes": 90944,
-   "sha256": "3f905132bac19216891accb8f7d7fbb4e25e0e0adc4d49372d29e7e3b4f21750",
+   "bytes": 100596,
+   "sha256": "92bc3ddde373aef36d2b46ee83d5b10ef8c7b2606f82466bd00ae7a5194e941f",
    "sourceFile": "388___Hafs39__DM.ai"
   },
   {
    "page": 389,
    "path": "public/mushaf-pages/page389.webp",
-   "bytes": 79806,
-   "sha256": "1f177e2c0d89df06c8bd450fb137b02a845a4041821938990b459bdce2de6d00",
+   "bytes": 74036,
+   "sha256": "bd5e20bf9992aac7a2c9dc3626aec55abdf71a34f8486c9e1e92fe8815779d42",
    "sourceFile": "389___Hafs39__DM.ai"
   },
   {
    "page": 390,
    "path": "public/mushaf-pages/page390.webp",
-   "bytes": 88304,
-   "sha256": "a46ba629ab8c651ff78e711bb2e3abe75f1eb0596c81d2ca4fe80d467615b135",
+   "bytes": 97100,
+   "sha256": "bd82bba445257fd0684348c3a1449b88a62e8439e974b12308b0c6750029b031",
    "sourceFile": "390___Hafs39__DM.ai"
   },
   {
    "page": 391,
    "path": "public/mushaf-pages/page391.webp",
-   "bytes": 90974,
-   "sha256": "a9a5a2ca11cbabc528e8a1b9731ee38ad50a00ea624c2d7d4030c5e2762b92c1",
+   "bytes": 101084,
+   "sha256": "a837ed09c7d518b5cc7ae356edbde37a56ac2ae5ac4110745d0778c3333e169c",
    "sourceFile": "391___Hafs39__DM.ai"
   },
   {
    "page": 392,
    "path": "public/mushaf-pages/page392.webp",
-   "bytes": 82098,
-   "sha256": "8bff69ceecc40c375020bf7265af46998d658c265b753109c38dbb7ca3dd1492",
+   "bytes": 72406,
+   "sha256": "f3a0ffea1e30c9c9a593c519cb9def4cfd3ceebafd6886c5e98d635fd54e7b36",
    "sourceFile": "392___Hafs39__DM.ai"
   },
   {
    "page": 393,
    "path": "public/mushaf-pages/page393.webp",
-   "bytes": 95276,
-   "sha256": "48b139232dcd5e7f04d9e4445eacc6149694199ce7f2367dc6b25964941c03b2",
+   "bytes": 106570,
+   "sha256": "dbfdd705e393d385e9711d0eca95aeed666b85f5a131aa9e015379d684742a8f",
    "sourceFile": "393___Hafs39__DM.ai"
   },
   {
    "page": 394,
    "path": "public/mushaf-pages/page394.webp",
-   "bytes": 80504,
-   "sha256": "f2c960d71600413ca47bf08266654655bc30f825a71a6f70fb2b677ea2f95abd",
+   "bytes": 102516,
+   "sha256": "2e79727bd445e9e56dc597d7f7c7303faceb1f24625dee8c02ac29e61015c945",
    "sourceFile": "394___Hafs39__DM.ai"
   },
   {
    "page": 395,
    "path": "public/mushaf-pages/page395.webp",
-   "bytes": 93074,
-   "sha256": "e942764911e1c49d3826ba0a314078cba914f76c8675c0759150fd96d804c6f1",
+   "bytes": 103560,
+   "sha256": "165487412e8c5d04718c4f0839b22554297cd9d58e5353e831970f2575008616",
    "sourceFile": "395___Hafs39__DM.ai"
   },
   {
    "page": 396,
    "path": "public/mushaf-pages/page396.webp",
-   "bytes": 76828,
-   "sha256": "26b089cc50c3331e3aba72f2890d49a43ece72481a14fadf6c9dd23ede919b66",
+   "bytes": 97588,
+   "sha256": "42eb536b738cc80d545c844992bc8be3fe2224de62928f53ca8ff4eef396a930",
    "sourceFile": "396___Hafs39__DM.ai"
   },
   {
    "page": 397,
    "path": "public/mushaf-pages/page397.webp",
-   "bytes": 92248,
-   "sha256": "fc3c17db89ab899c5e177ebf439e89400b0d91c03432e7a6d50171ed776d32ec",
+   "bytes": 103234,
+   "sha256": "835910d2ea0a841ec111ade2b1cb00cfb55aaeb13f82cde29e48d50ecb3087b4",
    "sourceFile": "397___Hafs39__DM.ai"
   },
   {
    "page": 398,
    "path": "public/mushaf-pages/page398.webp",
-   "bytes": 91434,
-   "sha256": "ffc8055810872d6b871088fe6192e4de0276fcd3ee0a4cfe950636725daedebe",
+   "bytes": 101932,
+   "sha256": "0f86451c87a31062517e9c0a2b15aa23c1d644e3dc27388c087bbc21b6881921",
    "sourceFile": "398___Hafs39__DM.ai"
   },
   {
    "page": 399,
    "path": "public/mushaf-pages/page399.webp",
-   "bytes": 76770,
-   "sha256": "47dd4301984c3e17a0ee409fa4aa4823ccb4f0d86bbf81e2649c46490dda9bf3",
+   "bytes": 96600,
+   "sha256": "dabc980429fce431e90e8b5099be905e611771ae43de35e2436b5879e8faa5c0",
    "sourceFile": "399___Hafs39__DM.ai"
   },
   {
    "page": 400,
    "path": "public/mushaf-pages/page400.webp",
-   "bytes": 86468,
-   "sha256": "bfdd6a5005d6234449f1e26a54d4529100ab59c7bf363742b2206272df0fa4c5",
+   "bytes": 95672,
+   "sha256": "da1f579fa3adb344644bf48163bef3816d9f5988ba3ec5886eab161b3c6f6595",
    "sourceFile": "400___Hafs39__DM.ai"
   },
   {
    "page": 401,
    "path": "public/mushaf-pages/page401.webp",
-   "bytes": 86576,
-   "sha256": "db5a1055bd68c4a3a174040cc92be80e820a94cfa116de565661a5b054456b2d",
+   "bytes": 96062,
+   "sha256": "a32bce4dfe4ecac7d6a600ebd0dcd9cebecc60bde4430869280ac606881ed003",
    "sourceFile": "401___Hafs39__DM.ai"
   },
   {
    "page": 402,
    "path": "public/mushaf-pages/page402.webp",
-   "bytes": 80088,
-   "sha256": "ecb0df3bbd754413da63e51bdc0d3f3ea8a742b59ec621c63ada2d25d6ca3aa1",
+   "bytes": 69250,
+   "sha256": "fdbcfd032817ac1cb886f1eeb744e9bb4a3abd1bf85bf026f4f47482cd92c016",
    "sourceFile": "402___Hafs39__DM.ai"
   },
   {
    "page": 403,
    "path": "public/mushaf-pages/page403.webp",
-   "bytes": 97332,
-   "sha256": "9d54efe56dc2defc9853364fafc9c209437b032c516733bc602ed2ce8212220a",
+   "bytes": 108614,
+   "sha256": "b76b555b633c368d88098960979a1c333c6a96f9e0ffb188b95530f85a2f2462",
    "sourceFile": "403___Hafs39__DM.ai"
   },
   {
    "page": 404,
    "path": "public/mushaf-pages/page404.webp",
-   "bytes": 74784,
-   "sha256": "7acd0eb689a8a8ea0fdee706e2e63ec4dd874eebed112eb91458f1d00105d52d",
+   "bytes": 55536,
+   "sha256": "86b1179fb68a0fb97e832dc2a9fb85dcc98f5a086e89007153467c20ed5ae8ab",
    "sourceFile": "404___Hafs39__DM.ai"
   },
   {
    "page": 405,
    "path": "public/mushaf-pages/page405.webp",
-   "bytes": 94660,
-   "sha256": "087841e951d9c4100ac73f75ac3b3eb4321c5b25de91599252c0e9fb4d64e196",
+   "bytes": 105682,
+   "sha256": "36a1ea2cb16adc8dc153e6655e1773eb7caed05fd0a48edc34bab59101e3e90b",
    "sourceFile": "405___Hafs39__DM.ai"
   },
   {
    "page": 406,
    "path": "public/mushaf-pages/page406.webp",
-   "bytes": 90918,
-   "sha256": "cf01714c5581f99b3366c77f599b8c6b9cc813039e5565ef9fea339a6f6d1018",
+   "bytes": 101152,
+   "sha256": "d302d6f784f4e334340ac7d9353804f901be48c618439cc9d037e43b64123ffd",
    "sourceFile": "406___Hafs39__DM.ai"
   },
   {
    "page": 407,
    "path": "public/mushaf-pages/page407.webp",
-   "bytes": 80726,
-   "sha256": "8da308cb92ce8e5418cb4cc55a95fa3c2a3c33095bbf403b86382b22398ad209",
+   "bytes": 64120,
+   "sha256": "92b6e4c2d8895045a7e223056010bcbbad0f811188b7c502336fefb15dfee7a2",
    "sourceFile": "407___Hafs39__DM.ai"
   },
   {
    "page": 408,
    "path": "public/mushaf-pages/page408.webp",
-   "bytes": 96396,
-   "sha256": "415173794d44770f8e1a6f23f8428dc7d32b7c9e9f22fc40afaa69e95b7c70a3",
+   "bytes": 108268,
+   "sha256": "158f27718ad4328333bb2faf410b6fcfce28398e7ef544183493f95ea82d2443",
    "sourceFile": "408___Hafs39__DM.ai"
   },
   {
    "page": 409,
    "path": "public/mushaf-pages/page409.webp",
-   "bytes": 98004,
-   "sha256": "6e1868a3c4e1775d489b4e5a6f929e8fdcced9e605320b7b502a44b5c62213fc",
+   "bytes": 108876,
+   "sha256": "c5e2d95a44e07c49ecd26c315071a5c6e7e365fff8e34f2c02225ed8a7ff7e97",
    "sourceFile": "409___Hafs39__DM.ai"
   },
   {
    "page": 410,
    "path": "public/mushaf-pages/page410.webp",
-   "bytes": 82856,
-   "sha256": "ebe7288bd861b8d4022f39156f8c46bb82f4fee6855e3e38d2f3586ded543f9b",
+   "bytes": 59810,
+   "sha256": "cfe6996cf034e2e030c3dc166555588d5ca854fbda77cc78271cc0d79a938d5c",
    "sourceFile": "410___Hafs39__DM.ai"
   },
   {
    "page": 411,
    "path": "public/mushaf-pages/page411.webp",
-   "bytes": 86826,
-   "sha256": "a1c40515b69c193fb071739f9b9b9ef0409eb24264df70701edd6699e14c88f1",
+   "bytes": 95496,
+   "sha256": "1ff87075973987f9c8aed98b2f1539984a51f9f2b0affdbc652691ef3784481e",
    "sourceFile": "411___Hafs39__DM.ai"
   },
   {
    "page": 412,
    "path": "public/mushaf-pages/page412.webp",
-   "bytes": 95156,
-   "sha256": "0bc0419d88a207b23a9b670fb2ea4284cc97183abc0c33a7bea35e5cdd64ba8e",
+   "bytes": 106384,
+   "sha256": "d8ccb1bcad55aa5a4dee8c60cfde86c39ec2ece6515af3658186c90a82ae255f",
    "sourceFile": "412___Hafs39__DM.ai"
   },
   {
    "page": 413,
    "path": "public/mushaf-pages/page413.webp",
-   "bytes": 83268,
-   "sha256": "2be1b529f811e3bd6d1108b959005a11a923007ac74f8a56b6b390fd10fcea61",
+   "bytes": 83422,
+   "sha256": "3ca5b6d243c06c33a7983c5b8f8459011404361670fa51a9a086c84d228efe1e",
    "sourceFile": "413___Hafs39__DM.ai"
   },
   {
    "page": 414,
    "path": "public/mushaf-pages/page414.webp",
-   "bytes": 92734,
-   "sha256": "cdd70f771a6e1d2a42451d4adbe46b50a6fda0a2f4e90bd2ee4b984f8e7affe4",
+   "bytes": 102572,
+   "sha256": "3ff166fdf1bd646603e3cfb15ae2dfd39349bcd6e99a215f234f21b3a8f483bd",
    "sourceFile": "414___Hafs39__DM.ai"
   },
   {
    "page": 415,
    "path": "public/mushaf-pages/page415.webp",
-   "bytes": 79248,
-   "sha256": "9bf660e8c5d7e12f12fec51448a71ac435668349edd086ce2d65108afa86deaf",
+   "bytes": 66800,
+   "sha256": "5503eaa39e8984a3a8a0f3fb19e1640f5b907f199bcdb38c82e7ab30feec6a2d",
    "sourceFile": "415___Hafs39__DM.ai"
   },
   {
    "page": 416,
    "path": "public/mushaf-pages/page416.webp",
-   "bytes": 80998,
-   "sha256": "d053a522f302131cb9a62a4c6e221f3e58a45e7632a45f47035037627846d4f0",
+   "bytes": 102472,
+   "sha256": "29e38d8a7482577e5758a5512c2baf46f78fd9908631f4a4b982a9eb32898976",
    "sourceFile": "416___Hafs39__DM.ai"
   },
   {
    "page": 417,
    "path": "public/mushaf-pages/page417.webp",
-   "bytes": 87422,
-   "sha256": "93893998b62acb2bb8e1bc0d0608e3f338071474715dc939677bed0951898b61",
+   "bytes": 96074,
+   "sha256": "e9e9de188446cc82207106a0e4a60eca8dc4b75255551ece8b66905f0d44b73a",
    "sourceFile": "417___Hafs39__DM.ai"
   },
   {
    "page": 418,
    "path": "public/mushaf-pages/page418.webp",
-   "bytes": 81860,
-   "sha256": "be794847bde5b1476793a64b1a77c2d658cab68a702de8635a41c72e77ca1432",
+   "bytes": 69644,
+   "sha256": "85cf618459490e444103cdf4bec0e3b1290e377411bf39bb7b6b51317a07ba37",
    "sourceFile": "418___Hafs39__DM.ai"
   },
   {
    "page": 419,
    "path": "public/mushaf-pages/page419.webp",
-   "bytes": 97016,
-   "sha256": "d02a13d7f90366a068b3c50b04cc0f553aa17a2550c0cca7f2f16ff2e1710a49",
+   "bytes": 108006,
+   "sha256": "2fd2acea0bf8d322f037c58f2df8a20814a5079bf8c783e5f33b9018419027ae",
    "sourceFile": "419___Hafs39__DM.ai"
   },
   {
    "page": 420,
    "path": "public/mushaf-pages/page420.webp",
-   "bytes": 86382,
-   "sha256": "d230a4a0d59afc1b478512f9c9dcd29c7c15f2a285b7ec2454964816c3f0b0d7",
+   "bytes": 62208,
+   "sha256": "4353b95edf5597a97cf33302c3a234c771594bcb86f97c9b00c23ccb921c883c",
    "sourceFile": "420___Hafs39__DM.ai"
   },
   {
    "page": 421,
    "path": "public/mushaf-pages/page421.webp",
-   "bytes": 94650,
-   "sha256": "08c3e30c6d992b81c5d5db242f6504182930a047447ffa51262afaf578e7480b",
+   "bytes": 104530,
+   "sha256": "8e4a757eb921486e0f4aed3d38b599f74dba044e01cf40cba8f456e3ed32227d",
    "sourceFile": "421___Hafs39__DM.ai"
   },
   {
    "page": 422,
    "path": "public/mushaf-pages/page422.webp",
-   "bytes": 79618,
-   "sha256": "5e07ff42674bfc1361c00bda2f562c31a0d54e6ff6babbcb60400f184b4466b8",
+   "bytes": 69766,
+   "sha256": "d32db25f5e2fbea62b1ac989a2d69dc3c0a4c2ef83c4e40e7ebfcd34705e4ccc",
    "sourceFile": "422___Hafs39__DM.ai"
   },
   {
    "page": 423,
    "path": "public/mushaf-pages/page423.webp",
-   "bytes": 99120,
-   "sha256": "444aa1a2180ef466f6b26ecc2293d9205c23ae612a8f78fa2b3184797c6cad8a",
+   "bytes": 109510,
+   "sha256": "27d44c4ece98ef6de8959f6de23fbb2727dd9409ab97554a0a299b6579ae36b7",
    "sourceFile": "423___Hafs39__DM.ai"
   },
   {
    "page": 424,
    "path": "public/mushaf-pages/page424.webp",
-   "bytes": 93730,
-   "sha256": "ca82c120f3814a8df7af9511514d615015524d04970633946d5306564070d626",
+   "bytes": 103514,
+   "sha256": "6fad28be3ceec52b7bb8321c15cb71946a73d66d9aa341b539eb2c219f77dece",
    "sourceFile": "424___Hafs39__DM.ai"
   },
   {
    "page": 425,
    "path": "public/mushaf-pages/page425.webp",
-   "bytes": 82544,
-   "sha256": "189856a306e5aeb077393a21fabecd7f90b596ba04b5f5458b1d5d297313920e",
+   "bytes": 76512,
+   "sha256": "09d04d82b953da84cc349d12ee47b2b48471be7939a9458a0dbb6e84af149c4a",
    "sourceFile": "425___Hafs39__DM.ai"
   },
   {
    "page": 426,
    "path": "public/mushaf-pages/page426.webp",
-   "bytes": 83022,
-   "sha256": "2fe366c39f3a58082dd8ccdeb16b964f0ed9ce923f12e8fa5f243d431d432421",
+   "bytes": 83214,
+   "sha256": "8c9979a103863d4a8d1cee94c5c71d46fed442830799d7346e800352c5603269",
    "sourceFile": "426___Hafs39__DM.ai"
   },
   {
    "page": 427,
    "path": "public/mushaf-pages/page427.webp",
-   "bytes": 97842,
-   "sha256": "2b84df48ec303dd58c81a57474208d1c3a34feb03761cd733e85c84183f0dd3f",
+   "bytes": 108118,
+   "sha256": "8feb8be279474f8a18b330851fc31ff0e74217b2c6c366b4424f0b9cbf8b7820",
    "sourceFile": "427___Hafs39__DM.ai"
   },
   {
    "page": 428,
    "path": "public/mushaf-pages/page428.webp",
-   "bytes": 86054,
-   "sha256": "728a080f5661c3f77a0f5b3e20c6f1358889843d98c99af844e001ec86f8fd5a",
+   "bytes": 93532,
+   "sha256": "cc38d78eb2975878823b249301f91d7b9c27f2fc0596c6a25835b9010ee981c8",
    "sourceFile": "428___Hafs39__DM.ai"
   },
   {
    "page": 429,
    "path": "public/mushaf-pages/page429.webp",
-   "bytes": 83380,
-   "sha256": "e23de530b67aa37ecfb257e41648db7084541be3415652d06f50d40bbbb93e0f",
+   "bytes": 55210,
+   "sha256": "078abf4218d4598d37940172071ff80ef4ad3b64ce073e2c25a6aac777278fcf",
    "sourceFile": "429___Hafs39__DM.ai"
   },
   {
    "page": 430,
    "path": "public/mushaf-pages/page430.webp",
-   "bytes": 93986,
-   "sha256": "5990782ed6fe04a069dee1d480e7f34b901bd232c810acbc3a8fd3d3e77ab116",
+   "bytes": 104026,
+   "sha256": "6640905b954e2ff0afcf7819839166bc203c39a2469c70067b6faa3ef35fa71b",
    "sourceFile": "430___Hafs39__DM.ai"
   },
   {
    "page": 431,
    "path": "public/mushaf-pages/page431.webp",
-   "bytes": 80912,
-   "sha256": "c1f9438696dc92bf3300f51ead94a8d4b11cd88c9ecd1f2af52cfa44ee67e2ce",
+   "bytes": 60172,
+   "sha256": "dd977a61bc683b0c7a970b4803097fbb4cfc5233e497ccca9b2147d34ce8b3e9",
    "sourceFile": "431___Hafs39__DM.ai"
   },
   {
    "page": 432,
    "path": "public/mushaf-pages/page432.webp",
-   "bytes": 96094,
-   "sha256": "69bd6c6a509e505e4e02414c570bace326d7ca6f25020097b01c68fb9c839322",
+   "bytes": 107212,
+   "sha256": "f888b1df27aaea21f49fd40e86702e04247c8896138fb36a88a8b1e067a236e2",
    "sourceFile": "432___Hafs39__DM.ai"
   },
   {
    "page": 433,
    "path": "public/mushaf-pages/page433.webp",
-   "bytes": 86842,
-   "sha256": "518603afe446c506d3f84d777294182954c9856fc4f45ec25aaa4539783212fe",
+   "bytes": 86764,
+   "sha256": "8973285f66f4d529cd8f69da71050be16de02cc283fbc442584371e3ae60c0d1",
    "sourceFile": "433___Hafs39__DM.ai"
   },
   {
    "page": 434,
    "path": "public/mushaf-pages/page434.webp",
-   "bytes": 90270,
-   "sha256": "2518e9006547ef1e75d6f55a6f5f53e04e85f9e6822d4318dae409a999630d8c",
+   "bytes": 99910,
+   "sha256": "f010fb7296fb4951885b1cdb96800089964ba919c4c3ba5b04b4bce6ceedd5e5",
    "sourceFile": "434___Hafs39__DM.ai"
   },
   {
    "page": 435,
    "path": "public/mushaf-pages/page435.webp",
-   "bytes": 102454,
-   "sha256": "7eb4d8174661f920721e68662278555dd2630721189152187e9990d7c6e580c0",
+   "bytes": 113114,
+   "sha256": "b93b405c6816ba0f67d80a4cc87cc7ccc15f34266942f8ad046e1d06cded617a",
    "sourceFile": "435___Hafs39__DM.ai"
   },
   {
    "page": 436,
    "path": "public/mushaf-pages/page436.webp",
-   "bytes": 81504,
-   "sha256": "fa9c7438d75a52740c1bcd8d571c80dd75a5ef2ade35e84ccd99891d13eebe1c",
+   "bytes": 104268,
+   "sha256": "36fcd536d8000b00c6c481b98eceb7828f50e7f27aab8b4ab7e6a0ab5ac2f1d8",
    "sourceFile": "436___Hafs39__DM.ai"
   },
   {
    "page": 437,
    "path": "public/mushaf-pages/page437.webp",
-   "bytes": 93490,
-   "sha256": "3b5938c78f809282b71434c1fd3f6f759eb20ad651d367e9487e66d61a285a96",
+   "bytes": 104384,
+   "sha256": "2f5f4b60d3d64189f06f015317c84cd70a8ee0fa49ccf042b1a255cf76b9a6f0",
    "sourceFile": "437___Hafs39__DM.ai"
   },
   {
    "page": 438,
    "path": "public/mushaf-pages/page438.webp",
-   "bytes": 92078,
-   "sha256": "38725234438ba772239fa5d52a73c5d06f5610c4a5ffeeb76bd79caeee092711",
+   "bytes": 102988,
+   "sha256": "3d8c4987ec89c950ecb79d4e06c13edc98bc6e02eaf25d5b8e200d8a36f6dd77",
    "sourceFile": "438___Hafs39__DM.ai"
   },
   {
    "page": 439,
    "path": "public/mushaf-pages/page439.webp",
-   "bytes": 87980,
-   "sha256": "b2c84259d660e5920d9e99b9175cd382c22b9bde01cb88a38196c1631951ceed",
+   "bytes": 112568,
+   "sha256": "df081460ec0ee0f9d0d9554d96c97fbebe0113ecb93616c89b2c2e421f6b2b81",
    "sourceFile": "439___Hafs39__DM.ai"
   },
   {
    "page": 440,
    "path": "public/mushaf-pages/page440.webp",
-   "bytes": 83920,
-   "sha256": "f8b636953d1e760a7db3e59a312fda3eb848a463377059517b9a61383b7e04e7",
+   "bytes": 92396,
+   "sha256": "2b6f921f52ab2c5ae4bb8b5346845752be24dc72ef6f70e0fbded22383782a06",
    "sourceFile": "440___Hafs39__DM.ai"
   },
   {
    "page": 441,
    "path": "public/mushaf-pages/page441.webp",
-   "bytes": 92982,
-   "sha256": "57b6e09b6acefcce331ac15081901054d45370c88328871c3455b5054e944f51",
+   "bytes": 102802,
+   "sha256": "a469ed06328c26dc5acf25d5b239dd710d835a65075a3da11df25571ec35cd03",
    "sourceFile": "441___Hafs39__DM.ai"
   },
   {
    "page": 442,
    "path": "public/mushaf-pages/page442.webp",
-   "bytes": 80970,
-   "sha256": "e703cb0fa09f7149e2802129ca0857f768334d24ef3e0f9fe754fbb6cbfd42ce",
+   "bytes": 72262,
+   "sha256": "ff289bc6de3720a832d195a860eb49ad170c2126c49b788c2f026d1ea8d5b849",
    "sourceFile": "442___Hafs39__DM.ai"
   },
   {
    "page": 443,
    "path": "public/mushaf-pages/page443.webp",
-   "bytes": 81898,
-   "sha256": "eeb5ab762b158c704bfeca3e82e71be1d3879e0acfe60d787ae9262595d2dee4",
+   "bytes": 62818,
+   "sha256": "d3b62f1820713dec40ea783d3b9c5e79fc58149c5775e540485b5caee229f6e5",
    "sourceFile": "443___Hafs39__DM.ai"
   },
   {
    "page": 444,
    "path": "public/mushaf-pages/page444.webp",
-   "bytes": 81940,
-   "sha256": "006350beba556894f6addabe7ce3b84edb7d134b868edd636d4d58c3268e736b",
+   "bytes": 59502,
+   "sha256": "0cfdfedbe665e33155b18c9b8dda4fdc3bbcd0c201e017b6d3605af469f67d35",
    "sourceFile": "444___Hafs39__DM.ai"
   },
   {
    "page": 445,
    "path": "public/mushaf-pages/page445.webp",
-   "bytes": 89674,
-   "sha256": "ae3ab6745d1584af26ebccc2461c1ba1fa099162a2627a4597e3985d7bfc1ba0",
+   "bytes": 98910,
+   "sha256": "2b74f7f5b2c7df8fb8d579af89efcb9f2df31b8aade9418dc48ebfd418f3c7ab",
    "sourceFile": "445___Hafs39__DM.ai"
   },
   {
    "page": 446,
    "path": "public/mushaf-pages/page446.webp",
-   "bytes": 84626,
-   "sha256": "5de505720e65b30cf081c05ff3efe4037267feebcbd80b1b5c192e75b3d54816",
+   "bytes": 70944,
+   "sha256": "8b7b90ebcefad8fdd4cb2a4a376916f18f81015e7218c4155d5bb9c966b77e1c",
    "sourceFile": "446___Hafs39__DM.ai"
   },
   {
    "page": 447,
    "path": "public/mushaf-pages/page447.webp",
-   "bytes": 100092,
-   "sha256": "f3af7e1e701e0f4c4580a7097b340e9730ebf57f88f49cec8cbbd24c7d738c1c",
+   "bytes": 111392,
+   "sha256": "7f563d5290b9f9c5ebdc7e0781de7c3c48a8cadb9596d0ba94c466653b8cd82b",
    "sourceFile": "447___Hafs39__DM.ai"
   },
   {
    "page": 448,
    "path": "public/mushaf-pages/page448.webp",
-   "bytes": 95170,
-   "sha256": "960ddcb40c7c47a0978809729a8058ffbf48ccb08134a957864cf08ccc2aecd6",
+   "bytes": 105240,
+   "sha256": "02dc13063187e9b2c1f7c0b85da64d95f4bb2c2a27ebe36084793050a1c0d24b",
    "sourceFile": "448___Hafs39__DM.ai"
   },
   {
    "page": 449,
    "path": "public/mushaf-pages/page449.webp",
-   "bytes": 82972,
-   "sha256": "648f42357a88b24789744831c8df27ab872577f79563848acced244bf0da5010",
+   "bytes": 65632,
+   "sha256": "1bc2ce30204aeaae39057d9df0c038ce14c0aa15e527ad28971c5ca31f28bb00",
    "sourceFile": "449___Hafs39__DM.ai"
   },
   {
    "page": 450,
    "path": "public/mushaf-pages/page450.webp",
-   "bytes": 91136,
-   "sha256": "77dd23ad8ad83501088e81a2458ebb37d5402cd155a7abe99c3e51a059e830c4",
+   "bytes": 100992,
+   "sha256": "ebab99b200932da48090578f082f42b8ec38ee950088a43b5cbd6ccaf692a2a1",
    "sourceFile": "450___Hafs39__DM.ai"
   },
   {
    "page": 451,
    "path": "public/mushaf-pages/page451.webp",
-   "bytes": 82226,
-   "sha256": "b6c7096de54e5ea8259656c46fd38cbd72642e7c7caf6fe9937136f5e53fa0e4",
+   "bytes": 104440,
+   "sha256": "fdf34e849b0b09b0683b3894ed99c2caddcd8cb192015a51619db453c410d7a6",
    "sourceFile": "451___Hafs39__DM.ai"
   },
   {
    "page": 452,
    "path": "public/mushaf-pages/page452.webp",
-   "bytes": 93896,
-   "sha256": "aeeef902f1ba5db11cef1a1245097b232ff492ad5e5b0df73321ed7136e9a421",
+   "bytes": 104260,
+   "sha256": "1a53debb13df01ddbdc8e782b0e57f0fe9e8f302883645e890b940e16fb46d06",
    "sourceFile": "452___Hafs39__DM.ai"
   },
   {
    "page": 453,
    "path": "public/mushaf-pages/page453.webp",
-   "bytes": 96196,
-   "sha256": "40990a6bf9e6ee87ac0537dd245a84786be4662a5899be59aebbe26512fe5d27",
+   "bytes": 106840,
+   "sha256": "9d0dfce454410e3a9683576002dec42d7710cd3b3ad1e16b5d4ef6dde74cfebd",
    "sourceFile": "453___Hafs39__DM.ai"
   },
   {
    "page": 454,
    "path": "public/mushaf-pages/page454.webp",
-   "bytes": 87700,
-   "sha256": "7a5e2cc8aaca6a460c1b37a2cb0b2e36df8118b60b0af09b4639db313c8cc675",
+   "bytes": 111806,
+   "sha256": "d99e0efa62e8e3b16d6ce2934a14dda94d96ae217b824c162b34059a849ff798",
    "sourceFile": "454___Hafs39__DM.ai"
   },
   {
    "page": 455,
    "path": "public/mushaf-pages/page455.webp",
-   "bytes": 99940,
-   "sha256": "7c455a37d6e73739c69efbc390dcd62c86466aaff8a5562b79ddb59f6559b0e0",
+   "bytes": 110930,
+   "sha256": "e85e06652bcfc3bec3526082364b9b75d46ebcc10116ff3a7296fa988f784a9b",
    "sourceFile": "455___Hafs39__DM.ai"
   },
   {
    "page": 456,
    "path": "public/mushaf-pages/page456.webp",
-   "bytes": 84424,
-   "sha256": "43654cc0530a251459b925981bd7111aab4cd7874e3a355068133207b221235e",
+   "bytes": 107596,
+   "sha256": "d7e156e179773c74f7fc0f1841e821cdbd2cd939052c0e3724fe2c3eabbff7c0",
    "sourceFile": "456___Hafs39__DM.ai"
   },
   {
    "page": 457,
    "path": "public/mushaf-pages/page457.webp",
-   "bytes": 99576,
-   "sha256": "7e7fdcfd410278e5e129ad7f50ba38202d4742d7cd52a8528a7fde11370625d4",
+   "bytes": 111440,
+   "sha256": "9f7f88f6fc33e0f18cb66f2f1d04b34a6dea1561b50b96a721ac003e052bd72b",
    "sourceFile": "457___Hafs39__DM.ai"
   },
   {
    "page": 458,
    "path": "public/mushaf-pages/page458.webp",
-   "bytes": 87932,
-   "sha256": "660f9a369e6505c8f0edaf5f7d03213b7be85af7910cd96b642a16985342c9e1",
+   "bytes": 97448,
+   "sha256": "f0b2206b2d2b85984d7aba00e8c6bb7c647f37ecdc54b1a35f8cc38badebb326",
    "sourceFile": "458___Hafs39__DM.ai"
   },
   {
    "page": 459,
    "path": "public/mushaf-pages/page459.webp",
-   "bytes": 86586,
-   "sha256": "d44be7f5e85194b974cf412009b37a891096b36cf8f9ea09a20761931f8d475b",
+   "bytes": 110044,
+   "sha256": "2f78701c92bc836780908ed95dc363b83b3424e627b27e8926ab76b9f7c78310",
    "sourceFile": "459___Hafs39__DM.ai"
   },
   {
    "page": 460,
    "path": "public/mushaf-pages/page460.webp",
-   "bytes": 101548,
-   "sha256": "5703e921010a00754b3275639f60964039838f4b15951a5f324b14be9a5504a3",
+   "bytes": 113468,
+   "sha256": "91a041438ed070618ae0d2b99c2c6d9ecf3b4ce89846fb0a77b2e8e607b0fbd7",
    "sourceFile": "460___Hafs39__DM.ai"
   },
   {
    "page": 461,
    "path": "public/mushaf-pages/page461.webp",
-   "bytes": 96418,
-   "sha256": "177fd8e8e00abd56bb59d1b4ec7d64a351a4da44d733a6cc0e851b46c2570f3b",
+   "bytes": 106486,
+   "sha256": "8ec25f8b9572d70558abec75836593fc8bec6ca378978c68782cb52833e58dbf",
    "sourceFile": "461___Hafs39__DM.ai"
   },
   {
    "page": 462,
    "path": "public/mushaf-pages/page462.webp",
-   "bytes": 77918,
-   "sha256": "5cb74b726717a93cb3123249369cee6aaebc02f93056df7945df70f3bfabc830",
+   "bytes": 68300,
+   "sha256": "6c858aad934289b00d087acd7a64259dd6d0f213dccd535e307a4cdf076b90e8",
    "sourceFile": "462___Hafs39__DM.ai"
   },
   {
    "page": 463,
    "path": "public/mushaf-pages/page463.webp",
-   "bytes": 91696,
-   "sha256": "1fb8cec277a7f8650d1dee28619f5fb75a451196aaf054a0243d1eebc875829d",
+   "bytes": 101044,
+   "sha256": "e84cc196f0dc0a2873b8fc6f452d7ff6f77319d59fddc6f6a59aa1bb78e039dc",
    "sourceFile": "463___Hafs39__DM.ai"
   },
   {
    "page": 464,
    "path": "public/mushaf-pages/page464.webp",
-   "bytes": 81510,
-   "sha256": "7cd80f78b03584d734069773998b8ce5b4e28f65017622795c0df48d9103e7a5",
+   "bytes": 103104,
+   "sha256": "44f1f5c4ef5429581dac4ee1956d934acb0948dc7664566d0111d953fb76901a",
    "sourceFile": "464___Hafs39__DM.ai"
   },
   {
    "page": 465,
    "path": "public/mushaf-pages/page465.webp",
-   "bytes": 91532,
-   "sha256": "6b96ed97cae498821ba39db0a0f1379af11d830051ccab97ccb074a5b2085d7f",
+   "bytes": 101476,
+   "sha256": "914c6a7d35fedbb6651ca58a6873001f019f1254a847abb125bb2f0f39938f75",
    "sourceFile": "465___Hafs39__DM.ai"
   },
   {
    "page": 466,
    "path": "public/mushaf-pages/page466.webp",
-   "bytes": 93918,
-   "sha256": "660e203f5ce218941a9f8308e79eddea9abe8198fcbce1c1f0543c50e2b3c3a3",
+   "bytes": 103722,
+   "sha256": "c67a23d895d8b3d83d0b7ad671f44bb736f265c10b140d3cc6dc5c59bfae67b7",
    "sourceFile": "466___Hafs39__DM.ai"
   },
   {
    "page": 467,
    "path": "public/mushaf-pages/page467.webp",
-   "bytes": 76406,
-   "sha256": "3923735cafb274c31a52efa4675c72105d0a54a364bf27c6eab647b44a02598c",
+   "bytes": 54590,
+   "sha256": "02d47f2edd9d90a61b7adc5fe2ff75d5002de7a308495630473faf3b2b763a8f",
    "sourceFile": "467___Hafs39__DM.ai"
   },
   {
    "page": 468,
    "path": "public/mushaf-pages/page468.webp",
-   "bytes": 91272,
-   "sha256": "1d0c0592b5d88d9cfa7384322ea3d8a6afccdcb5b31f667cd522b0370f2a2de9",
+   "bytes": 100650,
+   "sha256": "89bc8e7b2eea94243ecb27027852f7def72bc6203aee38b02a858dfc36fd081c",
    "sourceFile": "468___Hafs39__DM.ai"
   },
   {
    "page": 469,
    "path": "public/mushaf-pages/page469.webp",
-   "bytes": 80096,
-   "sha256": "33500bb4cc701ac0213905f506b68274e6bbc6fd26bdd34a78e30d71074f29db",
+   "bytes": 101394,
+   "sha256": "b14dd3aab526b5f7e832dc2084eed970d8312594169cd8c3f2bf31fb7e8bc8df",
    "sourceFile": "469___Hafs39__DM.ai"
   },
   {
    "page": 470,
    "path": "public/mushaf-pages/page470.webp",
-   "bytes": 94226,
-   "sha256": "889363ea4bb8c5b5cc06bb52712efe8f5b4d60bb3413af148500b0f64ca5c4d3",
+   "bytes": 103572,
+   "sha256": "403448c377790ddff506e95b9415f847fb36c42d8200b2a1a6222eb1915137cd",
    "sourceFile": "470___Hafs39__DM.ai"
   },
   {
    "page": 471,
    "path": "public/mushaf-pages/page471.webp",
-   "bytes": 89214,
-   "sha256": "47fdac7e69ae17bb98cd4102c0b82e18295676d2b1abb68802e39825d88fa563",
+   "bytes": 97684,
+   "sha256": "043a4cdc25e1927e7b0a64452950bfc1bd062c078e3707750de0abe4555b6eb8",
    "sourceFile": "471___Hafs39__DM.ai"
   },
   {
    "page": 472,
    "path": "public/mushaf-pages/page472.webp",
-   "bytes": 78642,
-   "sha256": "c38e6411d95c109694704207c73afc8e74116a3aa44318f9dd31be5301ec2e4c",
+   "bytes": 68942,
+   "sha256": "4126b44c573d662596d84859aaa6a83a0c95bda524ffadfe705cd7e3e8744e6f",
    "sourceFile": "472___Hafs39__DM.ai"
   },
   {
    "page": 473,
    "path": "public/mushaf-pages/page473.webp",
-   "bytes": 86136,
-   "sha256": "0ba45016c1e71fcce762acbf09c38c98b5737292f12a24551ab089fe7d20739a",
+   "bytes": 94100,
+   "sha256": "a8883bdfc83306e2f2ed158ff2fee9c1fc20f4c16188dd14cd0b719e87e21d4b",
    "sourceFile": "473___Hafs39__DM.ai"
   },
   {
    "page": 474,
    "path": "public/mushaf-pages/page474.webp",
-   "bytes": 75614,
-   "sha256": "019d9233ebc5e2ae7fefaaf303b4eeda6e81cadbca2b7a86d92daa7d46f3c8cc",
+   "bytes": 60094,
+   "sha256": "5eaece1192f673adf7c4480be16789a83b8b14013d3bd161a874d88681a6a39c",
    "sourceFile": "474___Hafs39__DM.ai"
   },
   {
    "page": 475,
    "path": "public/mushaf-pages/page475.webp",
-   "bytes": 92548,
-   "sha256": "4a506e5ae8b2bd59251961e6a1c1dcd270d8b84602b377dc7028bc69f22e26eb",
+   "bytes": 102390,
+   "sha256": "45c13c3f66fbdb4170b5e9caa0a63410b93c76242c87f965954dfd38e4ae9511",
    "sourceFile": "475___Hafs39__DM.ai"
   },
   {
    "page": 476,
    "path": "public/mushaf-pages/page476.webp",
-   "bytes": 90648,
-   "sha256": "03e4a9a949a039e91db8a303863debf9f32c0d504dd1a7a5f23d132a8ee18850",
+   "bytes": 100396,
+   "sha256": "0b6b3a29df6a0ad0ff160feceb018c7792ee58d43e77b09d5008e22ef3c4d793",
    "sourceFile": "476___Hafs39__DM.ai"
   },
   {
    "page": 477,
    "path": "public/mushaf-pages/page477.webp",
-   "bytes": 78174,
-   "sha256": "039ebde7e78bc34b871401c5b7f741eb8cd8817cc1f0aa443e5b48d1dcf83851",
+   "bytes": 98840,
+   "sha256": "3113120e1d481fd5d47ff4594698ba31e585f52ebdb4aad696be6d57e15d44ed",
    "sourceFile": "477___Hafs39__DM.ai"
   },
   {
    "page": 478,
    "path": "public/mushaf-pages/page478.webp",
-   "bytes": 98542,
-   "sha256": "11a722f523a64920ffebd6cf12c2dcbf4032f978417015ed9e035800e064e238",
+   "bytes": 108580,
+   "sha256": "801deceb8545cec00771379dc53f11d74d0edcd4d166233b007134fe757cfce7",
    "sourceFile": "478___Hafs39__DM.ai"
   },
   {
    "page": 479,
    "path": "public/mushaf-pages/page479.webp",
-   "bytes": 86770,
-   "sha256": "1f7702b2826bef376ffa05981cd14a61f779c547ab2f2d37188af12249d90187",
+   "bytes": 110224,
+   "sha256": "320ee1cc0c6a29612d7745d7c8785728749738e73efe9f06c448662fb353443d",
    "sourceFile": "479___Hafs39__DM.ai"
   },
   {
    "page": 480,
    "path": "public/mushaf-pages/page480.webp",
-   "bytes": 79448,
-   "sha256": "cc78d45b226708251f2a4a1d188bc2d2648a3bc10dd9f96e8ce2265b7ae7ae3d",
+   "bytes": 75112,
+   "sha256": "0cf834c43cbaad289ac071579fd94e20748b706052daec08a584355631eb2fc6",
    "sourceFile": "480___Hafs39__DM.ai"
   },
   {
    "page": 481,
    "path": "public/mushaf-pages/page481.webp",
-   "bytes": 97602,
-   "sha256": "d081764d9fefcd9187635cbb70595b9df84c33520ad2f1121df878de67441741",
+   "bytes": 107680,
+   "sha256": "271e82839e6d4fc5a3a0759027ad2a675682b7f68064116a9e98b4b6d6884b4d",
    "sourceFile": "481___Hafs39__DM.ai"
   },
   {
    "page": 482,
    "path": "public/mushaf-pages/page482.webp",
-   "bytes": 81694,
-   "sha256": "6cae31804dec5836765011ad27c54f2c5144bb433689ef79da0a7c92bdc9d892",
+   "bytes": 71620,
+   "sha256": "0a332ca462a4043636c89c17f34d17a87e6d64a141cb9291526185fbe425be5d",
    "sourceFile": "482___Hafs39__DM.ai"
   },
   {
    "page": 483,
    "path": "public/mushaf-pages/page483.webp",
-   "bytes": 89830,
-   "sha256": "be6e2c2283cd9c2c29b4cc9114ba494f67a306706e32b00f9b34ba4437e9739a",
+   "bytes": 99746,
+   "sha256": "724642eed8a59016e76676ffa57a32cc02380e306cb89ce7005b307586219d55",
    "sourceFile": "483___Hafs39__DM.ai"
   },
   {
    "page": 484,
    "path": "public/mushaf-pages/page484.webp",
-   "bytes": 83290,
-   "sha256": "c3c9f54ff8ffa7a9a467adb68d84cb9cd8da594955c8e7910aa4eb94954b1a30",
+   "bytes": 59808,
+   "sha256": "30212a2b890500687825995aa2c37d67144eac926c6880997abaaa57996886bf",
    "sourceFile": "484___Hafs39__DM.ai"
   },
   {
    "page": 485,
    "path": "public/mushaf-pages/page485.webp",
-   "bytes": 90140,
-   "sha256": "2e016e5c4744f46fdc132affa3bd17cc3da530e8902d5cf90f8393c44a9c4bb6",
+   "bytes": 99786,
+   "sha256": "ae7324fd27d77f3ead8a514f2f8032390473ce95e82b6b2f83d0fc31e15b92f6",
    "sourceFile": "485___Hafs39__DM.ai"
   },
   {
    "page": 486,
    "path": "public/mushaf-pages/page486.webp",
-   "bytes": 86366,
-   "sha256": "5e334e72ef7373fd1532dbb01f4df8a849e372eb0359571bce6e4b501f2460cb",
+   "bytes": 109594,
+   "sha256": "972fc5814ccf2e84df0c8f13320370adda5eba66d650ada0dba3d3afde7b8bd5",
    "sourceFile": "486___Hafs39__DM.ai"
   },
   {
    "page": 487,
    "path": "public/mushaf-pages/page487.webp",
-   "bytes": 102716,
-   "sha256": "ff0974be5c6ae65a93022c0369497831435e6623fca982167e2564bd513000bd",
+   "bytes": 114920,
+   "sha256": "e287449b2ff83a2e463fd01d6add45eb282a433d0bbd4e45113a6bd02a3ee5d5",
    "sourceFile": "487___Hafs39__DM.ai"
   },
   {
    "page": 488,
    "path": "public/mushaf-pages/page488.webp",
-   "bytes": 81958,
-   "sha256": "7aae28fdef20d3cc9eb1a3fb7d213c6b5d7fe07414dd25876bdc8c128b9ee5e9",
+   "bytes": 64910,
+   "sha256": "fdb66c5b23ce7e5f4809cfd73077d569f29d7993e48434f9afa750c5d4014f57",
    "sourceFile": "488___Hafs39__DM.ai"
   },
   {
    "page": 489,
    "path": "public/mushaf-pages/page489.webp",
-   "bytes": 84252,
-   "sha256": "775c442fc5413eb543724d616b35d626e1b126105c5f2f03ad9311a6b6f2844d",
+   "bytes": 92286,
+   "sha256": "e91173dda6d7b064a4ceb3b268e807e1aa35977776e43dcfad792080452a3fed",
    "sourceFile": "489___Hafs39__DM.ai"
   },
   {
    "page": 490,
    "path": "public/mushaf-pages/page490.webp",
-   "bytes": 93566,
-   "sha256": "a05070cc7c629b9a145942aaaabb4e4b56b8614355b7702be73441e3e1cd42ee",
+   "bytes": 103998,
+   "sha256": "895e225eda16554b16b6afced8728744a7db960167192b0bb9f60999b6c42f01",
    "sourceFile": "490___Hafs39__DM.ai"
   },
   {
    "page": 491,
    "path": "public/mushaf-pages/page491.webp",
-   "bytes": 85034,
-   "sha256": "bba891ec0e302c2a970cef7d68deb0cddafe40ccb4cd07e84ba44ebcf2ead15f",
+   "bytes": 62630,
+   "sha256": "403662d7b41d22404ff894880dfc04f6a3a2f95bac4d71651d859dc85d7f44aa",
    "sourceFile": "491___Hafs39__DM.ai"
   },
   {
    "page": 492,
    "path": "public/mushaf-pages/page492.webp",
-   "bytes": 93486,
-   "sha256": "761dad6eb5789291ce372e8ee1ec27158b61a85c05383a7c6ef7d51e227b7fb2",
+   "bytes": 103960,
+   "sha256": "d671cb99f03b66143239ca49f6d915b4f4fa18e7bc0a423f6eb2ff32e85e3333",
    "sourceFile": "492___Hafs39__DM.ai"
   },
   {
    "page": 493,
    "path": "public/mushaf-pages/page493.webp",
-   "bytes": 79878,
-   "sha256": "6847bf5645c218e4ae92822615fb102ee0f89a3cb1ddd9cb3916bd29f5e1c789",
+   "bytes": 80184,
+   "sha256": "f82bbcf3e53fd290825ebead5ee093e08b25a4d6018c7305a8b4272805808c2c",
    "sourceFile": "493___Hafs39__DM.ai"
   },
   {
    "page": 494,
    "path": "public/mushaf-pages/page494.webp",
-   "bytes": 93316,
-   "sha256": "fb42a4a386add703109071758b3db2723e5d6e6d7930df2c8626707da3e7deab",
+   "bytes": 103630,
+   "sha256": "c8ac960cf0afcaba31f710e3d33a279cefeb1ee7bd54c6f2d9b792ba9574767d",
    "sourceFile": "494___Hafs39__DM.ai"
   },
   {
    "page": 495,
    "path": "public/mushaf-pages/page495.webp",
-   "bytes": 98072,
-   "sha256": "32a38195932c681677583c64a4aa33af286b238ce832c3eb7740bc83f3616f76",
+   "bytes": 108668,
+   "sha256": "55f980e6565f826625e82cede76aa1b87bac15bfdbf18d7ad3219790d6ebbbe9",
    "sourceFile": "495___Hafs39__DM.ai"
   },
   {
    "page": 496,
    "path": "public/mushaf-pages/page496.webp",
-   "bytes": 74834,
-   "sha256": "bdaa9b1239b9260c5f7fb6cd965d46db1652a6590fcf1f663e26de4a3937e443",
+   "bytes": 62750,
+   "sha256": "f8ea4e10e9466a733a01fb2c14982a9dfe6e77d3d535f914dc8254f3e5fc1f18",
    "sourceFile": "496___Hafs39__DM.ai"
   },
   {
    "page": 497,
    "path": "public/mushaf-pages/page497.webp",
-   "bytes": 95208,
-   "sha256": "d6813952a9624a0e8a86e9e5685ffa19b1c0580b3d98d7f4946ea4f9191f9a56",
+   "bytes": 105896,
+   "sha256": "59659c536cfee433c490df1ab44be8cae9858f81e1b8c83d5bc5fb75dcecd4d5",
    "sourceFile": "497___Hafs39__DM.ai"
   },
   {
    "page": 498,
    "path": "public/mushaf-pages/page498.webp",
-   "bytes": 82136,
-   "sha256": "d298cf8942bf7ed549ee2e609823ddd2a4b57c25bbc58cc67a776a3e8111cacc",
+   "bytes": 89376,
+   "sha256": "5acc7989b2a928b3f0bd532430bdb228fb57ab385fc9f0b7377a7df3ffa50c2f",
    "sourceFile": "498___Hafs39__DM.ai"
   },
   {
    "page": 499,
    "path": "public/mushaf-pages/page499.webp",
-   "bytes": 86144,
-   "sha256": "f310122146bbe15cb87eae7b47888c3972a39ce9453fa8f23fcf2553b6ba9832",
+   "bytes": 66240,
+   "sha256": "ffde67f7d9b9ebec84f7dc97c30e64d3d7cd5085b31fe13f2f00cfc7b6b6954a",
    "sourceFile": "499___Hafs39__DM.ai"
   },
   {
    "page": 500,
    "path": "public/mushaf-pages/page500.webp",
-   "bytes": 93788,
-   "sha256": "e8098d1c037f43c63f4ef3b5dd027e8e8bb7a946f4814caaed71fccf44049ecb",
+   "bytes": 103874,
+   "sha256": "2c007cf6cd0acfcddc2c4fb26a11ef2113d91660824d53f077050cd720d4ea51",
    "sourceFile": "500___Hafs39__DM.ai"
   },
   {
    "page": 501,
    "path": "public/mushaf-pages/page501.webp",
-   "bytes": 104272,
-   "sha256": "acac97db61011b276a8b549fca75302030ad410b185381066e0ba03de548f5b1",
+   "bytes": 117856,
+   "sha256": "87b203f3efeca4f9077d0f15ded01ee644779b1ea56f6d1d4a329adaf8bc7ffa",
    "sourceFile": "501___Hafs39__DM.ai"
   },
   {
    "page": 502,
    "path": "public/mushaf-pages/page502.webp",
-   "bytes": 79662,
-   "sha256": "a59e1c81d20380074e3d41dbcc70f65f8842b1c9d1bc0e34a7451fa31ddabd5c",
+   "bytes": 99578,
+   "sha256": "c607f0f84cc09cae8bcdc4c2a318a9107167021309ffa723bee87012e1d8361b",
    "sourceFile": "502___Hafs39__DM.ai"
   },
   {
    "page": 503,
    "path": "public/mushaf-pages/page503.webp",
-   "bytes": 99222,
-   "sha256": "d27668d500ebc02b2cbc58e1a4b7c68248e4cd2880e520aee1629b4e528cf2ca",
+   "bytes": 110168,
+   "sha256": "e1cd8a91ab882d72b8b376650366ce78ceeaef1de94100b6565fe6b7a5d8e320",
    "sourceFile": "503___Hafs39__DM.ai"
   },
   {
    "page": 504,
    "path": "public/mushaf-pages/page504.webp",
-   "bytes": 102290,
-   "sha256": "d8d50d94750b611596dc1ee7004736cc6e632590112753d7d29e14883d7b269f",
+   "bytes": 113750,
+   "sha256": "f1c21ddba0b6db33c675a80b38e616797940b2074241b20b26eb6f2d4f4ed2fd",
    "sourceFile": "504___Hafs39__DM.ai"
   },
   {
    "page": 505,
    "path": "public/mushaf-pages/page505.webp",
-   "bytes": 85136,
-   "sha256": "a45dd3d35ffbc4dfee901a241c0a6e8b3e974453b760fd769176fa0fce2b25be",
+   "bytes": 79816,
+   "sha256": "ed31961db4ae47a61af12c98180e368e866950a4a4e22ea2a1df854f6d9e2767",
    "sourceFile": "505___Hafs39__DM.ai"
   },
   {
    "page": 506,
    "path": "public/mushaf-pages/page506.webp",
-   "bytes": 93880,
-   "sha256": "24a93f74cd996e2b4f18511050cd92215516c5b8fab31f3a7ca04cab0db3cd98",
+   "bytes": 104216,
+   "sha256": "ac900ebe8ad8b712d68ccc572468582f0e7a31d4a551b1bcfe8a3204cbdc2452",
    "sourceFile": "506___Hafs39__DM.ai"
   },
   {
    "page": 507,
    "path": "public/mushaf-pages/page507.webp",
-   "bytes": 88406,
-   "sha256": "503a513713feaffc080f29d623064babec1cf5180a80664a294f2183603d8d98",
+   "bytes": 69632,
+   "sha256": "10280591787db421768cfe0a259ac9922f304ad9c304191056b061921a59280c",
    "sourceFile": "507___Hafs39__DM.ai"
   },
   {
    "page": 508,
    "path": "public/mushaf-pages/page508.webp",
-   "bytes": 105746,
-   "sha256": "d3e79887ae51e3321a36c1730309146711d10940422ca31b02d3b8a69b9b559e",
+   "bytes": 118724,
+   "sha256": "497de76e5e8b42bcf526f7f2eec067673ba18701b8b2dd351db6bdf3f81f1a4c",
    "sourceFile": "508___Hafs39__DM.ai"
   },
   {
    "page": 509,
    "path": "public/mushaf-pages/page509.webp",
-   "bytes": 93812,
-   "sha256": "eb2b73a6e6d6772ae8932e1d0f3db87356524ec5e2ecab481ff3dd3a6510e4fb",
+   "bytes": 104206,
+   "sha256": "9469648d489fb75e73ebb2849b54ddfdb5627da11dc8d8b2db80a17aaa3b312d",
    "sourceFile": "509___Hafs39__DM.ai"
   },
   {
    "page": 510,
    "path": "public/mushaf-pages/page510.webp",
-   "bytes": 86680,
-   "sha256": "12c27ddd949ccf2ebe41975124ffd3a790a3858724436f8d54c99cc6d65606f8",
+   "bytes": 110514,
+   "sha256": "3d344d716ff1f129656bb3b53397da6b5d83db1d606e72fc6c0ba248233473cc",
    "sourceFile": "510___Hafs39__DM.ai"
   },
   {
    "page": 511,
    "path": "public/mushaf-pages/page511.webp",
-   "bytes": 89276,
-   "sha256": "093e77f06c9b159ded155f7dd5f8c1a6e5d5fad2c2767b0709f0a72dbc2114aa",
+   "bytes": 98570,
+   "sha256": "2825ea013b410208452cbe7845a314b142f351fde7384c4f1032582feef5b883",
    "sourceFile": "511___Hafs39__DM.ai"
   },
   {
    "page": 512,
    "path": "public/mushaf-pages/page512.webp",
-   "bytes": 96890,
-   "sha256": "159eecc2b79e50690f1200d6251b147e50416f002d3791781b89c111ef11f62e",
+   "bytes": 107492,
+   "sha256": "3e0c581bc0196df12c1fa0eca32205283664e94db7b49f6adda75f2435ff744d",
    "sourceFile": "512___Hafs39__DM.ai"
   },
   {
    "page": 513,
    "path": "public/mushaf-pages/page513.webp",
-   "bytes": 86696,
-   "sha256": "2638b85ad1cde343f7d543020f8f28f058a2c2a9780fb3dc4a02ec7ba10794b0",
+   "bytes": 109788,
+   "sha256": "d9e9f353a0e1d84eec8beaa7a3553de642146d25a147cb9cbd35215a91313852",
    "sourceFile": "513___Hafs39__DM.ai"
   },
   {
    "page": 514,
    "path": "public/mushaf-pages/page514.webp",
-   "bytes": 97340,
-   "sha256": "90a0d33c7d83414300a0512df9dde7cb74f9fd50dc4aedcc47ff8426ce03fc1a",
+   "bytes": 106914,
+   "sha256": "a127d3ce9e05cf5f82ff15b56b3766a5ed4b8cc8fb0ec56f844ccc54778689b0",
    "sourceFile": "514___Hafs39__DM.ai"
   },
   {
    "page": 515,
    "path": "public/mushaf-pages/page515.webp",
-   "bytes": 82274,
-   "sha256": "22cdaff57b446f43522660bdccd4246c52c4ea05640be6a57695dac810539595",
+   "bytes": 103406,
+   "sha256": "8db5a2ae25dce4eecd6a8dfc8cb43315d6e0446f0a8d50dda429771ab906a8ed",
    "sourceFile": "515___Hafs39__DM.ai"
   },
   {
    "page": 516,
    "path": "public/mushaf-pages/page516.webp",
-   "bytes": 104900,
-   "sha256": "d44666358822c38f63883401e456dc873042248bba1982ced1ccb7e5a952a479",
+   "bytes": 117026,
+   "sha256": "ec20a7318a2aeaa66bb9e460d5c5ea6c64e6c6d69e26841537b4ad1975f33f94",
    "sourceFile": "516___Hafs39__DM.ai"
   },
   {
    "page": 517,
    "path": "public/mushaf-pages/page517.webp",
-   "bytes": 88218,
-   "sha256": "b8adacf7f5f64dedef372aaeb7b9a1f7a72e0865a87fd7da933deee804c0c3c9",
+   "bytes": 112904,
+   "sha256": "00bcecd915ed1d5d2c2d89674bfeaa8d1517d932f519cfe4dcc6d2d356de9a52",
    "sourceFile": "517___Hafs39__DM.ai"
   },
   {
    "page": 518,
    "path": "public/mushaf-pages/page518.webp",
-   "bytes": 90242,
-   "sha256": "37efe8d1e21632ed904f584b8cc0b9321d33ea2b96482a83d8277579ed72b830",
+   "bytes": 99668,
+   "sha256": "7031c38f284026ba2d35da8c063e9d844bbef9162ed530443cc139d5878cb090",
    "sourceFile": "518___Hafs39__DM.ai"
   },
   {
    "page": 519,
    "path": "public/mushaf-pages/page519.webp",
-   "bytes": 88220,
-   "sha256": "f79b3257e2fb673b28fa692f3a55ad2404463f2d428b38a03a0413bb28ab55bf",
+   "bytes": 112268,
+   "sha256": "d3b9dd0401b6eac3158832d79bb760098c041162f9dbe04c1d9d20785775281a",
    "sourceFile": "519___Hafs39__DM.ai"
   },
   {
    "page": 520,
    "path": "public/mushaf-pages/page520.webp",
-   "bytes": 87338,
-   "sha256": "031d3a4ed72e5be893b53ca14002cec9ac82e9458bfd6c9ea9996bed200d7647",
+   "bytes": 96412,
+   "sha256": "8f379b53ebbc2c70e831ceed4a5ac0baee90a5965559b87f44d2eefa5c28505e",
    "sourceFile": "520___Hafs39__DM.ai"
   },
   {
    "page": 521,
    "path": "public/mushaf-pages/page521.webp",
-   "bytes": 99532,
-   "sha256": "dba0894645be51b2e0094d7004f184c7cc6a644d09a734e6951abaddc6c459b5",
+   "bytes": 109828,
+   "sha256": "3dd1b7de4ea0e4be098a0c4e8280352bf0183ab8950b049749f8fd481c8e8cbe",
    "sourceFile": "521___Hafs39__DM.ai"
   },
   {
    "page": 522,
    "path": "public/mushaf-pages/page522.webp",
-   "bytes": 86622,
-   "sha256": "3c1ab1acb2ac0e25d51336af2d8498e6504283bb97996137a293d337eebf8451",
+   "bytes": 75996,
+   "sha256": "cb208de02f90f7b73e3e74247b595ba093e06f880c581ec462a7255991f206cf",
    "sourceFile": "522___Hafs39__DM.ai"
   },
   {
    "page": 523,
    "path": "public/mushaf-pages/page523.webp",
-   "bytes": 86614,
-   "sha256": "ac39707ca88027181ad25aaf074d7e73466fb6f72b1db329024ad892e502956f",
+   "bytes": 94860,
+   "sha256": "4ec9c14e60df668819a5086d3e4bf6f801e7a9d35ed96c12b60d00127fa5483b",
    "sourceFile": "523___Hafs39__DM.ai"
   },
   {
    "page": 524,
    "path": "public/mushaf-pages/page524.webp",
-   "bytes": 83780,
-   "sha256": "fcc76e40fe987338a29c2c25fb41703992fd31142ebd57700a23581e7cd55025",
+   "bytes": 106632,
+   "sha256": "b3bafff5b2ad113c4e10f9f174b25cd361a2b8dbc18207810c5fdde7271e4e1c",
    "sourceFile": "524___Hafs39__DM.ai"
   },
   {
    "page": 525,
    "path": "public/mushaf-pages/page525.webp",
-   "bytes": 97044,
-   "sha256": "26500429180386ea2827752217a0b2d08df4225b46babbab62e07171699f1b3e",
+   "bytes": 107306,
+   "sha256": "0fc16e2a6b50489f392aad0d6808b7506187486ac7b10be934df6e56c2c5ed09",
    "sourceFile": "525___Hafs39__DM.ai"
   },
   {
    "page": 526,
    "path": "public/mushaf-pages/page526.webp",
-   "bytes": 81990,
-   "sha256": "254aca3f1d220f94ea727f71636f88365c680022eb6e186b0914f2b7e504a7a7",
+   "bytes": 67876,
+   "sha256": "8af2cd47f9cccd5416b0797e3343969b0d120377371657e7fb25561fd0468bf9",
    "sourceFile": "526___Hafs39__DM.ai"
   },
   {
    "page": 527,
    "path": "public/mushaf-pages/page527.webp",
-   "bytes": 100362,
-   "sha256": "50a1fc05fb773982ea74a79a9291856905deb9efbfc352d2b8397144ba567134",
+   "bytes": 111018,
+   "sha256": "87aec8064afa99e1e84b1162d2cbd63220936701b221b99e17c67c73d2f31ad7",
    "sourceFile": "527___Hafs39__DM.ai"
   },
   {
    "page": 528,
    "path": "public/mushaf-pages/page528.webp",
-   "bytes": 75278,
-   "sha256": "6cc7fb97ffe18ba77464845c5bf2b1509cf0a6344e1bdd02e4696f745371a8b0",
+   "bytes": 95646,
+   "sha256": "ada67c79719b83f8073dfb35e84b0778fe307d2dcad4337c7f6fd27e1220cc69",
    "sourceFile": "528___Hafs39__DM.ai"
   },
   {
    "page": 529,
    "path": "public/mushaf-pages/page529.webp",
-   "bytes": 86556,
-   "sha256": "251f3f567d45d6ca9f2549aead3ed59707c4c382fc2d6b219fa1fa82f12bfafc",
+   "bytes": 74726,
+   "sha256": "377373b5506c9a0d5c8bbe62ad21799738b8e58610fbc44d4ac54df2705bc785",
    "sourceFile": "529___Hafs39__DM.ai"
   },
   {
    "page": 530,
    "path": "public/mushaf-pages/page530.webp",
-   "bytes": 99836,
-   "sha256": "195965905ce67c3a35ec86bada8dda62c8feb9facd62b2f4adc3f8a2a6b8ad8c",
+   "bytes": 111126,
+   "sha256": "f6a084f6c9056373bf057649cbd832b8e9bdd3800f0a0f763d0a1f9ee5b0b62e",
    "sourceFile": "530___Hafs39__DM.ai"
   },
   {
    "page": 531,
    "path": "public/mushaf-pages/page531.webp",
-   "bytes": 75700,
-   "sha256": "a5d88b2f30acdf7842ed82ddfa93314a26561157b893b53ced682fe94466eb05",
+   "bytes": 94704,
+   "sha256": "67706fd557b15be5750d48ecdf800b7bea98e2b8b6bda05f4fd16c58dc6d5935",
    "sourceFile": "531___Hafs39__DM.ai"
   },
   {
    "page": 532,
    "path": "public/mushaf-pages/page532.webp",
-   "bytes": 99458,
-   "sha256": "dfed98917db517da034d49121575f5c75d9c703089bc103359e5df9d5ebf880a",
+   "bytes": 109754,
+   "sha256": "c3f614e3a98da0f62787a4cdef9f61c0b90e22b3db3994e086136fb0044a2ae2",
    "sourceFile": "532___Hafs39__DM.ai"
   },
   {
    "page": 533,
    "path": "public/mushaf-pages/page533.webp",
-   "bytes": 97984,
-   "sha256": "970308a2c27bb784d86c27eb463d23f22b719ed519314d87acfb3c65cbce3761",
+   "bytes": 108924,
+   "sha256": "8802b362b015b03bb5fb66e30293c5d3fd32af69e2be143604a1ebe1efb30ebd",
    "sourceFile": "533___Hafs39__DM.ai"
   },
   {
    "page": 534,
    "path": "public/mushaf-pages/page534.webp",
-   "bytes": 73188,
-   "sha256": "1c5a3d78edac7c5f0b67b865f1b94ad9f1f8f8ccc583fc0d7ceb6788d86b451e",
+   "bytes": 91422,
+   "sha256": "ffa9d95180b4b97a5dc9e09dcdf0e37cd9595cfbfd4f29735f59cbf736c14091",
    "sourceFile": "534___Hafs39__DM.ai"
   },
   {
    "page": 535,
    "path": "public/mushaf-pages/page535.webp",
-   "bytes": 96846,
-   "sha256": "fe933c934ce120ccc96a449fd727425fe9bf306f50ad49b241408ce15aa32377",
+   "bytes": 106566,
+   "sha256": "6c0c3fdc48f0e0f69599052385194adc1a5cd4d1a98c824e0064a63c6f25eecd",
    "sourceFile": "535___Hafs39__DM.ai"
   },
   {
    "page": 536,
    "path": "public/mushaf-pages/page536.webp",
-   "bytes": 84780,
-   "sha256": "0fb2fb68b5c93d183eed81cbe405390a630c866ae0806367d69b3a470f73b499",
+   "bytes": 73682,
+   "sha256": "16b8af9e05a637ed5a5ac87ef2bb3d61d75312caf4246ecf71d7cbc8867902da",
    "sourceFile": "536___Hafs39__DM.ai"
   },
   {
    "page": 537,
    "path": "public/mushaf-pages/page537.webp",
-   "bytes": 90608,
-   "sha256": "065229bac5900652bb6e5ee4e7b090e3c20d1e0fa821dc69fafa4c20068d937e",
+   "bytes": 99998,
+   "sha256": "dc8591a94ae938b24962d9557ccc8a9475d0a4cbe2afbd1c6f117a0521d7eb2e",
    "sourceFile": "537___Hafs39__DM.ai"
   },
   {
    "page": 538,
    "path": "public/mushaf-pages/page538.webp",
-   "bytes": 102040,
-   "sha256": "d9a5c43b8f95d71c4d09c381b83159e4046f9d8913f09d72b06ca7d29b64b115",
+   "bytes": 113998,
+   "sha256": "eade245b8aa90dcdea887471de67fb65f096b21a170e0be4a3eeccffa8371653",
    "sourceFile": "538___Hafs39__DM.ai"
   },
   {
    "page": 539,
    "path": "public/mushaf-pages/page539.webp",
-   "bytes": 90278,
-   "sha256": "12e3cf8fa494443bfdb2244531e213e8ca44824a6df1aaf588bb8a08a4b05eef",
+   "bytes": 116212,
+   "sha256": "0da071e40fd9d6dc0e52d6e8d7309215f9e0922fb53c4ba9e7ab83222d1074c5",
    "sourceFile": "539___Hafs39__DM.ai"
   },
   {
    "page": 540,
    "path": "public/mushaf-pages/page540.webp",
-   "bytes": 96410,
-   "sha256": "628224bcf1d3d39092627313a4d4cf3d4e9156adc60cb590fcd95ec6557a1182",
+   "bytes": 107746,
+   "sha256": "e9e90e3959564511455f931f4cc8e271905b9a0af467c1b36dcd7361e31cdbf0",
    "sourceFile": "540___Hafs39__DM.ai"
   },
   {
    "page": 541,
    "path": "public/mushaf-pages/page541.webp",
-   "bytes": 94928,
-   "sha256": "dfa4213283c4fe6b96f70d708279d6845f2669ffa2d7644abca9ca48a16197ae",
+   "bytes": 105098,
+   "sha256": "da675cb19c9897ce3203d3d1adc4b0e7d17caf0e9eaa15528451b0dbd4b19ac5",
    "sourceFile": "541___Hafs39__DM.ai"
   },
   {
    "page": 542,
    "path": "public/mushaf-pages/page542.webp",
-   "bytes": 81200,
-   "sha256": "180c0c4be5a7da3d396ea77386dc1aeca5b86f7b0c0a180613affd1d3d2e8a47",
+   "bytes": 64046,
+   "sha256": "b95667ce251079ebc5ae28b4946ed650b767594b23f397f3a02858cfc6426da2",
    "sourceFile": "542___Hafs39__DM.ai"
   },
   {
    "page": 543,
    "path": "public/mushaf-pages/page543.webp",
-   "bytes": 103216,
-   "sha256": "2e9b5f6474621b64b169860f401db27c2f261fc4da6f162bf2765c4f983d9246",
+   "bytes": 114884,
+   "sha256": "a27920119aa6fab235ee70f77b1345a72623bb92dabaf5e012e9b2a808e1b482",
    "sourceFile": "543___Hafs39__DM.ai"
   },
   {
    "page": 544,
    "path": "public/mushaf-pages/page544.webp",
-   "bytes": 91406,
-   "sha256": "e7f6e68ff88b23b7844fa8367e2d6ed0aba3124b403ff62d4c17edf57b23b086",
+   "bytes": 60238,
+   "sha256": "7121004f9f0be855e788d9ce6773660c15d0d42f34e958babc29cd2749b94b97",
    "sourceFile": "544___Hafs39__DM.ai"
   },
   {
    "page": 545,
    "path": "public/mushaf-pages/page545.webp",
-   "bytes": 89156,
-   "sha256": "9dcd3faad67c3c93595710fe84878e67fe3bad2490d54cf167486e6358a7bbc9",
+   "bytes": 98784,
+   "sha256": "4a58367fad73c66057792647dde01bd4cfb57e52d6ae295ba4679548053ecef8",
    "sourceFile": "545___Hafs39__DM.ai"
   },
   {
    "page": 546,
    "path": "public/mushaf-pages/page546.webp",
-   "bytes": 97602,
-   "sha256": "d7f6724f9e58d25f9d31243ea553f931a1935b6ab41654af8766df5a649d1612",
+   "bytes": 108850,
+   "sha256": "a941ad75c3a25da69fb5b4284f36994a193e57e7792d316f97d4e950f1bcf65a",
    "sourceFile": "546___Hafs39__DM.ai"
   },
   {
    "page": 547,
    "path": "public/mushaf-pages/page547.webp",
-   "bytes": 83002,
-   "sha256": "38831664e4ccf33a315e843ab08ace2cd3559e563c11200871a775baa11a06f5",
+   "bytes": 66284,
+   "sha256": "c3c9365d369ea1575056c7cd8f7361f25117b13f97d13c2f6e0418c37e561eb3",
    "sourceFile": "547___Hafs39__DM.ai"
   },
   {
    "page": 548,
    "path": "public/mushaf-pages/page548.webp",
-   "bytes": 91280,
-   "sha256": "95ae194c39919674d9be7b0555c151718984af67d7d932ee2024734f51bc148e",
+   "bytes": 101232,
+   "sha256": "2f8321cdaf58028eb0db95fc30cd784fb23d4760daafba23360a0817bb870cfe",
    "sourceFile": "548___Hafs39__DM.ai"
   },
   {
    "page": 549,
    "path": "public/mushaf-pages/page549.webp",
-   "bytes": 103470,
-   "sha256": "37af24eae6276ca80f03a2fcca100cc605f7b68fd43e2dc58222e353859c4925",
+   "bytes": 116074,
+   "sha256": "7a7c460de5888059aeae0698f8a35d6b3304449ade19c458663b5203ca5fcf7a",
    "sourceFile": "549___Hafs39__DM.ai"
   },
   {
    "page": 550,
    "path": "public/mushaf-pages/page550.webp",
-   "bytes": 96266,
-   "sha256": "8ab5aa7298a0935300b860e014d2a2a4dac9f248ef025741f9e42135679c0ff3",
+   "bytes": 83574,
+   "sha256": "5ccaa215436a9f0b3781c7980cdd7cb82edc7f9cb9c1fa7768416687923ae7f4",
    "sourceFile": "550___Hafs39__DM.ai"
   },
   {
    "page": 551,
    "path": "public/mushaf-pages/page551.webp",
-   "bytes": 88896,
-   "sha256": "d80b07b8672f744cea502026abcd7aa4c3b6bc60e56d3cdcf2321a6e2d0dbe5f",
+   "bytes": 98802,
+   "sha256": "756eeff9d52032a1388562f528a04949e4d809bb99c70f2144b59949c040de76",
    "sourceFile": "551___Hafs39__DM.ai"
   },
   {
    "page": 552,
    "path": "public/mushaf-pages/page552.webp",
-   "bytes": 108874,
-   "sha256": "4ed2cce3ffd66556313a9da213126028801526360476b66df27d371a23e7166f",
+   "bytes": 122760,
+   "sha256": "130e89d38dca7769c7ac8403bd1f618817939923ad9a9ef769cf841013abc144",
    "sourceFile": "552___Hafs39__DM.ai"
   },
   {
    "page": 553,
    "path": "public/mushaf-pages/page553.webp",
-   "bytes": 79554,
-   "sha256": "477eab526a629b642ba68fff4e4fea481fd79452df4dea27834e3846ac7a300c",
+   "bytes": 62990,
+   "sha256": "40839e43a1c76b2570c6bc5d38a4a8b0d2a971ec4c902acbe52dfb7cc1958983",
    "sourceFile": "553___Hafs39__DM.ai"
   },
   {
    "page": 554,
    "path": "public/mushaf-pages/page554.webp",
-   "bytes": 82102,
-   "sha256": "e68f77fe5fbc8dc3b64f0760f2b06f6384d8bc30aa85f645c9022a3b02e7635d",
+   "bytes": 62828,
+   "sha256": "28331e7b75dd4112d1ea89061cd4eee4d9398b2a31ba9141c83b1b35e60419e8",
    "sourceFile": "554___Hafs39__DM.ai"
   },
   {
    "page": 555,
    "path": "public/mushaf-pages/page555.webp",
-   "bytes": 89994,
-   "sha256": "cfe7060b91bf53c9402f0b3955ff957f28583d589cf042b0c228250ac7fff135",
+   "bytes": 98278,
+   "sha256": "7d39947855f6c521de150d072d3aba52a15fdeb8472d3250ad85d7a64f236473",
    "sourceFile": "555___Hafs39__DM.ai"
   },
   {
    "page": 556,
    "path": "public/mushaf-pages/page556.webp",
-   "bytes": 99796,
-   "sha256": "72d5b7cdcd6efbe0d9147e82c9f955e0450d91928fb4593d318f216641d7c7bc",
+   "bytes": 111014,
+   "sha256": "909d150f3bc9803d725a02f48d4cc17dfb2cff09baeb3a677008df61c6bd27a2",
    "sourceFile": "556___Hafs39__DM.ai"
   },
   {
    "page": 557,
    "path": "public/mushaf-pages/page557.webp",
-   "bytes": 88050,
-   "sha256": "e24aa57279d18befaedf5586160498641efc5ea6ab8216e220816dd933776bcc",
+   "bytes": 96550,
+   "sha256": "cf5dc237e83f529146940be5e0c9d535de264073b9e8301620b1d762c68a857e",
    "sourceFile": "557___Hafs39__DM.ai"
   },
   {
    "page": 558,
    "path": "public/mushaf-pages/page558.webp",
-   "bytes": 84700,
-   "sha256": "6bb7e61afba9ce597af122889d8686f930e9ea53efb7a457d6348eb3627a7624",
+   "bytes": 71990,
+   "sha256": "fed45439b9fa6b44eb6c7a1cc8761221b4efffd6ac7d106cb52f3735404fad2f",
    "sourceFile": "558___Hafs39__DM.ai"
   },
   {
    "page": 559,
    "path": "public/mushaf-pages/page559.webp",
-   "bytes": 103858,
-   "sha256": "68cf61034101e5b39d107c042f9d4a49ab04e75d518b50019c28e5715baea7fd",
+   "bytes": 116106,
+   "sha256": "f470b2a14f69bfca21e43f5191b512f6718808e7686b48d55681ee4ddb7636f5",
    "sourceFile": "559___Hafs39__DM.ai"
   },
   {
    "page": 560,
    "path": "public/mushaf-pages/page560.webp",
-   "bytes": 82744,
-   "sha256": "f051ae01d091a96df23fc650a5ab7285d73a82792f1eef733a68d624e76743bb",
+   "bytes": 70674,
+   "sha256": "c0908eaa6401200e44bee9e050a97cb53efdfdab294cf4260ad814bea737bea0",
    "sourceFile": "560___Hafs39__DM.ai"
   },
   {
    "page": 561,
    "path": "public/mushaf-pages/page561.webp",
-   "bytes": 92832,
-   "sha256": "6e945cc0b9291a3d30aa3159c688da04eb895dafa498beaf31656c3f9252a6a5",
+   "bytes": 103154,
+   "sha256": "a9b0e8ea5b34928338b6f60374574857f0b373ceb117179f59669d9c2d5e0609",
    "sourceFile": "561___Hafs39__DM.ai"
   },
   {
    "page": 562,
    "path": "public/mushaf-pages/page562.webp",
-   "bytes": 83386,
-   "sha256": "0a117abcf8ab497cb1d133b4b50464d92d1274f79fcf327b73824f11eadd944f",
+   "bytes": 67772,
+   "sha256": "66ce977e7c237fb02b8e88fb699e5f5c7dfb97f360ecd5cbf54e5e117df3cbd8",
    "sourceFile": "562___Hafs39__DM.ai"
   },
   {
    "page": 563,
    "path": "public/mushaf-pages/page563.webp",
-   "bytes": 102940,
-   "sha256": "386ba55b1f1e8ed0a93a1792a129e3a74d06653150116542558c63f52e15aa74",
+   "bytes": 114312,
+   "sha256": "69c6a1c7df42228b29611798fc01fc02846cdbd42a7ae813906851dd10a1e072",
    "sourceFile": "563___Hafs39__DM.ai"
   },
   {
    "page": 564,
    "path": "public/mushaf-pages/page564.webp",
-   "bytes": 78518,
-   "sha256": "8ee749887198f2576c8b41de82638affd0a316bc84b60c8b010ae792a34afd20",
+   "bytes": 98814,
+   "sha256": "f6c89370ec2552cfc9e4e81674d3c95f032fc7d7edd4e0aa109534a174dec583",
    "sourceFile": "564___Hafs39__DM.ai"
   },
   {
    "page": 565,
    "path": "public/mushaf-pages/page565.webp",
-   "bytes": 105270,
-   "sha256": "bf0aed621f0ecc7c25a85ea40bd4c9fca6ff1913ee8eb2175875ae72319f6500",
+   "bytes": 118232,
+   "sha256": "37c48dd4780d2008654559fc526ca30ac2c8ae4ec3d769ba550c886872fd1881",
    "sourceFile": "565___Hafs39__DM.ai"
   },
   {
    "page": 566,
    "path": "public/mushaf-pages/page566.webp",
-   "bytes": 82952,
-   "sha256": "e775dc3554e825d4a583f2544b34aacc6a42f0184b55f7acca745e3cf3e9a864",
+   "bytes": 58158,
+   "sha256": "e026d787aecce1025dcd954e7d215990b5fdab2e668f7cdca8b7721c8018f932",
    "sourceFile": "566___Hafs39__DM.ai"
   },
   {
    "page": 567,
    "path": "public/mushaf-pages/page567.webp",
-   "bytes": 90832,
-   "sha256": "53c6c24ead11cf717eb2e7b82892f24674aad300d942b52ae02197b85fb649cb",
+   "bytes": 67726,
+   "sha256": "1a24f3768d238d9b5aeeddb7ebe10c449a38cc449de058b77bc5469ff5379273",
    "sourceFile": "567___Hafs39__DM.ai"
   },
   {
    "page": 568,
    "path": "public/mushaf-pages/page568.webp",
-   "bytes": 89728,
-   "sha256": "46928fa82f2f3a0e15efa6c03d94b9ce873463ecce256c1a8bde0bde99e6f736",
+   "bytes": 99600,
+   "sha256": "98da973e4650f9e5c9d4a508666992581e1b57b5ce7637fbc3d2bb70c3c842ed",
    "sourceFile": "568___Hafs39__DM.ai"
   },
   {
    "page": 569,
    "path": "public/mushaf-pages/page569.webp",
-   "bytes": 90704,
-   "sha256": "65cc698c21442a736dfc8e9ccbde40e396ac8f19dde507df3d9c9b3068e8202c",
+   "bytes": 66956,
+   "sha256": "c524447ee34d8ede3a86b48a6786a89708fdc38ffbb6d1b5aa253e7eef9a5a08",
    "sourceFile": "569___Hafs39__DM.ai"
   },
   {
    "page": 570,
    "path": "public/mushaf-pages/page570.webp",
-   "bytes": 91326,
-   "sha256": "e9c9df826738ccf214316c861faf8c5d1723ed15484af46f4de543f39787074b",
+   "bytes": 100782,
+   "sha256": "4ca030e63e161a867f7d84168ef037fb04580a48679c29dc7526e6f44d52ec71",
    "sourceFile": "570___Hafs39__DM.ai"
   },
   {
    "page": 571,
    "path": "public/mushaf-pages/page571.webp",
-   "bytes": 98704,
-   "sha256": "899d555569e2ec5bdfa59e94134d7cc134b73a6b945a1e2ba70e2ae5c04ae2ee",
+   "bytes": 109970,
+   "sha256": "961524ee0fba007996cc5f2c7daa94410a15ced1daff6e5cff021582b9156840",
    "sourceFile": "571___Hafs39__DM.ai"
   },
   {
    "page": 572,
    "path": "public/mushaf-pages/page572.webp",
-   "bytes": 79246,
-   "sha256": "51f50c471cffe2c700273604bddd47785bd7cc7e202ed92d03c60fdaa5b61c5e",
+   "bytes": 63998,
+   "sha256": "504e7d05313e3ba692fe7493c59e1b32f774f82866062000c4429e083f5bb7d4",
    "sourceFile": "572___Hafs39__DM.ai"
   },
   {
    "page": 573,
    "path": "public/mushaf-pages/page573.webp",
-   "bytes": 95644,
-   "sha256": "f0640303cd56be0934c6dda0b3bde9a8defcc5f97056abd8b72b544476b6692c",
+   "bytes": 105846,
+   "sha256": "8852e776e16f673578b3fed591b68c4a4858bb99dfebf16bc6f97c3e643048f9",
    "sourceFile": "573___Hafs39__DM.ai"
   },
   {
    "page": 574,
    "path": "public/mushaf-pages/page574.webp",
-   "bytes": 91852,
-   "sha256": "ea86cff8037b6be69d393d4ea1e2b382bd62b1195a76d01522c1626f4e95d34e",
+   "bytes": 99848,
+   "sha256": "36a174ff7a0e449a93ed1dfa40fe0a64244f90f123fd5dc12e05d74dbb91520e",
    "sourceFile": "574___Hafs39__DM.ai"
   },
   {
    "page": 575,
    "path": "public/mushaf-pages/page575.webp",
-   "bytes": 84772,
-   "sha256": "2c7d7290461cf5bf06b5430746a92bed6ed08d4436f928170e03518e6a9c7d71",
+   "bytes": 77850,
+   "sha256": "6e8ea8e86c8ff78bc1435ee9cc0887fd189dc62addf70003ae499d84a73fb0b2",
    "sourceFile": "575___Hafs39__DM.ai"
   },
   {
    "page": 576,
    "path": "public/mushaf-pages/page576.webp",
-   "bytes": 102776,
-   "sha256": "4d5a10ef762fabec7432de74061db6a6e89ba753f14ebd29667f73e1e1a29ee9",
+   "bytes": 115114,
+   "sha256": "174189286d1e1e86059554c3b5a16ac928052220f2173dabacc5dbca1c7ab009",
    "sourceFile": "576___Hafs39__DM.ai"
   },
   {
    "page": 577,
    "path": "public/mushaf-pages/page577.webp",
-   "bytes": 81876,
-   "sha256": "c8da30a67d94ba1723d72c8f797a92147829dbc82b9106af6698c70d7f3bbc57",
+   "bytes": 104364,
+   "sha256": "20a584c5e0430a9997666fd6327d533815f2875abb5e8f0112754a2c809ca426",
    "sourceFile": "577___Hafs39__DM.ai"
   },
   {
    "page": 578,
    "path": "public/mushaf-pages/page578.webp",
-   "bytes": 82526,
-   "sha256": "38e61f05b0881e9e6ea28d86f0813ee85188cabbf616710eabf10d074b0bfd46",
+   "bytes": 62442,
+   "sha256": "ac6bb39baf27e06f670b5492b6fa7e4e938fffb601eb38cc0cae15b600863bb3",
    "sourceFile": "578___Hafs39__DM.ai"
   },
   {
    "page": 579,
    "path": "public/mushaf-pages/page579.webp",
-   "bytes": 92414,
-   "sha256": "b4e174cf5bbf1e8e3deff36ea618cea0d1aba2cb7e77434a02790fddf782d8ca",
+   "bytes": 118800,
+   "sha256": "a82694704c419034b9b3b6f6eab9d6a889e00964e3012748ac5b2aabbdde1c3f",
    "sourceFile": "579___Hafs39__DM.ai"
   },
   {
    "page": 580,
    "path": "public/mushaf-pages/page580.webp",
-   "bytes": 90138,
-   "sha256": "d422a554bbbe56c1b2b33ddfa85b878beb78dbc21a5c907a706dc5c9be8d06d5",
+   "bytes": 99114,
+   "sha256": "eb7ea2d2cc18d1770dcf3ece9b29011a46a4b2fc79b5037ebe9a785ed6b998d5",
    "sourceFile": "580___Hafs39__DM.ai"
   },
   {
    "page": 581,
    "path": "public/mushaf-pages/page581.webp",
-   "bytes": 101514,
-   "sha256": "12a6975529eb0a8d3442849da80ab66775478ec89a39caef5179022ee7d8d6a4",
+   "bytes": 113066,
+   "sha256": "cd9e4357d01cc3f972de73eeb6c7b7b2a216f30d40f83d45d65842069fa59259",
    "sourceFile": "581___Hafs39__DM.ai"
   },
   {
    "page": 582,
    "path": "public/mushaf-pages/page582.webp",
-   "bytes": 75448,
-   "sha256": "7fb1715428b4b692721d383d3eca164783909aaf3c532b797d66355cba5bb3e8",
+   "bytes": 60468,
+   "sha256": "969d3112b45740fbe62cc6eb03c49c273f5a3713036eb87e9e9094715a52c8f7",
    "sourceFile": "582___Hafs39__DM.ai"
   },
   {
    "page": 583,
    "path": "public/mushaf-pages/page583.webp",
-   "bytes": 91514,
-   "sha256": "12154b683618e0366955f3a349e73a88c25b3d86d2babda6ef2e228fcba811f6",
+   "bytes": 103100,
+   "sha256": "3c5471eb93aa32de7f75fa0bcc114a0dc2e9693d743225bbd359b1a424bdbace",
    "sourceFile": "583___Hafs39__DM.ai"
   },
   {
    "page": 584,
    "path": "public/mushaf-pages/page584.webp",
-   "bytes": 93122,
-   "sha256": "7cd512d4805e4f91abc7491277c867eead1da9fe70a45be3211f840bd027d1cd",
+   "bytes": 103812,
+   "sha256": "c6374c8d058c543e21d53dc0bed7bb52c6555f54990fe52e4972b908280e96b9",
    "sourceFile": "584___Hafs39__DM.ai"
   },
   {
    "page": 585,
    "path": "public/mushaf-pages/page585.webp",
-   "bytes": 81728,
-   "sha256": "a0e3c945e6e9d05b229036689a64907be389df2f98e8f689878a028b33570a65",
+   "bytes": 71506,
+   "sha256": "126aa589e3cdda7028ec209fcc9460b8ea45e5f3a5f82051bf4eb7804b5e7b38",
    "sourceFile": "585___Hafs39__DM.ai"
   },
   {
    "page": 586,
    "path": "public/mushaf-pages/page586.webp",
-   "bytes": 87080,
-   "sha256": "e972558ea6f4bf15f66559fe3825464c9dd85505ef742338872ec03a0902c8fb",
+   "bytes": 96380,
+   "sha256": "becc2081ebf99f2adc8843887d899f2f343761a4769ff71868af3db65d2a62b2",
    "sourceFile": "586___Hafs39__DM.ai"
   },
   {
    "page": 587,
    "path": "public/mushaf-pages/page587.webp",
-   "bytes": 72796,
-   "sha256": "bf527b817a04579c9274af663a586c8b72a93b3119c716c182e0b4fe27ffffaa",
+   "bytes": 62134,
+   "sha256": "b7b1e21a45425fd0b2541789a5dcbee79573ab5f4d6c9b1be89ba22d534027e3",
    "sourceFile": "587___Hafs39__DM.ai"
   },
   {
    "page": 588,
    "path": "public/mushaf-pages/page588.webp",
-   "bytes": 87592,
-   "sha256": "a8367554e74b80f175e7007a469bafb6419c57be35a1c63137a759400adcd7cc",
+   "bytes": 75754,
+   "sha256": "ad0f29cc2d666cbcec5d5a3efa36e0fad8c0e7f8b38543dfee8bdd763fa43b75",
    "sourceFile": "588___Hafs39__DM.ai"
   },
   {
    "page": 589,
    "path": "public/mushaf-pages/page589.webp",
-   "bytes": 77778,
-   "sha256": "835b4c7011fc6660d388d28d54f50bdccd1861ae408fbbd8572c44599b4a9a9a",
+   "bytes": 96892,
+   "sha256": "6327a5b81261a9d7966ebab573eb7bf963741471ba1cf245cdac15d622d8e4b3",
    "sourceFile": "589___Hafs39__DM.ai"
   },
   {
    "page": 590,
    "path": "public/mushaf-pages/page590.webp",
-   "bytes": 90266,
-   "sha256": "d0d40282bde8ef5add68df18f9347448a52b7ef02b00699fa03bbfc546f8ea10",
+   "bytes": 100238,
+   "sha256": "b94783f633bdc593ed41e8e77be0c6238db919bae2fc8e36b59e49b1517dc749",
    "sourceFile": "590___Hafs39__DM.ai"
   },
   {
    "page": 591,
    "path": "public/mushaf-pages/page591.webp",
-   "bytes": 72882,
-   "sha256": "59384cd67d6180c32946d03d9df8ff8285f21a5449bebd00a654846c4272eaca",
+   "bytes": 49304,
+   "sha256": "1bc7c36c291a02cfcd0e81038ec7d81a2143a59fc6cd6436c3a767ac7ea9c3eb",
    "sourceFile": "591___Hafs39__DM.ai"
   },
   {
    "page": 592,
    "path": "public/mushaf-pages/page592.webp",
-   "bytes": 87428,
-   "sha256": "8d56fa01fd20a07ac7cdb2cc50ee8938f152f91a9529287bd3c00248bb50532e",
+   "bytes": 97450,
+   "sha256": "66ca4fea46fffd269403a6bee8f7c89a267c01d0deef60f3122ceb728c9bbb21",
    "sourceFile": "592___Hafs39__DM.ai"
   },
   {
    "page": 593,
    "path": "public/mushaf-pages/page593.webp",
-   "bytes": 86608,
-   "sha256": "d2bcb950c98b0223e84b2be2c687ca3ec328f83f24c68fa5386d8c8454fb04bc",
+   "bytes": 96482,
+   "sha256": "04bfe07831f7ad3186e4f71275e367b961acb01c6f9d356a10063b8c6bbd9fb2",
    "sourceFile": "593___Hafs39__DM.ai"
   },
   {
    "page": 594,
    "path": "public/mushaf-pages/page594.webp",
-   "bytes": 73568,
-   "sha256": "821bd387bc07531500b67cd8d1729a1e69577de9c486c847606645944f111dcb",
+   "bytes": 93920,
+   "sha256": "ce26279a15e65f000a1a5580e32e41e95c356fc571dc1463cf6239a75284b7e3",
    "sourceFile": "594___Hafs39__DM.ai"
   },
   {
    "page": 595,
    "path": "public/mushaf-pages/page595.webp",
-   "bytes": 81802,
-   "sha256": "0d40b52ac0a98a8da27e3b858b2a50ce673cc41a1598c86fea6e3f172fe6d0a7",
+   "bytes": 89560,
+   "sha256": "c6e2f2a598c0fe6ef21ff3ecb4efd775caa39e68a8c016649498d3cf03b4d47d",
    "sourceFile": "595___Hafs39__DM.ai"
   },
   {
    "page": 596,
    "path": "public/mushaf-pages/page596.webp",
-   "bytes": 70768,
-   "sha256": "632409e2d59ad5a00acc142e72e6e1a88aa69ab0926e960b4da77fb9c0643ad7",
+   "bytes": 65802,
+   "sha256": "82b8bd3b1c55304ef20c79cca684291395385a859a09554482008fc1813df5e1",
    "sourceFile": "596___Hafs39__DM.ai"
   },
   {
    "page": 597,
    "path": "public/mushaf-pages/page597.webp",
-   "bytes": 81652,
-   "sha256": "202d27eed96916cd6799f00ce5b4433fe17e54fff4023210a189c85edea96c13",
+   "bytes": 89232,
+   "sha256": "65a3eb13ec6025d28a5f7dd0766fafeabcf820fc21634c0c02a4384d92be9851",
    "sourceFile": "597___Hafs39__DM.ai"
   },
   {
    "page": 598,
    "path": "public/mushaf-pages/page598.webp",
-   "bytes": 75088,
-   "sha256": "3e0b92373a0f10033ac4fec195d60f9db1d62f53ed9c9377ff9316cd28340f9d",
+   "bytes": 58086,
+   "sha256": "8e80c1a4b8e6d9b7be84846a90bf6027a969c8174b22a9b8a640c48faeb4e8d8",
    "sourceFile": "598___Hafs39__DM.ai"
   },
   {
    "page": 599,
    "path": "public/mushaf-pages/page599.webp",
-   "bytes": 81644,
-   "sha256": "6344b6d090c13e7e38693e68b2a0227d9aeec7f2a9a8d202846e992abe27fe85",
+   "bytes": 88528,
+   "sha256": "ce283f8bfe0a147b2c4579099049a0d10070bc87724544d756139682e32ed7f5",
    "sourceFile": "599___Hafs39__DM.ai"
   },
   {
    "page": 600,
    "path": "public/mushaf-pages/page600.webp",
-   "bytes": 69806,
-   "sha256": "51ddd1091b2cf7af13f0bf96427aa7067b418d13775c38733cc6585a6f1c3760",
+   "bytes": 57534,
+   "sha256": "5901101732e732f57287a921921776742dd7204734b9ae8282b9dfc0c9ef29d9",
    "sourceFile": "600___Hafs39__DM.ai"
   },
   {
    "page": 601,
    "path": "public/mushaf-pages/page601.webp",
-   "bytes": 73088,
-   "sha256": "b3453e1bb4245513af4851ee84b2a84ce73ceee4458399000d40678e0c7231af",
+   "bytes": 77372,
+   "sha256": "5d3d666da18c744b66a0bf24f17d0a1b90d3adbb946b805399730cc24d396445",
    "sourceFile": "601___Hafs39__DM.ai"
   },
   {
    "page": 602,
    "path": "public/mushaf-pages/page602.webp",
-   "bytes": 64040,
-   "sha256": "c6640ef938d0e685bda1e81f45e1da521106d4a7aa7729460b5e8a57f8da7503",
+   "bytes": 65608,
+   "sha256": "0b959b493001409c6070df42947601d58b965667d99e23c518335105e6ad6c7f",
    "sourceFile": "602___Hafs39__DM.ai"
   },
   {
    "page": 603,
    "path": "public/mushaf-pages/page603.webp",
-   "bytes": 65310,
-   "sha256": "1f0d1da8f89b5bf2827d05e56fb21f4f312c6c97a7830adcb3c5759920b3ddfa",
+   "bytes": 68174,
+   "sha256": "679c0e78ddd17bca3cf51a2179d9354562490502526bfd181a23136e6ef7d4fa",
    "sourceFile": "603___Hafs39__DM.ai"
   },
   {
    "page": 604,
    "path": "public/mushaf-pages/page604.webp",
-   "bytes": 57970,
-   "sha256": "e704cd755151a9a9e7df039435372de6e74b3ebdec33a1b8ffa7347cac979c9b",
+   "bytes": 58884,
+   "sha256": "ea8fe215a404cd7288a07ee3c5d821bc6236256c29e1cf6c68fc244f9540ccb1",
    "sourceFile": "604___Hafs39__DM.ai"
   }
  ]
