@@ -429,7 +429,7 @@
         },
         {
           "path": "src/components/AudioRecitersBottomSheet.tsx",
-          "sha256": "648f6dd9b0eca6ae36826bf5ebf46f4a8e23fc3d2f0efb0b414d2080ef5999f2"
+          "sha256": "0fa625d5c38bffe1dea25d0c69859ad4e63e5ebdcb41aaf3da99a1a2efe7863f"
         }
       ],
       "status": "مصدّق جزئياً",
@@ -623,7 +623,7 @@
         },
         {
           "path": "public/sw.js",
-          "sha256": "27b0809435d5cf5a59e4d83cf43258b2bc558b98f5482fad0b82d8da2a13ef84"
+          "sha256": "1316a2b8c70f332e07bce15850430f81a54563480b44daa9830ef4a1094a929f"
         },
         {
           "path": "src/services/repoDataSource.ts",

@@ -216,8 +216,8 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
         </div>
 
         {/* Current Playing Strip */}
-        <div className="p-3 rounded-2xl bg-gradient-to-r from-amber-50 via-white to-amber-50 dark:from-amber-500/15 dark:via-neutral-900 dark:to-amber-500/10 border border-amber-300 dark:border-amber-500/30 flex items-center justify-between gap-3 shadow-inner">
-          <div className="flex items-center gap-3">
+        <div className="p-3 rounded-2xl bg-gradient-to-r from-amber-50 via-white to-amber-50 dark:from-amber-500/15 dark:via-neutral-900 dark:to-amber-500/10 border border-amber-300 dark:border-amber-500/30 flex flex-wrap items-center justify-between gap-3 shadow-inner">
+          <div className="flex items-center gap-3 min-w-0 flex-[1_1_230px]">
             <button
               type="button"
               data-testid="reciters-stop-listening-btn"
@@ -230,10 +230,10 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
               {isPlaying ? <Pause className="w-4 h-4 fill-current" aria-hidden="true" /> : <Play className="w-4 h-4 fill-current" aria-hidden="true" />}
               <span>{isPlaying ? 'إيقاف الاستماع' : 'تشغيل الاستماع'}</span>
             </button>
-            <div className="text-right">
-              <div className="flex items-center gap-2">
-                <span className="text-[13px] font-bold text-amber-800 dark:text-amber-200">القارئ الحالي:</span>
-                <span className="text-[13.5px] font-extrabold text-stone-900 dark:text-white">{selectedReciter.name}</span>
+            <div className="text-right min-w-0">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span className="text-[13px] font-bold text-amber-800 dark:text-amber-200 shrink-0">القارئ الحالي:</span>
+                <span className="text-[13.5px] font-extrabold text-stone-900 dark:text-white break-words">{selectedReciter.name}</span>
                 <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-500/20 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-500/30">
                   {selectedReciter.style}
                 </span>
@@ -247,7 +247,7 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
           {/* Qira'at Tree Button */}
           <button
             onClick={onOpenQiraatModal}
-            className="px-3 py-1.5 rounded-xl bg-amber-100/80 dark:bg-white/10 hover:bg-amber-200/80 dark:hover:bg-white/15 border border-amber-300 dark:border-amber-500/30 text-amber-900 dark:text-amber-300 text-xs font-bold flex items-center gap-1.5 shrink-0 transition-colors"
+            className="px-3 py-1.5 min-h-[44px] rounded-xl bg-amber-100/80 dark:bg-white/10 hover:bg-amber-200/80 dark:hover:bg-white/15 border border-amber-300 dark:border-amber-500/30 text-amber-900 dark:text-amber-300 text-xs font-bold flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer"
             title="تغيير الرواية القرآنية"
           >
             <Layers className="w-3.5 h-3.5" />
