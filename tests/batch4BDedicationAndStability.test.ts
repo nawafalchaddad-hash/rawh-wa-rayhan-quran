@@ -3695,6 +3695,15 @@ async function runTests() {
     console.log('  ✓ Merge blockers batch 2 (qurtubi out of bundle + all hashes) verified.');
   }
 
+  // دفعة 3: صفحة مصحف بلا شبكة من quran.json المحلي
+  {
+    const logic = readText('src/views/mushafLogic.ts');
+    assert.ok(logic.includes('fetchLocalMushafPage'), 'local mushaf page fallback must exist');
+    assert.ok(logic.includes('navigator.onLine === false'), 'offline must use local text immediately');
+    assert.ok(logic.includes('getUnifiedQuranData'), 'local fallback must read certified quran.json');
+    console.log('  ✓ Merge blockers batch 3 (offline mushaf page) verified.');
+  }
+
   console.log('\n=== ALL BATCH 4B/C & DEDICATION TESTS PASSED SUCCESSFULLY ===');
 }
 

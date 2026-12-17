@@ -66,7 +66,7 @@
         },
         {
           "path": "src/views/mushafLogic.ts",
-          "sha256": "bf63d2faff2cf3b83e55fed59b700dde35a3b87992d3367a1392e23706e1727e"
+          "sha256": "67f793bd47e6d97c865430ad22dffb59d53e583849e3ae56574c17e2c2e92c73"
         },
         {
           "path": "src/views/mushafOrnaments.tsx",
@@ -603,7 +603,7 @@
         },
         {
           "path": "public/sw.js",
-          "sha256": "cc03e8b875aa9a07f928bfd6ed719e585c9172f25f3b090990f740db773b7b7f"
+          "sha256": "6dc970747ce211928eb1d279cba7cb8e7bd650772141333a5d1d3ce83904a814"
         },
         {
           "path": "src/services/repoDataSource.ts",
