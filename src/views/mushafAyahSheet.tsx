@@ -164,8 +164,11 @@ export const AyahBottomSheet: React.FC<{
     setIsPlayUntilOpen(true);
   };
 
+  // انسدال أصغر بنحو النصف طولاً وعرضاً (نواف 2026-12-17):
+  // شبكة عمودين بلا مساحات فارغة، كل بند هدف لمس لا يقل
+  // عن 48px ارتفاعاً ونص مقروء، وكل البنود الستة باقية.
   const menuRow =
-    'flex min-h-[52px] w-full items-center gap-3.5 px-4 text-right text-[17px] font-semibold cursor-pointer transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#1b8a4e]';
+    'flex min-h-[48px] w-full flex-col items-center justify-center gap-0.5 px-1 py-1 text-center text-[13.5px] leading-[1.15] whitespace-nowrap font-semibold cursor-pointer transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#1b8a4e]';
 
   const bookmarkRows: Array<{
     color: 'red' | 'green' | 'blue';
@@ -197,7 +200,7 @@ export const AyahBottomSheet: React.FC<{
         onClick={(e) => e.stopPropagation()}
         style={{ transform: `translateY(${Math.max(-40, sheetDragOffsetY)}px)` }}
         data-testid="ayah-menu"
-        className={`pointer-events-auto mx-auto mb-[max(env(safe-area-inset-bottom,0px),10px)] flex w-[min(92vw,340px)] flex-col overflow-hidden rounded-[24px] border-2 shadow-[0_18px_50px_rgba(0,0,0,0.42)] transition-all duration-200 ease-out outline-none ${
+        className={`pointer-events-auto mx-auto mb-[max(env(safe-area-inset-bottom,0px),10px)] flex ${sheetExpanded ? 'w-[min(92vw,340px)] rounded-[24px]' : 'w-[min(50vw,188px)] rounded-[18px]'} flex-col overflow-hidden border-2 shadow-[0_18px_50px_rgba(0,0,0,0.42)] transition-all duration-200 ease-out outline-none ${
           isDark
             ? 'bg-[#1d1b17] border-amber-500/30 text-[#f2ede2]'
             : 'bg-white border-[#c9b586] text-[#1f2421]'
@@ -205,11 +208,11 @@ export const AyahBottomSheet: React.FC<{
       >
         {/* رأس صغير: المرجع مرة واحدة وإغلاق، والمقبض للسحب */}
         <div
-          className={`flex items-center gap-1 px-3 pt-1 border-b select-none shrink-0 ${
+          className={`flex items-center ${sheetExpanded ? 'gap-1 px-3 pt-1' : 'gap-0 px-2'} border-b select-none shrink-0 ${
             isDark ? 'border-white/10' : 'border-[#e8e2d2]'
           }`}
         >
-          <h3 className={`flex-1 text-[16px] font-bold tracking-tight whitespace-nowrap shrink-0 ${titleClass}`}>
+          <h3 className={`flex-1 ${sheetExpanded ? 'text-[16px]' : 'text-[13px]'} font-bold tracking-tight whitespace-nowrap shrink-0 ${titleClass}`}>
             {ayahRef}
           </h3>
           <button
@@ -226,10 +229,10 @@ export const AyahBottomSheet: React.FC<{
               if (sheetDragStartYRef.current !== null) handleSheetDragMove(e.clientY);
             }}
             onMouseUp={handleSheetDragEnd}
-            className="flex h-11 w-16 cursor-grab items-center justify-center active:cursor-grabbing"
+            className={`flex ${sheetExpanded ? 'h-11 w-16' : 'h-9 w-10'} cursor-grab items-center justify-center active:cursor-grabbing`}
             style={{ touchAction: 'none' }}
           >
-            <span className={`block h-1.5 w-10 rounded-full ${isDark ? 'bg-white/25' : 'bg-[#c9c0a4]'}`} />
+            <span className={`block h-1 ${sheetExpanded ? 'w-10' : 'w-7'} rounded-full ${isDark ? 'bg-white/25' : 'bg-[#c9c0a4]'}`} />
           </button>
           <button
             type="button"
@@ -237,26 +240,26 @@ export const AyahBottomSheet: React.FC<{
             aria-label="إغلاق قائمة الآية"
             title="إغلاق قائمة الآية"
             onClick={() => onCloseSheet?.()}
-            className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full cursor-pointer ${isDark ? 'hover:bg-white/10' : 'hover:bg-black/5'}`}
+            className={`inline-flex ${sheetExpanded ? 'h-11 w-11' : 'h-9 w-9'} shrink-0 items-center justify-center rounded-full cursor-pointer ${isDark ? 'hover:bg-white/10' : 'hover:bg-black/5'}`}
           >
-            <X className="w-5 h-5" aria-hidden="true" />
+            <X className={sheetExpanded ? 'w-5 h-5' : 'w-4 h-4'} aria-hidden="true" />
           </button>
         </div>
 
-        <div className={`space-y-3 ${sheetExpanded ? 'flex-1 overflow-y-auto px-3 py-3' : ''}`}>
+        <div className={sheetExpanded ? 'space-y-3 flex-1 overflow-y-auto px-3 py-3' : ''}>
           {/* قائمة صغيرة: ستة بنود فقط، والباقي في المزيد */}
           {!sheetExpanded && (
-          <div className={`divide-y ${isDark ? 'divide-white/10' : 'divide-[#eee8d8]'}`} role="group" aria-label="أفعال الآية الأولية">
+          <div className={`grid grid-cols-2 ${isDark ? '[&>*]:border-white/10' : '[&>*]:border-[#eee8d8]'} [&>*]:border-b [&>*:nth-child(odd)]:border-l [&>*:nth-last-child(-n+2)]:border-b-0`} role="group" aria-label="أفعال الآية الأولية">
             <button type="button" onClick={openLibrary} aria-label={`تفسير ${ayahRef}`} className={`${menuRow} ${rowHover}`}>
-              <BookOpen className="w-5 h-5 shrink-0 text-[#1b8a4e]" aria-hidden="true" />
+              <BookOpen className="w-[18px] h-[18px] shrink-0 text-[#1b8a4e]" aria-hidden="true" />
               تفسير
             </button>
             <button type="button" onClick={() => handleCopyAyah(selectedAyah, true)} aria-label={`نسخ ${ayahRef} بالتشكيل`} className={`${menuRow} ${rowHover}`}>
-              <Copy className="w-5 h-5 shrink-0 text-[#1b8a4e]" aria-hidden="true" />
+              <Copy className="w-[18px] h-[18px] shrink-0 text-[#1b8a4e]" aria-hidden="true" />
               نسخ الآية
             </button>
             <button type="button" onClick={() => handleSetColoredBookmark('red')} aria-label={`ثبّت علامة مرجعية على ${ayahRef}`} className={`${menuRow} ${rowHover}`}>
-              <Bookmark className="w-5 h-5 shrink-0 text-[#d92d20] fill-[#d92d20]" aria-hidden="true" />
+              <Bookmark className="w-[18px] h-[18px] shrink-0 text-[#d92d20] fill-[#d92d20]" aria-hidden="true" />
               علامة مرجعية
             </button>
             <button
@@ -266,11 +269,11 @@ export const AyahBottomSheet: React.FC<{
               aria-pressed={isPlayingThisAyah}
               className={`${menuRow} ${rowHover}`}
             >
-              {isPlayingThisAyah ? <Pause className="w-5 h-5 shrink-0 text-[#1b8a4e]" aria-hidden="true" /> : <Headphones className="w-5 h-5 shrink-0 text-[#1b8a4e]" aria-hidden="true" />}
+              {isPlayingThisAyah ? <Pause className="w-[18px] h-[18px] shrink-0 text-[#1b8a4e]" aria-hidden="true" /> : <Headphones className="w-[18px] h-[18px] shrink-0 text-[#1b8a4e]" aria-hidden="true" />}
               {isPlayingThisAyah ? 'إيقاف الاستماع' : 'الاستماع للآية'}
             </button>
             <button type="button" onClick={handleOpenShareDialog} aria-label={`مشاركة ${ayahRef}`} className={`${menuRow} ${rowHover}`}>
-              <Share2 className="w-5 h-5 shrink-0 text-[#1b8a4e]" aria-hidden="true" />
+              <Share2 className="w-[18px] h-[18px] shrink-0 text-[#1b8a4e]" aria-hidden="true" />
               مشاركة
             </button>
             <button
@@ -280,7 +283,7 @@ export const AyahBottomSheet: React.FC<{
               aria-expanded={sheetExpanded}
               className={`${menuRow} ${rowHover}`}
             >
-              <MoreHorizontal className="w-5 h-5 shrink-0 text-[#1b8a4e]" aria-hidden="true" />
+              <MoreHorizontal className="w-[18px] h-[18px] shrink-0 text-[#1b8a4e]" aria-hidden="true" />
               المزيد
             </button>
           </div>
