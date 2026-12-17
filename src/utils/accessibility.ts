@@ -30,6 +30,75 @@ export const LAYER_SCALE = {
   updateBanner: 2000,
 } as const;
 
+/**
+ * مكدس رجوع واحد لكل التطبيق (2026-12-17): زر رجوع الهاتف
+ * وEscape يغلقان الأعلى أولاً دائماً، بترتيب أولوية ثابت:
+ * دعاء البداية، قائمة منسدلة/كبسولة، تأكيد داخلي، طي
+ * توسّع (المزيد/التفسير/قسم إعدادات)، نافذة نمطية، انسدال
+ * آية، تظليل آية، صفحة فقط، الشاشة السابقة، ثم الخروج.
+ * كل حالة تسجّل معالجها ما دامت قائمة فقط، وحارس تاريخ
+ * واحد يغطي المكدس كله فلا يخرج الرجوع من التطبيق ما دام
+ * شيء مفتوحاً. غلاف أندرويد يستدعي handleBackPress قبل
+ * الخروج من ملء الشاشة فلا يتجاوز الانسدال المفتوح داخلها.
+ */
+export const BACK_PRIORITY = {
+  splash: 120,
+  dropdown: 110,
+  confirm: 100,
+  collapse: 90,
+  dialog: 80,
+  ayahMenu: 70,
+  highlight: 60,
+  pureReading: 50,
+  screen: 40,
+} as const;
+
+type BackHandlerFn = () => boolean;
+interface BackEntry {
+  priority: number;
+  seq: number;
+  fn: BackHandlerFn;
+}
+
+const backEntries = new Set<BackEntry>();
+let backSeq = 0;
+let dialogBackFn: BackHandlerFn | null = null;
+let backGuardSync: (() => void) | null = null;
+
+export function registerBackHandler(
+  priority: number,
+  fn: BackHandlerFn
+): () => void {
+  const entry: BackEntry = { priority, seq: ++backSeq, fn };
+  backEntries.add(entry);
+  backGuardSync?.();
+  return () => {
+    backEntries.delete(entry);
+    backGuardSync?.();
+  };
+}
+
+export function hasBackHandlers(): boolean {
+  return backEntries.size > 0;
+}
+
+/** ينفّذ أعلى معالج رجوع قائم؛ true إن استُهلك الرجوع. */
+export function handleBackPress(minPriority = 0): boolean {
+  const entries = Array.from(backEntries).filter((e) => e.priority >= minPriority).sort(
+    (a, b) => b.priority - a.priority || b.seq - a.seq
+  );
+  let dialogTried = false;
+  for (const entry of entries) {
+    if (entry.priority < BACK_PRIORITY.dialog && dialogBackFn && !dialogTried) {
+      dialogTried = true;
+      if (dialogBackFn()) return true;
+    }
+    if (entry.fn()) return true;
+  }
+  if (!dialogTried && dialogBackFn && dialogBackFn()) return true;
+  return false;
+}
+
 const FOCUSABLE_SELECTOR = [
   'a[href]',
   'button:not([disabled])',
@@ -249,7 +318,8 @@ export function installAccessibilityLayer(): () => void {
   };
 
   const syncHistoryGuard = () => {
-    const anyOpen = stack.length > 0 || ayahSheet() !== null;
+    const anyOpen =
+      stack.length > 0 || ayahSheet() !== null || hasBackHandlers();
     if (anyOpen && !historyGuard) {
       historyGuard = true;
       try { window.history.pushState({ rwrDialogGuard: true }, ''); } catch { /* بيئة بلا تاريخ */ }
@@ -278,11 +348,22 @@ export function installAccessibilityLayer(): () => void {
     return false;
   };
 
+  dialogBackFn = closeTopOrAyah;
+  backGuardSync = syncHistoryGuard;
+  // جسر غلاف أندرويد: يسأل المكدس قبل الخروج من ملء الشاشة
+  // أو من التطبيق، فيغلق الرجوع الأعلى أولاً في كل موضع.
+  (window as unknown as { __rwrHandleBack?: () => boolean }).__rwrHandleBack =
+    () => {
+      const handled = handleBackPress();
+      if (handled) requestAnimationFrame(scan);
+      return handled;
+    };
+
   const onPopState = () => {
     if (suppressPop) { suppressPop = false; return; }
     if (!historyGuard) return;
     historyGuard = false;
-    if (!closeTopOrAyah()) {
+    if (!handleBackPress()) {
       // نافذة بلا زر إغلاق معروف: يبقى الحارس فلا يخرج
       // الرجوع التالي من التطبيق.
       historyGuard = true;
@@ -416,29 +497,17 @@ export function installAccessibilityLayer(): () => void {
       }
     }
 
-    if (stack.length === 0) {
-      if (event.key === 'Escape' && ayahSheet()) {
-        if (closeTopOrAyah()) { event.preventDefault(); event.stopPropagation(); }
-      }
-      return;
-    }
-    const top = stack[stack.length - 1];
-
+    // Escape يتبع مكدس الرجوع نفسه: الأعلى أولاً في كل موضع
     if (event.key === 'Escape') {
-      const close = closeButtonIn(top);
-      if (close) {
+      if (handleBackPress(BACK_PRIORITY.pureReading)) {
         event.preventDefault();
         event.stopPropagation();
-        close.click();
-      } else if (top.hasAttribute('data-escape-click')) {
-        event.preventDefault();
-        top.click();
-      } else if (layerRootOf(top).hasAttribute('data-escape-click')) {
-        event.preventDefault();
-        layerRootOf(top).click();
+        requestAnimationFrame(scan);
       }
       return;
     }
+    if (stack.length === 0) return;
+    const top = stack[stack.length - 1];
 
     if (event.key !== 'Tab') return;
     const items = focusableIn(top);
