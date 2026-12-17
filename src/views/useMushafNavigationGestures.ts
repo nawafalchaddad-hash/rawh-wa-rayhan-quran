@@ -21,13 +21,7 @@ import {
   MushafDisplayPrefs,
 } from './mushafLogic';
 import { MushafGoToPage } from './useMushafAudio';
-import {
-  MushafZoomState,
-  MUSHAF_ZOOM_RESET,
-  clampMushafZoomOffset,
-  pinchMushafZoomScale,
-  stepMushafZoomScale,
-} from './mushafZoom';
+import { useMushafZoom } from './useMushafZoom';
 
 // الخطوة 24 المرحلة السابعة تاليها: خطاف تنقل المصحف وإيماءاته
 // مستخرج حرفياً من MushafView دون تغيير سلوك أو أسماء خصائص
@@ -80,6 +74,7 @@ export interface UseMushafNavigationGesturesOptions {
   setIsJumpModalOpen: Dispatch<SetStateAction<boolean>>;
   showToast: (msg: string) => void;
   goToPageRef: { current: MushafGoToPage };
+  displayScale?: number;
 }
 
 export function useMushafNavigationGestures({
@@ -127,6 +122,7 @@ export function useMushafNavigationGestures({
   setIsJumpModalOpen,
   showToast,
   goToPageRef,
+  displayScale = 1,
 }: UseMushafNavigationGesturesOptions) {
   // Fast Page Navigation with Instant Synchronous Cache Lookup and Stable Callback Reference
   const currentPageRef = useRef<number>(currentPage);
@@ -383,49 +379,40 @@ export function useMushafNavigationGestures({
   const lastFlipTimeRef = useRef<number>(0);
   const lastTouchTapTimeRef = useRef<number>(0);
   const activePointerIdRef = useRef<number | null>(null);
-  const lastPageTapRef = useRef<{ time: number; x: number; y: number } | null>(null);
   const wheelAccumRef = useRef<number>(0);
   const lastWheelFlipRef = useRef<number>(0);
 
-  // تكبير الصفحة قرصاً وزراً (2026-12-17): تحويل بصري معزول،
-  // عند التكبير يتحول السحب الأحادي إلى تحريك للصفحة المكبرة
-  // ولا يقلب صفحة، والنقر يبقى يفتح الآية بإحداثيات المستطيل
-  // بعد التحويل، ويصفر التكبير عند قلب الصفحة.
-  const [mushafZoom, setMushafZoom] = useState<MushafZoomState>(MUSHAF_ZOOM_RESET);
-  const mushafZoomRef = useRef<MushafZoomState>(MUSHAF_ZOOM_RESET);
-  const [isZoomGestureActive, setIsZoomGestureActive] = useState<boolean>(false);
-  const pinchStartDistanceRef = useRef<number>(0);
-  const pinchStartZoomRef = useRef<MushafZoomState>(MUSHAF_ZOOM_RESET);
-  const panStartRef = useRef<{ x: number; y: number; zoom: MushafZoomState } | null>(null);
-
-  const applyMushafZoom = useCallback((next: MushafZoomState) => {
-    const box = pageBoxRef.current;
-    const clamped = clampMushafZoomOffset(
-      next,
-      box ? box.offsetWidth : 0,
-      box ? box.offsetHeight : 0
-    );
-    mushafZoomRef.current = clamped;
-    setMushafZoom(clamped);
+  // تكبير المصحف وحدة معزولة (الاقتراح الهندسي 2026-12-17):
+  // حالتها وإيماءتاها في useMushafZoom وحده، وهنا يبقى التنقل
+  // وقلب الصفحات ونقر الآية. أثناء التكبير السحب تحريك
+  // للصفحة المكبرة لا قلب، والنقر يفتح الآية بإحداثيات
+  // المستطيل بعد التحويل، ويصفر التكبير عند قلب الصفحة.
+  const {
+    mushafZoom,
+    mushafZoomRef,
+    isZoomGestureActive,
+    resetMushafZoom,
+    stepMushafZoom,
+    toggleDoubleTapZoom,
+    beginPinch,
+    movePinch,
+    beginPan,
+    movePan,
+    commitZoomGesture,
+  } = useMushafZoom({ pageBoxRef, displayScale, currentPage });
+  const pendingTapRef = useRef<{
+    timer: ReturnType<typeof setTimeout>;
+    x: number;
+    y: number;
+    time: number;
+  } | null>(null);
+  const clearPendingTap = useCallback(() => {
+    if (pendingTapRef.current) {
+      clearTimeout(pendingTapRef.current.timer);
+      pendingTapRef.current = null;
+    }
   }, []);
-
-  const resetMushafZoom = useCallback(() => {
-    mushafZoomRef.current = MUSHAF_ZOOM_RESET;
-    setMushafZoom(MUSHAF_ZOOM_RESET);
-  }, []);
-
-  const stepMushafZoom = useCallback(
-    (direction: 1 | -1) => {
-      const cur = mushafZoomRef.current;
-      applyMushafZoom({ ...cur, scale: stepMushafZoomScale(cur.scale, direction) });
-    },
-    [applyMushafZoom]
-  );
-
-  // تصفير التكبير عند قلب الصفحة حتى لا تبدأ صفحة جديدة مكبرة
-  useEffect(() => {
-    resetMushafZoom();
-  }, [currentPage, resetMushafZoom]);
+  useEffect(() => clearPendingTap, [currentPage, clearPendingTap]);
 
   // Immediately mark pageImageLoaded = true if the browser already has the image complete in cache
   useEffect(() => {
@@ -521,7 +508,7 @@ export function useMushafNavigationGestures({
    * Invoked directly from handleTouchEnd on mobile touch devices (so slight finger movement never suppresses taps)
    * and from onClick on desktop mouse devices.
    */
-  const handlePageTapAtClientCoords = useCallback(
+  const resolvePageTapAtClientCoords = useCallback(
     (clientX: number, clientY: number) => {
       const boxEl = pageBoxRef.current;
       if (!boxEl) return;
@@ -537,27 +524,6 @@ export function useMushafNavigationGestures({
       const yPctFromTop = Math.max(0, Math.min(100, rawYPct));
 
       const activePage = currentPageRef.current;
-
-      // وضع التركيز: نقر مزدوج في متن الصفحة يخفي الأشرطة أو يظهرها
-      if (mushafPrefs.focusEnabled && rawXPct >= 5.5 && rawXPct <= 94.5) {
-        const nowTap = Date.now();
-        const lastTap = lastPageTapRef.current;
-        if (
-          lastTap &&
-          nowTap - lastTap.time < 380 &&
-          Math.hypot(clientX - lastTap.x, clientY - lastTap.y) < 56
-        ) {
-          lastPageTapRef.current = null;
-          toggleControls(!isControlsVisible);
-          if (isAyahSheetOpen) {
-            setIsAyahSheetOpen(false);
-            setSheetExpanded(false);
-            setSelectedAyah(null);
-          }
-          return;
-        }
-        lastPageTapRef.current = { time: nowTap, x: clientX, y: clientY };
-      }
 
       // Edge tap navigation (rightmost 5.5% = previous page, leftmost 5.5% = next page)
       // معطلة أثناء التكبير حتى لا تقلب الصفحة من حافة مكبرة
@@ -608,12 +574,51 @@ export function useMushafNavigationGestures({
       handleSelectAyahAndOpenSheet,
       isAyahSheetOpen,
       isControlsVisible,
-      mushafPrefs.focusEnabled,
       pageAyahs.length,
       pageAyahsPageNum,
       selectedAyah,
       toggleControls
     ]
+  );
+
+  /**
+   * نقر الصفحة: نقرة واحدة في المتن تؤجل 280ms حتى لا تفتح
+   * ورقة الآية قبل نقرة ثانية، والنقر المزدوج يكبر إلى 200٪
+   * عند نقطة النقر أو يعيد الحجم. نقر الحواف فوري كما كان،
+   * والأشرطة تظهر وتختفي بالسحب العمودي كما كانت.
+   */
+  const handlePageTapAtClientCoords = useCallback(
+    (clientX: number, clientY: number) => {
+      const boxEl = pageBoxRef.current;
+      if (!boxEl) return;
+      const rect = boxEl.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      if (clientY < rect.top - 4 || clientY > rect.bottom + 4) return;
+      const rawXPct = ((clientX - rect.left) / rect.width) * 100;
+      if (mushafZoomRef.current.scale <= 1 && (rawXPct > 94.5 || rawXPct < 5.5)) {
+        clearPendingTap();
+        resolvePageTapAtClientCoords(clientX, clientY);
+        return;
+      }
+      const nowTap = Date.now();
+      const pending = pendingTapRef.current;
+      if (
+        pending &&
+        nowTap - pending.time < 380 &&
+        Math.hypot(clientX - pending.x, clientY - pending.y) < 56
+      ) {
+        clearPendingTap();
+        toggleDoubleTapZoom(clientX, clientY);
+        return;
+      }
+      clearPendingTap();
+      const timer = setTimeout(() => {
+        pendingTapRef.current = null;
+        resolvePageTapAtClientCoords(clientX, clientY);
+      }, 280);
+      pendingTapRef.current = { timer, x: clientX, y: clientY, time: nowTap };
+    },
+    [clearPendingTap, mushafZoomRef, resolvePageTapAtClientCoords, toggleDoubleTapZoom]
   );
 
   /**
@@ -694,14 +699,9 @@ export function useMushafNavigationGestures({
 
   const handleTouchStart = (e: React.TouchEvent) => {
     if (e.touches.length > 1) {
+      clearPendingTap();
       isPinchGestureRef.current = true;
-      setIsZoomGestureActive(true);
-      pinchStartDistanceRef.current = Math.hypot(
-        e.touches[0].clientX - e.touches[1].clientX,
-        e.touches[0].clientY - e.touches[1].clientY
-      );
-      pinchStartZoomRef.current = mushafZoomRef.current;
-      panStartRef.current = null;
+      beginPinch(e.touches);
       touchStartX.current = null;
       touchStartY.current = null;
       touchLastX.current = null;
@@ -709,14 +709,7 @@ export function useMushafNavigationGestures({
       touchMaxDistanceRef.current = 0;
       return;
     }
-    if (mushafZoomRef.current.scale > 1) {
-      panStartRef.current = {
-        x: e.touches[0].clientX,
-        y: e.touches[0].clientY,
-        zoom: mushafZoomRef.current,
-      };
-      setIsZoomGestureActive(true);
-    }
+    beginPan(e.touches[0].clientX, e.touches[0].clientY);
     isPinchGestureRef.current = false;
     const clientX = e.touches[0].clientX;
     const clientY = e.touches[0].clientY;
@@ -731,18 +724,7 @@ export function useMushafNavigationGestures({
   const handleTouchMove = (e: React.TouchEvent) => {
     if (e.touches.length > 1) {
       isPinchGestureRef.current = true;
-      const distance = Math.hypot(
-        e.touches[0].clientX - e.touches[1].clientX,
-        e.touches[0].clientY - e.touches[1].clientY
-      );
-      applyMushafZoom({
-        ...pinchStartZoomRef.current,
-        scale: pinchMushafZoomScale(
-          pinchStartZoomRef.current.scale,
-          pinchStartDistanceRef.current,
-          distance
-        ),
-      });
+      movePinch(e.touches);
       touchStartX.current = null;
       touchStartY.current = null;
       touchLastX.current = null;
@@ -750,12 +732,8 @@ export function useMushafNavigationGestures({
       touchMaxDistanceRef.current = 999;
       return;
     }
-    if (panStartRef.current && e.touches.length === 1) {
-      applyMushafZoom({
-        ...panStartRef.current.zoom,
-        offsetX: panStartRef.current.zoom.offsetX + (e.touches[0].clientX - panStartRef.current.x),
-        offsetY: panStartRef.current.zoom.offsetY + (e.touches[0].clientY - panStartRef.current.y),
-      });
+    if (e.touches.length === 1) {
+      movePan(e.touches[0].clientX, e.touches[0].clientY);
     }
     if (touchStartX.current !== null && touchStartY.current !== null && e.touches.length === 1) {
       const curX = e.touches[0].clientX;
@@ -772,8 +750,7 @@ export function useMushafNavigationGestures({
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
-    panStartRef.current = null;
-    setIsZoomGestureActive(false);
+    commitZoomGesture();
     if (isPinchGestureRef.current || touchStartX.current === null) {
       isPinchGestureRef.current = false;
       touchStartX.current = null;
@@ -812,8 +789,7 @@ export function useMushafNavigationGestures({
   };
 
   const handleTouchCancel = (e: React.TouchEvent) => {
-    panStartRef.current = null;
-    setIsZoomGestureActive(false);
+    commitZoomGesture();
     // If the mobile browser/WebView fired touchcancel after the user already dragged a valid swipe distance,
     // complete the swipe instead of dropping it!
     if (!isPinchGestureRef.current && touchStartX.current !== null) {

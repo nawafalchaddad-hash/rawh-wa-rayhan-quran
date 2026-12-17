@@ -1167,6 +1167,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
     setIsJumpModalOpen,
     showToast,
     goToPageRef,
+    displayScale: mushafAppearance.displayScale,
   });
 
   // ملء الشاشة الحقيقي (2026-12-17): واجهة المتصفح القياسية،

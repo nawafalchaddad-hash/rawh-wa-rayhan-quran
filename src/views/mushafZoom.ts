@@ -63,3 +63,65 @@ export function stepMushafZoomScale(scale: number, direction: 1 | -1): number {
     Math.round((scale + direction * MUSHAF_ZOOM_STEP) * 100) / 100
   );
 }
+
+/**
+ * تكبير متمركز على نقطة ارتكاز (منتصف الإصبعين أو نقطة النقر
+ * المزدوج) لا مركز الصفحة: النقطة من المحتوى تحت الارتكاز
+ * تبقى تحتها بعد التكبير. الإحداثيات نسبة لمركز صندوق
+ * الصفحة قبل التحويل، وdisplayScale مقياس العرض المحفوظ
+ * المركّب مع التكبير في التحويل نفسه.
+ */
+export function zoomAroundFocalPoint(
+  state: MushafZoomState,
+  newScale: number,
+  focalX: number,
+  focalY: number,
+  displayScale = 1
+): MushafZoomState {
+  const scale = clampMushafZoomScale(newScale);
+  if (scale <= MUSHAF_ZOOM_MIN) return { ...MUSHAF_ZOOM_RESET };
+  const display = displayScale > 0 ? displayScale : 1;
+  const contentX = (focalX - state.offsetX) / (display * state.scale);
+  const contentY = (focalY - state.offsetY) / (display * state.scale);
+  return {
+    scale,
+    offsetX: focalX - contentX * display * scale,
+    offsetY: focalY - contentY * display * scale,
+  };
+}
+
+/**
+ * قرص متحرك: نقطة المحتوى التي كانت تحت منتصف الإصبعين عند
+ * بدء القرص تبقى تحت منتصفهما الحالي، فيتبع التكبير اليد.
+ */
+export function pinchZoomState(
+  start: MushafZoomState,
+  newScale: number,
+  startFocalX: number,
+  startFocalY: number,
+  currentFocalX: number,
+  currentFocalY: number,
+  displayScale = 1
+): MushafZoomState {
+  const scale = clampMushafZoomScale(newScale);
+  if (scale <= MUSHAF_ZOOM_MIN) return { ...MUSHAF_ZOOM_RESET };
+  const display = displayScale > 0 ? displayScale : 1;
+  const contentX = (startFocalX - start.offsetX) / (display * start.scale);
+  const contentY = (startFocalY - start.offsetY) / (display * start.scale);
+  return {
+    scale,
+    offsetX: currentFocalX - contentX * display * scale,
+    offsetY: currentFocalY - contentY * display * scale,
+  };
+}
+
+/** نقر مزدوج: 100٪ إلى 200٪ عند نقطة النقر، وأي تكبير إلى 100٪. */
+export function doubleTapZoomState(
+  state: MushafZoomState,
+  focalX: number,
+  focalY: number,
+  displayScale = 1
+): MushafZoomState {
+  if (state.scale > MUSHAF_ZOOM_MIN) return { ...MUSHAF_ZOOM_RESET };
+  return zoomAroundFocalPoint(state, 2, focalX, focalY, displayScale);
+}

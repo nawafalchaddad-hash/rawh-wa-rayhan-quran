@@ -459,7 +459,7 @@ async function runTests() {
     'readMushafDisplayPrefs',
     'vertical-scroll',
     'handleViewportWheel',
-    'lastPageTapRef',
+    'pendingTapRef',
     'showTajweedTextLayer',
     'pendingAutoPlayPageRef',
     'defaultTafsirOption',
@@ -2237,7 +2237,7 @@ async function runTests() {
   // العمودي ونقر مزدوج في التركيز يبدل الأشرطة وفتح
   // نافذة وإغلاقها بلا حالة لمس عالقة: منطقها في
   // خطاف التنقل والإيماءات كما كان، والغلاف يربطها فقط
-  for (const token of ['isPinchGestureRef.current = true', 'if (isPinchGestureRef.current || touchStartX.current === null)', "mushafPrefs.scrollMode !== 'vertical-scroll'", 'wheelAccumRef.current += e.deltaY', 'Math.abs(wheelAccumRef.current) < 60', 'now - lastWheelFlipRef.current < 350', 'nowTap - lastTap.time < 380', 'Math.hypot(clientX - lastTap.x, clientY - lastTap.y) < 56', 'toggleControls(!isControlsVisible)', "el.addEventListener('touchmove', onNativeTouchMove, { passive: false })", 'isLibraryOpen,', 'isBookmarksSheetOpen,', 'isFavoritesModalOpen,', 'isAudioRecitersOpen,', 'isSurahModalOpen,', 'isJuzModalOpen,', 'isJumpModalOpen,', 'isShareDialogOpen,', 'isPlayUntilOpen,', 'isNotesOpen']) {
+  for (const token of ['isPinchGestureRef.current = true', 'if (isPinchGestureRef.current || touchStartX.current === null)', "mushafPrefs.scrollMode !== 'vertical-scroll'", 'wheelAccumRef.current += e.deltaY', 'Math.abs(wheelAccumRef.current) < 60', 'now - lastWheelFlipRef.current < 350', 'nowTap - pending.time < 380', 'Math.hypot(clientX - pending.x, clientY - pending.y) < 56', 'toggleDoubleTapZoom(clientX, clientY)', "el.addEventListener('touchmove', onNativeTouchMove, { passive: false })", 'isLibraryOpen,', 'isBookmarksSheetOpen,', 'isFavoritesModalOpen,', 'isAudioRecitersOpen,', 'isSurahModalOpen,', 'isJuzModalOpen,', 'isJumpModalOpen,', 'isShareDialogOpen,', 'isPlayUntilOpen,', 'isNotesOpen']) {
     assert.ok(mushafNavigationHookText.includes(token), `Navigation/gestures hook must keep gesture logic ${token}`);
   }
   console.log('  \u2713 Step 24 phase 6 viewport wrapper verified.');
@@ -3038,14 +3038,23 @@ async function runTests() {
     navHookNow += 400;
     navHookApi.handleViewportWheel({ deltaY: 1 });
     assert.deepEqual(navHookPages, [43, 44, 45, 46, 47], 'Wheel accumulation must resume after its guard');
-    // نقر مزدوج في وضع التركيز يبدل الأشرطة
+    // نقر مزدوج في المتن يكبر إلى 200٪ عند نقطة النقر ولا يبدل الأشرطة
     navHookApi.pageBoxRef.current = {
+      offsetWidth: 400,
+      offsetHeight: 600,
+      style: {},
       getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 600, right: 400, bottom: 600 }),
     };
     navHookApi.handlePageTapAtClientCoords(200, 300);
     navHookNow += 100;
     navHookApi.handlePageTapAtClientCoords(200, 300);
-    assert.deepEqual(navHookToggles, [false], 'Double tap in focus mode must toggle controls');
+    assert.equal(navHookApi.mushafZoomRef.current.scale, 2, 'Double tap must zoom to 200%');
+    assert.deepEqual(navHookToggles, [], 'Double tap zoom must not toggle controls');
+    navHookNow += 500;
+    navHookApi.handlePageTapAtClientCoords(200, 300);
+    navHookNow += 100;
+    navHookApi.handlePageTapAtClientCoords(200, 300);
+    assert.equal(navHookApi.mushafZoomRef.current.scale, 1, 'Second double tap must reset zoom');
   } finally {
     Date.now = savedDateNowForNavHook;
   }
@@ -3727,9 +3736,21 @@ async function runTests() {
     assert.equal(clamped.offsetY, -300, 'pan offset clamped vertically');
     assert.deepEqual(zoom.clampMushafZoomOffset({ scale: 1, offsetX: 50, offsetY: 50 }, 400, 600),
       { scale: 1, offsetX: 0, offsetY: 0 }, 'zoom reset clears offset');
+    const focal = zoom.zoomAroundFocalPoint({ scale: 1, offsetX: 0, offsetY: 0 }, 2, 100, 50);
+    assert.deepEqual(focal, { scale: 2, offsetX: -100, offsetY: -50 },
+      'focal zoom keeps content point under focal point');
+    const pinched = zoom.pinchZoomState({ scale: 1, offsetX: 0, offsetY: 0 }, 2, 100, 0, 120, 0);
+    assert.equal(pinched.offsetX, -80, 'moving pinch midpoint carries content with the hand');
+    assert.equal(zoom.doubleTapZoomState({ scale: 1, offsetX: 0, offsetY: 0 }, 0, 0).scale, 2,
+      'double tap zooms to 200%');
+    assert.equal(zoom.doubleTapZoomState({ scale: 2, offsetX: 10, offsetY: 10 }, 0, 0).scale, 1,
+      'double tap while zoomed resets');
+    const zoomHook = readText('src/views/useMushafZoom.ts');
+    assert.ok(zoomHook.includes('pinchMushafZoomScale'), 'pinch must drive zoom');
+    assert.ok(zoomHook.includes('writeTransform'), 'gesture must write transform directly to DOM');
     const gestures = readText('src/views/useMushafNavigationGestures.ts');
-    assert.ok(gestures.includes('pinchMushafZoomScale'), 'pinch must drive zoom');
     assert.ok(gestures.includes('أثناء التكبير السحب تحريك'), 'zoomed drag must pan not flip');
+    assert.ok(gestures.includes('useMushafZoom'), 'zoom state must live in its isolated unit');
     const view = readText('src/views/MushafView.tsx');
     assert.ok(view.includes('requestFullscreen'), 'real fullscreen must be requested');
     assert.ok(view.includes('ملء الشاشة غير متاح هنا'), 'fullscreen fallback must announce honestly');
