@@ -503,25 +503,37 @@ function parseApiSurahList(raw: string | undefined): number[] {
 function toSyncedReciter(apiRec: Mp3QuranApiReciter): Reciter | null {
   const name = (apiRec.name || '').replace(/\s+/g, ' ').trim();
   if (!apiRec.id || !name || !Array.isArray(apiRec.moshaf)) return null;
-  // أول مصحف صالح: خادم موثوق وقائمة سور غير فارغة من المصدر
-  for (const m of apiRec.moshaf) {
-    const server = (m.server || '').trim();
-    const surahNumbers = parseApiSurahList(m.surah_list);
-    if (!isTrustedMp3QuranServer(server) || surahNumbers.length === 0) continue;
-    return {
-      id: `mp3q_${apiRec.id}`,
-      name,
-      style: m.name?.includes('المعلم') ? 'معلم' : m.name?.includes('المجود') ? 'مجود' : 'مرتل',
-      server: server.endsWith('/') ? server : `${server}/`,
-      country: 'غير محدد',
-      riwayahId: 'unconfirmed',
-      riwayahName: UNCONFIRMED_RIWAYAH_LABEL,
-      riwayahUnconfirmed: true,
-      surahNumbers,
-      sourceName: 'MP3Quran.net (مزامنة حية)'
-    };
-  }
-  return null;
+  // مصحف صالح: خادم موثوق وقائمة سور غير فارغة من المصدر.
+  // لا يُؤخذ أول مصحف جزئي إن وجد كامل 114 بعده، فلا يُحجب
+  // القارئ الجديد عن أكثر السور؛ والرواية تبقى غير مؤكدة
+  // كما هي مهما كان المصحف المختار.
+  const valid = apiRec.moshaf
+    .map((m) => ({
+      mushaf: m,
+      server: (m.server || '').trim(),
+      surahNumbers: parseApiSurahList(m.surah_list),
+    }))
+    .filter((v) => isTrustedMp3QuranServer(v.server) && v.surahNumbers.length > 0);
+  if (valid.length === 0) return null;
+  const styleOf = (m: Mp3QuranApiMushaf): Reciter['style'] =>
+    m.name?.includes('المعلم') ? 'معلم' : m.name?.includes('المجود') ? 'مجود' : 'مرتل';
+  const complete = valid.filter((v) => v.surahNumbers.length >= 114);
+  const chosen =
+    complete.length > 0
+      ? complete.find((v) => styleOf(v.mushaf) === 'مرتل') ?? complete[0]
+      : [...valid].sort((a, b) => b.surahNumbers.length - a.surahNumbers.length)[0];
+  return {
+    id: `mp3q_${apiRec.id}`,
+    name,
+    style: styleOf(chosen.mushaf),
+    server: chosen.server.endsWith('/') ? chosen.server : `${chosen.server}/`,
+    country: 'غير محدد',
+    riwayahId: 'unconfirmed',
+    riwayahName: UNCONFIRMED_RIWAYAH_LABEL,
+    riwayahUnconfirmed: true,
+    surahNumbers: chosen.surahNumbers,
+    sourceName: 'MP3Quran.net (مزامنة حية)'
+  };
 }
 
 function persistSyncedReciters(): void {
@@ -598,11 +610,48 @@ export async function syncRecitersFromMp3QuranApi(
 }
 
 /**
+ * المصحف الافتراضي للقارئ (إصلاح فحص ما قبل الدمج
+ * 2026-12-17): كان يُؤخذ `mushafs[0]` كما رتّبه الكتالوج،
+ * فثمانية قراء أول مصحفهم جزئي ولديهم كامل 114 حُجبوا عن
+ * أكثر السور (العفاسي 6 سور فقط رغم حفص الكامل وملف آية
+ * EveryAyah)، وقراء EveryAyah الحفصية نُسبوا لرواية أول
+ * مصحف عندهم (العفاسي الدوري عن الكسائي، الحصري قالون،
+ * الحذيفي شعبة) وبثّ مسار MP3Quran من خادم تلك الرواية.
+ * القاعدة الآن: حفص الكامل 114 حيث وجد، وإلا أي مصحف
+ * كامل 114 (رشيد بلعالية ورش)، وإلا أكبر تسجيل جزئي.
+ * داخل الكامل يُحفظ أسلوب أول مصحف إن وجد حفص كامل به
+ * (المجود يبقى مجوداً)، وإلا المرتل؛ فالعفاسي والحصري
+ * والحذيفي مرتلهم الأول يقود لحفص المرتل الكامل نفسه
+ * الموافق لملفات آياتهم، خادماً وتسمية.
+ */
+export function selectDefaultReciterMushaf(
+  rec: FullReciterItem
+): ReciterMushafItem | undefined {
+  const mushafs = rec.mushafs;
+  if (mushafs.length === 0) return undefined;
+  const complete = mushafs.filter((m) => m.surahTotal >= 114);
+  const hafsComplete = complete.filter((m) => m.rawiId === 'hafs');
+  const pool = hafsComplete.length > 0 ? hafsComplete : complete;
+  if (pool.length > 0) {
+    return (
+      pool.find((m) => m.style === mushafs[0].style) ??
+      pool.find((m) => m.style === 'مرتل') ??
+      pool[0]
+    );
+  }
+  return [...mushafs].sort(
+    (a, b) =>
+      b.surahTotal - a.surahTotal ||
+      Number(b.rawiId === 'hafs') - Number(a.rawiId === 'hafs')
+  )[0];
+}
+
+/**
  * القائمة المتوافقة مع بقية مكونات التطبيق (مثل المصحف الشريف وشاشة القرآن الكريم)
  * وتحتوي على جميع القراء الـ 245 بدون أي نقص
  */
 export const RECITERS_LIST: Reciter[] = FULL_RECITERS_CATALOG.map(rec => {
-  const defaultMushaf = rec.mushafs[0];
+  const defaultMushaf = selectDefaultReciterMushaf(rec);
   return {
     id: rec.id,
     name: rec.name,

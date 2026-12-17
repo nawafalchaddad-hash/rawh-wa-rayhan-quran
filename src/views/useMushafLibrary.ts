@@ -9,7 +9,8 @@ import {
   getCachedWordMeaningsSync,
   preloadPageTafsir,
   getAsbabAlNuzul,
-  getAyahIrab
+  getAyahIrab,
+  QURTUBI_OPENITI_NOTICE
 } from '../data/quranLinguistics';
 import { getTafsirCenterText } from '../services/tafsirCenterService';
 import { PageAyah } from './mushafData';
@@ -221,6 +222,10 @@ export function useMushafLibrary({
           requestedSource: tafsirType,
           actualSource: tafsirType,
           isFallback: false,
+          // مقطع OpenITI المخزن يظهر بتنبيهه كما الطازج
+          ...(tafsirType === 'qurtubi-openiti'
+            ? { notice: QURTUBI_OPENITI_NOTICE }
+            : {}),
         });
         setIsLoadingLibrary(false);
         // Ensure rest of currentPage is preloaded in background for this Tafsir

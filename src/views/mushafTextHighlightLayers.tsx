@@ -64,7 +64,8 @@ export const MushafTextLayer: React.FC<{
               return (
                 <div
                   key={lineNum}
-                  className={`w-full flex items-center justify-between text-[24.5px] sm:text-[27.5px] leading-[1.75] whitespace-nowrap overflow-visible ${
+                  data-testid="mushaf-text-line"
+                  className={`mushaf-text-line w-full flex items-center justify-between leading-[1.75] whitespace-nowrap overflow-visible ${
                     isUthmaniFontReady ? 'font-mushaf-uthmani' : ''
                   }`}
                   style={{

@@ -25,6 +25,16 @@ import { UthmaniAyahMedallion } from './mushafOrnaments';
  * يرفعها عند الحاجة وزر طي يعيدها، وإغلاق واضح.
  */
 
+/**
+ * التبويب النشط يُمرَّر إلى الظهور كاملاً عند تركيبه
+ * وعند تبديله، فلا يبقى مقصوص الطرف على الهاتف الضيق.
+ * مرجع ثابت على مستوى الوحدة بلا خطافات، فلا يعاد
+ * التمرير مع كل تصيير ولا ينكسر استدعاء المكوّن دالةً.
+ */
+const scrollSelectedTabIntoView = (el: HTMLButtonElement | null): void => {
+  el?.scrollIntoView({ block: 'nearest', inline: 'center' });
+};
+
 export const MushafLibraryModal: React.FC<{
   isLibraryOpen: boolean;
   setIsLibraryOpen: Dispatch<SetStateAction<boolean>>;
@@ -126,25 +136,28 @@ export const MushafLibraryModal: React.FC<{
                 : 'bg-[#fbf9f1] text-[#1f2421] border-[#e3d9c1]'
             }`}
           >
-            {/* 1. Top Window Title Bar + Font Controls + Clear Close Button */}
+            {/* 1. Top Window Title Bar + Font Controls + Clear Close Button
+                على الهاتف الضيق يلتف صف التحكم إلى سطر ثانٍ بدل
+                ضغط العنوان وبيانات السورة/الآية حتى الابتور */}
             <div
-              className={`flex items-center justify-between gap-2 px-4 sm:px-6 py-3.5 border-b shrink-0 ${
+              data-testid="tafsir-sheet-header"
+              className={`flex flex-wrap items-center justify-between gap-x-2 gap-y-2 px-4 sm:px-6 py-3 sm:py-3.5 border-b shrink-0 ${
                 isDark ? 'bg-[#1d1b17] border-white/10' : 'bg-[#f4efe1] border-[#e3d9c1]'
               }`}
             >
-              <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex items-center gap-2.5 flex-1 basis-[230px] min-w-0">
                 <div className="w-9 h-9 rounded-xl bg-[#1b8a4e]/15 border border-[#1b8a4e]/30 flex items-center justify-center shrink-0">
                   <BookOpen className="w-5 h-5 text-[#1b8a4e]" />
                 </div>
                 <div className="min-w-0">
                   <h3
-                    className={`font-extrabold text-base sm:text-lg truncate ${
+                    className={`font-extrabold text-base sm:text-lg leading-snug ${
                       isDark ? 'text-[#f5efe2]' : 'text-[#1f2421]'
                     }`}
                   >
                     التفسير وعلوم القرآن — {activeLibraryTab.title}
                   </h3>
-                  <p className="text-xs text-[#1b8a4e] font-bold">
+                  <p className="text-xs leading-snug text-[#1b8a4e] font-bold">
                     {libraryMode === 'page'
                       ? `تفسير الصفحة كاملة · صفحة ${toArabicDigits(currentPage)} · سورة ${selectedAyah.surah.name} · الجزء ${toArabicDigits(currentJuz)}`
                       : `سورة ${selectedAyah.surah.name} · الآية ${toArabicDigits(selectedAyah.numberInSurah)} · صفحة ${toArabicDigits(currentPage)}`}
@@ -152,7 +165,7 @@ export const MushafLibraryModal: React.FC<{
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-2 shrink-0 ms-auto">
                 <button
                   type="button"
                   onClick={() => setIsSheetExpanded?.((prev) => !prev)}
@@ -223,9 +236,11 @@ export const MushafLibraryModal: React.FC<{
                 isDark ? 'bg-[#1a1814] border-white/10' : 'bg-[#f7f3e7] border-[#e7dec8]'
               }`}
             >
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-px-4">
                 <button
                   type="button"
+                  ref={libraryMode === 'page' ? scrollSelectedTabIntoView : undefined}
+                  data-tafsir-tab-selected={libraryMode === 'page' ? 'true' : undefined}
                   onClick={() =>
                     setLibraryMode((m) => (m === 'page' ? 'ayah' : 'page'))
                   }
@@ -247,6 +262,9 @@ export const MushafLibraryModal: React.FC<{
                     <button
                       key={opt.id}
                       type="button"
+                      ref={isSelected ? scrollSelectedTabIntoView : undefined}
+                      data-tafsir-tab-selected={isSelected ? 'true' : undefined}
+                      aria-pressed={isSelected}
                       onClick={() => {
                         setLibraryMode('ayah');
                         setActiveLibraryTab(opt);
@@ -468,13 +486,18 @@ export const MushafLibraryModal: React.FC<{
                     isDark ? 'bg-[#1e1c18] border-white/10' : 'bg-white border-[#e5dec9]'
                   }`}
                 >
-                  {libraryTafsirResult?.isFallback && libraryTafsirResult.notice && (
+                  {libraryTafsirResult?.notice && (
                     <div
-                      role="alert"
+                      role={libraryTafsirResult.isFallback ? 'alert' : 'note'}
+                      data-testid="tafsir-result-notice"
                       className={`p-4 rounded-2xl border text-sm font-bold leading-relaxed ${
-                        isDark
-                          ? 'bg-amber-500/10 border-amber-500/40 text-amber-200'
-                          : 'bg-amber-50 border-amber-300 text-amber-900'
+                        libraryTafsirResult.isFallback
+                          ? isDark
+                            ? 'bg-amber-500/10 border-amber-500/40 text-amber-200'
+                            : 'bg-amber-50 border-amber-300 text-amber-900'
+                          : isDark
+                            ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-100'
+                            : 'bg-emerald-50 border-emerald-200 text-emerald-900'
                       }`}
                     >
                       تنبيه: {libraryTafsirResult.notice}

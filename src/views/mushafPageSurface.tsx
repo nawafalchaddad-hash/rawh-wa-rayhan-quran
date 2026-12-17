@@ -57,7 +57,10 @@ export const MushafPageSurface: React.FC<{
         - Uses proportional container sizing so ZERO words, verses, or page edges are ever clipped
        ================================================================= */}
     <div className="relative flex-1 min-h-0 w-full mx-auto px-0 py-0 flex items-center justify-center overflow-hidden">
-      <div className="w-full h-full flex items-center justify-center overflow-hidden">
+      {/* mushaf-page-fit: من 768px يُحصر صندوق الصفحة بنسبة
+          أبعاد صفحة المدينة ويوسَّط فلا تتمدد الصورة أفقياً
+          على سطح المكتب؛ الهاتف بعرضه الكامل كما هو */}
+      <div className="mushaf-page-fit w-full h-full flex items-center justify-center overflow-hidden">
         <div
           ref={pageBoxRef}
           onClick={(e) => {
@@ -89,7 +92,7 @@ export const MushafPageSurface: React.FC<{
                 : 'transform 200ms ease-out',
             willChange: mushafZoom.scale > 1 ? 'transform' : undefined,
           }}
-          className="relative w-full h-full max-h-full overflow-hidden mx-auto select-none cursor-pointer"
+          className="mushaf-page-box relative w-full h-full max-h-full overflow-hidden mx-auto select-none cursor-pointer"
         >
           {children}
         </div>

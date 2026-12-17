@@ -234,23 +234,40 @@ export default function App() {
 
   // مكدس الشاشات لزر رجوع الهاتف: كل ضغطة خطوة سابقة واحدة،
   // والخروج فقط من الرئيسية بلا شيء مفتوح. التنقل العادي يدفع
-  // الشاشة السابقة، والرجوع يستهلكها دون دفع جديد.
+  // الشاشة السابقة، والرجوع يستهلكها دون دفع جديد. الرئيسية
+  // جذر المكدس: الوصول إليها بأي طريق يفرّغه، فلا تبقى شاشة
+  // قديمة عالقة تحته تُستهلك بضغطة رجوع ميتة على الشاشة
+  // نفسها (رئيسية ← مصحف ← رئيسية ← مصحف ← رجوع كان يبقى
+  // في المصحف). ولا تُدفع شاشة مكررة على قمة المكدس أبداً.
   const viewStackRef = useRef<AppView[]>([]);
   const prevViewRef = useRef<AppView>(currentView);
   const backNavRef = useRef(false);
   useEffect(() => {
-    if (prevViewRef.current !== currentView) {
-      if (!backNavRef.current && prevViewRef.current !== 'dashboard') {
-        viewStackRef.current.push(prevViewRef.current);
-        if (viewStackRef.current.length > 20) viewStackRef.current.shift();
-      }
-      backNavRef.current = false;
-      prevViewRef.current = currentView;
+    if (prevViewRef.current === currentView) return;
+    const prevView = prevViewRef.current;
+    if (currentView === 'dashboard') {
+      viewStackRef.current = [];
+    } else if (
+      !backNavRef.current &&
+      prevView !== 'dashboard' &&
+      viewStackRef.current[viewStackRef.current.length - 1] !== prevView
+    ) {
+      viewStackRef.current.push(prevView);
+      if (viewStackRef.current.length > 20) viewStackRef.current.shift();
     }
+    backNavRef.current = false;
+    prevViewRef.current = currentView;
   }, [currentView]);
   useBackHandler(currentView !== 'dashboard', BACK_PRIORITY.screen, () => {
+    // تخطَّ أي مدخل يساوي الشاشة الحالية دفاعياً، فلا تستهلك
+    // ضغطة الرجوع على الشاشة نفسها ولا يبقى علم الرجوع عالقاً
+    // يبتلع دفع التنقل العادي التالي.
+    let target = viewStackRef.current.pop();
+    while (target !== undefined && target === currentView) {
+      target = viewStackRef.current.pop();
+    }
     backNavRef.current = true;
-    setCurrentView(viewStackRef.current.pop() ?? 'dashboard');
+    setCurrentView(target ?? 'dashboard');
     return true;
   });
   useBackHandler(isSplashVisible, BACK_PRIORITY.splash, () => {

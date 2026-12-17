@@ -742,3 +742,26 @@ body { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-are
   input, select, textarea { font-size: 16px; }
 }
 .rwr-bottomnav-space { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+
+/* إصلاح عيوب فحص ما قبل الدمج 2026-12-17 — صندوق صفحة
+   المصحف وطبقة نصها:
+   - الصندوق حاوية قياس لعرضه، وخط أسطر طبقة النص متناسب
+     مع عرض الصندوق نفسه لا ثابتاً، فلا تُقص الكلمات من
+     الطرفين عند غياب صورة الصفحة دون اتصال على الهاتف،
+     ولا تتمدد الأسطر بعرض الشاشة على سطح المكتب.
+   - من 768px يُحصر الصندوق بنسبة أبعاد صفحة المدينة
+     800/1294 ويوسَّط على لون الورق، فلا تتمدد الصورة
+     أفقياً؛ دون ذلك يبقى الهاتف بعرضه الكامل كما هو. */
+.mushaf-page-box { container-type: inline-size; }
+.mushaf-text-line { font-size: 24.5px; font-size: calc(100cqw * 0.042); }
+@media (min-width: 768px) {
+  .mushaf-page-fit { container-type: size; }
+  .mushaf-page-fit > .mushaf-page-box {
+    flex: none;
+    width: min(100cqw, calc(100cqh * 800 / 1294));
+    height: auto;
+    aspect-ratio: 800 / 1294;
+    max-width: 100%;
+    max-height: 100%;
+  }
+}

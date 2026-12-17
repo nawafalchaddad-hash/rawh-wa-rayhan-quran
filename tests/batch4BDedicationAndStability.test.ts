@@ -2639,7 +2639,7 @@ async function runTests() {
   assert.ok(recitersDataText.includes('UNCONFIRMED_RIWAYAH_LABEL'), 'Unconfirmed riwayah label must be declared');
   assert.ok(recitersDataText.includes("country: 'غير محدد'"), 'Synced reciter country stays honestly unspecified');
   assert.ok(recitersDataText.includes('parseApiSurahList(m.surah_list)'), 'Surah guard list comes from the source surah_list');
-  assert.ok(recitersDataText.includes('isTrustedMp3QuranServer(server)'), 'Only trusted MP3Quran servers merge');
+  assert.ok(recitersDataText.includes('isTrustedMp3QuranServer(v.server)') && recitersDataText.includes('isTrustedMp3QuranServer(r.server)'), 'Only trusted MP3Quran servers merge');
   assert.ok(recitersDataText.includes('لم يتغير الكتالوج الحالي'), 'Fetch failure must state the catalog is untouched');
   assert.ok(recitersDataText.includes('RECITERS_LIST.push(...added)'), 'New reciters merge into the live catalog itself');
   assert.equal(recitersDataText.includes("schoolId: 'asim'"), false, 'Old default Hafs attribution for synced reciters must be gone');
@@ -2664,6 +2664,66 @@ async function runTests() {
   assert.equal(routeModule.getRecitationRoute(), 'mp3quran-addition', 'MP3Quran addition route persists when chosen');
   assert.ok(routeModule.RECITERS_LIST.length >= 245, 'No reciter deleted by route addition');
   assert.ok(routeModule.RECITERS_LIST.some((r: any) => r.everyAyahFolder), 'EveryAyah reciters remain');
+  // إصلاح المصحف الافتراضي (فحص ما قبل الدمج 2026-12-17):
+  // لا mushafs[0] جزئي يحجب قارئاً له كامل 114، وحفص
+  // الكامل هو الافتراضي حيث وجد، وقراء EveryAyah روايتهم
+  // ومسار MP3Quran عندهم حفص لا رواية أول مصحف بالكتالوج
+  const partialFirstReciters = routeModule.FULL_RECITERS_CATALOG.filter(
+    (rec: any) => rec.mushafs[0].surahTotal < 114 && rec.mushafs.some((m: any) => m.surahTotal >= 114)
+  );
+  assert.equal(partialFirstReciters.length, 8, 'Eight partial-first reciters with a complete mushaf in catalog');
+  for (const rec of partialFirstReciters) {
+    const listed: any = routeModule.RECITERS_LIST.find((r: any) => r.id === rec.id);
+    assert.equal(listed.surahNumbers.length, 114, `${rec.name} default mushaf must be complete 114, not partial first`);
+  }
+  for (const rec of routeModule.FULL_RECITERS_CATALOG) {
+    if (rec.mushafs.some((m: any) => m.rawiId === 'hafs' && m.surahTotal >= 114)) {
+      const listed: any = routeModule.RECITERS_LIST.find((r: any) => r.id === rec.id);
+      assert.equal(listed.riwayahId, 'hafs', `${rec.name} with complete Hafs must default to Hafs`);
+      assert.equal(listed.surahNumbers.length, 114, `${rec.name} default Hafs must be complete`);
+    }
+  }
+  const everyAyahReciters = routeModule.RECITERS_LIST.filter((r: any) => r.everyAyahFolder);
+  assert.equal(everyAyahReciters.length, 20, 'Twenty EveryAyah reciters remain');
+  assert.ok(
+    everyAyahReciters.every((r: any) => r.riwayahId === 'hafs' && r.surahNumbers.length === 114),
+    'Every EveryAyah reciter must be labelled Hafs complete, matching ayah files'
+  );
+  for (const [reciterName, server, ayahUrl] of [
+    ['مشاري العفاسي', 'https://cdn.mp3quran.net/audio/mishary-alafasy/r1/', 'https://everyayah.com/data/Alafasy_128kbps/002008.mp3'],
+    ['محمود خليل الحصري', 'https://cdn.mp3quran.net/audio/mahmoud-husary/r1/', 'https://everyayah.com/data/Husary_128kbps/002008.mp3'],
+    ['علي بن عبدالرحمن الحذيفي', 'https://cdn.mp3quran.net/audio/ali-hudhaifi/r1/', 'https://everyayah.com/data/Hudhaify_128kbps/002008.mp3'],
+  ] as const) {
+    const listed: any = routeModule.RECITERS_LIST.find((r: any) => r.name === reciterName);
+    assert.equal(listed.riwayahName, 'حفص عن عاصم - مرتل', `${reciterName} riwayah label must be Hafs murattal`);
+    assert.equal(listed.server, server, `${reciterName} MP3Quran path must be the Hafs server`);
+    assert.equal(routeModule.getMp3QuranSurahAudioUrl(listed, 2), `${server}002.mp3`, `${reciterName} Al-Baqarah must stream from Hafs MP3Quran`);
+    assert.equal(routeModule.getReciterAyahOrSurahAudioUrl(listed, 2, 8), ayahUrl, `${reciterName} ayah file must remain EveryAyah`);
+  }
+  const rashid: any = routeModule.RECITERS_LIST.find((r: any) => r.name === 'رشيد بلعالية');
+  assert.equal(rashid.riwayahId, 'warsh', 'Reciter without complete Hafs defaults to his complete Warsh, not partial Hafs');
+  assert.equal(rashid.surahNumbers.length, 114, 'Rashid default must be complete 114');
+  // المزامنة الحية: أول مصحف جزئي لا يحجب كاملاً بعده،
+  // والرواية تبقى غير مؤكدة رغم اختيار الكامل
+  const syncResult = await routeModule.syncRecitersFromMp3QuranApi(async () => ({
+    ok: true,
+    status: 200,
+    json: async () => ({
+      reciters: [{
+        id: 999001,
+        name: 'قارئ اختبار المزامنة الكامل',
+        letter: 'ق',
+        moshaf: [
+          { id: 1, name: 'تسجيل جزئي - مرتل', server: 'https://cdn.mp3quran.net/audio/sync-test/r2/', surah_list: '1,2,3' },
+          { id: 2, name: 'مصحف كامل - مرتل', server: 'https://cdn.mp3quran.net/audio/sync-test/r1/', surah_list: Array.from({ length: 114 }, (_, i) => i + 1).join(',') },
+        ],
+      }],
+    }),
+  }) as any);
+  assert.equal(syncResult.addedCount, 1, 'Synced test reciter must be added once');
+  assert.equal(syncResult.added[0]!.surahNumbers!.length, 114, 'Synced reciter must default to complete mushaf, not partial first');
+  assert.equal(syncResult.added[0].server, 'https://cdn.mp3quran.net/audio/sync-test/r1/', 'Synced complete server must be chosen');
+  assert.equal(syncResult.added[0].riwayahId, 'unconfirmed', 'Synced riwayah stays unconfirmed despite complete choice');
   console.log('  \u2713 Controlled live reciters sync verified.');
 
   // الخطوة 23: نقر كلمة من الآية لفتح معجمها مع إلغاء
@@ -3872,6 +3932,21 @@ async function runTests() {
     const app = readText('src/App.tsx');
     assert.ok(app.includes('BACK_PRIORITY.screen') && app.includes('viewStackRef'),
       'back must return to previous screen, exit only from home');
+    // إصلاح ضغطة الرجوع الميتة (فحص ما قبل الدمج
+    // 2026-12-17): رئيسية ← مصحف ← رئيسية ← مصحف ← رجوع
+    // كان يبقى في المصحف لمدخل عالق تحت الرئيسية؛ الوصول
+    // للرئيسية يفرّغ المكدس والرجوع يتخطى مدخل الشاشة نفسها
+    assert.ok(app.includes("if (currentView === 'dashboard')") && app.includes('viewStackRef.current = []'),
+      'arriving home must clear the screen stack so no stale screen waits under it');
+    assert.ok(app.includes('target === currentView'),
+      'back must skip a stack entry equal to the current screen, never a dead press');
+    // سباق حارس التاريخ: إعادة تسليح متزامنة عند الرجوع
+    // فلا يخرج رجوع سريع مزدوج وطبقة مفتوحة، وعدّاد
+    // رحلات الإزالة الاصطناعية يؤجل الدفع حتى وصولها
+    assert.ok(acc.includes('suppressPops') && acc.includes('if (suppressPops > 0) return;'),
+      'history guard sync must defer while a synthetic removal traversal is pending');
+    assert.ok(acc.includes('if (anyBackLayerOpen()) armHistoryGuard();'),
+      'history guard must re-arm synchronously on back, not only in the next frame scan');
     assert.ok(view.includes('صفحة فقط داخل التطبيق'), 'fallback must announce honestly');
     const controls = readText('src/views/mushafViewportControls.tsx');
     const bottomBar = readText('src/views/mushafBottomBar.tsx');

@@ -58,7 +58,7 @@
         },
         {
           "path": "src/views/useMushafLibrary.ts",
-          "sha256": "d8aeabe1835a203abe5cbbac8a97982b5d94ce0d5178145bdbb1450e733479fa"
+          "sha256": "24910fe6e3c8658564301e2791b8127d44da5bb5976a24c252c2228e79cfe078"
         },
         {
           "path": "src/views/mushafData.ts",
@@ -70,7 +70,7 @@
         },
         {
           "path": "src/views/mushafOrnaments.tsx",
-          "sha256": "ef51d2c2f75552cb9a83dcda1a45c3e1d3219b2f07abd2b119eb5eff700d64cb"
+          "sha256": "b35f67cb9443f65c03b5e207266955d9d8a637e2b134041c41cec326c57f1e98"
         },
         {
           "path": "src/views/mushafIndexes.tsx",
@@ -94,7 +94,7 @@
         },
         {
           "path": "src/views/mushafLibraryModal.tsx",
-          "sha256": "9fa2b13f24cbecdb52f40faa921e3e147b8c6e89b4c8c39de1d419986752db57"
+          "sha256": "af91a583c179b0c14fbba21ae28d75c6f681d1aa2435be75182ef108ce1ed41c"
         },
         {
           "path": "src/views/mushafPageFrame.tsx",
@@ -106,7 +106,7 @@
         },
         {
           "path": "src/views/mushafTextHighlightLayers.tsx",
-          "sha256": "4e03df3c5d8bee8b6a10ac169dbf2084a541a0c18467c613454314738adfa8aa"
+          "sha256": "3ebdd996fc535f17790633ea798efaa505497a7358d8fd996c0f6b5359b77c9e"
         },
         {
           "path": "src/views/mushafTarteelLoadErrorLayers.tsx",
@@ -114,7 +114,7 @@
         },
         {
           "path": "src/views/mushafPageSurface.tsx",
-          "sha256": "0572389373d50cc8880bd90bba668deeb35bbf0e638d20866fe523fd910cc7ed"
+          "sha256": "adf8725da7360baf17bf023569bbd9e87e35b8bf20aaebb4c5a3f6a0cfc1f29a"
         },
         {
           "path": "src/views/mushafPageHeader.tsx",
@@ -192,7 +192,7 @@
       "localFiles": [
         {
           "path": "src/data/quranLinguistics.ts",
-          "sha256": "28642d4a65d1f75b267b5020e26501675b06580bea8f6e285bf1752424dd549e"
+          "sha256": "78876d61c9c20b792d15e4597662ca40ca3537f69d348a37242620f8ef8e470b"
         },
         {
           "path": "src/services/tafsirCenterService.ts",
@@ -200,7 +200,7 @@
         },
         {
           "path": "src/views/useMushafLibrary.ts",
-          "sha256": "d8aeabe1835a203abe5cbbac8a97982b5d94ce0d5178145bdbb1450e733479fa"
+          "sha256": "24910fe6e3c8658564301e2791b8127d44da5bb5976a24c252c2228e79cfe078"
         },
         {
           "path": "src/components/IslamicSettingsModal.tsx",
@@ -375,7 +375,7 @@
         },
         {
           "path": "src/data/quranLinguistics.ts",
-          "sha256": "28642d4a65d1f75b267b5020e26501675b06580bea8f6e285bf1752424dd549e"
+          "sha256": "78876d61c9c20b792d15e4597662ca40ca3537f69d348a37242620f8ef8e470b"
         }
       ],
       "status": "مصدّق جزئياً",
@@ -394,7 +394,7 @@
       "localFiles": [
         {
           "path": "src/data/recitersData.ts",
-          "sha256": "6f4eb6a8c2a02bd7d5c7ce87c4057b11dd62a132ca8602ceb467767b1e67e329"
+          "sha256": "df01d81441f0110112da063e60ada9330cf4e32ededbec61cc0f7f731a2ada31"
         }
       ],
       "status": "مصدّق جزئياً",
@@ -421,7 +421,7 @@
         },
         {
           "path": "src/data/recitersData.ts",
-          "sha256": "6f4eb6a8c2a02bd7d5c7ce87c4057b11dd62a132ca8602ceb467767b1e67e329"
+          "sha256": "df01d81441f0110112da063e60ada9330cf4e32ededbec61cc0f7f731a2ada31"
         },
         {
           "path": "src/views/useMushafAudio.ts",
@@ -504,7 +504,7 @@
         },
         {
           "path": "src/utils/adhanManager.ts",
-          "sha256": "9d14c936a042cfa43deb07e1a929347fe38effc3cb4d8a0082d7c0ee3908273e"
+          "sha256": "59f2109e6a3f4dcde0fa720fba21dbe80c5ed90937c52699c4a5f89cc6fd0ef8"
         },
         {
           "path": "src/components/AdhanView.tsx",
@@ -623,7 +623,7 @@
         },
         {
           "path": "public/sw.js",
-          "sha256": "f6bce1b50df8b02b11ffa6790bb1475ef4d1f10b106879c1593f4ed685cbb85a"
+          "sha256": "27b0809435d5cf5a59e4d83cf43258b2bc558b98f5482fad0b82d8da2a13ef84"
         },
         {
           "path": "src/services/repoDataSource.ts",
@@ -785,7 +785,7 @@
         },
         {
           "path": "src/utils/accessibility.ts",
-          "sha256": "9b3332ba476e0f4e0108a52a9fe60f32f8626420a96ef18683ca141afa18e82b"
+          "sha256": "118c0d173387ef64c087dcde088899bb84fded505358ea57d4241ca94c5fb9c4"
         },
         {
           "path": "docs/ACCESSIBILITY_STEP7.md",

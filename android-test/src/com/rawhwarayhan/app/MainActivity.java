@@ -1,8 +1,8 @@
 package com.rawhwarayhan.app;
 import android.app.Activity;
 import android.content.Intent;
-import android.app.KeyguardManager;
 import android.content.Context;
+import android.os.Build;
 import android.os.PowerManager;
 import android.content.pm.PackageManager;
 import android.media.AudioAttributes;
@@ -14,6 +14,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
+import android.view.WindowManager;
 import android.webkit.*;
 import java.io.*;
 import java.util.*;
@@ -25,127 +26,222 @@ public class MainActivity extends Activity {
     private WebChromeClient.CustomViewCallback customViewCallback;
     private static final String HOST = "appassets.androidplatform.net";
     // تجاوز الوضع الساكن بخيار المستخدم كلاً في موضعه (قراء/أذان):
-    // صوت WebView على قناة الوسائط، فالتدخل الأصلي الممكن هو رفع
-    // مستوى الوسائط إن كان مكتوماً أثناء التشغيل وإعادته بعده،
-    // مع طلب تركيز صوتي. «عدم الإزعاج» الكلي وإيقاف الجهاز لا
-    // يتجاوزهما هذا، ويُعلن ذلك في موضع الخيار داخل التطبيق.
-    private int savedMusicVolume = -1;
-    private AudioFocusRequest focusRequest;
-    private boolean adhanLockScreenEnabled = false;
-    private boolean recitationLockScreenEnabled = false;
-    private PowerManager.WakeLock adhanWakeLock;
-    private PowerManager.WakeLock recitationWakeLock;
-    // الاستماع للقراء والشاشة مغلقة: قفل إيقاظ جزئي يبقي الصوت
-    // يعمل بعد إغلاق الشاشة، والنشاط يظهر فوق شاشة القفل.
-    private void applyRecitationLockScreen(boolean playingNow) {
+    // حالة كل نوع منفصلة تماماً (خيار، نشاط، صوت محفوظ، تركيز،
+    // قفل إيقاظ) فلا ينهي أحدهما الآخر ولا يستبدل تركيزه. صوت
+    // WebView على قناة الوسائط، فالتدخل الأصلي الممكن هو رفع
+    // مستوى الوسائط إن كان مكتوماً فقط أثناء التشغيل وإعادته
+    // بعده، مع طلب تركيز صوتي. «عدم الإزعاج» الكلي وإيقاف
+    // الجهاز لا يتجاوزهما هذا، ويُعلن ذلك في موضع الخيار.
+    // الظهور فوق شاشة القفل فقط: لا فكّ لقفل آمن ولا طلب إزالة
+    // شاشة القفل أبداً.
+    private static class BypassState {
+        boolean optionEnabled = false;
+        boolean active = false;
+        int savedMusicVolume = -1;
+        int raisedMusicVolume = -1;
+        AudioFocusRequest focusRequest = null;
+        PowerManager.WakeLock wakeLock = null;
+    }
+    private final BypassState adhanState = new BypassState();
+    private final BypassState recitationState = new BypassState();
+
+    private BypassState stateFor(String kind) {
+        if ("adhan".equals(kind)) return adhanState;
+        if ("recitation".equals(kind)) return recitationState;
+        return null;
+    }
+    private BypassState otherState(BypassState st) {
+        return st == adhanState ? recitationState : adhanState;
+    }
+    // setShowWhenLocked/setTurnScreenOn من API 27، وminSdk 26:
+    // حارس إصدار مع بديل أعلام النافذة على 26، والتقاط Throwable
+    // لأن غياب الطريقة يرمي NoSuchMethodError لا Exception.
+    // علم الظهور واحد للنشاط، فيُشتق من خيار/نشاط النوعين معاً:
+    // إطفاء أحدهما يلغيه ما لم يبقَ الآخر مفعّلاً أو مشغّلاً.
+    private void applyShowWhenLocked() {
+        boolean show = adhanState.optionEnabled || adhanState.active
+            || recitationState.optionEnabled || recitationState.active;
         try {
-            if (recitationLockScreenEnabled) setShowWhenLocked(true);
-            if (recitationLockScreenEnabled && playingNow) {
-                PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
-                if (pm != null) {
-                    if (recitationWakeLock == null) {
-                        recitationWakeLock = pm.newWakeLock(
-                            PowerManager.PARTIAL_WAKE_LOCK, "rawh:recitation");
-                        recitationWakeLock.setReferenceCounted(false);
+            if (Build.VERSION.SDK_INT >= 27) {
+                setShowWhenLocked(show);
+            } else if (show) {
+                getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED);
+            } else {
+                getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED);
+            }
+        } catch (Throwable ignored) {}
+    }
+    private void applyTurnScreenOn(boolean on) {
+        try {
+            if (Build.VERSION.SDK_INT >= 27) {
+                setTurnScreenOn(on);
+            } else if (on) {
+                getWindow().addFlags(WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
+            } else {
+                getWindow().clearFlags(WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
+            }
+        } catch (Throwable ignored) {}
+    }
+    // WindowInsetsController وWindowInsets.Type من API 30:
+    // حارس إصدار مع بديل SYSTEM_UI_FLAG على الأقدم، وThrowable
+    // لأن غياب الصنف يرمي NoClassDefFoundError لا Exception.
+    private void hideSystemBars() {
+        try {
+            if (Build.VERSION.SDK_INT >= 30) {
+                WindowInsetsController c = getWindow().getInsetsController();
+                if (c != null) {
+                    c.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+                    c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                }
+            } else {
+                getWindow().getDecorView().setSystemUiVisibility(
+                    View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                    | View.SYSTEM_UI_FLAG_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                    | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+            }
+        } catch (Throwable ignored) {}
+    }
+    private void showSystemBars() {
+        try {
+            if (Build.VERSION.SDK_INT >= 30) {
+                WindowInsetsController c = getWindow().getInsetsController();
+                if (c != null) c.show(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+            } else {
+                getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+            }
+        } catch (Throwable ignored) {}
+    }
+    private void acquireWakeLock(BypassState st, boolean adhan) {
+        try {
+            PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+            if (pm == null) return;
+            if (st.wakeLock == null) {
+                st.wakeLock = pm.newWakeLock(
+                    adhan
+                        ? PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP
+                        : PowerManager.PARTIAL_WAKE_LOCK,
+                    adhan ? "rawh:adhan" : "rawh:recitation");
+                st.wakeLock.setReferenceCounted(false);
+            }
+            st.wakeLock.acquire(adhan ? 10 * 60 * 1000L : 4 * 60 * 60 * 1000L);
+        } catch (Throwable ignored) {}
+    }
+    private void releaseWakeLock(BypassState st) {
+        try {
+            if (st.wakeLock != null && st.wakeLock.isHeld()) st.wakeLock.release();
+        } catch (Throwable ignored) {}
+    }
+    private void beginBypass(String kind) {
+        BypassState st = stateFor(kind);
+        if (st == null) return;
+        boolean adhan = st == adhanState;
+        try {
+            if (!st.active) {
+                st.active = true;
+                AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+                if (am != null) {
+                    // الرفع إن كان مكتوماً فقط كما يُعلن بجانب الخيار:
+                    // مستوى غير صفري يبقى كما اختاره المستخدم، وإن
+                    // كان النوع الآخر قد رفع أصلاً فلا رفع ثانٍ ولا
+                    // حفظ للمستوى المرفوع على أنه الأصلي.
+                    int cur = am.getStreamVolume(AudioManager.STREAM_MUSIC);
+                    if (cur == 0 && otherState(st).raisedMusicVolume < 0) {
+                        int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+                        int floor = Math.max(1, (int) Math.round(max * 0.6));
+                        st.savedMusicVolume = cur;
+                        st.raisedMusicVolume = floor;
+                        am.setStreamVolume(AudioManager.STREAM_MUSIC, floor, 0);
                     }
-                    recitationWakeLock.acquire(4 * 60 * 60 * 1000L);
+                    AudioAttributes attrs = new AudioAttributes.Builder()
+                        .setUsage(adhan ? AudioAttributes.USAGE_ALARM : AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                        .build();
+                    st.focusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                        .setAudioAttributes(attrs)
+                        .setWillPauseWhenDucked(false)
+                        .build();
+                    am.requestAudioFocus(st.focusRequest);
                 }
             }
-        } catch (Exception ignored) {}
+            applyShowWhenLocked();
+            if (adhan) applyTurnScreenOn(true);
+            acquireWakeLock(st, adhan);
+        } catch (Throwable ignored) {
+            // فشل جزئي لا يترك صوتاً مرفوعاً أو تركيزاً معلّقاً
+            endBypassState(st);
+        }
     }
-    private void releaseRecitationWakeLock() {
+    private void endBypassState(BypassState st) {
+        boolean adhan = st == adhanState;
         try {
-            if (recitationWakeLock != null && recitationWakeLock.isHeld()) recitationWakeLock.release();
-        } catch (Exception ignored) {}
-    }
-    // خيار الأذان مفعّلاً: النشاط يظهر فوق شاشة القفل ويوقظ
-    // الشاشة عند بدء الأذان، فيُرى الأذان والهاتف مقفل الشاشة.
-    private void applyAdhanLockScreen(boolean wakeNow) {
-        try {
-            setShowWhenLocked(adhanLockScreenEnabled);
-            setTurnScreenOn(adhanLockScreenEnabled && wakeNow);
-            if (adhanLockScreenEnabled && wakeNow) {
-                PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
-                if (pm != null) {
-                    if (adhanWakeLock == null) {
-                        adhanWakeLock = pm.newWakeLock(
-                            PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP,
-                            "rawh:adhan");
-                        adhanWakeLock.setReferenceCounted(false);
-                    }
-                    adhanWakeLock.acquire(10 * 60 * 1000L);
-                }
-                KeyguardManager km = (KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
-                if (km != null) km.requestDismissKeyguard(this, null);
+            st.active = false;
+            AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+            if (am != null && st.focusRequest != null) {
+                try { am.abandonAudioFocusRequest(st.focusRequest); } catch (Throwable ignored) {}
             }
-        } catch (Exception ignored) {}
+            st.focusRequest = null;
+            if (am != null && st.raisedMusicVolume >= 0) {
+                BypassState other = otherState(st);
+                if (other.active && other.raisedMusicVolume < 0) {
+                    // النوع الآخر ما زال مشغّلاً على المستوى المرفوع:
+                    // تنتقل ملكية الإعادة إليه فلا يُكتم صوته، ويعيد
+                    // هو المستوى الأصلي عند انتهائه.
+                    other.savedMusicVolume = st.savedMusicVolume;
+                    other.raisedMusicVolume = st.raisedMusicVolume;
+                } else if (!other.active && st.savedMusicVolume >= 0
+                        && am.getStreamVolume(AudioManager.STREAM_MUSIC) == st.raisedMusicVolume) {
+                    // إعادة فقط إن لم يغيّر المستخدم المستوى بنفسه
+                    am.setStreamVolume(AudioManager.STREAM_MUSIC, st.savedMusicVolume, 0);
+                }
+            }
+            st.savedMusicVolume = -1;
+            st.raisedMusicVolume = -1;
+        } catch (Throwable ignored) {
+            st.focusRequest = null;
+            st.savedMusicVolume = -1;
+            st.raisedMusicVolume = -1;
+        } finally {
+            releaseWakeLock(st);
+            if (adhan) applyTurnScreenOn(false);
+            applyShowWhenLocked();
+        }
     }
-    private void releaseAdhanWakeLock() {
-        try {
-            if (adhanWakeLock != null && adhanWakeLock.isHeld()) adhanWakeLock.release();
-            setTurnScreenOn(false);
-        } catch (Exception ignored) {}
+    private void setBypassOption(BypassState st, boolean enabled) {
+        st.optionEnabled = enabled;
+        if (!enabled) {
+            // إطفاء الخيار ينهي تجاوز هذا النوع وحده فوراً (صوت
+            // وتركيز وقفل إيقاظ) ويلغي showWhenLocked إن لم يبقَ
+            // النوع الآخر مفعّلاً أو مشغّلاً.
+            endBypassState(st);
+        } else {
+            applyShowWhenLocked();
+        }
     }
     public class SilentBypassBridge {
         @JavascriptInterface public void setAdhanLockScreen(boolean enabled) {
             runOnUiThread(() -> {
-                adhanLockScreenEnabled = enabled;
-                applyAdhanLockScreen(false);
-                if (!enabled) releaseAdhanWakeLock();
+                try { setBypassOption(adhanState, enabled); } catch (Throwable ignored) {}
             });
         }
         @JavascriptInterface public void setRecitationLockScreen(boolean enabled) {
             runOnUiThread(() -> {
-                recitationLockScreenEnabled = enabled;
-                applyRecitationLockScreen(false);
-                if (!enabled) releaseRecitationWakeLock();
+                try { setBypassOption(recitationState, enabled); } catch (Throwable ignored) {}
             });
         }
         @JavascriptInterface public void beginSilentBypass(String kind) {
             runOnUiThread(() -> {
-                try {
-                    AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
-                    if (am == null) return;
-                    int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
-                    int cur = am.getStreamVolume(AudioManager.STREAM_MUSIC);
-                    if (savedMusicVolume < 0) savedMusicVolume = cur;
-                    int floor = Math.max(1, (int) Math.round(max * 0.6));
-                    if (cur < floor) am.setStreamVolume(AudioManager.STREAM_MUSIC, floor, 0);
-                    int usage = "adhan".equals(kind)
-                        ? AudioAttributes.USAGE_ALARM
-                        : AudioAttributes.USAGE_MEDIA;
-                    AudioAttributes attrs = new AudioAttributes.Builder()
-                        .setUsage(usage)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                        .build();
-                    focusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
-                        .setAudioAttributes(attrs)
-                        .setWillPauseWhenDucked(false)
-                        .build();
-                    am.requestAudioFocus(focusRequest);
-                    if ("adhan".equals(kind)) {
-                        adhanLockScreenEnabled = true;
-                        applyAdhanLockScreen(true);
-                    } else if ("recitation".equals(kind)) {
-                        recitationLockScreenEnabled = true;
-                        applyRecitationLockScreen(true);
-                    }
-                } catch (Exception ignored) {}
+                try { beginBypass(kind); } catch (Throwable ignored) {}
             });
         }
         @JavascriptInterface public void endSilentBypass(String kind) {
             runOnUiThread(() -> {
                 try {
-                    AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
-                    if (am == null) return;
-                    if (focusRequest != null) { am.abandonAudioFocusRequest(focusRequest); focusRequest = null; }
-                    if (savedMusicVolume >= 0) {
-                        am.setStreamVolume(AudioManager.STREAM_MUSIC, savedMusicVolume, 0);
-                        savedMusicVolume = -1;
-                    }
-                    if ("adhan".equals(kind)) releaseAdhanWakeLock();
-                    if ("recitation".equals(kind)) releaseRecitationWakeLock();
-                } catch (Exception ignored) {}
+                    BypassState st = stateFor(kind);
+                    if (st != null) endBypassState(st);
+                } catch (Throwable ignored) {}
             });
         }
     }
@@ -222,18 +318,13 @@ public class MainActivity extends Activity {
                 customView = view;
                 customViewCallback = cb;
                 setContentView(customView);
-                WindowInsetsController c = getWindow().getInsetsController();
-                if (c != null) {
-                    c.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
-                    c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-                }
+                hideSystemBars();
             }
             @Override public void onHideCustomView() {
                 if (customView == null) return;
                 setContentView(web);
                 customView = null;
-                WindowInsetsController c = getWindow().getInsetsController();
-                if (c != null) c.show(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+                showSystemBars();
                 if (customViewCallback != null) customViewCallback.onCustomViewHidden();
                 customViewCallback = null;
             }
@@ -277,8 +368,15 @@ public class MainActivity extends Activity {
     @Override protected void onPause() {
         // الاستماع والأذان بخيار المستخدم يستمران والشاشة مغلقة:
         // لا نوقف WebView عند التصغير/القفل ما دام الخيار مفعّلاً.
-        if (!adhanLockScreenEnabled && !recitationLockScreenEnabled) web.onPause();
+        if (!adhanState.optionEnabled && !adhanState.active
+                && !recitationState.optionEnabled && !recitationState.active) web.onPause();
         super.onPause();
     }
     @Override protected void onResume() { super.onResume(); web.onResume(); }
+    @Override protected void onDestroy() {
+        // لا يبقى صوت مرفوع أو تركيز أو قفل إيقاظ بعد موت النشاط
+        try { endBypassState(adhanState); } catch (Throwable ignored) {}
+        try { endBypassState(recitationState); } catch (Throwable ignored) {}
+        super.onDestroy();
+    }
 }

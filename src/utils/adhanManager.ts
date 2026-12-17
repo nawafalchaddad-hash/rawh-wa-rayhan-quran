@@ -411,6 +411,8 @@ export async function precacheAdhanVoice(voiceId: string): Promise<void> {
 
 let activeAdhanAudio: HTMLAudioElement | null = null;
 let activeBlobUrl: string | null = null;
+/** جيل التشغيل: خطأ/انتهاء تشغيل سابق لا ينهي تجاوز تشغيل لاحق. */
+let adhanPlaybackGeneration = 0;
 
 function ensureDomAdhanAudioElement(): HTMLAudioElement {
   if (activeAdhanAudio) return activeAdhanAudio;
@@ -427,6 +429,7 @@ function ensureDomAdhanAudioElement(): HTMLAudioElement {
 }
 
 export function stopAdhanPreview(): void {
+  adhanPlaybackGeneration += 1;
   endSilentBypass('adhan');
   if (activeAdhanAudio) {
     activeAdhanAudio.onended = null;
@@ -488,6 +491,8 @@ export function playAdhanPreview(
   }
 ): HTMLAudioElement {
   stopAdhanPreview();
+  const generation = ++adhanPlaybackGeneration;
+  const isCurrent = () => generation === adhanPlaybackGeneration;
   beginSilentBypass('adhan', getAdhanConfig().bypassSilentMode);
   const voice = getAdhanVoiceById(voiceId);
   const audio = ensureDomAdhanAudioElement();
@@ -495,7 +500,17 @@ export function playAdhanPreview(
 
   let usedFallback = false;
 
+  // كل خطأ نهائي ينهي تجاوز الأذان (يعيد الصوت والتركيز وقفل
+  // الإيقاظ) قبل إبلاغ الواجهة، لا يبقى معلّقاً بعد فشل التشغيل.
+  const failPlayback = (notifyEnded: boolean) => {
+    if (!isCurrent()) return;
+    endSilentBypass('adhan');
+    options?.onError?.();
+    if (notifyEnded) onEnded?.();
+  };
+
   audio.onended = () => {
+    if (!isCurrent()) return;
     endSilentBypass('adhan');
     if (activeBlobUrl) {
       URL.revokeObjectURL(activeBlobUrl);
@@ -512,17 +527,14 @@ export function playAdhanPreview(
   };
 
   audio.onerror = () => {
+    if (!isCurrent()) return;
     if (!usedFallback) {
       usedFallback = true;
       audio.src = voice.localFallbackUrl;
-      audio.play().catch(() => {
-        options?.onError?.();
-        onEnded?.();
-      });
+      audio.play().catch(() => failPlayback(true));
       return;
     }
-    options?.onError?.();
-    onEnded?.();
+    failPlayback(true);
   };
 
   setAdhanMediaSession(
@@ -548,11 +560,11 @@ export function playAdhanPreview(
       }
     }
 
+    // أُوقف أو استُبدل أثناء جلب الكاش: لا تشغيل ولا إنهاء للاحق
+    if (!isCurrent()) return;
     audio.src = resolvedSrc;
     audio.currentTime = 0;
-    audio.play().catch(() => {
-      options?.onError?.();
-    });
+    audio.play().catch(() => failPlayback(false));
     if (resolvedSrc === voice.audioUrl) {
       void precacheAdhanVoice(voice.id);
     }

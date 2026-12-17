@@ -215,9 +215,11 @@ export function renderTextWithOrnateMedallions(text: string, tajweedEnabled = fa
     if (/^[٠-٩0-9]+$/.test(tok)) {
       return (
         <React.Fragment key={i}>
+          {/* ميدالية بمقاس نسبي لخط السطر فلا تكسر ضبط
+              طبقة النص على عرض صندوق الصفحة */}
           <UthmaniAyahMedallion
             ayahNumber={tok}
-            className="w-[22px] h-[22px] sm:w-[24px] sm:h-[24px]"
+            className="w-[0.92em] h-[0.92em]"
           />
           {!isLast ? ' ' : ''}
         </React.Fragment>
@@ -227,7 +229,7 @@ export function renderTextWithOrnateMedallions(text: string, tajweedEnabled = fa
       return (
         <React.Fragment key={i}>
           <span
-            className="inline-flex items-center justify-center w-[20px] h-[20px] sm:w-[22px] sm:h-[22px] mx-[4px] rounded-[6px] border border-[#9e8252] bg-[#f6efe0] text-[#6e5326] text-[12px] sm:text-[13px] font-bold leading-none select-none shrink-0 align-middle shadow-[inset_0_0_0_1px_rgba(255,255,255,0.6)]"
+            className="inline-flex items-center justify-center w-[0.85em] h-[0.85em] mx-[4px] rounded-[6px] border border-[#9e8252] bg-[#f6efe0] text-[#6e5326] text-[12px] sm:text-[13px] font-bold leading-none select-none shrink-0 align-middle shadow-[inset_0_0_0_1px_rgba(255,255,255,0.6)]"
             style={{ verticalAlign: 'middle' }}
             aria-label="علامة الحزب أو الربع"
           >

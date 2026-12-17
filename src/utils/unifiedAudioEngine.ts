@@ -424,6 +424,8 @@ class UnifiedAudioEngine {
     this.persistResumePosition(true);
     this.clearSleepInterval(); this.sleepDeadlineMs = null;
     this.sleepTimer = { mode: null, presetMinutes: null, remainingSeconds: null, targetSurahNumber: null, targetSurahName: null };
+    // انتهاء مؤقت النوم (دقائق أو نهاية سورة) ينهي تجاوز القراء
+    endSilentBypass('recitation');
     if (this.primaryAudio) { this.primaryAudio.pause(); this.primaryAudio.volume = 1; }
     if (typeof navigator !== 'undefined' && 'mediaSession' in navigator) { try { navigator.mediaSession.playbackState = 'paused'; } catch {} }
     this.activeCallbacks?.onPause?.();
@@ -667,6 +669,7 @@ class UnifiedAudioEngine {
     this.currentCandidateIndex = 0;
 
     if (this.candidateUrls.length === 0) {
+      endSilentBypass('recitation');
       callbacks.onLoadingChange?.(false);
       callbacks.onError?.('لا يتوفر رابط صوتي صالح لهذا المقطع.');
       return;
@@ -686,6 +689,7 @@ class UnifiedAudioEngine {
 
     if (candidateIdx >= this.candidateUrls.length) {
       this.clearConnectionTimer();
+      endSilentBypass('recitation');
       this.activeCallbacks?.onLoadingChange?.(false);
       this.activeCallbacks?.onError?.(
         'تعذّر تشغيل التسجيل الصوتي حالياً، يرجى التحقق من اتصال الإنترنت أو إعادة المحاولة.'
@@ -734,6 +738,7 @@ class UnifiedAudioEngine {
           this.attemptStreamUrl(candidateIdx + 1, seekOffsetSeconds);
         } else {
           this.clearConnectionTimer();
+          endSilentBypass('recitation');
           this.activeCallbacks?.onLoadingChange?.(false);
           this.activeCallbacks?.onError?.(
             'تعذّر تشغيل التسجيل الصوتي حالياً، يرجى التحقق من الإنترنت أو إعادة المحاولة.'
@@ -801,7 +806,14 @@ class UnifiedAudioEngine {
       if (this.repeatTrack && !(this.sleepTimer.mode === 'end_of_surah' && this.activeTrack?.trackKind === 'surah' && this.activeTrack.surahNumber === this.sleepTimer.targetSurahNumber)) {
         // التكرار يعود لموضع بدء المقطع نفسه (آية مضغوطة) لا لأول الملف
         try { player.currentTime = seekOffsetSeconds; } catch {}
-        void player.play().catch(() => {});
+        void player.play().catch(() => {
+          if (this.sessionToken !== currentToken) return;
+          endSilentBypass('recitation');
+          this.activeCallbacks?.onLoadingChange?.(false);
+          this.activeCallbacks?.onError?.(
+            'تعذّر تشغيل التسجيل الصوتي حالياً، يرجى التحقق من الإنترنت أو إعادة المحاولة.'
+          );
+        });
         return;
       }
       if (this.activeTrack?.reciterId) clearTrackPosition(this.activeTrack.reciterId, this.activeTrack.primaryUrl);
@@ -819,6 +831,9 @@ class UnifiedAudioEngine {
       this.clearConnectionTimer();
       if (!navigator.onLine) {
         this.wasInterruptedByOffline = true;
+        // خطأ الانقطاع ينهي التجاوز الآن؛ الاستئناف عند عودة
+        // الاتصال يبدأه من جديد في onplaying إن بقي الخيار مفعّلاً
+        endSilentBypass('recitation');
         this.activeCallbacks?.onLoadingChange?.(false);
         this.activeCallbacks?.onError?.(
           'انقطع اتصال الإنترنت مؤقتاً — سيُستأنف التشغيل تلقائياً فور عودة الاتصال.'
@@ -830,6 +845,7 @@ class UnifiedAudioEngine {
         this.mirrorFailoversTriggered += 1;
         this.attemptStreamUrl(candidateIdx + 1, seekOffsetSeconds);
       } else {
+        endSilentBypass('recitation');
         this.activeCallbacks?.onLoadingChange?.(false);
         this.activeCallbacks?.onError?.(
           'تعذّر تشغيل التسجيل الصوتي حالياً، يرجى التحقق من الإنترنت أو إعادة المحاولة.'
