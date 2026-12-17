@@ -86,7 +86,7 @@
         },
         {
           "path": "src/views/mushafBookmarksSheet.tsx",
-          "sha256": "29dfd6f46ec1f4b540059f16d11ab7f4905034a6badd17a11c2d54eb75199756"
+          "sha256": "d9120d64d9557c149be4fcdd1d85974ea52e41a639ff38e11d94d1a001264bdd"
         },
         {
           "path": "src/views/mushafNotesFavorites.tsx",
@@ -603,7 +603,7 @@
         },
         {
           "path": "public/sw.js",
-          "sha256": "acaa3d508a8226154548ef762cd32710e3b1cd12fece36caa63dd3d1aa1861f2"
+          "sha256": "c16f231ca51588349e4d1ff19ff1a5c67a4e95da53d7cbbba4e930701595b35e"
         },
         {
           "path": "src/services/repoDataSource.ts",

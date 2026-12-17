@@ -169,6 +169,7 @@ export const MushafBookmarksSheet: React.FC<{
                             }}
                             className="p-1.5 rounded-lg text-[#7a7d78] hover:text-[#1f2421] hover:bg-[#f3f2ed] cursor-pointer"
                             title="تعديل اسم الفاصل"
+                            aria-label={`تعديل اسم ${bm.title}`}
                           >
                             <Pencil className="w-3.5 h-3.5" />
                           </button>
@@ -178,6 +179,7 @@ export const MushafBookmarksSheet: React.FC<{
                               onClick={() => handleClearColoredBookmark(colorKey)}
                               className="p-1.5 rounded-lg text-[#7a7d78] hover:text-[#d92d20] hover:bg-rose-50 cursor-pointer"
                               title="حذف موضع الفاصل"
+                              aria-label={`حذف موضع ${bm.title}`}
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -301,6 +303,7 @@ export const MushafBookmarksSheet: React.FC<{
                             showToast('تم حذف الفاصل');
                           }}
                           className="p-1.5 rounded-lg text-[#7a7d78] hover:text-[#d92d20] cursor-pointer"
+                          aria-label={`حذف ${cbm.title}`}
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
