@@ -971,7 +971,7 @@ async function runTests() {
 
   // الخطوة 24 المرحلة الخامسة أولها: ورقة الآية في
   // mushafAyahSheet، نقل حرفي والحالة في الأب
-  for (const token of ['AyahBottomSheet', 'AYAH POPOVER MENU', 'handleSheetDragStart', 'نسخ الآية بالتشكيل', 'معجم كلمة من الآية', 'تمييز الآية بلون محفوظ']) {
+  for (const token of ['AyahBottomSheet', 'AYAH POPOVER MENU', 'handleSheetDragStart', 'نسخ الآية بدون تشكيل', 'معجم كلمة من الآية', 'تمييز الآية بلون محفوظ']) {
     assert.ok(mushafAyahSheet.includes(token), `mushafAyahSheet must carry ${token}`);
   }
   assert.ok(mushafView.includes("from './mushafAyahSheet'"), 'MushafView must import its ayah sheet module');
@@ -1055,17 +1055,21 @@ async function runTests() {
   const sheetButtonByText = (label: string) =>
     sheetEls.find((el) => el.type === 'button' && JSON.stringify(el.props.children).includes(label));
   sheetCalls.length = 0;
-  sheetButtonByText('نسخ الآية بالتشكيل').props.onClick();
   sheetButtonByText('نسخ الآية بدون تشكيل').props.onClick();
   sheetButtonByText('نسخ نص الصفحة كاملة').props.onClick();
-  assert.deepEqual(sheetCalls, [['copyAyah', 255, true], ['copyAyah', 255, false], ['copyPage']], 'Ayah copy buttons must call parent copy handlers');
+  assert.deepEqual(sheetCalls, [['copyAyah', 255, false], ['copyPage']], 'More copy variants must call parent copy handlers without duplicating primary copy');
+  // عدّ التكرار الحرفي داخل «المزيد» صفر: المشاركة والاستماع
+  // والتفسير ونسخ التشكيل في القائمة الأولى فقط (نواف 2026-12-17)
+  for (const dup of ['مشاركة', 'تلاوة من هذه الآية', 'المكتبة', 'نسخ الآية بالتشكيل']) {
+    assert.ok(!sheetText.includes(dup), `More must not duplicate primary action: ${dup}`);
+  }
   // قائمة الآية المجمع عليها: أفعال أولية بأيقونة وكلمة
   // ومجموعات معنونة عند المزيد، دون حذف ميزة
   const sheetSource = readText('src/views/mushafAyahSheet.tsx');
-  for (const token of ['أفعال الآية الأولية', 'تلاوة من هذه الآية', 'القارئ الحالي:', 'تشغيل حتى آية من هذه السورة', 'الحفظ والتمييز', 'ثبّت هنا', 'انتقال إليه', 'إزالة التمييز', 'الدراسة', 'المزيد من خيارات الآية', 'في المفضلة', 'السابقة', 'التالية']) {
+  for (const token of ['أفعال الآية الأولية', 'القارئ الحالي', 'تشغيل حتى آية من هذه السورة', 'الحفظ والتمييز', 'ثبّت هنا', 'انتقال إليه', 'إزالة التمييز', 'الدراسة', 'المزيد من خيارات الآية', 'في المفضلة', 'السابقة', 'التالية']) {
     assert.ok(sheetSource.includes(token), `Ayah sheet consensus menu must carry ${token}`);
   }
-  for (const label of ['تلاوة', 'نسخ', 'مشاركة', 'مفضلة', 'ملاحظة', 'أقل']) {
+  for (const label of ['تلاوة', 'نسخ', 'مفضلة', 'ملاحظة', 'أقل']) {
     assert.ok(sheetText.includes(label), `Ayah menu action ${label} must render with a word`);
   }
   // نسخ الآية في الأب باسم السورة ورقمها، ونسخ التفسير في

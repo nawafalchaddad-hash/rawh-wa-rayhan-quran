@@ -405,6 +405,7 @@ export const AyahBottomSheet: React.FC<{
                   </span>
                 </button>
               </div>
+              {/* لا تكرار: المشاركة والاستماع والتفسير ونسخ التشكيل وتثبيت الأحمر في القائمة الأولى فقط، والمزيد لما عداها */}
               {/* المفضلة والسابقة والتالية داخل المزيد فقط لا ظاهرة */}
               <div className={`rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.06)] divide-y overflow-hidden ${cardClass} divide-[#f0efea]`}>
                 <button
@@ -416,15 +417,6 @@ export const AyahBottomSheet: React.FC<{
                 >
                   <Star className={`w-5 h-5 text-[#1b8a4e] shrink-0 ${isSelectedAyahFavorited ? 'fill-[#1b8a4e]' : ''}`} aria-hidden="true" />
                   <span className={`text-[17px] font-medium ${titleClass}`}>{isSelectedAyahFavorited ? 'في المفضلة' : 'مفضلة'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleOpenShareDialog}
-                  aria-label={`مشاركة ${ayahRef}`}
-                  className={`w-full min-h-12 px-4 py-3 flex items-center gap-3.5 text-right cursor-pointer ${rowHover}`}
-                >
-                  <Share2 className="w-5 h-5 text-[#1b8a4e] shrink-0" aria-hidden="true" />
-                  <span className={`text-[17px] font-medium ${titleClass}`}>مشاركة</span>
                 </button>
                 <div className="flex">
                   <button type="button" onClick={() => handleStepAyah('prev')} aria-label="الآية السابقة" className={`flex min-h-12 flex-1 items-center justify-center gap-1 text-[16px] font-bold cursor-pointer ${rowHover}`}>
@@ -441,27 +433,13 @@ export const AyahBottomSheet: React.FC<{
               {groupHeading('الاستماع')}
               <div className={`rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.06)] divide-y overflow-hidden ${cardClass} divide-[#f0efea]`}>
                 <div className={`w-full px-4 py-2 flex items-center justify-between gap-3 ${rowHover}`}>
-                  <button
-                    type="button"
-                    onClick={() => handlePlayAyahAudio(selectedAyah)}
-                    aria-label={
-                      isPlayingThisAyah
-                        ? `إيقاف تلاوة ${ayahRef}`
-                        : `تلاوة من هذه الآية ${ayahRef} بصوت ${selectedReciter.name}`
-                    }
-                    aria-pressed={isPlayingThisAyah}
-                    className="flex min-h-12 flex-1 items-center gap-3.5 text-right cursor-pointer"
-                  >
+                  <div className="flex min-h-12 flex-1 items-center gap-3.5 text-right">
                     <Headphones className="w-5 h-5 text-[#1b8a4e] shrink-0" aria-hidden="true" />
                     <span className="flex-1">
-                      <span className={`text-[17px] font-semibold block ${titleClass}`}>
-                        {isPlayingThisAyah ? 'إيقاف التلاوة' : 'تلاوة من هذه الآية'}
-                      </span>
-                      <span className={`text-[14px] block ${subClass}`}>
-                        القارئ الحالي: {selectedReciter.name}
-                      </span>
+                      <span className={`text-[17px] font-semibold block ${titleClass}`}>القارئ الحالي</span>
+                      <span className={`text-[14px] block ${subClass}`}>{selectedReciter.name}</span>
                     </span>
-                  </button>
+                  </div>
                   <button
                     type="button"
                     onClick={() => setIsAudioRecitersOpen(true)}
@@ -507,6 +485,7 @@ export const AyahBottomSheet: React.FC<{
                         </div>
                       </div>
                       <div className="mt-1 flex gap-2">
+                        {color !== 'red' && (
                         <button
                           type="button"
                           onClick={() => handleSetColoredBookmark(color)}
@@ -515,6 +494,7 @@ export const AyahBottomSheet: React.FC<{
                         >
                           ثبّت هنا
                         </button>
+                        )}
                         {bm.page > 0 && bm.page !== currentPage && (
                           <button
                             type="button"
@@ -577,18 +557,6 @@ export const AyahBottomSheet: React.FC<{
               {/* الدراسة */}
               {groupHeading('الدراسة')}
               <div className={`rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.06)] divide-y overflow-hidden ${cardClass} divide-[#f0efea]`}>
-                <button
-                  type="button"
-                  onClick={openLibrary}
-                  aria-label={`مكتبة ${ayahRef}: التفسير ومعاني الكلمات`}
-                  className={`w-full min-h-12 px-4 py-3 flex items-center gap-3.5 text-right cursor-pointer ${rowHover}`}
-                >
-                  <Library className="w-5 h-5 text-[#1b8a4e] shrink-0" aria-hidden="true" />
-                  <span>
-                    <span className={`text-[17px] font-semibold block ${titleClass}`}>المكتبة</span>
-                    <span className={`text-[14px] block ${subClass}`}>التفسير ومعاني الكلمات</span>
-                  </span>
-                </button>
                 <details className="group">
                   <summary
                     aria-label="معجم كلمة من الآية: افتح لاختيار كلمة"
@@ -654,15 +622,6 @@ export const AyahBottomSheet: React.FC<{
               {/* النسخ */}
               {groupHeading('النسخ')}
               <div className={`rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.06)] divide-y overflow-hidden ${cardClass} divide-[#f0efea]`}>
-                <button
-                  type="button"
-                  onClick={() => handleCopyAyah(selectedAyah, true)}
-                  aria-label={`نسخ ${ayahRef} بالتشكيل`}
-                  className={`w-full min-h-12 px-4 py-3 flex items-center gap-3.5 text-right cursor-pointer ${rowHover}`}
-                >
-                  <Copy className="w-5 h-5 text-[#1b8a4e] shrink-0" aria-hidden="true" />
-                  <span className={`text-[17px] font-medium ${titleClass}`}>نسخ الآية بالتشكيل</span>
-                </button>
                 <button
                   type="button"
                   onClick={() => handleCopyAyah(selectedAyah, false)}
