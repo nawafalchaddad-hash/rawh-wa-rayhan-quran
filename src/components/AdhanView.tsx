@@ -140,7 +140,7 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
 
   useEffect(() => {
     if (!isDropdownOpen) return;
-    const handlePointerDown = (e: MouseEvent) => {
+    const handlePointerDown = (e: PointerEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
         setIsDropdownOpen(false);
       }
@@ -148,10 +148,14 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setIsDropdownOpen(false);
     };
-    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('pointerdown', handlePointerDown);
     document.addEventListener('keydown', handleKey);
+    // المؤذن المختار ظاهر عند الفتح بلا تمرير يدوي طويل
+    dropdownRef.current
+      ?.querySelector('[aria-selected="true"]')
+      ?.scrollIntoView({ block: 'nearest' });
     return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('pointerdown', handlePointerDown);
       document.removeEventListener('keydown', handleKey);
     };
   }, [isDropdownOpen]);
@@ -421,13 +425,18 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
               </button>
             </div>
 
-            {/* كل خيار باسم المؤذن فقط، مع زر معاينته */}
+            {/*
+              قائمة منبثقة قصيرة فوق الصفحة: لا تنسدل داخل التدفق
+              ولا تدفع ما تحتها، وتُمرَّر داخلها، والاختيار أو
+              الرجوع أو الضغط خارجها يغلقها. كل خيار باسم المؤذن
+              فقط، مع زر معاينته.
+            */}
             {isDropdownOpen && (
               <div
                 role="listbox"
                 aria-label="قائمة المؤذنين"
                 data-testid="adhan-voice-dropdown-menu"
-                className="mt-2 rounded-2xl border p-2.5 max-h-[380px] overflow-y-auto space-y-1 shadow-xl animate-fade-in"
+                className="absolute inset-x-0 top-full z-40 mt-2 rounded-2xl border p-2.5 max-h-[min(300px,45dvh)] overflow-y-auto overscroll-contain space-y-1 shadow-2xl animate-fade-in"
                 style={{
                   backgroundColor: 'var(--theme-surface)',
                   borderColor: 'var(--theme-border)',

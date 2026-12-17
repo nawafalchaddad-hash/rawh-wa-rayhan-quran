@@ -70,7 +70,7 @@
         },
         {
           "path": "src/views/mushafOrnaments.tsx",
-          "sha256": "64cb2839d45525a97e37fbd11a11ecc6241139ccac3364e7b93eb20c00ed6654"
+          "sha256": "ef51d2c2f75552cb9a83dcda1a45c3e1d3219b2f07abd2b119eb5eff700d64cb"
         },
         {
           "path": "src/views/mushafIndexes.tsx",
@@ -126,7 +126,7 @@
         },
         {
           "path": "src/views/mushafBottomBar.tsx",
-          "sha256": "6d433ef5c075c76ab1b4752e52f668891c2d0488319955d653e979cc147d4ebd"
+          "sha256": "bf70cd8abd6a3724a99dede54523d9159d4186629982951b28a006a33e8389f4"
         },
         {
           "path": "src/views/mushafPlayerBar.tsx",
@@ -508,7 +508,7 @@
         },
         {
           "path": "src/components/AdhanView.tsx",
-          "sha256": "0fc8d4db26e24e2458f334498c96d4c0d5ba4e3ba173763eccc81e7bd147a57e"
+          "sha256": "0b64e51a149062b11a234eb4925d526417b7c738a04e5ff196c4513a02ea120b"
         }
       ],
       "status": "غير موثق بعد — حقوق التسجيلات غير موثقة؛ الخطة: بحث مصدر كل تسجيل وتوثيقه، وما تعذر إثباته يُستبدل من مصدر مرخص دون إلغاء الميزة",
@@ -623,7 +623,7 @@
         },
         {
           "path": "public/sw.js",
-          "sha256": "848fa27c8284dee65041a5536a1af1df3ad50ada0b42d2e1389247f12753db69"
+          "sha256": "aae218d304079fa6ddf336cfd9861867ae074454b1149190e1d19ee09cb1ff6c"
         },
         {
           "path": "src/services/repoDataSource.ts",

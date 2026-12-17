@@ -99,7 +99,7 @@ export const MushafPageNumberBadge: React.FC<{
     <button
       type="button"
       onClick={onClick}
-      className="relative inline-flex items-center justify-center w-[92px] sm:w-[102px] min-h-[44px] shrink-0 cursor-pointer group select-none"
+      className="relative inline-flex items-center justify-center w-[64px] sm:w-[102px] min-h-[44px] shrink-0 cursor-pointer group select-none"
       title="اضغط للانتقال إلى صفحة"
       aria-label={`الصفحة ${westernPageStr}، الانتقال إلى صفحة`}
     >
