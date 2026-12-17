@@ -95,6 +95,7 @@ import {
   COLOR_THEME_CHANGED_EVENT,
   ColorThemeId,
   getSavedColorTheme,
+  VIEWPORT_CONTROL_PALETTES,
 } from '../utils/themeSystem';
 import {
   AyahHighlightColor,
@@ -1191,6 +1192,8 @@ export const MushafView: React.FC<MushafViewProps> = ({
   const mushafRootRef = useRef<HTMLDivElement | null>(null);
   const [isMushafFullscreen, setIsMushafFullscreen] = useState<boolean>(false);
   const [pureAnnouncement, setPureAnnouncement] = useState<string>('');
+  const [showPureHint, setShowPureHint] = useState<boolean>(false);
+  const pureHintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wasFullscreenRef = useRef(false);
   const prePureFocusRef = useRef<HTMLElement | null>(null);
   const pureHistoryGuardRef = useRef(false);
@@ -1199,6 +1202,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
   const exitPureReading = useCallback(() => {
     if (!isPureReadingRef.current) return;
     setIsPureReading(false);
+    setShowPureHint(false);
     setPureAnnouncement('خرجت من صفحة فقط، عادت الأشرطة');
     toggleControls(true);
     if (pureHistoryGuardRef.current) {
@@ -1218,6 +1222,15 @@ export const MushafView: React.FC<MushafViewProps> = ({
     prePureFocusRef.current = document.activeElement as HTMLElement | null;
     setIsPureReading(true);
     setPureAnnouncement('صفحة فقط: اضغط هامش الصفحة أو زر الرجوع لعودة الأشرطة');
+    // تلميح بصري أول مرة فقط، يختفي وحده ولا يتكرر
+    try {
+      if (!localStorage.getItem('rwr_pure_hint_seen_v1')) {
+        localStorage.setItem('rwr_pure_hint_seen_v1', '1');
+        setShowPureHint(true);
+        if (pureHintTimerRef.current) clearTimeout(pureHintTimerRef.current);
+        pureHintTimerRef.current = setTimeout(() => setShowPureHint(false), 3500);
+      }
+    } catch { /* التلميح تحسين لا يعطل الوضع */ }
     try {
       if (!mushafRootRef.current?.requestFullscreen) {
         throw new Error('fullscreen-unsupported');
@@ -1488,6 +1501,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
 
       <MushafViewportControls
         isDark={isDark}
+        colorTheme={colorTheme}
         isControlsVisible={effectiveControlsVisible}
         mushafZoomScale={mushafZoom.scale}
         stepMushafZoom={stepMushafZoom}
@@ -1496,6 +1510,25 @@ export const MushafView: React.FC<MushafViewProps> = ({
         onEnterPureReading={() => void enterPureReading()}
       />
       <div aria-live="polite" className="sr-only">{pureAnnouncement}</div>
+      {isPureReading && showPureHint && (
+        <div
+          data-testid="pure-reading-hint"
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-x-0 z-[60] flex justify-center px-4"
+          style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 24px)' }}
+        >
+          <span
+            className="rounded-full border-2 px-4 py-2 text-[13px] font-bold shadow-2xl"
+            style={{
+              backgroundColor: VIEWPORT_CONTROL_PALETTES[colorTheme][isDark ? 'dark' : 'light'].buttonBg,
+              borderColor: VIEWPORT_CONTROL_PALETTES[colorTheme][isDark ? 'dark' : 'light'].buttonBorder,
+              color: VIEWPORT_CONTROL_PALETTES[colorTheme][isDark ? 'dark' : 'light'].buttonText,
+            }}
+          >
+            اضغط هامش الصفحة أو زر الرجوع لعودة الأشرطة
+          </span>
+        </div>
+      )}
 
 
       <AyahBottomSheet

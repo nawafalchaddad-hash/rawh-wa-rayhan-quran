@@ -61,6 +61,42 @@ export const COLOR_THEMES: ColorThemeOption[] = [
   },
 ];
 
+export interface ViewportControlPalette {
+  buttonBg: string;
+  buttonBorder: string;
+  buttonText: string;
+  capsuleBg: string;
+}
+
+/** ألوان عدسة وكبسولة المصحف لكل سمة نهاراً وليلاً (2026-12-17):
+ * حد الزر فوق 3:1 مقابل خلفية السمة، ونصه فوق 4.5:1. */
+export const VIEWPORT_CONTROL_PALETTES: Record<ColorThemeId, { light: ViewportControlPalette; dark: ViewportControlPalette }> = {
+  cream: {
+    light: { buttonBg: '#F1E6CC', buttonBorder: '#7A5E2E', buttonText: '#43330F', capsuleBg: '#F7F0DC' },
+    dark: { buttonBg: '#211A10', buttonBorder: '#D4AF47', buttonText: '#F0D9A0', capsuleBg: '#1B1710' },
+  },
+  rose: {
+    light: { buttonBg: '#F3DEE4', buttonBorder: '#9C435E', buttonText: '#5C2233', capsuleBg: '#F8E9ED' },
+    dark: { buttonBg: '#2A171E', buttonBorder: '#CF7E96', buttonText: '#F3C3D0', capsuleBg: '#211318' },
+  },
+  blue: {
+    light: { buttonBg: '#DCE9F3', buttonBorder: '#2E628E', buttonText: '#173A52', capsuleBg: '#EAF2F8' },
+    dark: { buttonBg: '#14222E', buttonBorder: '#5A94C4', buttonText: '#BFD9EE', capsuleBg: '#101B24' },
+  },
+  green: {
+    light: { buttonBg: '#DCEAD8', buttonBorder: '#2D6A4F', buttonText: '#173D2C', capsuleBg: '#EAF3E6' },
+    dark: { buttonBg: '#14231B', buttonBorder: '#479973', buttonText: '#BFE3CF', capsuleBg: '#101C15' },
+  },
+  purple: {
+    light: { buttonBg: '#E4DEF2', buttonBorder: '#684F94', buttonText: '#38295C', capsuleBg: '#F0EBF8' },
+    dark: { buttonBg: '#201A2E', buttonBorder: '#967CC6', buttonText: '#D8CBF2', capsuleBg: '#191423' },
+  },
+  gold: {
+    light: { buttonBg: '#EFE3C4', buttonBorder: '#7C5A24', buttonText: '#4A350E', capsuleBg: '#F6EED8' },
+    dark: { buttonBg: '#241C10', buttonBorder: '#C9A255', buttonText: '#EED9A8', capsuleBg: '#1D170E' },
+  },
+};
+
 const COLOR_THEME_STORAGE_KEY = 'ruh_color_theme_v1';
 export const COLOR_THEME_CHANGED_EVENT = 'rwr-color-theme-changed';
 const NIGHT_MODE_STORAGE_KEY = 'ruh_night_mode_v3';

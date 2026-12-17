@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Maximize, Search, ZoomIn, ZoomOut } from 'lucide-react';
+import { VIEWPORT_CONTROL_PALETTES, type ColorThemeId } from '../utils/themeSystem';
 
 /**
  * أدوات منفذ المصحف (الاقتراح الهندسي 2026-12-17): زر عدسة
@@ -14,6 +15,7 @@ import { Maximize, Search, ZoomIn, ZoomOut } from 'lucide-react';
  */
 export const MushafViewportControls: React.FC<{
   isDark: boolean;
+  colorTheme: ColorThemeId;
   isControlsVisible: boolean;
   mushafZoomScale: number;
   stepMushafZoom: (direction: 1 | -1) => void;
@@ -22,6 +24,7 @@ export const MushafViewportControls: React.FC<{
   onEnterPureReading: () => void;
 }> = ({
   isDark,
+  colorTheme,
   isControlsVisible,
   mushafZoomScale,
   stepMushafZoom,
@@ -48,11 +51,14 @@ export const MushafViewportControls: React.FC<{
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isCapsuleOpen, mushafZoomScale, isPureReading]);
 
-  const btnClass = `min-w-[48px] min-h-[48px] flex items-center justify-center rounded-full border shadow-lg cursor-pointer disabled:opacity-40 disabled:cursor-default ${
-    isDark
-      ? 'bg-[#1c1914]/95 border-[#b99b66] text-[#e6cf9e]'
-      : 'bg-[#f6efe0]/95 border-[#b39868] text-[#4a381d]'
-  }`;
+  const palette = VIEWPORT_CONTROL_PALETTES[colorTheme][isDark ? 'dark' : 'light'];
+  const btnClass =
+    'min-w-[48px] min-h-[48px] flex items-center justify-center gap-1.5 rounded-full border-2 shadow-lg cursor-pointer disabled:opacity-40 disabled:cursor-default';
+  const btnStyle: React.CSSProperties = {
+    backgroundColor: palette.buttonBg,
+    borderColor: palette.buttonBorder,
+    color: palette.buttonText,
+  };
   const percent = Math.round(mushafZoomScale * 100);
   const showLens = isControlsVisible || mushafZoomScale > 1;
 
@@ -75,6 +81,7 @@ export const MushafViewportControls: React.FC<{
           title="التكبير وصفحة فقط"
           className={`fixed z-50 ${btnClass}`}
           style={{
+            ...btnStyle,
             bottom: 'calc(env(safe-area-inset-bottom, 0px) + 84px)',
             insetInlineEnd: '12px',
           }}
@@ -93,12 +100,11 @@ export const MushafViewportControls: React.FC<{
           data-testid="mushaf-zoom-capsule"
           role="group"
           aria-label="أدوات التكبير وصفحة فقط"
-          className={`fixed z-50 flex items-center gap-1.5 rounded-full border p-1 shadow-2xl backdrop-blur-xl ${
-            isDark
-              ? 'bg-[#1b1916]/95 border-amber-500/25 text-white'
-              : 'bg-[#f5efe0]/95 border-[#d5c49e] text-[#2b2317]'
-          }`}
+          className="fixed z-50 flex items-center gap-1.5 rounded-full border-2 p-1 shadow-2xl backdrop-blur-xl"
           style={{
+            backgroundColor: palette.capsuleBg,
+            borderColor: palette.buttonBorder,
+            color: palette.buttonText,
             bottom: 'calc(env(safe-area-inset-bottom, 0px) + 84px)',
             insetInlineEnd: '12px',
           }}
@@ -109,6 +115,7 @@ export const MushafViewportControls: React.FC<{
             disabled={mushafZoomScale <= 1}
             onClick={() => stepMushafZoom(-1)}
             className={btnClass}
+            style={btnStyle}
             title="تصغير صفحة المصحف"
             aria-label="تصغير صفحة المصحف"
           >
@@ -120,6 +127,7 @@ export const MushafViewportControls: React.FC<{
             disabled={mushafZoomScale <= 1}
             onClick={resetMushafZoom}
             className={`${btnClass} px-2 text-[13px] font-bold tabular-nums`}
+            style={btnStyle}
             title="إعادة حجم الصفحة"
             aria-label={`حجم الصفحة ${percent}٪، اضغط للإعادة`}
           >
@@ -131,6 +139,7 @@ export const MushafViewportControls: React.FC<{
             disabled={mushafZoomScale >= 3}
             onClick={() => stepMushafZoom(1)}
             className={btnClass}
+            style={btnStyle}
             title="تكبير صفحة المصحف"
             aria-label="تكبير صفحة المصحف"
           >
@@ -141,11 +150,13 @@ export const MushafViewportControls: React.FC<{
             data-testid="mushaf-fullscreen-btn"
             aria-pressed={false}
             onClick={onEnterPureReading}
-            className={btnClass}
+            className={`${btnClass} px-3 text-[13px] font-bold`}
+            style={btnStyle}
             title="صفحة فقط: ملء الشاشة بلا أشرطة ولا أزرار"
             aria-label="صفحة فقط: ملء الشاشة بلا أشرطة ولا أزرار"
           >
             <Maximize className="w-4 h-4" aria-hidden="true" />
+            <span>صفحة فقط</span>
           </button>
         </div>
       )}
