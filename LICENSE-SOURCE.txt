@@ -1,0 +1,589 @@
+LICENSE-SOURCE.txt — سجل مصادر وتراخيص محتوى «روح وريحان»
+==========================================================
+تاريخ السجل: 2026-12-17
+الفرع الموثق عليه: uiux/rawh-wa-rayhan (لا دمج في هذه الخطوة)
+الغرض: سجل واحد لكل نسخة محتوى: المصدر، الإصدار، الترخيص، الحالة الثابتة، البصمة، وحدود الاستعمال.
+هذا السجل توثيق حقوقي عملي، لا استشارة قانونية، ولا يمنح حقاً لا يملكه مصدره.
+
+الحالات الثابتة (لا تستعمل حالة خارجها):
+- VERIFIED_LICENSED: ترخيص/إذن مثبت بنص مصدره، والاستعمال الحالي داخل شروطه.
+- PARTIALLY_VERIFIED: جزء مثبت وجزء معلق؛ يذكر الحد في سجل البند، ولا يقرأ اكتمالاً.
+- PENDING_PERMISSION: لا عرض/تضمين/توزيع للطبقة المعلقة حتى إذن مكتوب أو مصدر مرخص مثبت؛ البنية والتبويب يبقيان.
+- STREAM_ONLY_ATTRIBUTED: بث/ربط مباشر من المصدر مع النسبة فقط؛ لا تضمين ولا إعادة استضافة ولا قص ولا تنزيل دائم إلا بشروط مصدره الصريحة.
+- CANDIDATE_NOT_ADOPTED: بديل مدروس غير معتمد بعد؛ لا يدخل التطبيق قبل قرار صاحب المشروع وفحصه المطلوب.
+- REJECTED_RIGHTS_UNPROVEN: مرفوض لانعدام سلسلة الحقوق، مهما حسنت جودته.
+- PUBLIC_DOMAIN_TEXT: أصل النص التراثي ملك عام؛ لا يشمل تحقيقاً/رقمنة/تقسيماً حديثاً إلا بدليله.
+
+قواعد السجل:
+1. بصمة SHA-256 للملف المحلي كما في data/manifest.json، وتتحقق بأمر npm run verify:hashes.
+2. المحتوى الخارجي بلا ملف محلي: SHA256=NOT_LOCAL_FILE، ويثبت بإصداره/رابطه وتاريخ فحصه؛ لا تخترع بصمة.
+3. ترخيص الكود MIT لا يغطي المحتوى؛ لكل محتوى سجله وحالته.
+4. المجانية وعدم الربح لا يلغيان شرط نسبة أو عدم إعادة توزيع أو حق قارئ/محقق/ناشر.
+5. أي تغيير مصدر أو إصدار أو ملف يحدث هذا السجل وdata/manifest.json وdocs/CONTENT_RIGHTS_TABLE.md معاً.
+
+أولاً: بنود المحتوى الحالية من سجل المصادر
+------------------------------------------
+
+[quran] نص القرآن والمصحف
+STATUS=VERIFIED_LICENSED
+SOURCE=public/data/quran.json (قوبل بنص Tanzil العثماني في الخطوة 9، 2026-12-15)، وبيانات أرباع الأحزاب الـ240 في src/data/hizb-quarters.ts معتمدة مصدراً محلياً موثقاً مقابلة بالمصحف المصدّق (الخطوة 23، 2026-12-15) وبدايات الأحزاب الستين مشتقة منها
+PLANNED_APPROVED_SOURCE=مجمع الملك فهد لطباعة المصحف الشريف (بيانات حفص) أصلاً للرسم والصفحات، ونص Tanzil العثماني للمقابلة والتحقق
+VERSION=Tanzil Quran Text (Uthmani, Version 1.1)، منشور شباط 2021؛ قوبل بتاريخ 2026-12-15
+URL=https://tanzil.net/download/
+LICENSE=Tanzil: Creative Commons Attribution 3.0 (CC BY 3.0) — نسخ حرفية فقط دون تغيير، مع ذكر المصدر (Tanzil Project) ورابط tanzil.net وإبقاء إشعار الحقوق؛ الإشعار الكامل حرفياً في LICENSE وdocs/TANZIL_NOTICE_AND_ENCODING.md وصفحة المصادر داخل التطبيق (src/data/tanzilNotice.ts)، وتوثيق الترميز في الوثيقة نفسها
+REGISTRY_STATUS_AR=مصدّق
+APPROVED_AT=2026-12-15
+CHANGES_FROM_SOURCE=بموافقة صاحب المشروع الصريحة 2026-12-15 صُححت المواضع التسعة فقط لتوافق Tanzil 1.1 ومصحف المدينة: فصل «بَعْدَ مَا» في 2:181 و8:6 و13:37، حذف الألف المقصورة الزائدة في 12:39 و12:41، إضافة التطويل في 17:7 و21:88، فصل البسملة بنيوياً عن الآية الأولى في 95:1 و97:1. لا شيء غيرها.
+LOCAL_FILES_SHA256:
+- public/data/quran.json  sha256=b14e2a13eee81499f32f6b878d1f12d7c8a49fdec1b0eb864684f1f932fd843a
+- public/data/surahs.json  sha256=96223975e0df61975110d3d7a95eb2b998da332775448e5ffd61be02a10c8ab2
+- src/data/quranData.ts  sha256=f8adf7efc8b707a873e716cc7d9e4f1fe733a38b70026403d73102b31da337c4
+- src/data/pages-meta.ts  sha256=87704fbd4892c2975b1c7be460f813f71a56489611bdb9e7e3ff1f436a984618
+- src/utils/mushafSettings.ts  sha256=4d7f7c0722240bbe6944f45360a3d1e6756a01cdba3b9ed595de81af04029b48
+- src/views/MushafView.tsx  sha256=2ffc5721d637d2182ea0f2f34eebcaf759eaef52e552cf025450645658545b18
+- src/views/useMushafAudio.ts  sha256=167b91e4e21d312548675b874506ea6426d06c6777d69dad04e4163084d167d4
+- src/views/useMushafNavigationGestures.ts  sha256=05976b03cbd56da890b4f2338b481af9b944b971879a715f3a4928d99741059d
+- src/views/useMushafLibrary.ts  sha256=a23c75eaefdb7253296d540527786b16f2dbdd8ce0c6a86469c9d02adbace9a0
+- src/views/mushafData.ts  sha256=bc1a2f6e7188829395521b3565a01265ca796c67794e0d4258c8fb0a90c663af
+- src/views/mushafLogic.ts  sha256=31b55e838248ff645e5363c69a0eabb5671f15bcad17db72822f904f331d8fa6
+- src/views/mushafOrnaments.tsx  sha256=64cb2839d45525a97e37fbd11a11ecc6241139ccac3364e7b93eb20c00ed6654
+- src/views/mushafIndexes.tsx  sha256=1ffb67f49643390a8d841ae1795cd92ff74d7cf72350097e3f13bcde66550910
+- src/views/mushafAyahSheet.tsx  sha256=174af3e82a314933c89446f6c378657519173e065727b5c62cc45bd41262a293
+- src/views/mushafShareDialog.tsx  sha256=2dfc525bcff392a5fc74468d214ab2122e53cfcbb6e052687daeec39a70892e4
+- src/views/mushafBookmarksSheet.tsx  sha256=d9120d64d9557c149be4fcdd1d85974ea52e41a639ff38e11d94d1a001264bdd
+- src/views/mushafNotesFavorites.tsx  sha256=4670c30985ceaec34e24db0df5f2a64f634c6790243f79bf9bc37071e260d5c6
+- src/views/mushafLibraryModal.tsx  sha256=9fa2b13f24cbecdb52f40faa921e3e147b8c6e89b4c8c39de1d419986752db57
+- src/views/mushafPageFrame.tsx  sha256=9bb8b3b84b57509de03586902c42dfc39a9b1f382b089cf3abe0cf62c8630b65
+- src/views/mushafPageViewport.tsx  sha256=4ff295d285601f226db1f72b616cc3a98b2f25783691fc180d0a5cdb35897027
+- src/views/mushafTextHighlightLayers.tsx  sha256=4e03df3c5d8bee8b6a10ac169dbf2084a541a0c18467c613454314738adfa8aa
+- src/views/mushafTarteelLoadErrorLayers.tsx  sha256=7ead732939004c95767e665164128e66df7acfd53c4aca6414d65267aaf27f72
+- src/views/mushafPageSurface.tsx  sha256=0572389373d50cc8880bd90bba668deeb35bbf0e638d20866fe523fd910cc7ed
+- src/views/mushafPageHeader.tsx  sha256=85f165a60527cfb217eb34a7e64fc513ef2f6cb1a86c9350871f3a08ba8a84d3
+- src/views/mushafSideProgress.tsx  sha256=b68db6325f3ca403a2015bed4c607182f0c6fb4cf43c8a4ddb69e0a23ad8ee9e
+- src/views/mushafBottomBar.tsx  sha256=6d433ef5c075c76ab1b4752e52f668891c2d0488319955d653e979cc147d4ebd
+- src/views/mushafPlayerBar.tsx  sha256=3373abde6a0cdde10cc28ee67ac7e146811bd44038ce5d9a12ed732e6f636572
+- src/components/IslamicSettingsModal.tsx  sha256=b60bf0958cacdcb2b9c2b5a52f044f3cc78008f4b41fc3ff2e8f62f9e0ac9993
+- src/data/hizb-quarters.ts  sha256=109f1656a81989fbb1d9879f8839f52ed2b88402591ee5dcfa1b532aa0aae0e3
+- src/utils/hizbQuarters.ts  sha256=b00b23bd33b916f1653059f10434d065425dc8f9a0e60e1b9d9a6497c739efcf
+- docs/TANZIL_NOTICE_AND_ENCODING.md  sha256=fa372c58a88dca0698d32c117fbae92cc34607295328c64c1dde5194b8fdffc7
+- src/data/tanzilNotice.ts  sha256=e9d5d937e5281152dc1a9177d0241173e49aae7e43729cfdb242748180b10310
+- src/components/SourcesPage.tsx  sha256=fd2b92b42d31a02fce1eb9146cc265a9808008c2818b3ba3d71430919f6501c1
+
+[tafsir-muyassar] التفسير الميسر
+STATUS=PARTIALLY_VERIFIED
+SOURCE=public/data/tafsir-by-page.json مستخرج من جدول tafsir_moyassar في قاعدة مركز تفسير للدراسات القرآنية المنشورة tafsircenter/tafsir-mcp-data، مرتباً على 604 صفحات و6,236 آية
+PLANNED_APPROVED_SOURCE=التفسير الميسر، مجمع الملك فهد، عبر قاعدة مركز تفسير للدراسات القرآنية المرخّصة CC BY 4.0
+VERSION=قاعدة مركز تفسير المنشورة على Hugging Face، مراجعة dbbfa77518a724a10e72d8d7fd48d2d36a50fa9e؛ quran.db بصمة 10e61f615ab5e6a3440e8ecc8ba1dc2273d12cd9048752760fe53a44d191cc27؛ الاستخراج 2026-12-15
+URL=https://tafsir.net/
+LICENSE=CC BY 4.0 مع النسبة إلى مركز تفسير للدراسات القرآنية (https://tafsir.net)؛ لا ادعاء إذن مباشر من المجمع زيادة على ترخيص المركز
+REGISTRY_STATUS_AR=مصدّق جزئياً
+APPROVED_AT=2026-12-15
+CHANGES_FROM_SOURCE=إعادة ترتيب نص المركز على صفحات المصحف 1–604 وإرفاق اسم السورة ونص الآية من public/data/quran.json المصدّق، دون تغيير أي كلمة من نص التفسير المستخرج.
+LOCAL_FILES_SHA256:
+- public/data/tafsir-by-page.json  sha256=02f2691e82d316c0f5725e6d28663d36a2c440f339fa4e67c3fbe29691cedf89
+
+[tafsir-external] التفاسير الخارجية والإعراب والمعاني
+STATUS=PARTIALLY_VERIFIED
+SOURCE=قاعدة مركز تفسير للدراسات القرآنية مخزنة في مستودعنا data/tafsir بصيغة .json.gz.b64 (نص base64 لبايتات gzip) (السعدي، ابن كثير، الطبري، البغوي، الإعراب، أسباب النزول 201 آية، معاني الكلمات)؛ تفسير القرطبي معلّق حقوقياً حالياً: تبويبه وبنيته باقيان ولا يُعرض نصه ولا يُجلب ولا يُخزَّن حتى يثبت إذن مكتوب، ويظهر الميسر باسمه الحقيقي مع تنبيه عند طلبه؛ لعدم وجوده في قاعدة المركز المنشورة وتعذر قراءة خدمة المركز الحية من المتصفح لغياب CORS؛ والجلب من مستودعنا عند التزام ثابت 3dfc06df265fea894500ff38f360439d6d485fb5 لا فرع عمل متحرك
+PLANNED_APPROVED_SOURCE=قاعدة مركز تفسير للدراسات القرآنية (الطبري، ابن كثير، البغوي، السعدي، الإعراب، المعاني)
+VERSION=tafsircenter/tafsir-mcp-data مراجعة dbbfa77518a724a10e72d8d7fd48d2d36a50fa9e، قاعدة quran.db بصمة 10e61f615ab5e6a3440e8ecc8ba1dc2273d12cd9048752760fe53a44d191cc27
+URL=https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data
+LICENSE=CC BY 4.0 مع النسبة: مركز تفسير للدراسات القرآنية (https://tafsir.net)
+REGISTRY_STATUS_AR=مصدّق جزئياً
+APPROVED_AT=2026-12-15
+CHANGES_FROM_SOURCE=تطبيع عرضي فقط: وسوم <br> تصبح أسطراً جديدة ووسوم div تحذف عند العرض، دون تغيير أي كلمة من نص المركز.
+LOCAL_FILES_SHA256:
+- src/data/quranLinguistics.ts  sha256=389dcd9444f25e20dde3c5c26f99d7cd8acb92a347f3ebf472e666fe6eb4bc58
+- src/services/tafsirCenterService.ts  sha256=b382f61ff43c2dc727d05b6379732b5291c69c6c7ac8c800b026716af6756b18
+
+[tafsir-qurtubi] تفسير القرطبي — الجامع لأحكام القرآن
+STATUS=PENDING_PERMISSION
+SOURCE=لا نص قرطبي يعرض أو يجلب أو يخزن حالياً؛ التبويب والبنية باقيان، والبديل الميسر باسمه الحقيقي مع تنبيه.
+VERSION=لا نسخة معتمدة بعد
+URL=NONE_ADOPTED
+LICENSE=غير مثبت لأي نسخة رقمية محددة بعد
+SHA256=NOT_LOCAL_FILE
+LIMIT=لا رفع للتعليق إلا بقرار موثق بعد إذن مكتوب أو اعتماد مصدر مرخص مثبت أدناه.
+
+[hadith] الأحاديث — الكتب الثمانية
+STATUS=PARTIALLY_VERIFIED
+SOURCE=مستودع نواف nawafalchaddad-hash/rawh-wa-rayhan-quran عند التزام ثابت 3dfc06df265fea894500ff38f360439d6d485fb5، ملفات data/hadith، والجلب منه مباشرة (الخطوة 5، وثُبّت الرابط في الخطوة 3 من إصلاح موانع الدمج 2026-12-15)
+PLANNED_APPROVED_SOURCE=متون الكتب الثمانية الكلاسيكية (ملك عام) مقابلة بطبعات الشاملة المرجعية، وOpenITI بترخيص CC BY-NC-SA 4.0 إن قُبل شرطاه؛ الدرجات بأسماء محققيها بانتظار إذن أو مصدر مرخّص
+VERSION=الترقيم المحلي idInBook ليس ترقيم sunnah.com إلا في أوائل بعض الكتب (مقابلة عينة 32: 9 مطابق، 13 مختلف، 10 غير موجود بنفس الرقم)
+URL=https://sunnah.com/
+LICENSE=المتن الكلاسيكي ملك عام؛ التحقيق والترقيم والدرجات الحديثة غير مرخّصة صراحة لإعادة النشر بعد. sunnah.com يمنع الكشط وإعادة نشر الكتب كاملة، للمقابلة فقط. OpenITI CC BY-NC-SA 4.0 للمتون دون درجات
+REGISTRY_STATUS_AR=مصدّق جزئياً
+APPROVED_AT=NONE
+CHANGES_FROM_SOURCE=NONE_RECORDED
+LOCAL_FILES_SHA256:
+- data/hadith/book-abu-dawud.json.gz  sha256=d175f90e582b738b50316a1b6aa2a8d637f728b189e0486d48f157c73b243e5d
+- data/hadith/book-ahmad.json.gz  sha256=0032d17943f04bf55731cd2c6a2ff1d525ca956b1034eb63aa8147f83dd47017
+- data/hadith/book-bukhari.json.gz  sha256=ece474f9554250c12384b41c2e342062a97964efea55c1254314b0ceeacacfea
+- data/hadith/book-ibn-majah.json.gz  sha256=6241b2d4c087aacbb01712ef511f6ce5bade0b66bd16469ba5c990125b167fc0
+- data/hadith/book-index-abu-dawud.json.gz  sha256=60f0695f2d20ae748590be8caf437cd13c9dae27a1df4dd0109f958945c407ea
+- data/hadith/book-index-ahmad.json.gz  sha256=f8ada6636bd048b693a15d813ab51d303c64dfcb0e0a58f951ff8d77b8867f7a
+- data/hadith/book-index-bukhari.json.gz  sha256=56a4588eef10b82e09a6f0810ed47ff74dc8c46fe9fb763ac8765bc6ed9d0175
+- data/hadith/book-index-ibn-majah.json.gz  sha256=345169bab548a6f79cc1a08dc812f626ca0bd4fc55dd245b85ef8c4ee6147678
+- data/hadith/book-index-malik.json.gz  sha256=217cb4e2b03ae7a90dee46406ea20f84ac2c5a0a7f84bbd88518e24edf89b0e3
+- data/hadith/book-index-muslim.json.gz  sha256=12aa1496eeadc56d512bdee842441040d95968310c453283efc26564a22bbf43
+- data/hadith/book-index-nasai.json.gz  sha256=702f458b8b4374ce0254c92761f4fd0621d4244bfc97a4e600cc560335aeec14
+- data/hadith/book-index-tirmidhi.json.gz  sha256=9bd3f0d05633dcf2704a57068b19ee969b39a152094444eeb584b2d8f744db0d
+- data/hadith/book-malik.json.gz  sha256=fe9bdcbf680cae5f272eb1402715386da59b157d34aab02c51b7c6ff474ee495
+- data/hadith/book-muslim.json.gz  sha256=482b5f71deae5905af56918c98b4f2e2cdd7ea008cab47aad49014c4bbebf303
+- data/hadith/book-nasai.json.gz  sha256=c6aa98275838494b942657e23276c70ad54776e84d6bbeb741fcad940b1cd7d5
+- data/hadith/book-tirmidhi.json.gz  sha256=e5acc509b3a98ff328595b776b9573e6de2783675b5c39b66ebeb981b84b286e
+- src/data/canonicalHadiths.ts  sha256=9f51a6f7c71772491d2cdcc8c845bf77a6f14a6dafdd30fdb693edec44f89a97
+
+[duas] الأدعية
+STATUS=PARTIALLY_VERIFIED
+SOURCE=data/duas.json مربوط بالواجهة (الخطوة 13)، مصدره الأصلي المعلن بيانات أذكار سابقة مع إضافات موثقة بالمصدر دون أرقام أحاديث، ثم 26 دعاءً معتمداً أضيف 2026-12-15 بمصدره وتخريجه ودرجته وتنبيهه، والأدعية القرآنية الأحد عشر المضافة بنصها من quran.json المصدّق ومرجع سورتها وآيتها
+PLANNED_APPROVED_SOURCE=القرآن والسنة بمصدر لكل دعاء، وحصن المسلم لسعيد بن علي القحطاني مرجعاً جامعاً لأبوابها
+VERSION=123 دعاءً في 15 باباً (باب «أدعية متنوعة» فارغ وباقٍ كما هو)، 98 نصاً فريداً، و37 دعاءً بفضل مذكور؛ الزيادات: جامعة 6، استعاذات 6، قرآنية جديدة 11، مغفرة وأحياء وأموات وآخرة 3
+URL=NONE
+LICENSE=نصوص القرآن والسنة ملك عام؛ صياغة الجمع والترتيب من بيانات سابقة، وترخيصها غير موثق بعد
+REGISTRY_STATUS_AR=مصدّق جزئياً
+APPROVED_AT=2026-12-15
+CHANGES_FROM_SOURCE=NONE_RECORDED
+LOCAL_FILES_SHA256:
+- data/duas.json  sha256=cbf79085c823b073a1b33e05db2acb6b0aac3d7447e2f3a5bbed5e5dd46fb12d
+
+[asma] أسماء الله الحسنى
+STATUS=PARTIALLY_VERIFIED
+SOURCE=data/asma-allah.json مربوط بالواجهة (الخطوة 13)، القائمة من جامع الترمذي كتاب الدعوات (3507)، والمعاني مختصرة من بيانات أسماء الله السابقة
+PLANNED_APPROVED_SOURCE=أصل العدد في الصحيحين دون سرد، وقائمة الترمذي مع التنبيه العلمي على ضعف سردها، وشاهد لكل اسم من القرآن أو السنة
+VERSION=99 اسماً بترتيب قائمة الترمذي، 73 ثابتاً بشاهد و26 لم يثبت اسماً مستقلاً بهذه الصيغة ومنبه عليها
+URL=NONE
+LICENSE=نصوص القرآن والسنة ملك عام؛ صياغة المعاني مختصرة من بيانات سابقة وترخيصها غير موثق بعد، وكتب شرح الأسماء مرجع مقابلة
+REGISTRY_STATUS_AR=مصدّق جزئياً
+APPROVED_AT=2026-12-15
+CHANGES_FROM_SOURCE=NONE_RECORDED
+LOCAL_FILES_SHA256:
+- data/asma-allah.json  sha256=d2738071f17ad573faefdf5b3566ced772f16da15dfca0d257f546aafa06d64c
+
+[azkar] الأذكار
+STATUS=PARTIALLY_VERIFIED
+SOURCE=src/data/azkar.ts: 94 ذكراً في 14 فئة (الأصلية: صباح 13، مساء 12، نوم 9، بعد صلاة 8، مأثورة 8، استيقاظ 3؛ والمضافة المعتمدة: منزل 4، مسجد وأذان 5، خلاء ووضوء ولباس 5، طعام ومجلس ومعروف 6، ريح ومطر ورعد وهلال 7، مرض ومصيبة وجنائز وقبور 6، وداع وسفر 2، أسرة ومناسبات واستخارة وتيسير 6). الأصلية لكل منها فضل ومصدر وموضع حصن المسلم وتخريج وتنبيه عند الحاجة؛ والمضافة لكل منها عنوان مناسبة ومصدر وتخريج ودرجة وتنبيه خلاف أو ضعف أو وقف أو عدم رفع إن وجد، دون اختراع رقم موضع في حصن المسلم. يعرض ذلك في AzkarView وتبويب أذكار المكتبة وبطاقات المشاركة والبحث الموحد
+PLANNED_APPROVED_SOURCE=حصن المسلم لسعيد بن علي بن وهف القحطاني (132 باباً و267 ذكراً مرقماً) مرجع مقابلة للموضع والعدد، وكتب الحديث الأصلية للتخريج والدرجة
+VERSION=قوبلت الأذكار الأصلية 53 كلها بحصن المسلم وبكتب الحديث، وأضيف 41 ذكراً معتمداً موثقاً بكتب الحديث الأصلية وأرقامها ودرجاتها وتنبيهاتها، 2026-12-15
+URL=https://shamela.ws/book/31307
+LICENSE=إذن حصن المسلم المطبوع: الطبع والتوزيع مجاناً دون حذف أو إضافة أو تغيير؛ ولا ترخيص رقمي صريح مثبت لإدماج نص الكتاب أو ترتيبه في تطبيق، فلا يدّعى. نصوص القرآن والحديث ملك عام، ومواضع الحصن مذكورة للتوثيق والمقابلة فقط. OpenDua بنية 267/132 بترخيص لطبقتها فقط لا لنص الحصن
+REGISTRY_STATUS_AR=مصدّق جزئياً
+APPROVED_AT=2026-12-15
+CHANGES_FROM_SOURCE=لم يحذف أي ذكر ولم يغير نص ذكر أو عدده؛ صحح عزو خاطئ أو ناقص (منه: باسمك اللهم أموت وأحيا والحمد لله الذي أحيانا بإضافة مسلم، والمعوذات في النوم بإضافة مسلم، وأعوذ بكلمات الله بلفظ الثلاث عند الترمذي) ووحّد فضل الإخلاص والمعوذتين بلفظ الحديث. نصان مختصران عن الحصن منبه عليهما ولم يكملا بعد (اللهم عافني في بدني، اللهم إني أسألك العفو والعافية) ولفظ ذكر التعار مختلف عن لفظ الحصن والبخاري ومنبه عليه.
+LOCAL_FILES_SHA256:
+- src/data/azkar.ts  sha256=717d4beeba0ec8e8aedcd8120d25cdeadbb8126a90b39a116218060424ce668f
+- src/components/AzkarView.tsx  sha256=832039e7791576fdc5f3164f1fd56778bf9c3c2356291264e466980dbd5501b3
+- src/types/quran.ts  sha256=a1b1c0a3d7c32ce7a7f825098af3c9a0c4c8212c36be8c7b2ac4f16a5f3f976d
+
+[virtues-reasons] فضائل السور وأسباب النزول
+STATUS=PARTIALLY_VERIFIED
+SOURCE=قاعدة محلية src/data/surahVirtuesAndReasonsDb.ts: 42 سجلاً (15 فضيلة في 10 سور، 27 سبب نزول في 24 سورة) كلها بمصدر ورقم ودرجة وحكم عالم ظاهر للمستخدم؛ وأسباب نزول آيات من مركز تفسير CC BY 4.0 (201 آية) في مسار المصحف، ونصوص محلية 17 موضعاً بمصدر ودرجة ظاهرين
+PLANNED_APPROVED_SOURCE=أسباب النزول للواحدي/السيوطي وفضائل موثقة الإسناد، وقاعدة مركز تفسير
+VERSION=غير مثبت بعد
+URL=https://tafsir.net/
+LICENSE=CC BY 4.0 مع النسبة لما يؤخذ من مركز تفسير
+REGISTRY_STATUS_AR=مصدّق جزئياً
+APPROVED_AT=2026-12-15
+CHANGES_FROM_SOURCE=NONE_RECORDED
+LOCAL_FILES_SHA256:
+- src/data/surahVirtuesAndReasonsDb.ts  sha256=c1f573fa5738346ed9ad4462464a18e50da3a689158f2c58dd02a74b855daa32
+- src/data/quranLinguistics.ts  sha256=389dcd9444f25e20dde3c5c26f99d7cd8acb92a347f3ebf472e666fe6eb4bc58
+
+[tajweed] التجويد والقراءات
+STATUS=PARTIALLY_VERIFIED
+SOURCE=شجرة القراءات src/data/recitersData.ts: القراء العشرة المتواترون لكل قارئ راويان (20 رواية) بأسماء القراء والرواة ووفياتهم وبلدانهم؛ وتلوين علامات التجويد الظاهرة في الرسم العثماني إعداد عرض مستهلك في MushafView (طبقة نص بدل صورة الصفحة عند التفعيل)
+PLANNED_APPROVED_SOURCE=الشاطبية والدرة لابن الجزري في القراءات العشر، والنشر في القراءات العشر مرجعاً، والمقدمة الجزرية لأحكام التجويد
+VERSION=غير مثبت بعد
+URL=https://tafsir.net/
+LICENSE=CC BY 4.0 مع النسبة لما يؤخذ من مركز تفسير
+REGISTRY_STATUS_AR=مصدّق جزئياً
+APPROVED_AT=2026-12-15
+CHANGES_FROM_SOURCE=NONE_RECORDED
+LOCAL_FILES_SHA256:
+- src/data/recitersData.ts  sha256=6109d304374acc552f83e4571d5e8636921338b0286c5f5ab733443c94176dcb
+
+[recitations] التلاوات الصوتية
+STATUS=PARTIALLY_VERIFIED
+SOURCE=فهرس MP3Quran المحلي (245 قارئاً، 300 مصحف/رواية، 28,523 تسجيل سورة) يُبث من cdn.mp3quran.net، وقائمة مختارة 16 قارئاً حفص عن عاصم من EveryAyah (صفحة/آية) وMP3Quran (سورة)، ومرايا quranicaudio.com المطابقة لقارئها في محرك الصوت
+PLANNED_APPROVED_SOURCE=MP3Quran.net بإذنه المنشور مع نسبة القارئ والرواية؛ EveryAyah بثاً مع النسبة والربط
+VERSION=فهرس محلي مقابل API الرسمي 2026-12-15 (246 قارئاً/301 مصحف عندهم مقابل 245/300 عندنا)
+URL=https://www.mp3quran.net/ar/privacy
+LICENSE=MP3Quran.net ينص في سياسة الخصوصية: «جميع الحقوق متاحة للجميع ويحق لأي زائر أو مطور استخدام اي مادة أو رابط من الموقع». EveryAyah لا ينشر ترخيصاً عاماً للصوتيات؛ شرطه المنشور في ملفات التوقيت الربط الراجع لموقعه، فالبث عندنا منسوب لقارئه ومصدره دون إعادة استضافة أو ادعاء ترخيص. حقوق تسجيل كل قارئ الأصلية لا يوثقها أي منهما
+REGISTRY_STATUS_AR=مصدّق جزئياً
+APPROVED_AT=2026-12-15
+CHANGES_FROM_SOURCE=NONE_RECORDED
+LOCAL_FILES_SHA256:
+- src/data/mp3QuranFullCatalog.ts  sha256=ab4da70b677c8a228273692ad4bca946caaeecc5895a74cce93767e502f06834
+- src/data/reciters.ts  sha256=ddd4860d2f074ad27a99175fcb3b02cd96ee10478ca3b1e413b85454a2cf85fc
+- src/data/recitersData.ts  sha256=6109d304374acc552f83e4571d5e8636921338b0286c5f5ab733443c94176dcb
+
+[adhan] الأذان
+STATUS=PENDING_PERMISSION
+SOURCE=14 ملفاً في public/audio/adhan بمستودع نواف nawafalchaddad-hash/rawh-wa-rayhan-quran عند التزام ثابت 3dfc06df265fea894500ff38f360439d6d485fb5، والجلب منه مباشرة مع احتياطي محلي (الخطوة 6، وثُبّت الرابط في الخطوة 3 من إصلاح موانع الدمج 2026-12-15)
+PLANNED_APPROVED_SOURCE=تسجيلات موثقة الحقوق أو بث من مصدر مرخّص
+VERSION=غير مثبت بعد
+URL=NONE
+LICENSE=غير موثق بعد — حقوق التسجيلات المحلية غير مثبتة
+REGISTRY_STATUS_AR=غير موثق بعد — حقوق التسجيلات غير موثقة؛ الخطة: بحث مصدر كل تسجيل وتوثيقه، وما تعذر إثباته يُستبدل من مصدر مرخص دون إلغاء الميزة
+APPROVED_AT=NONE
+CHANGES_FROM_SOURCE=NONE_RECORDED
+LOCAL_FILES_SHA256:
+- public/audio/adhan/egypt-abdulbasit.mp3  sha256=7647b908b03ab1944b1497d8cbbd726f26a288435cf35011f26b1593f7d0202d
+- public/audio/adhan/egypt-cairo-fajr.mp3  sha256=73415aeb4b699991a1c58edb20ff126922bd603952b8ac705ce9c745612c8b5e
+- public/audio/adhan/gulf-dubai.mp3  sha256=d1b368e3562690e46f9ef34f7aef0e53f4b84f1a85ebb147d14c679ebd4c0f30
+- public/audio/adhan/gulf-kuwait.mp3  sha256=5fcd2c06a9f388acd83424a3e6311b8b4220c2f1ae5813d16550bdf077ceebed
+- public/audio/adhan/gulf-oman.mp3  sha256=a458ed3b46d47d167db6cbc4a65e11a9bdb6fbce6e8b191396d67ca8ec5ca686
+- public/audio/adhan/gulf-qatar.mp3  sha256=e56ac9627572b62dbba87821610b55501066492c4c0899614db38a8141b7666f
+- public/audio/adhan/iraq-arake.mp3  sha256=1920a595a3170c0fa610438142d7c55827cb3eaaf3228822f2f114709e7bd0d3
+- public/audio/adhan/iraq-fajr.mp3  sha256=92ba630836528f30da4647cd93d096abdb8ffd46e3afbea2fbf6276aef105c96
+- public/audio/adhan/jordan-albani.mp3  sha256=3980d53ba151f6c8bac485e56bb7c101235a43eb1108390d06c637e04596aceb
+- public/audio/adhan/saudi-madinah.mp3  sha256=619605b98536264f6143d0b9d4d2725cf20ee85a827e4c038dc6e42583272958
+- public/audio/adhan/saudi-riyadh.mp3  sha256=bebc56751e0d66699fee9b58034446174db25261b00a522b5a4750e35ef97183
+- public/audio/adhan/sham-aqsa.mp3  sha256=05b894088dfe7133a2a7c1f1bf52056372cd309a6a0b9b558833cc5e44c86d61
+- public/audio/adhan/sham-lebanon.mp3  sha256=86a4890e5ecfc82ae881905be8d3a411c2253a3500be06905b7f63d9cfeccec4
+- public/audio/adhan/sham-syria.mp3  sha256=4a09613a39c30352f6d242cd3f428d23b9890635cf98a078db3a57e52e90882f
+
+[prayer-qibla] مواقيت الصلاة والقبلة
+STATUS=PARTIALLY_VERIFIED
+SOURCE=حساب محلي في src/utils/prayerTimes.ts بست طرق معلنة: أم القرى (الافتراضية)، وزارة الأوقاف الأردنية (فجر 18°، عشاء 18°، شروق −6 دقائق ومغرب +5 دقائق عن الفلكي؛ موثقة في Aladhan برقم 23)، MWL، المصرية، كراتشي، ISNA. اسم الطريقة المستخدمة ظاهر في واجهة الأذان والإعدادات، ومدينة مادبا (31.7167، 35.8) في قائمة المدن
+PLANNED_APPROVED_SOURCE=معادلات PrayTimes بطرق معلنة، مقارنة بجداول رسمية محلية
+VERSION=مقابلة 2026-12-15
+URL=NONE
+LICENSE=حساب محلي؛ الطريقة تعرض للمستخدم
+REGISTRY_STATUS_AR=مصدّق جزئياً
+APPROVED_AT=2026-12-15
+CHANGES_FROM_SOURCE=NONE_RECORDED
+LOCAL_FILES_SHA256:
+- src/utils/prayerTimes.ts  sha256=4c7114a41dea6f5189785eb81f1fad0229b535ac6b93c877dbb5aec387e567ea
+
+[seerah] السيرة النبوية
+STATUS=PARTIALLY_VERIFIED
+SOURCE=src/data/seerah.ts نص مؤلف داخلياً (5 فصول، 20 فقرة)، قوبل في الخطوة 16 بابن هشام والرحيق المختوم وكتب الحديث، ومصدر كل فقرة وتنبيهات الاختلاف ظاهرة للمستخدم
+PLANNED_APPROVED_SOURCE=سيرة ابن هشام والرحيق المختوم للمباركفوري وكتب الحديث مرجعاً للمقابلة والتوثيق
+VERSION=مقابلة 2026-12-15
+URL=NONE
+LICENSE=النص تأليف داخلي مختصر؛ كتب السيرة للمقابلة والتوثيق لا للنسخ، وصحيح السيرة للألباني غير مكتمل توقف عند الإسراء والمعراج فلا ينسب لما بعده
+REGISTRY_STATUS_AR=مصدّق جزئياً
+APPROVED_AT=2026-12-15
+CHANGES_FROM_SOURCE=NONE_RECORDED
+LOCAL_FILES_SHA256:
+- src/data/seerah.ts  sha256=866e6e142e5f5cdcbc3cdd6a4c228f78765d3bd8ec6632f6e0e89952fdbcd3d0
+
+[font] خط المصحف
+STATUS=VERIFIED_LICENSED
+SOURCE=خط KFGQPC HAFS Uthmanic Script إصدار 2.2 من مجمع الملك فهد لطباعة المصحف الشريف، الملف الرسمي المنشور كما هو public/fonts/UthmanicHafs_V22.ttf (297,700 بايت) مستخرجاً دون أي تعديل من حزمة المجمع الرسمية hafs-2.2.zip المنزلة 2026-12-16 من https://qurancomplex.gov.sa/files/fonts/hafs-2.2.zip وصفحة الخط الرسمية https://qurancomplex.gov.sa/fonts/hafs، وبصمة الحزمة مطابقة للبصمة المنشورة في صفحة المجمع نفسها؛ ملف محلي وحده بلا رجوع لخادم خارجي، وفي precache عامل الخدمة v18 مع التحقق ببصمته
+PLANNED_APPROVED_SOURCE=خط KFGQPC HAFS Uthmanic Script من مجمع الملك فهد — تحقق بالملف الرسمي المنشور نفسه
+VERSION=الإصدار الرسمي 2.2 (UthmanicHafs_V22.ttf)؛ نُزّل وقوبل 2026-12-16
+URL=https://qurancomplex.gov.sa/fonts/hafs
+LICENSE=ترخيص مجمع الملك فهد المضمّن داخل ملف الخط نفسه (EULA): استخدام ونسخ وتوزيع مجاناً بشرط عدم البيع وعدم التعديل أو التحويل؛ الملف موزع كما هو حرفياً من حزمة المجمع الرسمية دون تحويل صيغي
+REGISTRY_STATUS_AR=مصدّق
+APPROVED_AT=2026-12-16
+CHANGES_FROM_SOURCE=NONE_RECORDED
+LOCAL_FILES_SHA256:
+- public/fonts/UthmanicHafs_V22.ttf  sha256=aa68bffce289b4c0ebac68e90502eb69e42356abcd1603cb2b8e99c2c723f145
+
+[tasmi-search-privacy] التسميع الصوتي والبحث الموحد — الخصوصية والدقة
+STATUS=PARTIALLY_VERIFIED
+SOURCE=التسميع: واجهة Web Speech API في متصفح المستخدم (SpeechRecognition/webkitSpeechRecognition، لغة ar-SA) في TarteelTrainingOverlay؛ التطبيق نفسه لا يسجل الصوت ولا يخزنه ولا يرسله إلى خادم له، لكن التعرف في متصفحات مثل Chrome يعالج الصوت غالباً في خدمة الشركة صاحبة المتصفح عبر الإنترنت فلا يعمل دون اتصال. البحث الموحد: محلي على الجهاز في بيانات التطبيق (القرآن كاملاً، التفسير الميسر، 39 حديثاً تأسيسياً مختاراً لا كتب الحديث كاملة، 56 مفردة معجم، 94 ذكراً، 5 فصول سيرة) ولا تُرسل كلمات البحث إلى خادم.
+PLANNED_APPROVED_SOURCE=بيان خصوصية صادق ظاهر قبل الاستخدام، وبدء الميكروفون بفعل صريح من المستخدم فقط
+VERSION=الخطوة 19 (2026-12-15)
+URL=NONE
+LICENSE=لا محتوى خارجي جديد؛ معالجة الصوت خاضعة لسياسة متصفح المستخدم وخدمة التعرف فيه
+REGISTRY_STATUS_AR=مصدّق جزئياً
+APPROVED_AT=2026-12-15
+CHANGES_FROM_SOURCE=NONE_RECORDED
+LOCAL_FILES_SHA256:
+- src/components/TarteelTrainingOverlay.tsx  sha256=e4aa18ab96797662e991eadd5fae15b651171426a808deef44752c7c16212b4e
+- src/services/unifiedSearchService.ts  sha256=418513759c345d192fef1f90687cabc8007c79d5578bb1fb298e5486cdb849bb
+- src/components/UnifiedSearchModal.tsx  sha256=2d2ffb6e17d4dfc97040504c9d41cb1fdfd20da0e9d994f0d7412b26c9be1dad
+- src/repositories/searchHistoryRepository.ts  sha256=df7a7ae6e818f6feb80562f9d750530086a391db5d2742cc38be7f62d47c5d9b
+
+[offline-downloads] التنزيلات والعمل دون إنترنت
+STATUS=PARTIALLY_VERIFIED
+SOURCE=حزم حقيقية في src/utils/downloadManager.ts تُفحص حالتها من Cache Storage وتُنزَّل بموافقة صريحة بعد بيان الحجم: نص القرآن وفهرس السور وخط المصحف (تثبيت أساسي ببصمات SHA-256)، التفسير الميسر المستخرج من مركز تفسير CC BY 4.0، الأذكار والأدعية والأسماء مضمنة في كود التطبيق، وبيانات مركز تفسير السبع (السعدي وابن كثير والطبري والبغوي والإعراب ومعاني الكلمات وأسباب النزول، 685 ملفاً) في كاش خدمة التفسير نفسه، وحزم متون الحديث المرخصة الثماني (59,453 حديثاً، 14,984,599 بايت) في كاش rooh-licensed-hadith-v1 تقرأ دون إنترنت بعد تنزيلها بموافقة المستخدم؛ وروابط الحزم البعيدة مثبّتة على التزام ثابت 3dfc06df265fea894500ff38f360439d6d485fb5
+PLANNED_APPROVED_SOURCE=المحتوى المرخص محلياً فقط؛ ما لا ترخيص لتخزينه يبقى بثاً
+VERSION=الخطوة 21، 2026-12-15؛ Service Worker v17 (استبدال حزمة الميسر المرخّصة)
+URL=NONE
+LICENSE=القرآن CC BY 3.0 (Tanzil) والخط بترخيص المجمع المضمّن وبيانات مركز تفسير CC BY 4.0 مع النسبة؛ متون الحديث المرخصة: Sanadset 650K CC BY 4.0 لسبعة كتب والنسائي الصغرى Open-Hadith-Data ODbL 1.0 + DbCL 1.0 بحزمة منفصلة، بلا أبواب ولا درجات؛ التفسير الميسر من مركز تفسير CC BY 4.0 مع النسبة كما في قسمه؛ التلاوات الخارجية والقرطبي وكتب الحديث الحالية بدرجاتها لا تدخل حزم التنزيل
+REGISTRY_STATUS_AR=مصدّق جزئياً
+APPROVED_AT=2026-12-15
+CHANGES_FROM_SOURCE=NONE_RECORDED
+LOCAL_FILES_SHA256:
+- src/utils/downloadManager.ts  sha256=d6fa35a92f3aad8a0b1ed5e08b38ce19f28ee2b56778e9abc803b37e540c937e
+- src/components/IslamicSettingsModal.tsx  sha256=b60bf0958cacdcb2b9c2b5a52f044f3cc78008f4b41fc3ff2e8f62f9e0ac9993
+- public/sw.js  sha256=9853dad7a45d91dd537090a3af17a501ebb17f672a1eae017dc169d6c94b4a0e
+- src/services/repoDataSource.ts  sha256=ea61c54187824430acc8c829251a79494689de468948b2bd512e5f45aee0c813
+- public/brand/logo-256.png  sha256=6310ad07f5f6e74a910a34efd7f5693702bb8dd4902b8c341de3c6733607139c
+- src/components/SwUpdateBanner.tsx  sha256=2bd82587887ebdd687304b0cb1b015fba8b586b47ae793f87cebc55f5612431c
+
+[hadith-licensed-packs] حزم متون الحديث المرخصة القابلة للتنزيل
+STATUS=PARTIALLY_VERIFIED
+SOURCE=حزم مستقلة لكل كتاب في data/hadith-licensed بصيغة .json.gz.b64 (ومسند أحمد مقسم ثمانية أجزاء ahmad.json.gz.b64.part-01 إلى part-08 لضخامته 6,293,510 بايت ورفض دفع الملف الواحد، يجمعها التطبيق بترتيبها ويتحقق من بصمة كل جزء ومن بصمة الكل 9d83bcf771bd15307ed1ee7b02ad9da4d704df52ff5c19301b81d197d4922a6a قبل فكّها) تُنزَّل عند الطلب إلى جهاز المستخدم بموافقته بعد بيان الحجم وتُتحقق بصمتها SHA-256 وتُقرأ دون إنترنت من كاش rooh-licensed-hadith-v1. سبعة كتب من Sanadset 650K (Mghari وBouras وEl Hibaoui، Mendeley Data، DOI: 10.17632/5xth87zwb5.5، الإصدار 5 بتاريخ 2022-11-02، بصمة sanadset.csv الأصلية bbe4fd3d9ef797a78c9ddfdc7d31a9d2185c2f7efa0ecee75c9fc46b6dcfb5b3 تحققت مطابقة للمنشور رسمياً)، وسنن النسائي الصغرى بحزمة منفصلة من Open-Hadith-Data (M-Yahia2011/Open-Hadith-Data، فرع master، آخر تحديث 2017-07-21) لأن النسائي في Sanadset هو الكبرى لا الصغرى؛ والجلب عند التزام ثابت 3dfc06df265fea894500ff38f360439d6d485fb5 لا فرع عمل متحرك
+PLANNED_APPROVED_SOURCE=الدرجات والأبواب بإذن كتابي من أصحابها (الدرر السنية وsunnah.com وجوامع الكلم) أو مصدر مرخّص صراحة، تضاف طبقة مستقلة مربوطة برقم المصدر دون تغيير المتون ودون إعادة بناء
+VERSION=59,453 حديثاً في ثماني حزم (صحيح البخاري 6,977، صحيح مسلم 5,348، سنن أبي داود 4,569، جامع الترمذي 3,814، سنن النسائي الصغرى 5,662، سنن ابن ماجه 4,336، موطأ مالك 1,820، مسند أحمد 26,927)؛ ترقيم كل حزمة ترقيم مصدرها كما هو ولا يطابق ترقيم كتب التطبيق الحالية، وأعدادها أقل من أعداد الكتب الحالية في أكثرها فليست بديلاً مطابقاً لها
+URL=https://data.mendeley.com/datasets/5xth87zwb5/5
+LICENSE=Sanadset 650K بترخيص CC BY 4.0: نسخ وتوزيع وتعديل مع النسبة إلى Mghari وBouras وEl Hibaoui وذكر DOI والإصدار 5 ورابط الترخيص وبيان التغييرات، مع تنبيه المصدر أن محتوى طرف ثالث قد يحتاج إذناً إضافياً. النسائي الصغرى من Open-Hadith-Data بترخيص ODbL 1.0 لقاعدة البيانات وDbCL 1.0 لمحتواها: نسبة ومشاركة بالمثل لقاعدة البيانات المشتقة، وحزمتها منفصلة لهذا. لا أبواب ولا درجات في أي حزمة
+REGISTRY_STATUS_AR=مصدّق جزئياً
+APPROVED_AT=2026-12-15
+CHANGES_FROM_SOURCE=استُخرج كل كتاب وحده من مصدره، وحُذفت وسوم <SANAD>/<NAR> من نصوص Sanadset وبقي حقل المتن كما قسمه المصدر آلياً (وقد يبدأ أحياناً من وسط الجملة)، وأخذ النسائي من ملف النص غير المشكول دون التفصيل/الشرح غير الموثق الحقوق؛ لم يغيَّر لفظ أي حديث ولم يحذف أي حديث من كتب التطبيق الحالية الباقية كما هي. صيغة التخزين .json.gz.b64 نص base64 لبايتات gzip حتى تكون قابلة للدفع بأدوات نصية، وعند التنزيل يتحقق من بصمة الملف ثم يفك base64 وgzip ويحلل JSON قبل التخزين في الكاش. مسند أحمد قُسم ملفه الواحد (6,293,510 بايت، بصمته 9d83bcf771bd15307ed1ee7b02ad9da4d704df52ff5c19301b81d197d4922a6a) ثمانية أجزاء متتابعة part-01 إلى part-08 (سبعة أجزاء 786,689 بايت وجزء أخير 786,687) لأن دفع الملف الواحد رُفض لضخامته، دون تغيير أي بايت من المحتوى؛ مدير التنزيل ينزّل الأجزاء ببصمة كل جزء ثم يجمعها بترتيبها ويتحقق من بصمة الكل ومن فكّ المجموع قبل إعلان الاكتمال، وخدمة الحديث المرخص تقرأ الأجزاء من كاش الجهاز أو الشبكة وتجمعها وتتحقق من بصماتها وبصمة الكل قبل الفك
+LOCAL_FILES_SHA256:
+- data/hadith-licensed/bukhari.json.gz.b64  sha256=7edcbbbd1f60434f01f3a964a01c7075051af50e7e9564ae00bae47d542bab14
+- data/hadith-licensed/muslim.json.gz.b64  sha256=0cffc23e5d181023d33a2d90418fb263ed53812c98e5146b7557a2c3eb8bfbdd
+- data/hadith-licensed/abu-dawud.json.gz.b64  sha256=da57945007b2dfa65d9a32eb0d198407d9d6abf85eb9d50e3b1e515eaaec4f04
+- data/hadith-licensed/tirmidhi.json.gz.b64  sha256=65138496f79d0c35b54a647eb174cb46f25a529a4b5ef5d95d127bec19994fa8
+- data/hadith-licensed/nasai.json.gz.b64  sha256=6207910b2ba13ec10cb464b68c7643e7f0578873e34da998cd712fd1a8a88686
+- data/hadith-licensed/ibn-majah.json.gz.b64  sha256=a6c8b4e3bb4f2d02a3fc0582ce5a6628086896127174a1af5689c8ea27be0e65
+- data/hadith-licensed/malik.json.gz.b64  sha256=ddb35b33610c3dfdde0ee99e22d818cb0d7acd4f21d4dd9bfa89231e38a2cbd9
+- data/hadith-licensed/ahmad.json.gz.b64.part-01  sha256=7b95388ff96c562063db30a5b5567b389254a22d6a42bdf076bd60f4efad3311
+- data/hadith-licensed/ahmad.json.gz.b64.part-02  sha256=dac9bf797f520a96e84afce5c136f17073d40d8e0bc4c3a7746118949e111b31
+- data/hadith-licensed/ahmad.json.gz.b64.part-03  sha256=6a766778b005d89ce79574637d895222112c323fed9f8a8038b8d8db8f52ff89
+- data/hadith-licensed/ahmad.json.gz.b64.part-04  sha256=393c99f785912ffa49400cf70e28f60260a0c6effd41a930e22f10f2390a8e5d
+- data/hadith-licensed/ahmad.json.gz.b64.part-05  sha256=ba0a28040dc9ceca99e45675c630fca1020ddbd6610947bef3b885dd177da8d6
+- data/hadith-licensed/ahmad.json.gz.b64.part-06  sha256=7493387c560bb24ef119e6dab7ecdaeb533bd3066cdfe2397094212682d4d239
+- data/hadith-licensed/ahmad.json.gz.b64.part-07  sha256=aeded191ddcfb7d1341a40b55a02b8262992bb9c4ea22e54764a7d5840c98df2
+- data/hadith-licensed/ahmad.json.gz.b64.part-08  sha256=9a85cacc51c619cddbc3c2b965c5d531b7aa9eae89e22041f89acb0ad317b352
+- src/services/licensedHadithService.ts  sha256=ac3c6747518086b5d1c5fa554f01a843319d16dbcdc86fa2d11c07957a58b4df
+- src/components/LicensedHadithReader.tsx  sha256=1b6b5838c96b787a098ee2877cd7708493beda18d2a540ce95e937bf5253e2cd
+
+[repo-foundations] أسس المستودع الاحترافية — الترخيص والتوثيق والتكامل المستمر والاختبار الموحد
+STATUS=PARTIALLY_VERIFIED
+SOURCE=الخطوة 22 من الخطة الإصلاحية (2026-12-15): ترخيص MIT للكود وحده في LICENSE مع استثناء المحتوى صراحة، README عربي، تكامل مستمر GitHub Actions عند كل دفع لفرع العمل cleanup/public-release، اختبار موحد بأمر واحد، واسم حزمة rawh-wa-rayhan إصدار 0.1.0 بدل react-example 0.0.0
+PLANNED_APPROVED_SOURCE=لا مصدر محتوى جديد؛ أسس هندسية للمستودع نفسه
+VERSION=حزمة rawh-wa-rayhan، الإصدار 0.1.0
+URL=NONE
+LICENSE=كود التطبيق MIT؛ ترخيص الكود لا يغيّر تراخيص المحتوى المنفصلة الموثقة في أقسام هذا السجل (القرآن CC BY 3.0 من Tanzil، خط المجمع بشرط عدم البيع أو التعديل، مركز تفسير CC BY 4.0، Sanadset CC BY 4.0، النسائي ODbL) ولا يمنح حقاً فيها زيادة على تراخيص أصحابها
+REGISTRY_STATUS_AR=مصدّق جزئياً
+APPROVED_AT=2026-12-15
+CHANGES_FROM_SOURCE=NONE_RECORDED
+LOCAL_FILES_SHA256:
+- LICENSE  sha256=d946289749869f830d9320f141aa95bdc95cecf0d1643ab211ea9caa7d4e1c66
+- README.md  sha256=fbec3189fe4d360dc85d09ef535d85381aa905d9c05183cd02c9e369f0153a50
+- .github/workflows/ci.yml  sha256=2460ec5bca698e13bc7cf49e3c5d7c874c3014d62bbacc263a44d7155fdfa2cd
+- scripts/run-tests.mjs  sha256=61078d4c9b354f15570373d1a88ed8cc63297eba29c54d1287a9cae47766018c
+- scripts/verify-hashes.mjs  sha256=5259db27ddc0942c82450611f666eb955b330efe2e72a8c21215bbdca2ebf6ec
+- package.json  sha256=5d414d9b5fc72ad34f73f9712b20ba56225837f61d72510651d0ccdefd51bf34
+- src/components/IslamicLibraryCenter.tsx  sha256=c53d3a3c301ed0562437624b5da9d712da4905ef8dddad968fa884c6c786b653
+- src/repositories/libraryRepository.ts  sha256=45c00bf841fe223fe76c4e972b2fd2c5ad020f67ac4bb30f2b06a0b4efebf93b
+- src/types/library.ts  sha256=58d2c5d4b652fc24376b50783ee6e3fe05376f7167b1d18cdff0611ad7beae6a
+- vite.config.ts  sha256=d1217897f10ffaf75758efb6ddf9f2d05250df84fcbaf955bcd5fb2321470da2
+- .gitignore  sha256=80d1968454551e31a8626e4cc70071de1b587dc0537391101cfd5c6ed620ea55
+- docs/CONTENT_RIGHTS_TABLE.md  sha256=399bc17695879454c38353233f5d384d85683cfcd299248c5db4a3ce58b76d86
+- src/utils/accessibility.ts  sha256=45137147ecf28f463bac38a82ad78f429bc5f1855cb9b9dd3784b3e2fe96eb16
+- docs/ACCESSIBILITY_STEP7.md  sha256=c82336d4d0577433dddf5d0ea06d7b92d4b6b1fffe7b1be3a57c6dc28362fc26
+- docs/SHARIA_REVIEW_STEP8.md  sha256=ce81e0078024d739b87d87bf4bb28e745302165a323662d5699cdf13299e6528
+
+
+ثانياً: نسخ وبدائل خارجية مدققة 2026-12-17 (غير معتمدة إلا حيث يقال)
+----------------------------------------------------------------------
+
+[tafsir-qurtubi-openiti]
+STATUS=PARTIALLY_VERIFIED
+SOURCE=OpenITI (KITAB)، الجامع لأحكام القرآن، نسخة Tafsir01005-ara1؛ حدود مقاطع الآيات مبنية على altafsir.com كما يذكر ملفها الوصفي
+VERSION=OpenITI/0675AH عند 8224be4f76e930bc40b76365473366f5b20c4608؛ الملف 18,956,421 بايت، Git blob 2fc40b6ff316ff5fb02d8884e3275b2e5920e29a؛ نص غير كامل، تعليق فقط بلا مقدمات، بلا طبعة محددة ولا ترقيم صفحات
+URL=https://raw.githubusercontent.com/OpenITI/0675AH/8224be4f76e930bc40b76365473366f5b20c4608/data/0671AbuCabdAllahQurtubi/0671AbuCabdAllahQurtubi.JamicLiAhkamQuran/0671AbuCabdAllahQurtubi.JamicLiAhkamQuran.Tafsir01005-ara1
+LICENSE=CC BY-NC-SA 4.0: نسبة، غير تجاري، مشاركة بالمثل للمادة المعدلة
+SHA256=NOT_LOCAL_FILE
+FREE_NONPROFIT=المجانية وعدم الربح يدخلان في «غير التجاري» ما دام الاستعمال ليس موجهاً أساساً لمنفعة تجارية أو مقابل مالي؛ الإعلانات أو الشراء داخل التطبيق أو التبرع المرتبط بالوصول يعيد فتح الحكم.
+LIMIT=اعتمدت إضافة مستقلة بقرار المالك 2026-12-17 بجانب تبويب القرطبي الحالي المعلّق، لا بديلاً عنه ولا رفعاً لتعليقه. جلب عند اختيار التبويب صراحة فقط ثم Cache Storage على الجهاز، استخراج بعلامات مثبتة الصيغة فقط وإلا إعلان تعذر وميسر باسمه، نسبة ومشاركة بالمثل وبيان تغييرات في النص والنسخ. تقسيم الآيات/التكييف يرخص بالمثل. حدود altafsir.com مصدرها مذكور صراحة ولا يُدّعى ترخيص تقسيمه بذاته؛ الاقتطاع من نسخة OpenITI المعلنة الترخيص. أصل القرطبي PUBLIC_DOMAIN_TEXT، والرقمنة/التقسيم طبقة مستقلة.
+
+[tafsir-qurtubi-qul-23]
+STATUS=PENDING_PERMISSION
+SOURCE=QUL / Tarteel resource 23، قرطبي مقسم بالآية؛ ونسخة spa5k/tafsir_api منه
+VERSION=resource 23؛ يثبت تاريخ التنزيل وبصمة الملف عند الاعتماد
+URL=https://qul.tarteel.ai/faq
+LICENSE=QUL يجيز التجاري عموماً بشرط مراجعة ترخيص كل مورد؛ لا ترخيص مكتوب مثبت لمورد القرطبي نفسه. MIT عند spa5k من المجمّع لا يغطي الرقمنة الأصلية.
+SHA256=NOT_LOCAL_FILE
+FREE_NONPROFIT=المجانية لا تحسم غياب ترخيص المورد.
+LIMIT=تأكيد كتابي من ترتيل: الطبعة، صاحب حق الرقمنة، التضمين/إعادة التوزيع/دون اتصال، والنسبة المطلوبة.
+
+[tafsir-qurtubi-quran-foundation]
+STATUS=CANDIDATE_NOT_ADOPTED
+SOURCE=Quran Foundation / Quran.com tafsir ar-tafseer-al-qurtubi عبر API/بث
+VERSION=شروط مطورين محدثة 2026-11-20
+URL=https://api-docs.quran.com/legal/developer-terms/
+LICENSE=عرض داخل تجربة التطبيق، حتى مدفوع/إعلانات/تبرعات بشروط؛ لا بيع ولا إعادة توزيع كبيانات/حزمة/مستودع عام؛ تخزين أسبوع أو Content Sync بمزامنة كل 7 أيام؛ حساب مطور ونسبة للمؤسسة ومصدر التفسير.
+SHA256=NOT_LOCAL_FILE
+FREE_NONPROFIT=المجانية ليست شرطاً هنا؛ العرض المرخص أوسع، لكن التضمين الدائم ممنوع.
+LIMIT=بث/عرض لا نسخة مملوكة، والترخيص قابل للسحب ومشروط بالالتزام المستمر.
+
+[tafsir-qurtubi-tafsir-center]
+STATUS=PENDING_PERMISSION
+SOURCE=مركز تفسير للدراسات القرآنية: خدمة MCP الحية تعرض القرطبي؛ قاعدة CC BY 4.0 المنشورة تشمل الطبري وابن كثير والبغوي والسعدي والميسر ولا تشمل القرطبي
+VERSION=خدمة حية بلا ترخيص مكتوب للقرطبي وبلا CORS؛ خطاب تأكيد أرسل ورده معلق
+URL=https://tafsir.net/
+LICENSE=غير مثبت للقرطبي
+SHA256=NOT_LOCAL_FILE
+FREE_NONPROFIT=المجانية لا توسع CC BY إلى كتاب غير مشمول.
+LIMIT=لا عرض ولا جلب ولا تخزين حتى رد مكتوب.
+
+[tafsir-qurtubi-old-editions]
+STATUS=CANDIDATE_NOT_ADOPTED
+SOURCE=طبعات قديمة، منها دار الكتب المصرية 1935-1950 والثانية 1964 بتحقيق البردوني وأطفيش
+VERSION=تثبت الطبعة والمجلدات والمحققون وحقوق كل طبقة عند الاعتماد
+URL=NONE_ADOPTED
+LICENSE=أصل القرطبي (ت 671هـ) PUBLIC_DOMAIN_TEXT؛ التحقيق والحواشي والترقيم والرقمنة حقوق مستقلة لا يحسمها قدم الطبعة وحده.
+SHA256=NOT_LOCAL_FILE
+FREE_NONPROFIT=المجانية لا تلغي حق محقق/ناشر إن بقي.
+LIMIT=لا اعتماد إلا بنسخة محددة موثقة السلسلة، وحذف حواشي المحققين إن لم يثبت إذنها، ومقابلة النص.
+
+[hadith-grades-aljami]
+STATUS=CANDIDATE_NOT_ADOPTED
+SOURCE=الجامع — Hadith Knowledge Graph، عماد جمعة؛ 715,790 حديثاً من 425 مجموعة، 577,024 سلسلة، 49,819 ترجمة راوٍ، 127,863 قول جرح وتعديل من 1,015 ناقداً
+VERSION=قاعدتا Hugging Face: hadith-kg.db نحو 1.6GB وhadith-app.db نحو 2.9GB؛ لا إصدار بيانات مرقم مثبت
+URL=https://huggingface.co/datasets/emadjumaah/hadith-kg
+LICENSE=الناشر يعلن CC BY 4.0 على القاعدتين كاملتين، والكود MIT؛ إعلان الترخيص لا يثبت ملكية الطبقات الموروثة.
+SHA256=NOT_LOCAL_FILE
+LIMIT=الأحكام منقولة حرفياً من مصدر خام 2017 غير موزع وغير مسمى؛ حكم الحديث والسلسلة بلا اسم عالم، واسم العالم موجود لأقوال الجرح والتعديل فقط. أعداد مجموع الطرق الموروثة لا تعرض كما هي بل تحسب حياً. لا تعتمد للدرجات الآن؛ مرشح مشروط للإسناد/مجموع الطرق/الجرح المنسوب بعد تأكيد كتابي عن أصل 2017 وحق ترخيص كل جدول وطبعات الكتب 425 وصيغة النسبة وسياسة التصحيح. إن كان الأصل جوامع الكلم/إسلام ويب فالإذن من صاحب الحق الأصلي.
+
+[hadith-grades-dorar-sunnah-hadeethenc]
+STATUS=PENDING_PERMISSION
+SOURCE=الدرر السنية وsunnah.com لدرجات كاملة؛ HadeethEnc بديل مختار
+VERSION=شروط منشورة عند الفحص 2026-12-17
+URL=NONE_ADOPTED
+LICENSE=الدرر تمنع نسخ موسوعتها أو جزء منها في موقع/برنامج، وAPI بشروط نسبة ورابط ظاهر ولا سحب جماعي ولا تخزين كامل ومؤقت 24-48 ساعة ومفتاح خادمي وتصريح. sunnah.com يمنع الكشط وإعادة نشر الكتب كاملة ويجيز مفردات/مختارات تعليمية وAPI بمفتاح. HadeethEnc يجيز إعادة نشر مختاره دون تعديل بنسبة وذكر إصدار وإبقاء تحديث، ودرجته تقييمه هو.
+SHA256=NOT_LOCAL_FILE
+LIMIT=لا تضمين درجات كاملة بلا إذن؛ الصحيحان صحيحان بالإدراج وحكم الترمذي داخل نص جامعه النظيف بلا إذن.
+
+[recitations-mp3quran]
+STATUS=STREAM_ONLY_ATTRIBUTED
+SOURCE=MP3Quran وAPI v4: ملف سورة، توقيتات آية/كلمة حيث وجدت، وقص نطاق آيات
+VERSION=API v4 عند الفحص 2026-12-17؛ التغطية غير كاملة والمستوى الغائب قد يرجع 404
+URL=https://docs.mp3quran.net/
+LICENSE=الموقع ينص أن الحقوق متاحة للجميع ويحق لأي زائر أو مطور استخدام أي مادة أو رابط، وصفحة التواصل تضيف حتى لأغراض تجارية؛ حد صادق: إذن الموقع لا وثيقة حقوق كل قارئ/ناشر، وتوثيق v4 نفسه بلا ترخيص.
+SHA256=NOT_LOCAL_FILE
+LIMIT=اعتمد مسار إضافة صريح بقرار المالك 2026-12-17 بجانب المسار الحالي، لا بديلاً عنه: ملف سورة MP3Quran وتوقيتات آياته للبدء من الآية، وغياب التوقيتات يرجع معلناً إلى EveryAyah الحالي حيث وجد، وEveryAyah وكل قارئ باقيان. نسبة القارئ/المصدر ظاهرة؛ تأكيد كتابي قبل تضمين/مرآة/دون اتصال غير محدود يشمل التوقيتات والقص والتنزيل.
+
+[recitations-everyayah]
+STATUS=STREAM_ONLY_ATTRIBUTED
+SOURCE=EveryAyah، بث/ربط مباشر فقط؛ تشغله Quran Foundation بحسب أسئلتها الرسمية
+VERSION=شروط مطورين 2026-11-20؛ إخلاء توقيتات VerseByVerseQuran.com
+URL=https://everyayah.com/
+LICENSE=لا ترخيص عام حالي على الموقع؛ شرط التوقيتات الربط الراجع من المنتج والموقع. ادعاء CC BY-NC 2.5 Canada أصله صفحة قديمة 2015 ودعوة مرآة، نطاق «هذا العمل» غامض ولا يثبت ملكية حقوق القراء، وصفحة الترخيص المحال إليها ميتة. أسئلة المؤسسة تشمل everyayah.com بشروطها، وقائمة Direct audio URLs في الشروط لا تذكره؛ يعامل بالأشد حتى تأكيد كتابي.
+SHA256=NOT_LOCAL_FILE
+FREE_NONPROFIT=المجانية وعدم الربح لا تحسمان: النسبة والربط الراجع وعدم إعادة الاستضافة وحدود التخزين وحقوق القارئ/الناشر باقية.
+LIMIT=لا تضمين في APK/حزمة/مستودع عام، لا مرآة، كاش جهاز بسقف 7 أيام وحذف تلقائي لغير قراء قائمة المؤسسة؛ دون اتصال غير محدود فقط لقراء API المؤسسة بشروط طلب المستخدم والتخزين الخاص والمزامنة كل 7 أيام والحذف عند الطلب/انتهاء الوصول.
+
+[recitations-quranicaudio]
+STATUS=STREAM_ONLY_ATTRIBUTED
+SOURCE=quranicaudio.com وdownload.quranicaudio.com
+VERSION=شروط مطوري Quran Foundation محدثة 2026-11-20
+URL=https://api-docs.quran.com/legal/developer-terms/
+LICENSE=بث مباشر مغطى بشروط المؤسسة ولو دون API، بنسبة المؤسسة والقارئ، بلا إعادة استضافة، تنزيل أسبوع إلا بشروط دون اتصال، تجاري مسموح داخل تجربة التطبيق، وممنوع إعادة التوزيع كبيانات أو التضمين في مستودع عام. صفحة QuranicAudio الأقدم أشد: استعمال شخصي ولا تجاري؛ السند العملي شروط المطورين والتعارض يسأل عنه قبل تجارة.
+SHA256=NOT_LOCAL_FILE
+LIMIT=الأحوط حساب مطور عند المؤسسة وسجل لكل تلاوة.
+
+[adhan-current-14]
+STATUS=PENDING_PERMISSION
+SOURCE=14 ملفاً حالياً؛ عرف مصدر 11 من وسومها islamweb.net وassabile.com وحقوق 2006، وثلاثة بلا مصدر: عبد الباسط وقطر والمدينة
+VERSION=ملفات محلية ببصماتها في قسم adhan أعلاه
+URL=NONE
+LICENSE=إسلام ويب: اطلاع وتنزيل لاستعمال شخصي غير تجاري فقط، ومنع نسخ/توزيع/إعادة نشر عام دون موافقة كتابية؛ فلا إذن تضمين.
+SHA256=انظر LOCAL_FILES_SHA256 في قسم adhan
+LIMIT=الميزة والأصوات موثقة وباقية حتى قرار صاحب المشروع؛ لا ادعاء ترخيص، وتنبيه الحقوق ظاهر.
+
+[adhan-beautiful-adhan]
+STATUS=VERIFIED_LICENSED
+SOURCE=Beautiful adhan، Adam-synagda، Own work، المؤذن غير مسمى
+VERSION=ملف Wikimedia Commons، 2:34 Ogg ستيريو
+URL=https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg
+LICENSE=CC0 1.0: لا نسبة ولا مشاركة بالمثل، تعديل وتجاري مسموح
+SHA256=NOT_LOCAL_FILE
+LIMIT=اعتمد إضافة اختيارية بقرار المالك 2026-12-17 بجانب الأربعة عشر، بث MP3 محوّل من Wikimedia Commons مع نسبة ظاهرة طوعاً، غير افتراضي. لا دليل عبارة فجر، فلا يقدم أذان فجر مخصصاً؛ سماع بشري موثق ما زال مطلوباً قبل أي تصنيف فجر أو افتراضي.
+
+[adhan-aishatu98]
+STATUS=CANDIDATE_NOT_ADOPTED
+SOURCE=Adhan.ogg، Aishatu98، Own work، المؤذن غير مسمى
+VERSION=0:42 فقط
+URL=https://commons.wikimedia.org/wiki/File:Adhan.ogg
+LICENSE=CC0 1.0
+SHA256=NOT_LOCAL_FILE
+LIMIT=قصير جداً لأذان كامل؛ تنبيه مختصر لا افتراضي كامل، ولا فجر مثبت.
+
+[adhan-aaqib-azeez]
+STATUS=VERIFIED_LICENSED
+SOURCE=The Adhan – Aaqib Azeez، الرافع/المؤلف Atcovi Own work وعلاقته بالمؤذن غير موضحة
+VERSION=النسخة الحالية 1:27 MP3 ستيريو، رفعت 2025-12-11 بدل 3:55 سابقاً؛ تثبت بصمة النسخة المعتمدة عند التنزيل
+URL=https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3
+LICENSE=الصفحة الحالية تعلن CC0 1.0، لا CC BY-SA 4.0 كما روي سابقاً؛ النسبة طوعاً احتياطاً، ولا مشاركة بالمثل على النسخة الحالية. أي نسخة قديمة عند طرف ثالث بشروطها.
+SHA256=NOT_LOCAL_FILE
+LIMIT=اعتمد إضافة اختيارية بقرار المالك 2026-12-17 بجانب الأربعة عشر، بث MP3 من Wikimedia Commons مع نسبة ظاهرة، غير افتراضي. تقرير تفريغ ثانوي: أذان سني كامل 15 عبارة بلا عبارة فجر، فلا يقدم أذان فجر مخصصاً؛ سماع بشري موثق ما زال مطلوباً قبل أي تصنيف فجر أو افتراضي.
+
+[adhan-makkah]
+STATUS=CANDIDATE_NOT_ADOPTED
+SOURCE=أذان الحرم المكي، النسبة Seyfula Islam عبر يوتيوب، استورده Rafic.Mufid، تسجيل 2013-01-21؛ ليس ejaz215
+VERSION=3:17 فيديو، أول نحو 8 ثوان جمهور/نقرة بحسب تقرير ثانوي
+URL=https://commons.wikimedia.org/wiki/File:Adhan,_Great_Mosque_of_Mecca_-_Jan_21,_2013.webm
+LICENSE=CC BY 3.0: نسبة ورابط ترخيص وبيان تعديل عند استخراج الصوت/القص؛ لا مشاركة بالمثل
+SHA256=NOT_LOCAL_FILE
+LIMIT=خيار مكة اختياري لا افتراضي شامي؛ لا دليل فجر، سماع وقص موثقان قبل اعتماد.
+
+[adhan-madinah]
+STATUS=CANDIDATE_NOT_ADOPTED
+SOURCE=أذان المسجد النبوي، ejaz215 عبر Freesound #33937
+VERSION=3:07 Ogg، تسجيل ميداني
+URL=https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg
+LICENSE=CC BY 3.0 بحسب توثيقات متطابقة: نسبة وبيان تعديل؛ يتحقق رقم الإصدار بصرياً من صفحة الملف قبل نشر
+SHA256=NOT_LOCAL_FILE
+LIMIT=خيار مدينة اختياري؛ لا دليل تثويب فجر، سماع بشري قبل اعتماد.
+
+[adhan-amman]
+STATUS=CANDIDATE_NOT_ADOPTED
+SOURCE=Muslim Adan – Amman Jordan، HashOil سجله ميدانياً في عمّان بمعدات احترافية 2020-09-14، المؤذن مجهول
+VERSION=4:14 WAV ستيريو 44.1kHz/24bit
+URL=https://freesound.org/people/HashOil/sounds/534968/
+LICENSE=CC0: قص وتحويل وتجاري بلا نسبة ولا مشاركة بالمثل
+SHA256=NOT_LOCAL_FILE
+LIMIT=الأقرب شامياً وروحياً؛ طوله يوحي بمقدمة/ذيل أجواء وضجيج محتمل، ووقت الصلاة والفجر غير مثبتين؛ سماع وقص موثقان قبل اعتماد افتراضي.
+
+[adhan-marrakech]
+STATUS=CANDIDATE_NOT_ADOPTED
+SOURCE=Call Of Prayer – ADHAN – Marrakech، Redalemage من ساحة جامع الفنا
+VERSION=3:06 WAV 96kHz/24bit، أذان مغرب صراحة
+URL=https://freesound.org/people/Redalemage/sounds/583206/
+LICENSE=CC0
+SHA256=NOT_LOCAL_FILE
+LIMIT=لا عبارة فجر قطعاً لأنه مغرب؛ أجواء ساحة ومقهى وطابع مغربي، لا افتراضي شامي.
+
+[adhan-sabah-fakhry]
+STATUS=REJECTED_RIGHTS_UNPROVEN
+SOURCE=أذان صباح فخري الموسوم ملكاً عاماً، ومصدره يوتيوب بحسب تقرير فحص
+VERSION=غير مثبتة
+URL=NONE_ADOPTED
+LICENSE=وسم الملك العام غير موثوق؛ لا دليل أن الرافع يملك إهداء تسجيل بث/جهة/ورثة
+SHA256=NOT_LOCAL_FILE
+LIMIT=مرفوض حتى إذن موثق من صاحب الحق، رغم طابعه الشامي.
+
+[adhan-sonically-sound]
+STATUS=REJECTED_RIGHTS_UNPROVEN
+SOURCE=sonically_sound، ووصفه Extracted from YouTube ومعالج
+VERSION=4:52 FLAC
+URL=https://freesound.org/people/sonically_sound/sounds/639494/
+LICENSE=موسوم CC0 لكنه باطل عملياً: من لم يصنع التسجيل لا يهديه للملك العام
+SHA256=NOT_LOCAL_FILE
+LIMIT=مرفوض.
+
+ثالثاً: خلاصة ردود المستشارين الثلاثة 2026-12-17
+------------------------------------------------
+Gemini: القرطبي نصه التراثي ملك عام والتحقيقات الحديثة محمية؛ طبعة قديمة بلا حواشي معاصرة أو إذن مصدر رقمي. الدرجات: الصحيحان وأحكام المتقدمين لتفادي أحكام المعاصرين. EveryAyah يستبدل بـMP3Quran/QuranicAudio وتوقيتات ملف السورة.
+ChatGPT: لا ترخيص قرطبي محدد مثبت؛ QuranEnc للنسخ المعلنة الإذن، والقرطبي يبقى معلقاً/خارجياً. لا حزمة درجات كاملة موثقة؛ فصل الدرجات وعدم شحنها محلياً بلا إذن. Quran Foundation أقوى بثاً وتنزيلاً خاصاً، وMP3Quran يحتاج عنده خطاباً محدداً قبل تضمين/دون اتصال، وBeautiful adhan CC0 محدد.
+Manus: القرطبي QUL 23 بلا ترخيص تجاري محسوم ويطلب إذناً وطبعة. «الجامع» مرشح درجات CC BY 4.0 يحتاج تدقيق مصدر كل حكم واسم العالم ونوع الحكم وشمول الترخيص. EveryAyah عنده CC BY-NC 2.5 Canada فلا تجاري، وQuranicAudio شخصي، وMP3Quran الأقوى بإذنه التجاري وAPI v4 للتوقيتات. أذانان CC0 على ويكيميديا. واقترح هذا السجل LICENSE-SOURCE.txt بحالات ثابتة وبصمات والقرطبي PENDING_PERMISSION، فنفذ في التوثيق.
+اتفاقهم العملي: لا حذف ميزة، لا تضمين قرطبي/درجات بلا سند، استبدال EveryAyah تدريجياً بـMP3Quran مع بقاء البث المنسوب حيث لا بديل، وأذان مرخص بعد سماع بشري.
+اختلافهم المحسوم بالفحص: ترخيص عاقب عزيز الحالي CC0 لا BY-SA، ومؤلف مكة Seyfula Islam لا ejaz215، وEveryAyah مشغله Quran Foundation بأسئلتها الرسمية مع تعارض قائمة الشروط، و«الجامع» إعلان CC BY لا يثبت سلسلة حقوقه ولا اسم عالم لحكمه.
+
+رابعاً: قرارات باقية لصاحب المشروع
+-----------------------------------
+1. القرطبي: انتظار مركز تفسير، أو اعتماد OpenITI بشروطه وحسم تقسيم altafsir، أو تأكيد QUL، أو بث Quran Foundation، أو نسخة قديمة موثقة السلسلة. حتى القرار STATUS=PENDING_PERMISSION.
+2. الدرجات: تأكيد «الجامع» كتابياً أو إذن الدرر/sunnah.com أو HadeethEnc للمختار؛ لا اعتماد الآن.
+3. الأذان: سماع بشري للمرشحين واختيار الأصوات، وخاصة أذان الفجر بالتثويب إن أريد تقديمه كذلك.
+4. التلاوات: نقل الأساسي إلى MP3Quran v4 وإبقاء EveryAyah بثاً منسوباً لمن لا بديل له، مع تأكيدات كتابية قبل تضمين/دون اتصال غير محدود.
+5. لا شيء في هذا السجل يرفع تعليقاً أو يبدل مصدراً أو يحذف ميزة بذاته.
+
+
+
+تنفيذ الإضافات 2026-12-17 على فرع uiux/rawh-wa-rayhan فقط (لا دمج)
+----------------------------------------------------------------------
+قرار صاحب المشروع: إضافات لا بدائل ولا حذف.
+- دفعة الأذان b4d4aad4627328e023a68c24e9f845c21249cae5: صوتا Beautiful adhan وعاقب عزيز CC0 1.0 إضافة اختيارية بجانب الأربعة عشر الأصلية الباقية كلها، الافتراضي sham-syria كما هو، بث خارجي من Wikimedia Commons بنسبة وترخيص ظاهرين، لا أذان فجر مخصصاً بلا تثويب وسماع بشري.
+- دفعة MP3Quran 0a85264be19aa80b64a72079faf6019d0e269a0b: مسار «إضافة MP3Quran» خيار صريح بجانب المسار الحالي، ملف سورة وتوقيتات آية، وغياب التوقيتات يرجع معلناً إلى EveryAyah الحالي؛ لا حذف قارئ أو مصدر.
+- دفعة قرطبي OpenITI 308fc6187f11e36d6b8a8aa3b1776b168c8d16a6: تبويب مستقل CC BY-NC-SA 4.0 بنسبة ومشاركة بالمثل وبيان تغييرات، جلب عند الطلب فقط، وتبويب القرطبي الحالي PENDING_PERMISSION باقٍ كما هو.
+الدمج في main قرار صاحب المشروع وحده، ولم يحدث في هذه الدفعات.

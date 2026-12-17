@@ -9,6 +9,7 @@
  */
 
 import { recordRecentReciter } from './recentReciters';
+import { beginSilentBypass, endSilentBypass, getRecitationSilentBypass } from './silentBypass';
 import { getSurahPageRange, markPagesAsRecited } from './surahProgress';
 
 export type AudioSectionId =
@@ -271,6 +272,8 @@ class UnifiedAudioEngine {
   private connectionTimer: ReturnType<typeof setTimeout> | null = null;
   private playStartTimestamp: number = 0;
   private wasInterruptedByOffline: boolean = false;
+  /** إيقاف المستخدم نهائي: لا يعاد التشغيل تلقائياً بعده أبداً. */
+  private stoppedByUser: boolean = false;
   private resumeTimeOnReconnect: number = 0;
   private wakeLockRef: { release: () => Promise<void> } | null = null;
   private playbackRate: number = 1;
@@ -295,7 +298,7 @@ class UnifiedAudioEngine {
     if (typeof window !== 'undefined') {
       // إعادة الاتصال التلقائي فور عودة الإنترنت إذا انقطع البث مؤقتاً
       window.addEventListener('online', () => {
-        if (this.wasInterruptedByOffline && this.activeTrack && this.primaryAudio) {
+        if (!this.stoppedByUser && this.wasInterruptedByOffline && this.activeTrack && this.primaryAudio) {
           this.wasInterruptedByOffline = false;
           this.autoReconnectsTriggered += 1;
           const savedTime = this.resumeTimeOnReconnect;
@@ -421,6 +424,8 @@ class UnifiedAudioEngine {
     this.persistResumePosition(true);
     this.clearSleepInterval(); this.sleepDeadlineMs = null;
     this.sleepTimer = { mode: null, presetMinutes: null, remainingSeconds: null, targetSurahNumber: null, targetSurahName: null };
+    // انتهاء مؤقت النوم (دقائق أو نهاية سورة) ينهي تجاوز القراء
+    endSilentBypass('recitation');
     if (this.primaryAudio) { this.primaryAudio.pause(); this.primaryAudio.volume = 1; }
     if (typeof navigator !== 'undefined' && 'mediaSession' in navigator) { try { navigator.mediaSession.playbackState = 'paused'; } catch {} }
     this.activeCallbacks?.onPause?.();
@@ -647,6 +652,7 @@ class UnifiedAudioEngine {
    * تشغيل مقطع صوتي عبر المحرك الموحد مع منع تداخل أي صوت آخر في التطبيق
    */
   public playTrack(track: AudioTrackMetadata, callbacks: UnifiedAudioCallbacks = {}): void {
+    this.stoppedByUser = false;
     // إذا كان هناك قسم آخر يعمل، أبلغه بالإيقاف الفوري لمنع تداخل الأصوات
     if (this.activeSection && this.activeSection !== track.section && this.activeCallbacks?.onSectionPreempted) {
       this.activeCallbacks.onSectionPreempted();
@@ -663,6 +669,7 @@ class UnifiedAudioEngine {
     this.currentCandidateIndex = 0;
 
     if (this.candidateUrls.length === 0) {
+      endSilentBypass('recitation');
       callbacks.onLoadingChange?.(false);
       callbacks.onError?.('لا يتوفر رابط صوتي صالح لهذا المقطع.');
       return;
@@ -682,6 +689,7 @@ class UnifiedAudioEngine {
 
     if (candidateIdx >= this.candidateUrls.length) {
       this.clearConnectionTimer();
+      endSilentBypass('recitation');
       this.activeCallbacks?.onLoadingChange?.(false);
       this.activeCallbacks?.onError?.(
         'تعذّر تشغيل التسجيل الصوتي حالياً، يرجى التحقق من اتصال الإنترنت أو إعادة المحاولة.'
@@ -730,6 +738,7 @@ class UnifiedAudioEngine {
           this.attemptStreamUrl(candidateIdx + 1, seekOffsetSeconds);
         } else {
           this.clearConnectionTimer();
+          endSilentBypass('recitation');
           this.activeCallbacks?.onLoadingChange?.(false);
           this.activeCallbacks?.onError?.(
             'تعذّر تشغيل التسجيل الصوتي حالياً، يرجى التحقق من الإنترنت أو إعادة المحاولة.'
@@ -773,6 +782,7 @@ class UnifiedAudioEngine {
         Number.isFinite(player.duration) ? player.duration : 0
       );
       this.activeCallbacks?.onLoadingChange?.(false);
+      beginSilentBypass('recitation', getRecitationSilentBypass());
       recordRecentReciter(this.activeTrack?.reciterId);
       this.activeCallbacks?.onPlay?.();
       this.cacheShortClipIfEligible(targetUrl);
@@ -796,7 +806,14 @@ class UnifiedAudioEngine {
       if (this.repeatTrack && !(this.sleepTimer.mode === 'end_of_surah' && this.activeTrack?.trackKind === 'surah' && this.activeTrack.surahNumber === this.sleepTimer.targetSurahNumber)) {
         // التكرار يعود لموضع بدء المقطع نفسه (آية مضغوطة) لا لأول الملف
         try { player.currentTime = seekOffsetSeconds; } catch {}
-        void player.play().catch(() => {});
+        void player.play().catch(() => {
+          if (this.sessionToken !== currentToken) return;
+          endSilentBypass('recitation');
+          this.activeCallbacks?.onLoadingChange?.(false);
+          this.activeCallbacks?.onError?.(
+            'تعذّر تشغيل التسجيل الصوتي حالياً، يرجى التحقق من الإنترنت أو إعادة المحاولة.'
+          );
+        });
         return;
       }
       if (this.activeTrack?.reciterId) clearTrackPosition(this.activeTrack.reciterId, this.activeTrack.primaryUrl);
@@ -805,6 +822,7 @@ class UnifiedAudioEngine {
         this.activeTrack?.trackKind === 'surah' &&
         this.activeTrack.surahNumber === this.sleepTimer.targetSurahNumber
       ) { this.expireSleepTimer(); return; }
+      endSilentBypass('recitation');
       this.activeCallbacks?.onEnded?.();
     };
 
@@ -813,6 +831,9 @@ class UnifiedAudioEngine {
       this.clearConnectionTimer();
       if (!navigator.onLine) {
         this.wasInterruptedByOffline = true;
+        // خطأ الانقطاع ينهي التجاوز الآن؛ الاستئناف عند عودة
+        // الاتصال يبدأه من جديد في onplaying إن بقي الخيار مفعّلاً
+        endSilentBypass('recitation');
         this.activeCallbacks?.onLoadingChange?.(false);
         this.activeCallbacks?.onError?.(
           'انقطع اتصال الإنترنت مؤقتاً — سيُستأنف التشغيل تلقائياً فور عودة الاتصال.'
@@ -824,6 +845,7 @@ class UnifiedAudioEngine {
         this.mirrorFailoversTriggered += 1;
         this.attemptStreamUrl(candidateIdx + 1, seekOffsetSeconds);
       } else {
+        endSilentBypass('recitation');
         this.activeCallbacks?.onLoadingChange?.(false);
         this.activeCallbacks?.onError?.(
           'تعذّر تشغيل التسجيل الصوتي حالياً، يرجى التحقق من الإنترنت أو إعادة المحاولة.'
@@ -848,6 +870,9 @@ class UnifiedAudioEngine {
   }
 
   public pause(): void {
+    this.stoppedByUser = true;
+    this.wasInterruptedByOffline = false;
+    endSilentBypass('recitation');
     this.persistResumePosition(true);
     this.clearConnectionTimer();
     if (this.primaryAudio && !this.primaryAudio.paused) {
@@ -865,6 +890,7 @@ class UnifiedAudioEngine {
 
   public resume(): void {
     if (!this.primaryAudio || !this.activeTrack) return;
+    this.stoppedByUser = false;
     this.primaryAudio.playbackRate = this.playbackRate;
     this.primaryAudio
       .play()
@@ -876,6 +902,7 @@ class UnifiedAudioEngine {
             // ignore
           }
         }
+        beginSilentBypass('recitation', getRecitationSilentBypass());
         recordRecentReciter(this.activeTrack?.reciterId);
         this.activeCallbacks?.onPlay?.();
       })
@@ -908,6 +935,8 @@ class UnifiedAudioEngine {
   }
 
   public stopAll(): void {
+    this.stoppedByUser = true;
+    endSilentBypass('recitation');
     this.persistResumePosition(true);
     this.sessionToken += 1;
     this.clearConnectionTimer();

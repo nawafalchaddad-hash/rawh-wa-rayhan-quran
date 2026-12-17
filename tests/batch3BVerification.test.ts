@@ -11,7 +11,11 @@ import {
   getAdhanConfig,
   saveAdhanConfig,
   getAdhanVoiceById,
+  resolveAdhanVoiceForPrayer,
+  applyUnifiedAdhanVoice,
   ADHAN_VOICES_LIST,
+  ORIGINAL_ADHAN_VOICES,
+  LICENSED_ADHAN_VOICES,
   DEFAULT_ADHAN_VOICE_ID,
   DEFAULT_ADHAN_CONFIG,
   AdhanConfig
@@ -97,8 +101,9 @@ assert.strictEqual(localStorage.getItem('rwr_calc_method_v1'), 'egyptian');
 assert.strictEqual(localStorage.getItem('rwr_asr_method_v1'), 'hanafi');
 console.log('✓ نجح: حسابات مواقيت الصلاة والقبلة وحفظ واستعادة إعداداتها تعمل بدقة 100%');
 
-// 3. التحقق من حفظ واستعادة إعدادات الأذان لكل صلاة بصورة مستقلة (AdhanView الموصول)
-console.log('--- 3. اختبار تخصيص وحفظ إعدادات الأذان لكل صلاة بصورة مستقلة ---');
+// 3. مؤذن واحد للصلوات الخمس: الحفظ والقراءة يوحّدان الصوت،
+// ووضع كل صلاة وتفعيلها يبقيان مستقلين (AdhanView الموصول)
+console.log('--- 3. اختبار المؤذن الموحد للصلوات الخمس وحفظ إعدادات الأذان ---');
 localStorage.clear();
 const defaultAdhan = getAdhanConfig();
 assert.strictEqual(defaultAdhan.fajr.enabled, DEFAULT_ADHAN_CONFIG.fajr.enabled);
@@ -107,9 +112,22 @@ assert.strictEqual(defaultAdhan.fajr.enabled, DEFAULT_ADHAN_CONFIG.fajr.enabled)
 // ورجوع المعرف غير المعروف، والأصوات الأربعة عشر كلها باقية
 // ومنها «الحرم المدني» الافتراضي السابق وشاميا الأقصى ولبنان.
 assert.strictEqual(DEFAULT_ADHAN_VOICE_ID, 'sham-syria');
-assert.strictEqual(ADHAN_VOICES_LIST.length, 14);
-for (const keptId of ['saudi-madinah', 'sham-syria', 'sham-aqsa', 'sham-lebanon']) {
-  assert.ok(ADHAN_VOICES_LIST.some((v) => v.id === keptId), `الصوت ${keptId} باقٍ في القائمة الحية`);
+// إضافات لا بدائل ولا حذف: الأربعة عشر الأصلية كلها باقية،
+// وفوقها إضافتان مرخّصتان CC0 بنسبة ومصدر، غير افتراضيتين
+// ولا أذان فجر مخصصاً بلا إثبات تثويب وسماع بشري.
+assert.strictEqual(ORIGINAL_ADHAN_VOICES.length, 14);
+assert.strictEqual(LICENSED_ADHAN_VOICES.length, 2);
+assert.strictEqual(ADHAN_VOICES_LIST.length, 16);
+for (const keptId of ['saudi-madinah','saudi-riyadh','egypt-abdulbasit','egypt-cairo-fajr','sham-syria','sham-aqsa','sham-lebanon','jordan-albani','iraq-arake','iraq-fajr','gulf-kuwait','gulf-qatar','gulf-dubai','gulf-oman']) {
+  assert.ok(ORIGINAL_ADHAN_VOICES.some((v) => v.id === keptId), `الصوت الأصلي ${keptId} باقٍ في القائمة الحية`);
+}
+for (const licensed of LICENSED_ADHAN_VOICES) {
+  assert.strictEqual(licensed.licenseName, 'CC0 1.0');
+  assert.ok(licensed.sourceUrl?.startsWith('https://commons.wikimedia.org/wiki/File:'));
+  assert.ok(licensed.audioUrl.startsWith('https://upload.wikimedia.org/'));
+  assert.ok(licensed.attribution && licensed.attribution.includes('CC0 1.0'));
+  assert.strictEqual(licensed.isFajrDedicated, false);
+  assert.strictEqual(licensed.prayerScope, 'general');
 }
 assert.strictEqual(defaultAdhan.selectedVoiceId, 'sham-syria');
 for (const prayerKey of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const) {
@@ -118,12 +136,13 @@ for (const prayerKey of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const) {
 assert.strictEqual(getAdhanVoiceById('معرف-غير-معروف').id, 'sham-syria');
 assert.strictEqual(getAdhanVoiceById().id, 'sham-syria');
 
-// معرفات من قائمة الأصوات الحية المعروضة فعلاً، متميزة لكل
-// صلاة لإثبات الاستقلال. المعرفات السابقة في الاختبار لم تكن
-// في القائمة الحية، وصوتا علي ملا ومصطفى إسماعيل موثقان غير
-// معروضين لتعذر مصدر مرخص، فلا تُستعمل هنا كأنها متاحة.
+// بيانات على النمط القديم: مؤذن مختلف لكل صلاة وفجر مخصص.
+// الحفظ والقراءة يوحّدانها على الصوت العام المختار، فلا يبقى
+// اختلاف مخزّن، وتبقى أوضاع الصلوات وتفعيلها كما هي.
 const customAdhan: AdhanConfig = {
   ...defaultAdhan,
+  selectedVoiceId: 'gulf-kuwait',
+  fajrVoiceId: 'egypt-cairo-fajr',
   fajr: { voiceId: 'egypt-cairo-fajr', mode: 'full', enabled: true },
   dhuhr: { voiceId: 'saudi-riyadh', mode: 'short', enabled: true },
   asr: { voiceId: 'sham-syria', mode: 'silent', enabled: true },
@@ -135,21 +154,58 @@ const customAdhan: AdhanConfig = {
 };
 saveAdhanConfig(customAdhan);
 const restoredAdhan = getAdhanConfig();
-assert.strictEqual(restoredAdhan.fajr.voiceId, 'egypt-cairo-fajr');
+assert.strictEqual(restoredAdhan.selectedVoiceId, 'gulf-kuwait');
+assert.strictEqual(restoredAdhan.fajrVoiceId, 'same', 'لا فجر مختلف: fajrVoiceId دائماً same');
+for (const prayerKey of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const) {
+  assert.strictEqual(restoredAdhan[prayerKey].voiceId, 'gulf-kuwait', `مؤذن ${prayerKey} هو الموحد نفسه`);
+  assert.strictEqual(
+    resolveAdhanVoiceForPrayer(restoredAdhan, prayerKey).id,
+    'gulf-kuwait',
+    `resolveAdhanVoiceForPrayer يعيد الموحد لـ${prayerKey}`
+  );
+  // حتى لو حملت نسخة في الذاكرة اختلافاً قديماً، الحل موحد دائماً
+  assert.strictEqual(resolveAdhanVoiceForPrayer(customAdhan, prayerKey).id, 'gulf-kuwait');
+}
 assert.strictEqual(restoredAdhan.fajr.mode, 'full');
-assert.strictEqual(restoredAdhan.dhuhr.voiceId, 'saudi-riyadh');
 assert.strictEqual(restoredAdhan.dhuhr.mode, 'short');
-assert.strictEqual(restoredAdhan.asr.voiceId, 'sham-syria');
 assert.strictEqual(restoredAdhan.asr.mode, 'silent');
-assert.strictEqual(restoredAdhan.maghrib.voiceId, 'gulf-kuwait');
 assert.strictEqual(restoredAdhan.maghrib.enabled, false, 'يجب حفظ حالة تعطيل صلاة المغرب بدقة');
-assert.strictEqual(restoredAdhan.isha.voiceId, 'egypt-abdulbasit');
+// اختيار مؤذن جديد يطبق على الخمس كلها دفعة واحدة
+const reselectedAdhan = applyUnifiedAdhanVoice(restoredAdhan, 'egypt-abdulbasit');
+assert.strictEqual(reselectedAdhan.selectedVoiceId, 'egypt-abdulbasit');
+assert.strictEqual(reselectedAdhan.fajrVoiceId, 'same');
+for (const prayerKey of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const) {
+  assert.strictEqual(reselectedAdhan[prayerKey].voiceId, 'egypt-abdulbasit');
+}
+assert.strictEqual(reselectedAdhan.dhuhr.mode, 'short', 'توحيد المؤذن لا يمس وضع الصلاة');
+// بيانات قديمة مخزنة بلا صوت عام: تُقرأ بلا كسر وتُوحَّد على
+// أول صوت صالح محفوظ، ويبقى وضع كل صلاة كما كان.
+localStorage.setItem('rwr_adhan_config_v3', JSON.stringify({
+  fajrVoiceId: 'iraq-fajr',
+  fajr: { voiceId: 'iraq-fajr', mode: 'full', enabled: true },
+  dhuhr: { voiceId: 'saudi-riyadh', mode: 'short', enabled: true },
+  asr: { voiceId: 'sham-aqsa', mode: 'full', enabled: true },
+  maghrib: { voiceId: 'gulf-dubai', mode: 'silent', enabled: false },
+  isha: { voiceId: 'egypt-abdulbasit', mode: 'full', enabled: true },
+}));
+const legacyAdhan = getAdhanConfig();
+assert.strictEqual(legacyAdhan.selectedVoiceId, 'saudi-riyadh');
+assert.strictEqual(legacyAdhan.fajrVoiceId, 'same');
+for (const prayerKey of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const) {
+  assert.strictEqual(legacyAdhan[prayerKey].voiceId, 'saudi-riyadh', `القديم يُوحَّد في ${prayerKey} بلا كسر`);
+}
+assert.strictEqual(legacyAdhan.maghrib.mode, 'silent');
+assert.strictEqual(legacyAdhan.maghrib.enabled, false);
 // معرف غير معروض أو غير موثق الحقوق لا يعود كأنه متاح، بل
 // ينقّى إلى الافتراضي الشامي بقرار المالك (2026-12-15).
 saveAdhanConfig({
   ...customAdhan,
+  selectedVoiceId: 'ali-mulla',
+  fajrVoiceId: 'mustafa-ismail',
   fajr: { voiceId: 'ali-mulla', mode: 'full', enabled: true },
   dhuhr: { voiceId: 'essam-bukhari', mode: 'short', enabled: true },
+  asr: { voiceId: 'ali-mulla', mode: 'silent', enabled: true },
+  maghrib: { voiceId: 'mustafa-ismail', mode: 'full', enabled: false },
   isha: { voiceId: 'mustafa-ismail', mode: 'full', enabled: true },
 });
 const sanitizedAdhan = getAdhanConfig();
@@ -160,7 +216,7 @@ assert.strictEqual(sanitizedAdhan.fajr.voiceId, DEFAULT_ADHAN_CONFIG.selectedVoi
 assert.strictEqual(restoredAdhan.volume, 70);
 assert.strictEqual(restoredAdhan.vibrationEnabled, false);
 assert.strictEqual(restoredAdhan.preAdhanReminderMinutes, 10);
-console.log('✓ نجح: ضبط وحفظ واستعادة إعدادات الأذان المستقلة لكل صلاة يعمل دون أي فقدان');
+console.log('✓ نجح: المؤذن الموحد للخمس يُحفظ ويُستعاد، والقديم يُقرأ موحداً بلا كسر، والأوضاع والتفعيل محفوظة');
 
 // 4. التحقق من حفظ واستعادة خطة الحفظ وعدم فقدان تقدم الحفظ والمراجعة (MemorizationModal)
 console.log('--- 4. اختبار حفظ خطة الحفظ وعدم فقدان تقدم الحفظ والمراجعة ---');
@@ -228,7 +284,8 @@ for (const relPath of filesToCheck) {
 }
 
 // عرض الأذان الموصول يستعمل متغيرات السمة (فاتح/مظلم) لا ألواناً ثابتة،
-// ويحمل ضبط كل صلاة المستقل والاهتزاز وتنبيه الاستعداد بعد دمج النافذة المكررة فيه.
+// وقائمة بسيطة بمؤذن موحد و«المزيد» للباقي: وضع كل صلاة والاهتزاز
+// وتنبيه الاستعداد، بلا مؤذن لكل صلاة ولا فجر مختلف.
 const adhanViewContent = fs.readFileSync(
   path.resolve(process.cwd(), 'src/components/AdhanView.tsx'),
   'utf-8'
@@ -238,11 +295,17 @@ for (const token of [
   'var(--theme-text-heading)',
   'var(--theme-primary)',
   'var(--theme-accent-strong)',
-  'adhan-prayer-voice-',
   'adhan-prayer-mode-',
+  'adhan-prayer-preview-',
+  'adhan-more-toggle',
+  'adhan-more-panel',
   'adhan-vibration-toggle',
+  'adhan-silent-bypass-toggle',
+  'handleToggleBypassSilent',
   'adhan-pre-reminder-',
-  'handlePrayerVoiceChange',
+  'handleSelectVoice',
+  'applyUnifiedAdhanVoice',
+  'muezzinDisplayName',
   'handlePrayerModeChange',
   'handleToggleVibration',
   'handlePreReminderChange'
@@ -250,11 +313,24 @@ for (const token of [
   assert.ok(adhanViewContent.includes(token), `AdhanView يجب أن يحتوي ${token}`);
 }
 assert.ok(!adhanViewContent.includes('alert('), 'AdhanView يجب ألا يستخدم نوافذ alert المعيقة');
+// لا اختيار مؤذن لكل صلاة ولا فجر مختلف في الواجهة، وخيار
+// المؤذن بالاسم فقط: لا دولة ولا مدة ولا شارة فجر في سطره.
+for (const goneToken of [
+  'adhan-prayer-voice-',
+  'handlePrayerVoiceChange',
+  'handleSelectFajrVoice',
+  'FAJR_DEDICATED_VOICES',
+  'voice.countryGroup',
+  'voice.durationLabel',
+  'voice.isFajrDedicated',
+]) {
+  assert.ok(!adhanViewContent.includes(goneToken), `AdhanView يجب ألا يحتوي ${goneToken}`);
+}
 assert.ok(
   !fs.existsSync(path.resolve(process.cwd(), 'src/components/AdhanModal.tsx')),
   'نافذة الأذان المكررة AdhanModal يجب أن تكون محذوفة بعد دمج ضبطها في AdhanView'
 );
-console.log('✓ نجح: جميع الواجهات تلتزم بتوكنز RWR المعتمدة وتدعم الوضعين الفاتح والمظلم، وضبط الأذان المستقل في العرض الموصول');
+console.log('✓ نجح: جميع الواجهات تلتزم بتوكنز RWR المعتمدة وتدعم الوضعين الفاتح والمظلم، والأذان بمؤذن موحد وقائمة بسيطة و«المزيد»');
 
 console.log('====================================================');
 console.log('✓ اكتملت جميع اختبارات Batch 3B بنجاح: (5/5)');

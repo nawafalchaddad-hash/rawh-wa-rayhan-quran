@@ -101,7 +101,7 @@ import {
 import { getBookFileUrl, getBookIndexFileUrl } from '../src/services/roohHadithService';
 import { licensedHadithPackUrls } from '../src/services/licensedHadithService';
 import { OFFLINE_PACKS } from '../src/utils/downloadManager';
-import { ADHAN_VOICES_LIST, DEFAULT_ADHAN_CONFIG, DEFAULT_ADHAN_VOICE_ID } from '../src/utils/adhanManager';
+import { ADHAN_VOICES_LIST, ORIGINAL_ADHAN_VOICES, LICENSED_ADHAN_VOICES, DEFAULT_ADHAN_CONFIG, DEFAULT_ADHAN_VOICE_ID } from '../src/utils/adhanManager';
 import { SEERAH_DATA } from '../src/data/seerah';
 import { POPULAR_CITIES, calculatePrayerTimes, calculateQibla } from '../src/utils/prayerTimes';
 import { normalizeSurahSearchText } from '../src/views/mushafData';
@@ -1352,7 +1352,7 @@ async function runTests() {
   assert.ok(mushafView.includes("from './mushafLibraryModal'"), 'MushafView must import its library modal module');
   assert.ok(!mushafView.includes('LIBRARY MODAL'), 'Library modal must leave MushafView');
   assert.ok(!mushafView.includes('TAFSIR & QURANIC LIBRARY WINDOW'), 'Library window must leave MushafView');
-  assert.equal(LINGUISTIC_OPTIONS.length, 9, 'Library must keep its nine tabs');
+  assert.equal(LINGUISTIC_OPTIONS.length, 10, 'Library keeps nine tabs plus the OpenITI addition');
   // فتح النافذة وتبويباتها ونسخ التفسير باسم مصدره الفعلي
   // وتفسير الصفحة كاملة: نداءات الأب كما هي
   const libCalls: any[] = [];
@@ -1411,11 +1411,11 @@ async function runTests() {
     libButtonByText(opt.title).props.onClick();
   }
   const libTabCalls = libCalls.splice(0);
-  assert.equal(libTabCalls.length, 18, 'Nine tabs must each set mode then tab');
+  assert.equal(libTabCalls.length, 20, 'Ten tabs must each set mode then tab');
   assert.deepEqual(
     libTabCalls.filter((c) => c[0] === 'tab').map((c) => c[1]),
     LINGUISTIC_OPTIONS.map((o) => o.id),
-    'Nine tabs must call parent tab setter in order'
+    'Ten tabs must call parent tab setter in order'
   );
   assert.ok(libTabCalls.filter((c) => c[0] === 'mode').every((c) => c[1] === 'ayah'), 'Tabs must return to ayah mode');
   // نسخ التفسير باسم مصدره الفعلي مع الآية ومرجعها والتنبيه
@@ -2639,10 +2639,91 @@ async function runTests() {
   assert.ok(recitersDataText.includes('UNCONFIRMED_RIWAYAH_LABEL'), 'Unconfirmed riwayah label must be declared');
   assert.ok(recitersDataText.includes("country: 'غير محدد'"), 'Synced reciter country stays honestly unspecified');
   assert.ok(recitersDataText.includes('parseApiSurahList(m.surah_list)'), 'Surah guard list comes from the source surah_list');
-  assert.ok(recitersDataText.includes('isTrustedMp3QuranServer(server)'), 'Only trusted MP3Quran servers merge');
+  assert.ok(recitersDataText.includes('isTrustedMp3QuranServer(v.server)') && recitersDataText.includes('isTrustedMp3QuranServer(r.server)'), 'Only trusted MP3Quran servers merge');
   assert.ok(recitersDataText.includes('لم يتغير الكتالوج الحالي'), 'Fetch failure must state the catalog is untouched');
   assert.ok(recitersDataText.includes('RECITERS_LIST.push(...added)'), 'New reciters merge into the live catalog itself');
   assert.equal(recitersDataText.includes("schoolId: 'asim'"), false, 'Old default Hafs attribution for synced reciters must be gone');
+  // إضافات لا بدائل: مسار MP3Quran خيار بجانب الحالي،
+  // وEveryAyah باقٍ، وغياب التوقيتات يرجع معلناً لا صامتاً
+  assert.ok(recitersSheetText.includes('data-testid="recitation-route-mp3quran"'), 'MP3Quran addition route must be visible in reciters sheet');
+  assert.ok(recitersSheetText.includes('الإضافة بجانب الحالي لا بديل عنه'), 'Route addition must state it replaces nothing');
+  assert.ok(recitersDataText.includes("export type RecitationRoute = 'current' | 'mp3quran-addition'"), 'Recitation route type must keep current route');
+  assert.ok(recitersDataText.includes('everyayah.com/data/'), 'EveryAyah route must remain');
+  const mushafAudioRouteText = readText('src/views/useMushafAudio.ts');
+  assert.ok(mushafAudioRouteText.includes('getMp3QuranSurahAudioUrl'), 'Mushaf audio must route the MP3Quran addition');
+  assert.ok(mushafAudioRouteText.includes('فبقي المسار الحالي كما هو'), 'Missing MP3Quran timings must fall back announced');
+  const routeModule = await import('../src/data/recitersData');
+  const routeStore: Record<string, string> = {};
+  (globalThis as any).localStorage = {
+    getItem: (key: string) => routeStore[key] ?? null,
+    setItem: (key: string, value: string) => { routeStore[key] = String(value); },
+    removeItem: (key: string) => { delete routeStore[key]; },
+  };
+  assert.equal(routeModule.getRecitationRoute(), 'current', 'Current route remains the default');
+  routeModule.setRecitationRoute('mp3quran-addition');
+  assert.equal(routeModule.getRecitationRoute(), 'mp3quran-addition', 'MP3Quran addition route persists when chosen');
+  assert.ok(routeModule.RECITERS_LIST.length >= 245, 'No reciter deleted by route addition');
+  assert.ok(routeModule.RECITERS_LIST.some((r: any) => r.everyAyahFolder), 'EveryAyah reciters remain');
+  // إصلاح المصحف الافتراضي (فحص ما قبل الدمج 2026-12-17):
+  // لا mushafs[0] جزئي يحجب قارئاً له كامل 114، وحفص
+  // الكامل هو الافتراضي حيث وجد، وقراء EveryAyah روايتهم
+  // ومسار MP3Quran عندهم حفص لا رواية أول مصحف بالكتالوج
+  const partialFirstReciters = routeModule.FULL_RECITERS_CATALOG.filter(
+    (rec: any) => rec.mushafs[0].surahTotal < 114 && rec.mushafs.some((m: any) => m.surahTotal >= 114)
+  );
+  assert.equal(partialFirstReciters.length, 8, 'Eight partial-first reciters with a complete mushaf in catalog');
+  for (const rec of partialFirstReciters) {
+    const listed: any = routeModule.RECITERS_LIST.find((r: any) => r.id === rec.id);
+    assert.equal(listed.surahNumbers.length, 114, `${rec.name} default mushaf must be complete 114, not partial first`);
+  }
+  for (const rec of routeModule.FULL_RECITERS_CATALOG) {
+    if (rec.mushafs.some((m: any) => m.rawiId === 'hafs' && m.surahTotal >= 114)) {
+      const listed: any = routeModule.RECITERS_LIST.find((r: any) => r.id === rec.id);
+      assert.equal(listed.riwayahId, 'hafs', `${rec.name} with complete Hafs must default to Hafs`);
+      assert.equal(listed.surahNumbers.length, 114, `${rec.name} default Hafs must be complete`);
+    }
+  }
+  const everyAyahReciters = routeModule.RECITERS_LIST.filter((r: any) => r.everyAyahFolder);
+  assert.equal(everyAyahReciters.length, 20, 'Twenty EveryAyah reciters remain');
+  assert.ok(
+    everyAyahReciters.every((r: any) => r.riwayahId === 'hafs' && r.surahNumbers.length === 114),
+    'Every EveryAyah reciter must be labelled Hafs complete, matching ayah files'
+  );
+  for (const [reciterName, server, ayahUrl] of [
+    ['مشاري العفاسي', 'https://cdn.mp3quran.net/audio/mishary-alafasy/r1/', 'https://everyayah.com/data/Alafasy_128kbps/002008.mp3'],
+    ['محمود خليل الحصري', 'https://cdn.mp3quran.net/audio/mahmoud-husary/r1/', 'https://everyayah.com/data/Husary_128kbps/002008.mp3'],
+    ['علي بن عبدالرحمن الحذيفي', 'https://cdn.mp3quran.net/audio/ali-hudhaifi/r1/', 'https://everyayah.com/data/Hudhaify_128kbps/002008.mp3'],
+  ] as const) {
+    const listed: any = routeModule.RECITERS_LIST.find((r: any) => r.name === reciterName);
+    assert.equal(listed.riwayahName, 'حفص عن عاصم - مرتل', `${reciterName} riwayah label must be Hafs murattal`);
+    assert.equal(listed.server, server, `${reciterName} MP3Quran path must be the Hafs server`);
+    assert.equal(routeModule.getMp3QuranSurahAudioUrl(listed, 2), `${server}002.mp3`, `${reciterName} Al-Baqarah must stream from Hafs MP3Quran`);
+    assert.equal(routeModule.getReciterAyahOrSurahAudioUrl(listed, 2, 8), ayahUrl, `${reciterName} ayah file must remain EveryAyah`);
+  }
+  const rashid: any = routeModule.RECITERS_LIST.find((r: any) => r.name === 'رشيد بلعالية');
+  assert.equal(rashid.riwayahId, 'warsh', 'Reciter without complete Hafs defaults to his complete Warsh, not partial Hafs');
+  assert.equal(rashid.surahNumbers.length, 114, 'Rashid default must be complete 114');
+  // المزامنة الحية: أول مصحف جزئي لا يحجب كاملاً بعده،
+  // والرواية تبقى غير مؤكدة رغم اختيار الكامل
+  const syncResult = await routeModule.syncRecitersFromMp3QuranApi(async () => ({
+    ok: true,
+    status: 200,
+    json: async () => ({
+      reciters: [{
+        id: 999001,
+        name: 'قارئ اختبار المزامنة الكامل',
+        letter: 'ق',
+        moshaf: [
+          { id: 1, name: 'تسجيل جزئي - مرتل', server: 'https://cdn.mp3quran.net/audio/sync-test/r2/', surah_list: '1,2,3' },
+          { id: 2, name: 'مصحف كامل - مرتل', server: 'https://cdn.mp3quran.net/audio/sync-test/r1/', surah_list: Array.from({ length: 114 }, (_, i) => i + 1).join(',') },
+        ],
+      }],
+    }),
+  }) as any);
+  assert.equal(syncResult.addedCount, 1, 'Synced test reciter must be added once');
+  assert.equal(syncResult.added[0]!.surahNumbers!.length, 114, 'Synced reciter must default to complete mushaf, not partial first');
+  assert.equal(syncResult.added[0].server, 'https://cdn.mp3quran.net/audio/sync-test/r1/', 'Synced complete server must be chosen');
+  assert.equal(syncResult.added[0].riwayahId, 'unconfirmed', 'Synced riwayah stays unconfirmed despite complete choice');
   console.log('  \u2713 Controlled live reciters sync verified.');
 
   // الخطوة 23: نقر كلمة من الآية لفتح معجمها مع إلغاء
@@ -3089,7 +3170,7 @@ async function runTests() {
     assert.equal(libHookApi.readerFontSize, 20, 'Library hook must keep reader font size');
     assert.equal(libHookApi.pageTafsirError, null, 'Library hook must start without page tafsir error');
     assert.deepEqual(libHookApi.pageTafsirItems, [], 'Library hook must start without page tafsir items');
-    assert.equal(LINGUISTIC_OPTIONS.length, 9, 'Library hook serves the nine tabs');
+    assert.equal(LINGUISTIC_OPTIONS.length, 10, 'Library hook serves nine tabs plus OpenITI addition');
     const libHookAyah: any = { number: 262, numberInSurah: 255, surah: { number: 2, name: 'البقرة' }, text: 'آية الكرسي' };
     await libHookApi.loadLibraryData(libHookAyah, LINGUISTIC_OPTIONS.find((o) => o.id === 'qurtubi'));
     assert.ok(libHookFetches.some((u) => u.includes('/data/tafsir-by-page.json')), 'Offline tafsir load must fall back to local Muyassar file');
@@ -3108,13 +3189,16 @@ async function runTests() {
     getBookIndexFileUrl('ahmad'),
     ...licensedHadithPackUrls('ahmad'),
     ...licensedHadithPackUrls('malik'),
-    ...ADHAN_VOICES_LIST.map((v) => v.audioUrl),
+    ...ORIGINAL_ADHAN_VOICES.map((v) => v.audioUrl),
     ...OFFLINE_PACKS.flatMap((pack) => pack.assets.map((a) => a.url)).filter((u) =>
       u.startsWith('https://raw.githubusercontent.com/')
     ),
     repoDataUrl('data/tafsir/saadi/1.json.gz.b64'),
   ];
-  assert.equal(ADHAN_VOICES_LIST.length, 14, 'All fourteen adhan voices remain');
+  assert.equal(ORIGINAL_ADHAN_VOICES.length, 14, 'All fourteen original adhan voices remain');
+  assert.equal(LICENSED_ADHAN_VOICES.length, 2, 'Two licensed adhan additions sit beside the fourteen');
+  assert.equal(ADHAN_VOICES_LIST.length, 16, 'Adhan additions delete and replace nothing');
+  assert.ok(LICENSED_ADHAN_VOICES.every((v) => v.licenseName === 'CC0 1.0' && v.attribution && v.sourceUrl && !v.isFajrDedicated), 'Licensed additions carry attribution and no Fajr claim');
   for (const url of pinnedUrls) {
     assert.ok(url.startsWith(`${REPO_DATA_BASE_URL}/`), `Data URL must be pinned: ${url}`);
     assert.ok(!url.includes('cleanup/public-release'), `Data URL must not use work branch: ${url}`);
@@ -3337,9 +3421,40 @@ async function runTests() {
     null,
     'Prebundled Qurtubi text must not be served while the rights hold is on'
   );
+  // إضافة قرطبي OpenITI بجانب المعلّق لا بديلاً عنه:
+  // تبويب مستقل، نسبة ومشاركة بالمثل، ومحلل لا ينسب
+  // مقطع آية إلى أخرى
+  const openItiOption = LINGUISTIC_OPTIONS.find((o) => o.id === 'qurtubi-openiti');
+  assert.ok(openItiOption, 'OpenITI Qurtubi addition tab must exist');
+  assert.ok(LINGUISTIC_OPTIONS.some((o) => o.id === 'qurtubi'), 'Original Qurtubi tab remains beside the addition');
+  assert.ok(openItiOption!.sourceBook.includes('CC BY-NC-SA 4.0'), 'OpenITI license must be visible in source');
+  assert.ok(openItiOption!.sourceBook.includes('مشاركة بالمثل'), 'Share-alike must be visible in source');
+  assert.ok(openItiOption!.description.includes('لا بديل عنه ولا رفع لتعليقه'), 'Addition must state it replaces nothing');
+  const { extractOpenItiQurtubiAyah, QURTUBI_OPENITI_ATTRIBUTION } = await import(
+    '../src/data/quranLinguistics'
+  );
+  assert.ok(QURTUBI_OPENITI_ATTRIBUTION.includes('altafsir.com'), 'Segment-boundary source must be disclosed');
+  const openItiSample = [
+    '#####OpenITI#',
+    '#META#Header#End#',
+    '### | سورة البقرة',
+    '# {الله لا إله إلا هو الحي القيوم 255}',
+    '~~ هذا مقطع آية الكرسي من القرطبي وفيه بيان طويل كافٍ للتحقق من الاستخراج وعدم خلطه بغيره من المقاطع المجاورة في النص.',
+    '~~ تتمة مقطع آية الكرسي بلا علامة آية أخرى حتى يثبت أن الحد يقف عند المقطع التالي وحده لا قبله ولا بعده.',
+    '# {لا إكراه في الدين 256}',
+    '~~ هذا مقطع الآية التالية ولا يجوز أن يدخل في مقطع آية الكرسي عند الاستخراج الصحيح للمقطع المطلوب وحده.',
+  ].join('\n');
+  const extracted255 = extractOpenItiQurtubiAyah(openItiSample, 2, 255, 'البقرة', 'الله لا إله إلا هو الحي القيوم');
+  assert.ok(extracted255?.includes('مقطع آية الكرسي'), 'OpenITI parser must extract the requested ayah segment');
+  assert.equal(extracted255?.includes('مقطع الآية التالية'), false, 'OpenITI parser must not leak the next ayah segment');
+  assert.equal(
+    extractOpenItiQurtubiAyah(openItiSample, 2, 999, 'البقرة', 'نص غير موجود أبداً في العينة'),
+    null,
+    'OpenITI parser must return null rather than guess an unproven segment'
+  );
   const adhanViewText = readText('src/components/AdhanView.tsx');
   assert.ok(
-    adhanViewText.includes('حقوق تسجيلات الأذان الأربعة عشر المعروضة غير موثقة بعد'),
+    adhanViewText.includes('حقوق تسجيلات الأذان الأربعة عشر الأصلية غير موثقة بعد') && adhanViewText.includes('إضافتان مرخّصتان'),
     'Adhan view must show the undocumented-rights notice in the UI itself'
   );
   console.log('  ✓ Content rights table and Qurtubi hold verified.');
@@ -3817,6 +3932,21 @@ async function runTests() {
     const app = readText('src/App.tsx');
     assert.ok(app.includes('BACK_PRIORITY.screen') && app.includes('viewStackRef'),
       'back must return to previous screen, exit only from home');
+    // إصلاح ضغطة الرجوع الميتة (فحص ما قبل الدمج
+    // 2026-12-17): رئيسية ← مصحف ← رئيسية ← مصحف ← رجوع
+    // كان يبقى في المصحف لمدخل عالق تحت الرئيسية؛ الوصول
+    // للرئيسية يفرّغ المكدس والرجوع يتخطى مدخل الشاشة نفسها
+    assert.ok(app.includes("if (currentView === 'dashboard')") && app.includes('viewStackRef.current = []'),
+      'arriving home must clear the screen stack so no stale screen waits under it');
+    assert.ok(app.includes('target === currentView'),
+      'back must skip a stack entry equal to the current screen, never a dead press');
+    // سباق حارس التاريخ: إعادة تسليح متزامنة عند الرجوع
+    // فلا يخرج رجوع سريع مزدوج وطبقة مفتوحة، وعدّاد
+    // رحلات الإزالة الاصطناعية يؤجل الدفع حتى وصولها
+    assert.ok(acc.includes('suppressPops') && acc.includes('if (suppressPops > 0) return;'),
+      'history guard sync must defer while a synthetic removal traversal is pending');
+    assert.ok(acc.includes('if (anyBackLayerOpen()) armHistoryGuard();'),
+      'history guard must re-arm synchronously on back, not only in the next frame scan');
     assert.ok(view.includes('صفحة فقط داخل التطبيق'), 'fallback must announce honestly');
     const controls = readText('src/views/mushafViewportControls.tsx');
     const bottomBar = readText('src/views/mushafBottomBar.tsx');

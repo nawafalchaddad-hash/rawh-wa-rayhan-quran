@@ -1337,7 +1337,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
   });
   useBackHandler(
     isAyahSheetOpen && sheetExpanded,
-    BACK_PRIORITY.collapse,
+    BACK_PRIORITY.collapseOutsideDialog,
     () => {
       setSheetExpanded(false);
       return true;

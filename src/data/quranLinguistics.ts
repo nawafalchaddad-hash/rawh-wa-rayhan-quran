@@ -19,6 +19,7 @@ export type LinguisticOptionId =
   | 'ibnkathir'
   | 'tabari'
   | 'qurtubi'
+  | 'qurtubi-openiti'
   | 'baghawi'
   | 'asbab'
   | 'irab';
@@ -28,6 +29,7 @@ export type ClassicalTafsirType =
   | 'ibnkathir'
   | 'tabari'
   | 'qurtubi'
+  | 'qurtubi-openiti'
   | 'baghawi'
   | 'muyassar';
 
@@ -101,6 +103,17 @@ export const LINGUISTIC_OPTIONS: LinguisticOption[] = [
     buttonLabel: 'قراءة'
   },
   {
+    id: 'qurtubi-openiti',
+    title: 'القرطبي — OpenITI',
+    category: 'tafsir',
+    author: 'الجامع لأحكام القرآن للإمام القرطبي — نسخة OpenITI/KITAB الرقمية',
+    sourceBook:
+      'المصدر: OpenITI/KITAB، نسخة 0671AbuCabdAllahQurtubi.JamicLiAhkamQuran.Tafsir01005-ara1، بترخيص CC BY-NC-SA 4.0 (نسبة، غير تجاري، مشاركة بالمثل) — https://creativecommons.org/licenses/by-nc-sa/4.0/ — النص الأصلي للقرطبي، والرقمنة والتقسيم طبقة مستقلة؛ النسخة غير كاملة التعليق وبلا مقدمات وبلا طبعة محددة، وحدود مقاطعها مبنية على altafsir.com كما يذكر ملفها الوصفي. التغيير التقني هنا: جلب عند الطلب واقتطاع مقطع الآية وتنظيف علامات mARkdown، وأي مادة معدّلة تُرخَّص بالمثل CC BY-NC-SA 4.0.',
+    description:
+      'إضافة مستقلة بجانب تبويب القرطبي الحالي المعلّق حقوقياً، لا بديل عنه ولا رفع لتعليقه. تُجلب عند اختيارها صراحة فقط (نحو ١٩ ميغابايت أول مرة ثم تُخزَّن على الجهاز)، مجانية غير تجارية فقط.',
+    buttonLabel: 'قراءة'
+  },
+  {
     id: 'baghawi',
     title: 'تفسير البغوي',
     category: 'tafsir',
@@ -153,6 +166,7 @@ const TAFSIR_RESOURCE_IDS: Record<ClassicalTafsirType, number> = {
   tabari: 15,
   muyassar: 16,
   qurtubi: 90,
+  'qurtubi-openiti': 0,
   saddi: 91,
   baghawi: 94
 };
@@ -162,6 +176,7 @@ const TAFSIR_SLUGS: Record<ClassicalTafsirType, string> = {
   ibnkathir: 'ar-tafsir-ibn-kathir',
   tabari: 'ar-tafsir-al-tabari',
   qurtubi: 'ar-tafseer-al-qurtubi',
+  'qurtubi-openiti': 'openiti-qurtubi',
   baghawi: 'ar-tafsir-al-baghawi',
   muyassar: 'ar-tafsir-muyassar'
 };
@@ -265,6 +280,355 @@ export const QURTUBI_RIGHTS_HOLD = true;
 
 export const QURTUBI_RIGHTS_NOTICE =
   'تفسير القرطبي معلّق مؤقتاً حتى يثبت إذن مصدره؛ لا يُعرض نصه ولا يُخزَّن حالياً.';
+
+
+/**
+ * إضافة قرطبي OpenITI المستقلة (قرار المالك 2026-12-17:
+ * إضافات لا بدائل ولا حذف). تبويب القرطبي الحالي أعلاه باقٍ
+ * معلّقاً حقوقياً كما هو، وهذه نسخة أخرى بجانبه بشروطها:
+ * OpenITI/KITAB بترخيص CC BY-NC-SA 4.0 — نسبة، استعمال
+ * غير تجاري فقط، ومشاركة بالمثل لأي مادة معدّلة، مع بيان
+ * التغييرات. التطبيق مجاني بلا إعلانات أو شراء أو تبرع
+ * مرتبط بالوصول، وهو شرط بقاء هذا الباب مفتوحاً؛ أي ربح
+ * لاحق يعيد فتح حكم «غير التجاري» قبل الاستمرار.
+ *
+ * النسخة المثبتة عند التزام بعينه، حجمها 18,956,421 بايت،
+ * فلا تُضمَّن في الحزمة ولا تُجلب إلا عند اختيار تبويبها
+ * صراحة، ثم تُخزَّن في Cache Storage على جهاز المستخدم.
+ * ملفها الوصفي يقول: نص غير كامل، تعليق فقط بلا مقدمات،
+ * بلا طبعة محددة ولا ترقيم صفحات، جُرف من altafsir.com
+ * وحدود مقاطع القرآن فيه واضحة الإشارة؛ لذلك لا يُدّعى أن
+ * تقسيم altafsir مرخّص بذاته، ويُذكر مصدر الحدود صراحة
+ * في النسبة، والاستخراج عندنا اقتطاع تقني من نسخة OpenITI
+ * المعلنة الترخيص لا إعادة نشر لتقسيم altafsir كبيانات.
+ */
+export const QURTUBI_OPENITI_URL =
+  'https://raw.githubusercontent.com/OpenITI/0675AH/8224be4f76e930bc40b76365473366f5b20c4608/data/0671AbuCabdAllahQurtubi/0671AbuCabdAllahQurtubi.JamicLiAhkamQuran/0671AbuCabdAllahQurtubi.JamicLiAhkamQuran.Tafsir01005-ara1';
+export const QURTUBI_OPENITI_ATTRIBUTION =
+  'المصدر: تفسير القرطبي (الجامع لأحكام القرآن) — نسخة OpenITI/KITAB الرقمية 0671AbuCabdAllahQurtubi.JamicLiAhkamQuran.Tafsir01005-ara1، بترخيص CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/)؛ نسبة وغير تجاري ومشاركة بالمثل. التغييرات: اقتطاع مقطع الآية تقنياً وتنظيف علامات mARkdown، وأي مادة معدّلة من هذا المقطع تُرخَّص بالمثل CC BY-NC-SA 4.0. النسخة غير كاملة التعليق وبلا مقدمات وبلا طبعة محددة، وحدود مقاطعها مبنية على altafsir.com كما يذكر ملف OpenITI الوصفي.';
+export const QURTUBI_OPENITI_NOTICE =
+  'نسخة OpenITI إضافة مستقلة مجانية غير تجارية بترخيص CC BY-NC-SA 4.0 مع النسبة والمشاركة بالمثل، تُجلب عند الطلب فقط (نحو ١٩ ميغابايت أول مرة ثم تُخزَّن على الجهاز). مقطع الآية المعروض يُقتضب عند حد ٦٠٠٠٠ حرف، وإن وقع الاقتضاب أُعلن صراحة في آخر المقطع. تبويب القرطبي الحالي باقٍ معلّقاً حقوقياً كما هو.';
+
+/** حد اقتضاب مقطع الآية الواحد من نسخة OpenITI، يُعلن ولا يقع صامتاً. */
+export const QURTUBI_OPENITI_SEGMENT_MAX_CHARS = 60000;
+export const QURTUBI_OPENITI_TRUNCATION_NOTICE =
+  '【تنبيه اقتطاع: هذا المقطع مقتضب عند حد ٦٠٠٠٠ حرف، وبقية مقطع الآية في نسخة OpenITI غير معروضة هنا.】';
+/**
+ * بصمة النسخة المثبتة عند الالتزام أعلاه: حجمها الموثق
+ * 18,956,421 بايت مع ترويسة OpenITI الوصفية. لا تُقبل نسخة
+ * مخزنة أو مجلوبة لا تطابق هذه البصمة، فلا يُعرض نص من نسخة
+ * أخرى أو نسخة ناقصة باسم النسخة المثبتة المرخّصة.
+ */
+export const QURTUBI_OPENITI_EXPECTED_BYTES = 18_956_421;
+
+const QURTUBI_OPENITI_CACHE_NAME = 'rwr-openiti-qurtubi-v1';
+let qurtubiOpenItiTextPromise: Promise<string> | null = null;
+
+function normalizeOpenItiSearchText(text: string): string {
+  return stripArabicTashkeel(text)
+    .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    // طيّ صور الألف للبحث فقط (الآية ← الاية) حتى لا تفوت
+    // العناوين المكتوبة بالهمزة أو المدة؛ لا يمس هذا نصاً معروضاً
+    .replace(/[آأإ]/g, 'ا')
+    .replace(/[{}[\]()﴿﴾«»"':：،.؛|#~@_-]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function escapeOpenItiRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
+ * مطابقة بحدود أرقام دقيقة لا بالاحتواء: «2 5» لا تطابق
+ * «2 55» ولا «12 5» ولا «2 15»، و«الاية 5» لا تطابق
+ * «الاية 55». الاحتواء النصي وحده كان يعيد مقطع آية أخرى.
+ */
+function hasExactSurahAyahPair(heading: string, surahNumber: number, ayahNumber: number): boolean {
+  return new RegExp(`(?:^|\\s)${surahNumber}\\s+${ayahNumber}(?=\\s|$)`).test(heading);
+}
+
+function hasExactAyahNumber(heading: string, ayahNumber: number): boolean {
+  return new RegExp(`(?:^|\\s)(?:الاية|اية)\\s+${ayahNumber}(?=\\s|$)`).test(heading);
+}
+
+function hasExactSurahNumber(heading: string, surahNumber: number): boolean {
+  return new RegExp(`(?:^|\\s)(?:السورة|سورة)\\s+${surahNumber}(?=\\s|$)`).test(heading);
+}
+
+function hasExactPhrase(heading: string, phrase: string): boolean {
+  if (!phrase) return false;
+  return new RegExp(`(?:^|\\s)${escapeOpenItiRegExp(phrase)}(?=\\s|$)`).test(heading);
+}
+
+/** احتواء بحدود كلمات كاملة، فلا يطابق مقطعُ كلمةٍ كلمةً أطول منها. */
+function containsWholeWords(haystack: string, needle: string): boolean {
+  if (!needle) return false;
+  return ` ${haystack} `.includes(` ${needle} `);
+}
+
+/**
+ * اقتضاب المقطع عند الحد المعلن مع إعلان صريح في آخره،
+ * فلا يبدو المقتضب كاملاً ولا يختفي الاقتطاع عن القارئ
+ * أو عن النسخ الذي يسافر معه النص.
+ */
+function capOpenItiSegment(cleaned: string): string | null {
+  if (cleaned.length < 80) return null;
+  if (cleaned.length <= QURTUBI_OPENITI_SEGMENT_MAX_CHARS) return cleaned;
+  return `${cleaned.slice(0, QURTUBI_OPENITI_SEGMENT_MAX_CHARS)}\n\n${QURTUBI_OPENITI_TRUNCATION_NOTICE}`;
+}
+
+function cleanOpenItiSegment(segment: string): string {
+  const afterHeader = segment.includes('#META#Header#End#')
+    ? segment.slice(segment.indexOf('#META#Header#End#') + '#META#Header#End#'.length)
+    : segment;
+  const cleaned = afterHeader
+    .split(/\r?\n/)
+    .map((line) =>
+      line
+        .replace(/^#{1,6}\s*\|{0,3}\s*/, '')
+        .replace(/^~~\s?/, '')
+        .replace(/^#\s+/, '')
+        .replace(/PageV\d+P\d+[AB]?/g, ' ')
+        .replace(/@[A-Z]{3}\d+/g, ' ')
+        .trim()
+    )
+    .filter((line) => line && !line.startsWith('#####OpenITI#') && !line.startsWith('#META#'))
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+  return sanitizeIslamicText(cleaned);
+}
+
+/**
+ * استخراج مقطع آية من نص OpenITI mARkdown بعلامات مثبتة
+ * الصيغة فقط: عنوان صريح بمفتاح سورة:آية، أو عنوان يحمل
+ * نص الآية، أو مقطع قرآني بين قوسين برقم الآية داخل قسم
+ * السورة. لا تخمين: إن لم يثبت حدّ المقطع أعيد null فيُعلن
+ * التعذر ولا يُنسب نص آية أخرى إلى هذه الآية.
+ */
+export function extractOpenItiQurtubiAyah(
+  fullText: string,
+  surahNumber: number,
+  ayahNumberInSurah: number,
+  surahName = '',
+  ayahText = ''
+): string | null {
+  if (!fullText || surahNumber < 1 || surahNumber > 114 || ayahNumberInSurah < 1) return null;
+  const lines = fullText.split(/\r?\n/);
+  const headingIndexes = lines
+    .map((line, index) => (/^#{1,6}\s/.test(line) ? index : -1))
+    .filter((index) => index >= 0);
+  const normalizedSurahName = normalizeOpenItiSearchText(surahName);
+  const ayahWords = normalizeOpenItiSearchText(ayahText).split(' ').filter(Boolean);
+  const ayahNeedle = ayahWords.slice(0, Math.min(6, ayahWords.length)).join(' ');
+
+  const segmentFromLine = (startLine: number): string | null => {
+    const nextHeading = headingIndexes.find((index) => index > startLine);
+    const segment = lines.slice(startLine, nextHeading ?? lines.length).join('\n');
+    return capOpenItiSegment(cleanOpenItiSegment(segment));
+  };
+
+  // قسم السورة المطلوبة وحده: من عنوانها إلى عنوان السورة
+  // التالية، حتى لا يعبر الاستخراج إلى سورة أخرى تحمل آية
+  // بالافتتاح نفسه أو برقم الآية نفسه
+  const surahHeading = normalizedSurahName
+    ? headingIndexes.find((index) => {
+        const heading = normalizeOpenItiSearchText(lines[index]);
+        return (
+          (hasExactPhrase(heading, 'سورة') || hasExactPhrase(heading, 'السورة')) &&
+          hasExactPhrase(heading, normalizedSurahName)
+        );
+      })
+    : undefined;
+  const nextSurahHeading =
+    surahHeading === undefined
+      ? undefined
+      : headingIndexes.find(
+          (index) =>
+            index > surahHeading &&
+            (hasExactPhrase(normalizeOpenItiSearchText(lines[index]), 'سورة') ||
+              hasExactPhrase(normalizeOpenItiSearchText(lines[index]), 'السورة'))
+        );
+  const inSurahSection = (index: number): boolean =>
+    surahHeading !== undefined &&
+    index >= surahHeading &&
+    (nextSurahHeading === undefined || index < nextSurahHeading);
+
+  // 1) عنوان صريح بمفتاح سورة:آية أو «الآية N» مع اسم
+  // السورة/رقمها، كلها بحدود أرقام دقيقة لا بالاحتواء
+  for (const index of headingIndexes) {
+    const heading = normalizeOpenItiSearchText(lines[index]);
+    const explicitKey =
+      hasExactSurahAyahPair(heading, surahNumber, ayahNumberInSurah) &&
+      (hasExactPhrase(heading, 'الاية') ||
+        hasExactPhrase(heading, 'اية') ||
+        hasExactPhrase(heading, 'السورة') ||
+        hasExactPhrase(heading, 'سورة'));
+    const namedAyah =
+      hasExactAyahNumber(heading, ayahNumberInSurah) &&
+      (hasExactPhrase(heading, normalizedSurahName) ||
+        hasExactSurahNumber(heading, surahNumber));
+    if (explicitKey || namedAyah) {
+      const segment = segmentFromLine(index);
+      if (segment) return segment;
+    }
+  }
+
+  // 2) عنوان يحمل نص الآية نفسه (إشارة المقطع المشروح)،
+  // مقيداً بالسورة: داخل قسمها، أو حاملاً اسمها صراحة.
+  // بلا قيد سورة قد يطابق افتتاحٌ مكرر في سورة أخرى
+  // فيُنسب مقطعها إلى هذه الآية
+  if (ayahNeedle.length >= 12 && normalizedSurahName) {
+    for (const index of headingIndexes) {
+      const heading = normalizeOpenItiSearchText(lines[index]);
+      const surahConstrained =
+        inSurahSection(index) || hasExactPhrase(heading, normalizedSurahName);
+      if (surahConstrained && containsWholeWords(heading, ayahNeedle)) {
+        const segment = segmentFromLine(index);
+        if (segment) return segment;
+      }
+    }
+  }
+
+  // 3) داخل قسم السورة: مقطع قرآني بين قوسين ينتهي برقم الآية
+  if (normalizedSurahName) {
+    if (surahHeading !== undefined) {
+      const section = lines.slice(surahHeading, nextSurahHeading ?? lines.length).join('\n');
+      const markerPattern = /\{([^{}]{2,1200}?)\}/g;
+      const markers: Array<{ start: number; end: number; ayah: number | null; body: string }> = [];
+      let match: RegExpExecArray | null;
+      while ((match = markerPattern.exec(section)) !== null) {
+        const body = normalizeOpenItiSearchText(match[1]);
+        const trailing = body.match(/(?:^|\s)(\d{1,3})$/);
+        markers.push({
+          start: match.index,
+          end: match.index + match[0].length,
+          ayah: trailing ? Number(trailing[1]) : null,
+          body,
+        });
+      }
+      const targetIndex = markers.findIndex(
+        (marker) =>
+          marker.ayah === ayahNumberInSurah ||
+          (ayahNeedle.length >= 12 && containsWholeWords(marker.body, ayahNeedle))
+      );
+      if (targetIndex >= 0) {
+        const start = markers[targetIndex].start;
+        const next = markers
+          .slice(targetIndex + 1)
+          .find((marker) => marker.ayah === null || marker.ayah > ayahNumberInSurah);
+        const segment = capOpenItiSegment(
+          cleanOpenItiSegment(section.slice(start, next?.start ?? section.length))
+        );
+        if (segment) return segment;
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * بصمة النسخة المثبتة: الحجم الموثق بالبايت تماماً
+ * وترويسة OpenITI الوصفية في أول النص. نسخة ناقصة أو
+ * مستبدلة أو من التزام آخر لا تطابقها فلا تُقبل مخزنة
+ * كانت أم مجلوبة.
+ */
+export function isPinnedOpenItiQurtubiBytes(bytes: Uint8Array): boolean {
+  if (bytes.byteLength !== QURTUBI_OPENITI_EXPECTED_BYTES) return false;
+  const head = new TextDecoder('utf-8').decode(bytes.subarray(0, 4096));
+  return head.includes('OpenITI#') && head.includes('#META#Header#End#');
+}
+
+async function sha256HexBytes(bytes: Uint8Array): Promise<string | null> {
+  try {
+    if (typeof crypto === 'undefined' || !crypto.subtle) return null;
+    const digest = await crypto.subtle.digest('SHA-256', bytes as BufferSource);
+    return [...new Uint8Array(digest)]
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('');
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * النسخة المخزنة تحمل تنبيهها وبصمتها معها في ترويسات
+ * الرد المخزن، فلا تنفصل النسخة على الجهاز عن إعلان
+ * ترخيصها وحد اقتضابها، ويُتحقق من بصمتها عند كل قراءة.
+ */
+async function storeOpenItiText(bytes: Uint8Array): Promise<void> {
+  if (typeof window === 'undefined' || !('caches' in window)) return;
+  try {
+    const cache = await window.caches.open(QURTUBI_OPENITI_CACHE_NAME);
+    const sha256 = await sha256HexBytes(bytes);
+    await cache.put(
+      QURTUBI_OPENITI_URL,
+      new Response(bytes as BodyInit, {
+        headers: {
+          'Content-Type': 'text/plain; charset=utf-8',
+          'X-RWR-OpenITI-Bytes': String(bytes.byteLength),
+          ...(sha256 ? { 'X-RWR-OpenITI-SHA256': sha256 } : {}),
+          'X-RWR-OpenITI-Notice': encodeURIComponent(QURTUBI_OPENITI_NOTICE),
+        },
+      })
+    );
+  } catch {
+    // امتلاء التخزين لا يمنع العرض هذه المرة
+  }
+}
+
+async function loadQurtubiOpenItiText(): Promise<string> {
+  if (qurtubiOpenItiTextPromise) return qurtubiOpenItiTextPromise;
+  qurtubiOpenItiTextPromise = (async () => {
+    if (typeof window !== 'undefined' && 'caches' in window) {
+      try {
+        const cache = await window.caches.open(QURTUBI_OPENITI_CACHE_NAME);
+        const cached = await cache.match(QURTUBI_OPENITI_URL);
+        if (cached?.ok) {
+          const bytes = new Uint8Array(await cached.arrayBuffer());
+          const storedSha256 = cached.headers.get('X-RWR-OpenITI-SHA256');
+          const shaMatches =
+            !storedSha256 || (await sha256HexBytes(bytes)) === storedSha256;
+          if (isPinnedOpenItiQurtubiBytes(bytes) && shaMatches) {
+            // نسخة قديمة بلا تنبيه/بصمة في مخزنها تُعاد
+            // كتابتها بهما ما دامت مطابقة للنسخة المثبتة
+            if (!storedSha256 || !cached.headers.get('X-RWR-OpenITI-Notice')) {
+              await storeOpenItiText(bytes);
+            }
+            return new TextDecoder('utf-8').decode(bytes);
+          }
+          // بصمة غير مطابقة: النسخة المخزنة لا يُوثق بها،
+          // تُحذف ويُجلب المثبت من مصدره من جديد
+          await cache.delete(QURTUBI_OPENITI_URL);
+        }
+      } catch {
+        // الكاش تحسين؛ الجلب من المصدر عند غيابه
+      }
+    }
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 180_000) : null;
+    try {
+      const response = await fetch(
+        QURTUBI_OPENITI_URL,
+        controller ? { signal: controller.signal } : undefined
+      );
+      if (!response.ok) throw new Error(`OpenITI status ${response.status}`);
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      if (!isPinnedOpenItiQurtubiBytes(bytes)) {
+        throw new Error('OpenITI pinned-version fingerprint mismatch');
+      }
+      await storeOpenItiText(bytes);
+      return new TextDecoder('utf-8').decode(bytes);
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  })();
+  qurtubiOpenItiTextPromise.catch(() => {
+    qurtubiOpenItiTextPromise = null;
+  });
+  return qurtubiOpenItiTextPromise;
+}
 
 /** مسح أي نص قرطبي مخزَّن من إصدارات سابقة، ذاكرةً وتخزيناً دائماً. */
 function purgeQurtubiCache(): void {
@@ -564,6 +928,8 @@ export async function preloadPageTafsir(
 ): Promise<void> {
   if (!pageNumber || pageNumber < 1 || pageNumber > 604) return;
   if (type === 'qurtubi' && QURTUBI_RIGHTS_HOLD) return;
+  // نسخة OpenITI تُجلب عند اختيار تبويبها صراحة فقط، لا تحميل صفحة خلفياً بحجمها الكبير
+  if (type === 'qurtubi-openiti') return;
   const pageBatchKey = `${type}:page:${pageNumber}`;
   if (inFlightPageRequests.has(pageBatchKey)) {
     return inFlightPageRequests.get(pageBatchKey)!;
@@ -663,7 +1029,8 @@ export async function fetchClassicalTafsirResult(
   surahNumber: number,
   ayahNumberInSurah: number,
   _globalAyahNumber: number,
-  pageNumber?: number
+  pageNumber?: number,
+  context?: { surahName?: string; ayahText?: string }
 ): Promise<ClassicalTafsirResult> {
   const cacheKey = `${type}:${surahNumber}:${ayahNumberInSurah}`;
   if (type === 'qurtubi' && QURTUBI_RIGHTS_HOLD) {
@@ -706,6 +1073,53 @@ export async function fetchClassicalTafsirResult(
       isFallback: true,
       notice: 'تعذّر تحميل التفسير الميسر حالياً.',
     };
+  }
+
+  // إضافة قرطبي OpenITI المستقلة: جلب عند الطلب فقط،
+  // استخراج بعلامات مثبتة، نسبة ومشاركة بالمثل في النص
+  // نفسه حتى يسافرا مع النسخ. الفشل أو غياب حدّ مثبت
+  // للمقطع يعلن صراحة ويعرض الميسر باسمه، بلا نسبة
+  // نص غير قرطبي إلى القرطبي وبلا رفع تعليق التبويب الحالي.
+  if (type === 'qurtubi-openiti') {
+    const cachedOpenIti = getFromStorageCache(cacheKey);
+    // المقطع المخزن يحمل تنبيهه كما الطازج، فلا يختفي
+    // إعلان الترخيص والاقتضاب عند القراءة من المخزن
+    if (cachedOpenIti) return { ...own(cachedOpenIti), notice: QURTUBI_OPENITI_NOTICE };
+    try {
+      const fullText = await loadQurtubiOpenItiText();
+      const segment = extractOpenItiQurtubiAyah(
+        fullText,
+        surahNumber,
+        ayahNumberInSurah,
+        context?.surahName || '',
+        context?.ayahText || ''
+      );
+      if (segment) {
+        const attributed = `${segment}\n\n【${QURTUBI_OPENITI_ATTRIBUTION}】`;
+        saveToStorageCache(cacheKey, attributed);
+        return { ...own(attributed), notice: QURTUBI_OPENITI_NOTICE };
+      }
+      throw new Error('OpenITI ayah segment boundary not proven');
+    } catch {
+      const localMuyassar = await getLocalMuyassarText(surahNumber, ayahNumberInSurah);
+      const notice = `${QURTUBI_OPENITI_NOTICE} تعذّر الآن جلب نسخة OpenITI أو إثبات حدّ مقطع هذه الآية فيها، فلا نص منسوباً إليها.`;
+      if (localMuyassar) {
+        return {
+          text: localMuyassar,
+          requestedSource: type,
+          actualSource: 'muyassar',
+          isFallback: true,
+          notice: `${notice} والمعروض بديل احتياطي من التفسير الميسر باسمه الحقيقي.`,
+        };
+      }
+      return {
+        text: notice,
+        requestedSource: type,
+        actualSource: 'unavailable',
+        isFallback: true,
+        notice,
+      };
+    }
   }
 
   // 0. السعدي وابن كثير والطبري والبغوي من قاعدة مركز تفسير المخزنة في

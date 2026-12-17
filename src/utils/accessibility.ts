@@ -47,6 +47,11 @@ export const BACK_PRIORITY = {
   confirm: 100,
   collapse: 90,
   dialog: 80,
+  // طيّ توسّع خارج نافذة نمطية (انسدال الآية «المزيد») أدنى
+  // من النافذة المفتوحة فوقه، فالرجوع يغلق النافذة العليا
+  // أولاً ولا يطوي ما خلفها؛ أما الطيّ داخل نافذة (تفسير/
+  // إعدادات) فيبقى collapse الأعلى منها.
+  collapseOutsideDialog: 75,
   ayahMenu: 70,
   highlight: 60,
   pureReading: 50,
@@ -63,6 +68,7 @@ interface BackEntry {
 const backEntries = new Set<BackEntry>();
 let backSeq = 0;
 let dialogBackFn: BackHandlerFn | null = null;
+let ayahSheetBackFn: BackHandlerFn | null = null;
 let backGuardSync: (() => void) | null = null;
 
 export function registerBackHandler(
@@ -84,9 +90,14 @@ export function hasBackHandlers(): boolean {
 
 /** ينفّذ أعلى معالج رجوع قائم؛ true إن استُهلك الرجوع. */
 export function handleBackPress(minPriority = 0): boolean {
-  const entries = Array.from(backEntries).filter((e) => e.priority >= minPriority).sort(
-    (a, b) => b.priority - a.priority || b.seq - a.seq
-  );
+  const entries = Array.from(backEntries).filter((e) => e.priority >= minPriority);
+  // انسدال الآية غير النمطي طبقة بأولويته المعلنة: طيّ
+  // «المزيد» فوقه، وإغلاقه فوق التظليل، ولا يسبق نافذة
+  // نمطية مفتوحة فوقه (كالقراء) فيغلقها الرجوع أولاً.
+  if (ayahSheetBackFn && BACK_PRIORITY.ayahMenu >= minPriority) {
+    entries.push({ priority: BACK_PRIORITY.ayahMenu, seq: 0, fn: ayahSheetBackFn });
+  }
+  entries.sort((a, b) => b.priority - a.priority || b.seq - a.seq);
   let dialogTried = false;
   for (const entry of entries) {
     if (entry.priority < BACK_PRIORITY.dialog && dialogBackFn && !dialogTried) {
@@ -174,10 +185,14 @@ export function installAccessibilityLayer(): () => void {
   const returnFocus = new Map<HTMLElement, HTMLElement | null>();
   const isolated = new Map<HTMLElement, IsolatedState>();
   let savedBodyOverflow: string | null = null;
-  // حارس سجل التاريخ: مدخل واحد ما دامت نافذة مفتوحة، فيغلق
-  // زر الرجوع النافذة العليا بدل مغادرة التطبيق.
+  // حارس سجل التاريخ: مدخل واحد ما دامت طبقة مفتوحة، فيغلق
+  // زر الرجوع الطبقة العليا بدل مغادرة التطبيق.
+  // suppressPops عدّاد لا علم: إزالة الحارس الاصطناعية
+  // (history.back عند إغلاق آخر طبقة من الواجهة) رحلة تاريخ
+  // غير متزامنة، وكل رحلة معلّقة تستهلك popstate واحداً
+  // بعينه قبل أي مزامنة جديدة.
   let historyGuard = false;
-  let suppressPop = false;
+  let suppressPops = 0;
   let savedHtmlOverflow: string | null = null;
 
   // شاشة بداية الفتح ليست نافذة يديرها هذا المدير: لا عزل
@@ -317,38 +332,52 @@ export function installAccessibilityLayer(): () => void {
     }
   };
 
+  const anyBackLayerOpen = (): boolean =>
+    stack.length > 0 || ayahSheet() !== null || hasBackHandlers();
+
+  const armHistoryGuard = () => {
+    if (historyGuard) return;
+    historyGuard = true;
+    try { window.history.pushState({ rwrDialogGuard: true }, ''); } catch { historyGuard = false; }
+  };
+
   const syncHistoryGuard = () => {
-    const anyOpen =
-      stack.length > 0 || ayahSheet() !== null || hasBackHandlers();
-    if (anyOpen && !historyGuard) {
-      historyGuard = true;
-      try { window.history.pushState({ rwrDialogGuard: true }, ''); } catch { /* بيئة بلا تاريخ */ }
-    } else if (!anyOpen && historyGuard) {
+    // رحلة إزالة اصطناعية معلّقة: لا دفع حارس جديد فوقها،
+    // فالدفع أثناء رحلة معلّقة يترك المؤشر على المدخل الذي
+    // قبل الحارس والحارس الجديد مدخلاً أمامياً لا يصله زر
+    // الرجوع فيخرج من التطبيق وطبقة مفتوحة. عند وصول
+    // popstate المعلّق يعيد onPopState المزامنة فيُسلَّح
+    // الحارس حينها إن فُتحت طبقة في أثناء الانتظار.
+    if (suppressPops > 0) return;
+    if (anyBackLayerOpen()) {
+      armHistoryGuard();
+    } else if (historyGuard) {
       historyGuard = false;
-      suppressPop = true;
-      try { window.history.back(); } catch { suppressPop = false; }
+      suppressPops += 1;
+      try { window.history.back(); } catch { suppressPops -= 1; }
     }
   };
 
-  const closeTopOrAyah = (): boolean => {
+  const closeTopDialog = (): boolean => {
     const top = stack[stack.length - 1];
-    if (top) {
-      const close = closeButtonIn(top);
-      if (close) { close.click(); return true; }
-      if (top.hasAttribute('data-escape-click')) { top.click(); return true; }
-      const root = layerRootOf(top);
-      if (root.hasAttribute('data-escape-click')) { root.click(); return true; }
-      return false;
-    }
+    if (!top) return false;
+    const close = closeButtonIn(top);
+    if (close) { close.click(); return true; }
+    if (top.hasAttribute('data-escape-click')) { top.click(); return true; }
+    const root = layerRootOf(top);
+    if (root.hasAttribute('data-escape-click')) { root.click(); return true; }
+    return false;
+  };
+  const closeAyahSheet = (): boolean => {
     const sheet = ayahSheet();
-    if (sheet) {
-      const close = closeButtonIn(sheet);
-      if (close) { close.click(); return true; }
-    }
+    if (!sheet) return false;
+    const close = closeButtonIn(sheet);
+    if (close) { close.click(); return true; }
     return false;
   };
 
-  dialogBackFn = closeTopOrAyah;
+  dialogBackFn = closeTopDialog;
+  ayahSheetBackFn = closeAyahSheet;
   backGuardSync = syncHistoryGuard;
   // جسر غلاف أندرويد: يسأل المكدس قبل الخروج من ملء الشاشة
   // أو من التطبيق، فيغلق الرجوع الأعلى أولاً في كل موضع.
@@ -360,17 +389,36 @@ export function installAccessibilityLayer(): () => void {
     };
 
   const onPopState = () => {
-    if (suppressPop) { suppressPop = false; return; }
+    if (suppressPops > 0) {
+      // وصول رحلة الإزالة الاصطناعية: زامِن الآن، فيُسلَّح
+      // حارس جديد إن فُتحت طبقة أثناء تعليقها.
+      suppressPops -= 1;
+      syncHistoryGuard();
+      return;
+    }
     if (!historyGuard) return;
     historyGuard = false;
     if (!handleBackPress()) {
-      // نافذة بلا زر إغلاق معروف: يبقى الحارس فلا يخرج
-      // الرجوع التالي من التطبيق.
-      historyGuard = true;
-      try { window.history.pushState({ rwrDialogGuard: true }, ''); } catch { historyGuard = false; }
+      if (anyBackLayerOpen()) {
+        // طبقة بلا معالج مستهلك معروف (نافذة بلا زر إغلاق):
+        // يبقى الحارس فلا يخرج الرجوع التالي من التطبيق.
+        armHistoryGuard();
+      } else {
+        // الحارس ابتلع ضغطة رجوع عند الجذر بلا شيء مفتوح
+        // (أُعيد تسليحه قبل أن يزيله المسح): أكمل الرحلة
+        // خروجاً كما قصدت الضغطة، فلا ضغطة ميتة ولا فخ
+        // يمنع الخروج مهما تكرر الرجوع.
+        try { window.history.back(); } catch { /* بيئة بلا تاريخ */ }
+      }
       return;
     }
-    // إن بقيت نافذة أخرى مفتوحة يعيد المسح تفعيل الحارس.
+    // إعادة تسليح فورية متزامنة لا تنتظر مسح الإطار التالي:
+    // رجوع سريع مزدوج قبل requestAnimationFrame كان يجد
+    // التاريخ بلا حارس فيخرج من التطبيق وطبقة أخرى مفتوحة
+    // تحته. التسجيلات لحظة الإغلاق قد تشمل الطبقة المغلقة
+    // تواً، فالتسليح احترازي والمسح التالي يزيل الحارس
+    // اصطناعياً إن لم يبق شيء مفتوحاً فعلاً.
+    if (anyBackLayerOpen()) armHistoryGuard();
     requestAnimationFrame(scan);
   };
 

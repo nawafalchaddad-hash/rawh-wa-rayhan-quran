@@ -1138,6 +1138,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
                 <option value="ibnkathir">تفسير القرآن العظيم (تفسير ابن كثير)</option>
                 <option value="tabari">جامع البيان في تأويل آي القرآن (تفسير الطبري)</option>
                 <option value="qurtubi">الجامع لأحكام القرآن (تفسير القرطبي)</option>
+                <option value="qurtubi-openiti">الجامع لأحكام القرآن — نسخة OpenITI (إضافة CC BY-NC-SA، تُجلب عند الطلب)</option>
                 <option value="baghawi">معالم التنزيل (تفسير البغوي)</option>
                 <option value="asbab">أسباب النزول للواحدي</option>
                 <option value="irab">الجدول في إعراب القرآن الكريم</option>
@@ -1265,7 +1266,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
               >
                 <span className="flex items-center gap-2">
                   <Volume2 className="w-5 h-5 shrink-0" />
-                  <span>فتح استوديو المؤذنين وتخصيص أصوات الأذان لكل صلاة</span>
+                  <span>اختيار مؤذن واحد للصلوات الخمس</span>
                 </span>
                 <ChevronLeft className="w-4 h-4 shrink-0" />
               </button>
