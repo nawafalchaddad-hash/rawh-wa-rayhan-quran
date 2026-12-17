@@ -11,7 +11,6 @@ import {
 } from '../data/quranData';
 import { useMushafAudio, MushafGoToPage } from './useMushafAudio';
 import { useMushafNavigationGestures } from './useMushafNavigationGestures';
-import { MushafViewportControls } from './mushafViewportControls';
 import { useMushafLibrary } from './useMushafLibrary';
 import {
   buildAudioShareUrl,
@@ -373,7 +372,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
     handleResumeAudio,
     handleStartPlayUntil,
     handleSelectReciterFromSheet,
-    handleTogglePlayFromSheet,
+    handleToggleListening,
   } = useMushafAudio({
     selectedReciterId,
     onReciterChange,
@@ -388,6 +387,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
     selectedAyah,
     setSelectedAyah,
     setIsPlayUntilOpen,
+    onPlaybackStart: () => setIsAyahSheetOpen(false),
     showToastRef,
     goToPageRef,
     currentSurahRef,
@@ -1406,6 +1406,12 @@ export const MushafView: React.FC<MushafViewProps> = ({
         isPlayingAyahAudio={isPlayingAyahAudio}
         goToPage={goToPage}
         handleResumeAudio={handleResumeAudio}
+        handleToggleListening={handleToggleListening}
+        colorTheme={colorTheme}
+        mushafZoomScale={mushafZoom.scale}
+        stepMushafZoom={stepMushafZoom}
+        resetMushafZoom={resetMushafZoom}
+        onEnterPureReading={() => void enterPureReading()}
         hasAudioTrack={hasAudioTrack}
         isDark={isDark}
         audioCurrentTime={audioCurrentTime}
@@ -1499,16 +1505,6 @@ export const MushafView: React.FC<MushafViewProps> = ({
         isZoomGestureActive={isZoomGestureActive}
       />
 
-      <MushafViewportControls
-        isDark={isDark}
-        colorTheme={colorTheme}
-        isControlsVisible={effectiveControlsVisible}
-        mushafZoomScale={mushafZoom.scale}
-        stepMushafZoom={stepMushafZoom}
-        resetMushafZoom={resetMushafZoom}
-        isPureReading={isPureReading}
-        onEnterPureReading={() => void enterPureReading()}
-      />
       <div aria-live="polite" className="sr-only">{pureAnnouncement}</div>
       {isPureReading && showPureHint && (
         <div
@@ -1773,7 +1769,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
         selectedReciter={selectedReciter}
         onSelectReciter={handleSelectReciterFromSheet}
         isPlaying={isPlayingAyahAudio}
-        onTogglePlay={handleTogglePlayFromSheet}
+        onTogglePlay={handleToggleListening}
         onOpenQiraatModal={() => setIsQiraatModalOpen(true)}
         activeRiwayahName={selectedRiwayah.name}
       />

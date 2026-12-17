@@ -5,6 +5,8 @@ import {
   SleepTimerState,
 } from '../utils/unifiedAudioEngine';
 import { MushafPlayerBar } from './mushafPlayerBar';
+import { MushafViewportControls } from './mushafViewportControls';
+import { ColorThemeId } from '../utils/themeSystem';
 import { MushafTopBar } from './mushafTopBar';
 import { MushafPageHeader } from './mushafPageHeader';
 import { MushafSideProgress } from './mushafSideProgress';
@@ -51,6 +53,12 @@ export const MushafPageFrame: React.FC<{
   isPlayingAyahAudio: boolean;
   goToPage: (newPage: number, targetAyahNumInSurah?: number, targetSurahNum?: number, targetPosition?: 'first' | 'last') => void;
   handleResumeAudio: (state: AudioResumeState) => void;
+  handleToggleListening?: () => void;
+  colorTheme: ColorThemeId;
+  mushafZoomScale: number;
+  stepMushafZoom: (direction: 1 | -1) => void;
+  resetMushafZoom: () => void;
+  onEnterPureReading: () => void;
   hasAudioTrack: boolean;
   isDark: boolean;
   audioCurrentTime: number;
@@ -148,6 +156,12 @@ export const MushafPageFrame: React.FC<{
   isPlayingAyahAudio,
   goToPage,
   handleResumeAudio,
+  handleToggleListening,
+  colorTheme,
+  mushafZoomScale,
+  stepMushafZoom,
+  resetMushafZoom,
+  onEnterPureReading,
   hasAudioTrack,
   isDark,
   audioCurrentTime,
@@ -250,28 +264,6 @@ export const MushafPageFrame: React.FC<{
         </div>
       )}
 
-
-      {!isPureReading && (
-      <MushafPlayerBar
-          hasAudioTrack={hasAudioTrack}
-          isDark={isDark}
-          audioCurrentTime={audioCurrentTime}
-          setAudioCurrentTime={setAudioCurrentTime}
-          audioDuration={audioDuration}
-          playbackSpeed={playbackSpeed}
-          setPlaybackSpeed={setPlaybackSpeed}
-          repeatTrack={repeatTrack}
-          setRepeatTrack={setRepeatTrack}
-          isSleepMenuOpen={isSleepMenuOpen}
-          setIsSleepMenuOpen={setIsSleepMenuOpen}
-          sleepTimer={sleepTimer}
-          setSleepTimer={setSleepTimer}
-          customSleepMinutes={customSleepMinutes}
-          setCustomSleepMinutes={setCustomSleepMinutes}
-          currentSurahNumber={currentSurahNumber}
-          currentSurahName={currentSurahName}
-        />
-      )}
 
       {!isPureReading && (
       <MushafTopBar
@@ -436,6 +428,44 @@ export const MushafPageFrame: React.FC<{
                 isDark={isDark}
               />
         </MushafPageSurface>
+
+        {!isPureReading && (
+        <MushafPlayerBar
+          hasAudioTrack={hasAudioTrack}
+          isDark={isDark}
+          audioCurrentTime={audioCurrentTime}
+          setAudioCurrentTime={setAudioCurrentTime}
+          audioDuration={audioDuration}
+          playbackSpeed={playbackSpeed}
+          setPlaybackSpeed={setPlaybackSpeed}
+          repeatTrack={repeatTrack}
+          setRepeatTrack={setRepeatTrack}
+          isSleepMenuOpen={isSleepMenuOpen}
+          setIsSleepMenuOpen={setIsSleepMenuOpen}
+          sleepTimer={sleepTimer}
+          setSleepTimer={setSleepTimer}
+          customSleepMinutes={customSleepMinutes}
+          setCustomSleepMinutes={setCustomSleepMinutes}
+          currentSurahNumber={currentSurahNumber}
+          currentSurahName={currentSurahName}
+          isPlaying={isPlayingAyahAudio}
+          onToggleListening={handleToggleListening}
+        />
+      )}
+
+
+        {!isPureReading && (
+        <MushafViewportControls
+            isDark={isDark}
+            colorTheme={colorTheme}
+            isControlsVisible={isControlsVisible}
+            mushafZoomScale={mushafZoomScale}
+            stepMushafZoom={stepMushafZoom}
+            resetMushafZoom={resetMushafZoom}
+            isPureReading={isPureReading}
+            onEnterPureReading={onEnterPureReading}
+          />
+        )}
 
         {!isPureReading && (
         <MushafBottomBar

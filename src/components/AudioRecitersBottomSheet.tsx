@@ -216,10 +216,16 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
         <div className="p-3 rounded-2xl bg-gradient-to-r from-amber-50 via-white to-amber-50 dark:from-amber-500/15 dark:via-neutral-900 dark:to-amber-500/10 border border-amber-300 dark:border-amber-500/30 flex items-center justify-between gap-3 shadow-inner">
           <div className="flex items-center gap-3">
             <button
+              type="button"
+              data-testid="reciters-stop-listening-btn"
               onClick={onTogglePlay}
-              className="w-10 h-10 rounded-full bg-amber-500 hover:bg-amber-400 text-neutral-950 flex items-center justify-center shadow-lg transition-transform active:scale-95 shrink-0 cursor-pointer"
+              aria-pressed={isPlaying}
+              aria-label={isPlaying ? 'إيقاف الاستماع' : 'تشغيل الاستماع'}
+              title={isPlaying ? 'إيقاف الاستماع' : 'تشغيل الاستماع'}
+              className="min-h-[48px] rounded-full bg-amber-500 hover:bg-amber-400 text-neutral-950 flex items-center gap-1.5 px-3.5 text-[13px] font-bold shadow-lg transition-all duration-300 active:scale-95 shrink-0 cursor-pointer motion-reduce:transition-none"
             >
-              {isPlaying ? <Pause className="w-5 h-5 fill-current" /> : <Play className="w-5 h-5 fill-current ml-0.5" />}
+              {isPlaying ? <Pause className="w-4 h-4 fill-current" aria-hidden="true" /> : <Play className="w-4 h-4 fill-current" aria-hidden="true" />}
+              <span>{isPlaying ? 'إيقاف الاستماع' : 'تشغيل الاستماع'}</span>
             </button>
             <div className="text-right">
               <div className="flex items-center gap-2">

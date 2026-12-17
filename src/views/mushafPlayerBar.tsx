@@ -1,4 +1,5 @@
 import React, { Dispatch, SetStateAction } from 'react';
+import { Pause, Play } from 'lucide-react';
 import {
   unifiedAudioEngine,
   SleepTimerState,
@@ -13,7 +14,10 @@ import { toArabicDigits } from '../utils/arabicNumbers';
  * الحالة ونداءات محرك الصوت الموحد تبقى في الأب
  * MushafView وتمرر عبر الإطار خصائص ونداءات بنفس
  * أسمائها، والمحرك مفرد على مستوى الوحدة يستورد من
- * موضعه فلا يتكرر.
+ * موضعه فلا يتكرر. زر «إيقاف الاستماع» بنصه أول الشريط
+ * (2026-12-17، لم يجده نواف على الهاتف فلم يكن موجوداً
+ * أصلاً): يوقف التلاوة فعلاً ويعود «تشغيل الاستماع»
+ * فيستأنف من الموضع نفسه.
  */
 
 export const MushafPlayerBar: React.FC<{
@@ -34,6 +38,8 @@ export const MushafPlayerBar: React.FC<{
   setCustomSleepMinutes: Dispatch<SetStateAction<string>>;
   currentSurahNumber: number;
   currentSurahName: string;
+  isPlaying?: boolean;
+  onToggleListening?: () => void;
 }> = ({
   hasAudioTrack,
   isDark,
@@ -52,23 +58,45 @@ export const MushafPlayerBar: React.FC<{
   setCustomSleepMinutes,
   currentSurahNumber,
   currentSurahName,
+  isPlaying = false,
+  onToggleListening,
 }) => {
   return (
     <>
       {/* مشغل المصحف الموحد: تمرير زمني وسرعة ومؤقت نوم (منقول من شريط الصوت القديم) */}
       {hasAudioTrack && (
-        <div dir="rtl" className="fixed bottom-[calc(env(safe-area-inset-bottom,0px)+76px)] inset-x-0 z-[65] px-3 pointer-events-none">
-          <div className={`max-w-lg mx-auto pointer-events-auto rounded-2xl border shadow-2xl px-3 py-2.5 space-y-2 ${isDark ? 'bg-[#1b1916]/95 border-amber-500/25 text-white' : 'bg-[#fffdf9]/95 border-[#d5c49e] text-[#2b2317]'}`}>
-            <div className="flex items-center gap-2 text-[11px] font-mono">
-              <span>{formatAudioTimestamp(audioCurrentTime)}</span>
-              <input
-                type="range" min={0} max={Math.max(0, audioDuration)} step={0.1}
-                value={Math.min(audioCurrentTime, audioDuration || audioCurrentTime)}
-                disabled={!audioDuration}
-                onChange={(e) => { const v = Number(e.target.value); setAudioCurrentTime(v); unifiedAudioEngine.seekTo(v); }}
-                aria-label="التمرير الزمني للتلاوة" className="flex-1 accent-[#1b8a4e] cursor-pointer"
-              />
-              <span>{formatAudioTimestamp(audioDuration)}</span>
+        <div dir="rtl" data-no-page-tap="true" className="relative z-20 w-full shrink-0 px-3 py-1 transition-all duration-300 ease-out motion-reduce:transition-none">
+          <div className={`max-w-lg mx-auto rounded-2xl border shadow-2xl px-3 py-2.5 space-y-2 transition-all duration-300 motion-reduce:transition-none ${isDark ? 'bg-[#1b1916]/95 border-amber-500/25 text-white' : 'bg-[#fffdf9]/95 border-[#d5c49e] text-[#2b2317]'}`}>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                data-testid="mushaf-stop-listening-btn"
+                onClick={onToggleListening}
+                aria-pressed={isPlaying}
+                aria-label={isPlaying ? 'إيقاف الاستماع' : 'تشغيل الاستماع'}
+                title={isPlaying ? 'إيقاف الاستماع' : 'تشغيل الاستماع'}
+                className="min-h-[48px] shrink-0 flex items-center gap-1.5 rounded-full px-4 text-[13px] font-bold cursor-pointer bg-[#1b8a4e] text-white shadow-lg transition-all duration-300 active:scale-95 motion-reduce:transition-none"
+              >
+                {isPlaying ? (
+                  <Pause className="w-4 h-4 fill-current" aria-hidden="true" />
+                ) : (
+                  <Play className="w-4 h-4 fill-current" aria-hidden="true" />
+                )}
+                <span>{isPlaying ? 'إيقاف الاستماع' : 'تشغيل الاستماع'}</span>
+              </button>
+              <div className="flex flex-1 items-center gap-2 text-[11px] font-mono min-w-0">
+                <span>{formatAudioTimestamp(audioCurrentTime)}</span>
+                <input
+                  type="range" min={0} max={Math.max(0, audioDuration)} step={0.1}
+                  value={Math.min(audioCurrentTime, audioDuration || audioCurrentTime)}
+                  disabled={!audioDuration}
+                  onChange={(e) => { const v = Number(e.target.value); setAudioCurrentTime(v); unifiedAudioEngine.seekTo(v); }}
+                  aria-label="التمرير الزمني للتلاوة" className="flex-1 min-w-0 accent-[#1b8a4e] cursor-pointer"
+                />
+                <span>{formatAudioTimestamp(audioDuration)}</span>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
               <button type="button" className="px-2 py-1 rounded-lg bg-black/5 dark:bg-white/10 font-bold cursor-pointer"
                 onClick={() => { const speeds = [1, 1.25, 1.5]; const next = speeds[(speeds.indexOf(playbackSpeed) + 1) % speeds.length]; setPlaybackSpeed(unifiedAudioEngine.setPlaybackRate(next)); }}
                 aria-label="سرعة التشغيل">{playbackSpeed}×</button>

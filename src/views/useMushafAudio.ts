@@ -50,6 +50,8 @@ export interface UseMushafAudioOptions {
   selectedAyah: PageAyah | null;
   setSelectedAyah: (ayah: PageAyah | null) => void;
   setIsPlayUntilOpen: (open: boolean) => void;
+  /** بدء التلاوة يغلق ورقة الآية بسلاسة فيظهر شريط المشغل بزر إيقاف الاستماع */
+  onPlaybackStart?: () => void;
   showToastRef: { current: (msg: string) => void };
   goToPageRef: { current: MushafGoToPage };
   currentSurahRef: { current: { number: number; name: string } };
@@ -69,6 +71,7 @@ export function useMushafAudio({
   selectedAyah,
   setSelectedAyah,
   setIsPlayUntilOpen,
+  onPlaybackStart,
   showToastRef,
   goToPageRef,
   currentSurahRef,
@@ -186,6 +189,7 @@ export function useMushafAudio({
     setPlayingAyahNumber(ayah.number);
     setIsPlayingAyahAudio(true);
     setHasAudioTrack(true);
+    onPlaybackStart?.();
 
     const currentIdxInPage = pageAyahs.findIndex(
       (a) => a.surah.number === ayah.surah.number && a.numberInSurah === ayah.numberInSurah
@@ -616,6 +620,25 @@ onLoadedMetadata: (dur) => setAudioDuration(dur),
   }
   };
 
+  // زر «إيقاف الاستماع» الواضح في شريط المشغل (2026-12-17):
+  // يوقف التلاوة فعلاً مع حفظ موضعها، وضغطة ثانية تستأنف
+  // من الموضع نفسه، وإن لم يبق مقطع نشط بدأ من الآية
+  // المختارة أو أول آية في الصفحة
+  const handleToggleListening = () => {
+    if (isPlayingAyahAudio || unifiedAudioEngine.isPlaying()) {
+      unifiedAudioEngine.pause();
+      setIsPlayingAyahAudio(false);
+      return;
+    }
+    if (unifiedAudioEngine.getActiveTrack()) {
+      unifiedAudioEngine.resume();
+      setIsPlayingAyahAudio(true);
+      return;
+    }
+    const targetAyah = selectedAyah || (pageAyahs.length > 0 ? pageAyahs[0] : null);
+    if (targetAyah) handlePlayAyahAudio(targetAyah);
+  };
+
   return {
     playUntilEndAyahNum,
     setPlayUntilEndAyahNum,
@@ -650,5 +673,6 @@ onLoadedMetadata: (dur) => setAudioDuration(dur),
     handleStartPlayUntil,
     handleSelectReciterFromSheet,
     handleTogglePlayFromSheet,
+    handleToggleListening,
   };
 }
