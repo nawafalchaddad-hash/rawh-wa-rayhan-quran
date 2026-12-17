@@ -46,7 +46,7 @@
         },
         {
           "path": "src/views/MushafView.tsx",
-          "sha256": "4dafddfd047c420bd606057614e78f6f9d6fbf2948b0f1d72380cff7e153befb"
+          "sha256": "9c76d9ccb4f6c81e16375b7be75d1087c97c1c4259d4c700f13515d514180e1d"
         },
         {
           "path": "src/views/useMushafAudio.ts",
@@ -66,7 +66,7 @@
         },
         {
           "path": "src/views/mushafLogic.ts",
-          "sha256": "67f793bd47e6d97c865430ad22dffb59d53e583849e3ae56574c17e2c2e92c73"
+          "sha256": "31b55e838248ff645e5363c69a0eabb5671f15bcad17db72822f904f331d8fa6"
         },
         {
           "path": "src/views/mushafOrnaments.tsx",
@@ -78,7 +78,7 @@
         },
         {
           "path": "src/views/mushafAyahSheet.tsx",
-          "sha256": "ff120a8286c0e52e2f36a1aa3dc6147816191791b897cb34aaa1f9a9e89e114d"
+          "sha256": "ae1feeda1ad3950ad942e499bd7bbf670126975fd2759622059fdcc8b9ab655f"
         },
         {
           "path": "src/views/mushafShareDialog.tsx",
@@ -94,11 +94,11 @@
         },
         {
           "path": "src/views/mushafLibraryModal.tsx",
-          "sha256": "0bb5fcc1c574ea1fc68f707378ef40d8f98963665bf623d42c706ae693a7ea33"
+          "sha256": "9fa2b13f24cbecdb52f40faa921e3e147b8c6e89b4c8c39de1d419986752db57"
         },
         {
           "path": "src/views/mushafPageFrame.tsx",
-          "sha256": "69de4c565873db72a6fa990bf26ab6e35aba6ad121884d4b7eebd53071467a9c"
+          "sha256": "d2a34f5d821768e71e789399c1f6d05c5693069502909a69eb967bf1fa6b8791"
         },
         {
           "path": "src/views/mushafPageViewport.tsx",
@@ -130,7 +130,7 @@
         },
         {
           "path": "src/views/mushafBottomBar.tsx",
-          "sha256": "82dd4a0dbda821c8745e9829349988cbb16bcb61f8b8e076845d2293d0b4cfc9"
+          "sha256": "6d433ef5c075c76ab1b4752e52f668891c2d0488319955d653e979cc147d4ebd"
         },
         {
           "path": "src/views/mushafPlayerBar.tsx",
@@ -138,7 +138,7 @@
         },
         {
           "path": "src/components/IslamicSettingsModal.tsx",
-          "sha256": "949088b9710d718caa1a4ce22d5907bc60bc3ccb69c1e599e49c23f7c92d6bac"
+          "sha256": "404318ace072ee9bfab9218a7574d9df2cdca4661a69f8f2f39ab6611bd6da97"
         },
         {
           "path": "src/data/hizb-quarters.ts",
@@ -599,11 +599,11 @@
         },
         {
           "path": "src/components/IslamicSettingsModal.tsx",
-          "sha256": "949088b9710d718caa1a4ce22d5907bc60bc3ccb69c1e599e49c23f7c92d6bac"
+          "sha256": "404318ace072ee9bfab9218a7574d9df2cdca4661a69f8f2f39ab6611bd6da97"
         },
         {
           "path": "public/sw.js",
-          "sha256": "960d51010f3eeb1063db3b8902913ee7b10eda84bd6fecbb144fbc79f398fbcf"
+          "sha256": "6333d9b2b30ebc0615755072ff9c466848bf20b134f8e59052aec3c7f515dd83"
         },
         {
           "path": "src/services/repoDataSource.ts",

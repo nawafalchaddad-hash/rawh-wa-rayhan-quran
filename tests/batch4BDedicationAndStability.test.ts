@@ -303,7 +303,7 @@ async function runTests() {
   const indexCssBlocker = readText('src/index.css');
   assert.ok(indexCssBlocker.includes('--theme-primary: #75571F;'), 'Gold daytime primary must pass 4.5:1 on the gold background');
   const ayahSheet = readText('src/views/mushafAyahSheet.tsx');
-  assert.ok(ayahSheet.includes('bg-[#187a44]'), 'Recitation button must pass 4.5:1 with white text');
+  assert.ok(ayahSheet.includes('الاستماع للآية') && ayahSheet.includes('text-[#1f2421]'), 'Listen row dark text on light menu must pass 4.5:1');
   const readme = readText('README.md');
   assert.ok(readme.includes('تفسير القرطبي معلّق حقوقياً'), 'README must announce the Qurtubi rights hold where it is mentioned');
   console.log('  ✓ Merge-blocker fixes verified.');
@@ -1056,8 +1056,8 @@ async function runTests() {
   for (const token of ['أفعال الآية الأولية', 'تلاوة من هذه الآية', 'القارئ الحالي:', 'تشغيل حتى آية من هذه السورة', 'الحفظ والتمييز', 'ثبّت هنا', 'انتقال إليه', 'إزالة التمييز', 'الدراسة', 'المزيد من خيارات الآية', 'في المفضلة', 'السابقة', 'التالية']) {
     assert.ok(sheetSource.includes(token), `Ayah sheet consensus menu must carry ${token}`);
   }
-  for (const label of ['تلاوة', 'تفسير', 'نسخ', 'مشاركة', 'مفضلة', 'فاصل', 'ملاحظة', 'أقل']) {
-    assert.ok(sheetText.includes(label), `Primary ayah action ${label} must render with a word`);
+  for (const label of ['تلاوة', 'نسخ', 'مشاركة', 'مفضلة', 'ملاحظة', 'أقل']) {
+    assert.ok(sheetText.includes(label), `Ayah menu action ${label} must render with a word`);
   }
   // نسخ الآية في الأب باسم السورة ورقمها، ونسخ التفسير في
   // المكتبة باسم مصدره الفعلي لا المطلوب عند البديل الاحتياطي
@@ -3534,7 +3534,7 @@ async function runTests() {
   assert.ok(cssText.includes('button[class]'), 'Touch rule must outrank small height classes');
   assert.ok(cssText.includes('min-height: 44px'), 'Touch targets must be at least 44px');
   assert.ok(
-    readText('src/views/mushafBottomBar.tsx').includes('grid-cols-[1fr_auto_1fr]'),
+    readText('src/views/mushafBottomBar.tsx').includes('flex items-center justify-between'),
     'Mushaf bottom bar must not overlap page number at 320px'
   );
   assert.ok(
@@ -3758,13 +3758,30 @@ async function runTests() {
     assert.ok(!topBar.includes('mushaf-zoom-in-btn'), 'top bar must carry no zoom buttons');
     assert.ok(!topBar.includes('mushaf-fullscreen-btn'), 'top bar must carry no fullscreen button');
     const controls = readText('src/views/mushafViewportControls.tsx');
-    // تبسيط نواف 2026-12-17: لا عدسة ولا كبسولة ولا متاهة،
-    // ثلاثة أزرار بنصها ظاهرة دائماً في المصحف
+    // ملاحظات نواف الثلاث 2026-12-17: تكبير بالقرص والضغطتين
+    // بلا أزرار دائمة، كبسولة مؤقتة − نسبة + إعادة، و«صفحة
+    // فقط» أسفل برمز ونص، وخيار إظهار أزرار التكبير دائماً
     assert.ok(!controls.includes('mushaf-zoom-lens-btn'), 'no lens maze');
-    assert.ok(!controls.includes('mushaf-zoom-capsule'), 'no capsule maze');
-    assert.ok(controls.includes('mushaf-pure-reading-btn'), 'pure reading button must be independent and always visible');
-    assert.ok(controls.includes('mushaf-zoom-in-btn') && controls.includes('تكبير'), 'zoom in button with visible text');
-    assert.ok(controls.includes('mushaf-zoom-out-btn') && controls.includes('تصغير'), 'zoom out button with visible text');
+    assert.ok(controls.includes('mushaf-zoom-capsule'), 'transient zoom capsule must exist');
+    assert.ok(controls.includes('isZoomCapsuleVisible'), 'capsule visibility must be transient');
+    assert.ok(controls.includes('mushaf-zoom-reset-btn') && controls.includes('إعادة'), 'capsule reset with text');
+    assert.ok(controls.includes('mushaf-zoom-in-btn') && controls.includes('تكبير'), 'capsule zoom in');
+    assert.ok(controls.includes('mushaf-zoom-out-btn') && controls.includes('تصغير'), 'capsule zoom out');
+    const bottomBar = readText('src/views/mushafBottomBar.tsx');
+    assert.ok(bottomBar.includes('mushaf-pure-reading-btn') && bottomBar.includes('صفحة فقط'),
+      'pure reading button with icon and text in bottom bar');
+    assert.ok(view.includes('showZoomButtons') && view.includes('3000'),
+      'capsule hides itself, option keeps it');
+    const settings = readText('src/components/IslamicSettingsModal.tsx');
+    assert.ok(settings.includes('إظهار أزرار التكبير دائماً'), 'show zoom buttons option in settings');
+    const ayahMenu = readText('src/views/mushafAyahSheet.tsx');
+    for (const item of ['نسخ الآية', 'علامة مرجعية', 'الاستماع للآية', 'المزيد من خيارات الآية']) {
+      assert.ok(ayahMenu.includes(item), `small ayah menu must carry ${item}`);
+    }
+    assert.ok(ayahMenu.includes('ayah-menu'), 'small ayah menu testid');
+    const library = readText('src/views/mushafLibraryModal.tsx');
+    assert.ok(library.includes('tafsir-half-sheet') && library.includes('h-[55dvh]'),
+      'tafsir content sheet starts half height');
     const playerBar = readText('src/views/mushafPlayerBar.tsx');
     assert.ok(playerBar.includes('mushaf-stop-listening-btn') && playerBar.includes('إيقاف الاستماع') && playerBar.includes('تشغيل الاستماع'),
       'clear stop listening button with visible text must exist');
@@ -3794,10 +3811,11 @@ async function runTests() {
     assert.ok(view.includes('rwrPureReadingGuard'), 'fallback back guard must exist');
     assert.ok(view.includes('صفحة فقط داخل التطبيق'), 'fallback must announce honestly');
     const controls = readText('src/views/mushafViewportControls.tsx');
-    assert.ok(controls.includes('صفحة فقط: ملء الشاشة بلا أشرطة ولا أزرار'),
-      'clear pure reading button must exist');
-    assert.ok(controls.includes('if (isPureReading) return null'),
-      'lens and capsule must vanish in pure reading');
+    const bottomBar = readText('src/views/mushafBottomBar.tsx');
+    assert.ok(bottomBar.includes('صفحة فقط: ملء الشاشة بلا أشرطة ولا أزرار'),
+      'clear pure reading button must exist in bottom bar');
+    assert.ok(controls.includes('if (isPureReading || !isZoomCapsuleVisible) return null'),
+      'capsule must vanish in pure reading');
     assert.ok(!controls.includes('mushaf-fullscreen-exit-btn'),
       'no exit button may remain over the pure page');
     const frame = readText('src/views/mushafPageFrame.tsx');
@@ -3825,8 +3843,11 @@ async function runTests() {
     assert.ok(surface.includes('overflow-hidden mx-auto'),
       'page box must clip scaled page inside its reserved surface');
     const controls = readText('src/views/mushafViewportControls.tsx');
-    assert.ok(controls.includes('z-30') && controls.includes('palette.capsuleBg'),
-      'controls row must be a solid reserved row below the page');
+    assert.ok(controls.includes('pointer-events-none') && controls.includes('pointer-events-auto'),
+      'transient capsule must not block page touch outside its buttons');
+    const bottomBar2 = readText('src/views/mushafBottomBar.tsx');
+    assert.ok(bottomBar2.includes('mushaf-pure-reading-btn'),
+      'pure button lives in reserved bottom bar below page');
     const gestures = readText('src/views/useMushafNavigationGestures.ts');
     assert.ok(gestures.includes('لمس زر أو شريط تحكم ليس إيماءة صفحة'),
       'native touchmove must not swallow button taps');
@@ -3837,7 +3858,7 @@ async function runTests() {
     const accessibility = readText('src/utils/accessibility.ts');
     assert.ok(accessibility.includes('صمام أمان ضد تجمّد اللمس'),
       'no stale inert may remain with no dialog open');
-    console.log('  ✓ Touch-freeze + reserved controls row verified.');
+    console.log('  ✓ Touch-freeze + clean page controls verified.');
   }
 
   console.log('\n=== ALL BATCH 4B/C & DEDICATION TESTS PASSED SUCCESSFULLY ===');
