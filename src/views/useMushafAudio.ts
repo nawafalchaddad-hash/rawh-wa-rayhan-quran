@@ -10,7 +10,9 @@ import {
 import {
   RECITERS_LIST,
   getSurahAudioUrl,
-  getReciterAyahOrSurahAudioUrl
+  getReciterAyahOrSurahAudioUrl,
+  getMp3QuranSurahAudioUrl,
+  getRecitationRoute
 } from '../data/recitersData';
 import { Reciter } from '../types';
 import { toArabicDigits } from '../utils/arabicNumbers';
@@ -181,11 +183,18 @@ export function useMushafAudio({
       setIsPlayingAyahAudio(false);
       return;
     }
-    const audioUrl = getReciterAyahOrSurahAudioUrl(
+    const currentRouteUrl = getReciterAyahOrSurahAudioUrl(
       reciterToUse,
       ayah.surah.number,
       ayah.numberInSurah
     );
+    // مسار MP3Quran إضافة صريحة بجانب الحالي، لا بديل يلغيه:
+    // يقرأ التفضيل عند كل ضغطة، وغياب توقيتاته يرجع معلناً
+    // إلى ملف الآية الحالي حيث وجد.
+    const mp3QuranAdditionUrl =
+      getRecitationRoute() === 'mp3quran-addition'
+        ? getMp3QuranSurahAudioUrl(reciterToUse, ayah.surah.number)
+        : null;
     setPlayingAyahNumber(ayah.number);
     setIsPlayingAyahAudio(true);
     setHasAudioTrack(true);
@@ -202,12 +211,26 @@ export function useMushafAudio({
       let timings: AyahTiming[] | null = null;
       let startAtSeconds = 0;
       let startsAtAyah = Boolean(reciterToUse.everyAyahFolder);
-      if (!reciterToUse.everyAyahFolder) {
+      let audioUrl = currentRouteUrl;
+      let usedMp3QuranAddition = false;
+      if (!reciterToUse.everyAyahFolder || mp3QuranAdditionUrl) {
         timings = await fetchSurahAyahTimings(reciterToUse.server, ayah.surah.number);
         if (playRequestTokenRef.current !== requestToken) return;
         const timing = timingForAyah(timings, ayah.numberInSurah);
-        if (timing) {
-          startAtSeconds = timing.startSeconds;
+        if (timing || ayah.numberInSurah === 1) {
+          if (mp3QuranAdditionUrl) {
+            audioUrl = mp3QuranAdditionUrl;
+            usedMp3QuranAddition = true;
+          }
+          startAtSeconds = timing?.startSeconds ?? 0;
+          startsAtAyah = true;
+        } else if (mp3QuranAdditionUrl && reciterToUse.everyAyahFolder) {
+          // الإضافة لا تسقط الحالي: بلا توقيتات MP3Quran موثقة
+          // لهذه الآية يبقى ملف الآية الحالي هو المشغَّل، معلناً.
+          timings = null;
+          showToast(
+            `لا توقيتات MP3Quran موثقة لآية ${ayah.surah.name} ${toArabicDigits(ayah.numberInSurah)} بصوت ${reciterToUse.name}، فبقي المسار الحالي كما هو`
+          );
           startsAtAyah = true;
         } else if (ayah.numberInSurah > 1) {
           showToast(
@@ -223,14 +246,14 @@ export function useMushafAudio({
         id: `mushaf-ayah-${ayah.surah.number}-${ayah.numberInSurah}-${reciterToUse.id}`,
         section: 'mushaf-ayah',
         title: startsAtAyah
-          ? `${ayah.surah.name} — آية ${toArabicDigits(ayah.numberInSurah)}`
+          ? `${ayah.surah.name} — آية ${toArabicDigits(ayah.numberInSurah)}${usedMp3QuranAddition ? ' · MP3Quran' : ''}`
           : `سورة ${ayah.surah.name}`,
         reciterName: reciterToUse.name,
         reciterId: reciterToUse.id,
         surahNumber: ayah.surah.number,
         ayahNumber: ayah.numberInSurah,
         pageNumber: currentPage,
-        trackKind: reciterToUse.everyAyahFolder ? 'ayah' : 'surah',
+        trackKind: usedMp3QuranAddition || !reciterToUse.everyAyahFolder ? 'surah' : 'ayah',
         startAtSeconds,
         // لا تُسجَّل الصفحة مستمعة إلا باكتمال آياتها كلها فعلياً في المحرك
         ayahsOnPageCount: currentIdxInPage >= 0 ? pageAyahs.length : undefined,
@@ -500,8 +523,13 @@ export function useMushafAudio({
         )} إلى ${toArabicDigits(queue[queue.length - 1].numberInSurah)}`
       );
     };
-    // ملفات آية مفردة: النطاق والتكرار يعملان آية آية دائماً.
-    if (selectedReciter.everyAyahFolder) {
+    // ملفات آية مفردة في المسار الحالي: النطاق والتكرار آية آية.
+    // وفي إضافة MP3Quran يُحدّ النطاق بتوقيتات ملف السورة،
+    // فإن غابت بقي نطاق المسار الحالي معلناً لا مكسوراً.
+    if (
+      selectedReciter.everyAyahFolder &&
+      getRecitationRoute() !== 'mp3quran-addition'
+    ) {
       startRange();
       return;
     }
@@ -520,6 +548,13 @@ export function useMushafAudio({
         queue[queue.length - 1].numberInSurah
       );
       if (first && last) {
+        startRange();
+        return;
+      }
+      if (selectedReciter.everyAyahFolder) {
+        showToast(
+          `لا توقيتات MP3Quran موثقة لنطاق ${selectedAyah.surah.name} بصوت ${selectedReciter.name}، فبقي نطاق المسار الحالي كما هو`
+        );
         startRange();
         return;
       }

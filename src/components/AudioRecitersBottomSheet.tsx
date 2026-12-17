@@ -10,7 +10,7 @@ import {
   Star,
   RefreshCw
 } from 'lucide-react';
-import { RECITERS_LIST, syncRecitersFromMp3QuranApi, RECITERS_CATALOG_EVENT } from '../data/recitersData';
+import { RECITERS_LIST, syncRecitersFromMp3QuranApi, RECITERS_CATALOG_EVENT, getRecitationRoute, setRecitationRoute, RecitationRoute } from '../data/recitersData';
 import { Reciter } from '../types';
 import { toArabicDigits } from '../utils/arabicNumbers';
 import { getRecentReciterIds, RECENT_RECITERS_EVENT } from '../utils/recentReciters';
@@ -50,6 +50,7 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
   const [isSyncingReciters, setIsSyncingReciters] = useState(false);
   const [syncMessage, setSyncMessage] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
   const [, setCatalogVersion] = useState(0);
+  const [recitationRoute, setRecitationRouteState] = useState<RecitationRoute>(() => getRecitationRoute());
 
   // مزامنة حية مضبوطة — الخطوة 23: زر تحديث يجلب قراء
   // MP3Quran الجدد ويدمجهم في الكتالوج؛ روايتهم تعلن غير
@@ -272,6 +273,39 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
               {syncMessage.text}
             </p>
           )}
+        </div>
+
+        {/* توجيه التلاوة: إضافة MP3Quran بجانب المسار الحالي، لا بديل عنه */}
+        <div className="space-y-1.5" data-testid="recitation-route-selector">
+          <div className="text-[11px] font-extrabold text-stone-600 dark:text-neutral-400">
+            مسار تلاوة الآية
+          </div>
+          <div className="grid grid-cols-2 gap-1.5" role="group" aria-label="مسار تلاوة الآية">
+            <button
+              type="button"
+              data-testid="recitation-route-current"
+              aria-pressed={recitationRoute === 'current'}
+              onClick={() => { setRecitationRoute('current'); setRecitationRouteState('current'); }}
+              className={`min-h-[44px] px-2 py-2 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${recitationRoute === 'current' ? 'bg-amber-500 text-neutral-950 border-amber-400' : 'bg-stone-100 dark:bg-white/5 text-stone-700 dark:text-neutral-300 border-stone-200 dark:border-white/10'}`}
+            >
+              المسار الحالي
+              <span className="block text-[10px] font-semibold opacity-80">ملف آية EveryAyah حيث وجد</span>
+            </button>
+            <button
+              type="button"
+              data-testid="recitation-route-mp3quran"
+              aria-pressed={recitationRoute === 'mp3quran-addition'}
+              onClick={() => { setRecitationRoute('mp3quran-addition'); setRecitationRouteState('mp3quran-addition'); }}
+              className={`min-h-[44px] px-2 py-2 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${recitationRoute === 'mp3quran-addition' ? 'bg-amber-500 text-neutral-950 border-amber-400' : 'bg-stone-100 dark:bg-white/5 text-stone-700 dark:text-neutral-300 border-stone-200 dark:border-white/10'}`}
+            >
+              إضافة MP3Quran
+              <span className="block text-[10px] font-semibold opacity-80">ملف سورة + توقيت الآية</span>
+            </button>
+          </div>
+          <p className="text-[11px] leading-relaxed text-stone-600 dark:text-neutral-400">
+            الإضافة بجانب الحالي لا بديل عنه: بث من MP3Quran.net منسوباً للقارئ والمصدر،
+            فإن غابت توقيتات الآية بقي المسار الحالي كما هو مع إعلان ذلك. لا حذف لأي قارئ أو مصدر.
+          </p>
         </div>
 
         {/* شريط الوصول السريع للمفضلين (بمعرفات الكتالوج وحارس توفر السورة) */}

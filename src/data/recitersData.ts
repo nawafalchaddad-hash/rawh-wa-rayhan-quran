@@ -643,3 +643,46 @@ export function getReciterAyahOrSurahAudioUrl(
   }
   return getSurahAudioUrl(reciter.server, surahNumber);
 }
+
+
+/**
+ * توجيه التلاوة إضافةً لا بديلاً (قرار المالك 2026-12-17):
+ * المسار الحالي باقٍ كما هو — EveryAyah لملف الآية حيث وجد،
+ * وMP3Quran لملف السورة لمن لا ملف آية له. ومسار «إضافة
+ * MP3Quran» خيار صريح بجانبه: ملف السورة من MP3Quran.net
+ * مع توقيتات آياته الموثقة للبدء من الآية المضغوطة، فإن
+ * غابت التوقيتات رجع معلناً إلى المسار الحالي فلا يضيع شيء.
+ * البث من المصدر منسوباً للقارئ وMP3Quran.net، بلا تضمين
+ * ولا إعادة استضافة ولا حذف EveryAyah أو أي قارئ.
+ */
+export type RecitationRoute = 'current' | 'mp3quran-addition';
+export const RECITATION_ROUTE_KEY = 'rwr_recitation_route_v1';
+export const RECITATION_ROUTE_EVENT = 'rwr-recitation-route-changed';
+
+export function getRecitationRoute(): RecitationRoute {
+  try {
+    return localStorage.getItem(RECITATION_ROUTE_KEY) === 'mp3quran-addition'
+      ? 'mp3quran-addition'
+      : 'current';
+  } catch {
+    return 'current';
+  }
+}
+
+export function setRecitationRoute(route: RecitationRoute): void {
+  try {
+    localStorage.setItem(RECITATION_ROUTE_KEY, route);
+  } catch {
+    // التفضيل تحسين؛ التشغيل يقرأ القيمة عند كل ضغطة
+  }
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(RECITATION_ROUTE_EVENT, { detail: { route } }));
+  }
+}
+
+/** رابط ملف سورة MP3Quran لقارئ بعينه، أو null إن لا خادم أو السورة غير مسجلة عنده. */
+export function getMp3QuranSurahAudioUrl(reciter: Reciter, surahNumber: number): string | null {
+  if (!reciter.server) return null;
+  if (reciter.surahNumbers && !reciter.surahNumbers.includes(surahNumber)) return null;
+  return getSurahAudioUrl(reciter.server, surahNumber);
+}

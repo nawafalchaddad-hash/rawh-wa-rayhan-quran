@@ -2643,6 +2643,27 @@ async function runTests() {
   assert.ok(recitersDataText.includes('لم يتغير الكتالوج الحالي'), 'Fetch failure must state the catalog is untouched');
   assert.ok(recitersDataText.includes('RECITERS_LIST.push(...added)'), 'New reciters merge into the live catalog itself');
   assert.equal(recitersDataText.includes("schoolId: 'asim'"), false, 'Old default Hafs attribution for synced reciters must be gone');
+  // إضافات لا بدائل: مسار MP3Quran خيار بجانب الحالي،
+  // وEveryAyah باقٍ، وغياب التوقيتات يرجع معلناً لا صامتاً
+  assert.ok(recitersSheetText.includes('data-testid="recitation-route-mp3quran"'), 'MP3Quran addition route must be visible in reciters sheet');
+  assert.ok(recitersSheetText.includes('الإضافة بجانب الحالي لا بديل عنه'), 'Route addition must state it replaces nothing');
+  assert.ok(recitersDataText.includes("export type RecitationRoute = 'current' | 'mp3quran-addition'"), 'Recitation route type must keep current route');
+  assert.ok(recitersDataText.includes('everyayah.com/data/'), 'EveryAyah route must remain');
+  const mushafAudioRouteText = readText('src/views/useMushafAudio.ts');
+  assert.ok(mushafAudioRouteText.includes('getMp3QuranSurahAudioUrl'), 'Mushaf audio must route the MP3Quran addition');
+  assert.ok(mushafAudioRouteText.includes('فبقي المسار الحالي كما هو'), 'Missing MP3Quran timings must fall back announced');
+  const routeModule = await import('../src/data/recitersData');
+  const routeStore: Record<string, string> = {};
+  (globalThis as any).localStorage = {
+    getItem: (key: string) => routeStore[key] ?? null,
+    setItem: (key: string, value: string) => { routeStore[key] = String(value); },
+    removeItem: (key: string) => { delete routeStore[key]; },
+  };
+  assert.equal(routeModule.getRecitationRoute(), 'current', 'Current route remains the default');
+  routeModule.setRecitationRoute('mp3quran-addition');
+  assert.equal(routeModule.getRecitationRoute(), 'mp3quran-addition', 'MP3Quran addition route persists when chosen');
+  assert.ok(routeModule.RECITERS_LIST.length >= 245, 'No reciter deleted by route addition');
+  assert.ok(routeModule.RECITERS_LIST.some((r: any) => r.everyAyahFolder), 'EveryAyah reciters remain');
   console.log('  \u2713 Controlled live reciters sync verified.');
 
   // الخطوة 23: نقر كلمة من الآية لفتح معجمها مع إلغاء
