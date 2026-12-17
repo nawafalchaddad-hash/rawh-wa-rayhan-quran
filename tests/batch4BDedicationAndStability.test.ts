@@ -1352,7 +1352,7 @@ async function runTests() {
   assert.ok(mushafView.includes("from './mushafLibraryModal'"), 'MushafView must import its library modal module');
   assert.ok(!mushafView.includes('LIBRARY MODAL'), 'Library modal must leave MushafView');
   assert.ok(!mushafView.includes('TAFSIR & QURANIC LIBRARY WINDOW'), 'Library window must leave MushafView');
-  assert.equal(LINGUISTIC_OPTIONS.length, 9, 'Library must keep its nine tabs');
+  assert.equal(LINGUISTIC_OPTIONS.length, 10, 'Library keeps nine tabs plus the OpenITI addition');
   // فتح النافذة وتبويباتها ونسخ التفسير باسم مصدره الفعلي
   // وتفسير الصفحة كاملة: نداءات الأب كما هي
   const libCalls: any[] = [];
@@ -1411,11 +1411,11 @@ async function runTests() {
     libButtonByText(opt.title).props.onClick();
   }
   const libTabCalls = libCalls.splice(0);
-  assert.equal(libTabCalls.length, 18, 'Nine tabs must each set mode then tab');
+  assert.equal(libTabCalls.length, 20, 'Ten tabs must each set mode then tab');
   assert.deepEqual(
     libTabCalls.filter((c) => c[0] === 'tab').map((c) => c[1]),
     LINGUISTIC_OPTIONS.map((o) => o.id),
-    'Nine tabs must call parent tab setter in order'
+    'Ten tabs must call parent tab setter in order'
   );
   assert.ok(libTabCalls.filter((c) => c[0] === 'mode').every((c) => c[1] === 'ayah'), 'Tabs must return to ayah mode');
   // نسخ التفسير باسم مصدره الفعلي مع الآية ومرجعها والتنبيه
@@ -3110,7 +3110,7 @@ async function runTests() {
     assert.equal(libHookApi.readerFontSize, 20, 'Library hook must keep reader font size');
     assert.equal(libHookApi.pageTafsirError, null, 'Library hook must start without page tafsir error');
     assert.deepEqual(libHookApi.pageTafsirItems, [], 'Library hook must start without page tafsir items');
-    assert.equal(LINGUISTIC_OPTIONS.length, 9, 'Library hook serves the nine tabs');
+    assert.equal(LINGUISTIC_OPTIONS.length, 10, 'Library hook serves nine tabs plus OpenITI addition');
     const libHookAyah: any = { number: 262, numberInSurah: 255, surah: { number: 2, name: 'البقرة' }, text: 'آية الكرسي' };
     await libHookApi.loadLibraryData(libHookAyah, LINGUISTIC_OPTIONS.find((o) => o.id === 'qurtubi'));
     assert.ok(libHookFetches.some((u) => u.includes('/data/tafsir-by-page.json')), 'Offline tafsir load must fall back to local Muyassar file');
@@ -3360,6 +3360,37 @@ async function runTests() {
     getCachedTafsirSync('qurtubi', 46, 17),
     null,
     'Prebundled Qurtubi text must not be served while the rights hold is on'
+  );
+  // إضافة قرطبي OpenITI بجانب المعلّق لا بديلاً عنه:
+  // تبويب مستقل، نسبة ومشاركة بالمثل، ومحلل لا ينسب
+  // مقطع آية إلى أخرى
+  const openItiOption = LINGUISTIC_OPTIONS.find((o) => o.id === 'qurtubi-openiti');
+  assert.ok(openItiOption, 'OpenITI Qurtubi addition tab must exist');
+  assert.ok(LINGUISTIC_OPTIONS.some((o) => o.id === 'qurtubi'), 'Original Qurtubi tab remains beside the addition');
+  assert.ok(openItiOption!.sourceBook.includes('CC BY-NC-SA 4.0'), 'OpenITI license must be visible in source');
+  assert.ok(openItiOption!.sourceBook.includes('مشاركة بالمثل'), 'Share-alike must be visible in source');
+  assert.ok(openItiOption!.description.includes('لا بديل عنه ولا رفع لتعليقه'), 'Addition must state it replaces nothing');
+  const { extractOpenItiQurtubiAyah, QURTUBI_OPENITI_ATTRIBUTION } = await import(
+    '../src/data/quranLinguistics'
+  );
+  assert.ok(QURTUBI_OPENITI_ATTRIBUTION.includes('altafsir.com'), 'Segment-boundary source must be disclosed');
+  const openItiSample = [
+    '#####OpenITI#',
+    '#META#Header#End#',
+    '### | سورة البقرة',
+    '# {الله لا إله إلا هو الحي القيوم 255}',
+    '~~ هذا مقطع آية الكرسي من القرطبي وفيه بيان طويل كافٍ للتحقق من الاستخراج وعدم خلطه بغيره من المقاطع المجاورة في النص.',
+    '~~ تتمة مقطع آية الكرسي بلا علامة آية أخرى حتى يثبت أن الحد يقف عند المقطع التالي وحده لا قبله ولا بعده.',
+    '# {لا إكراه في الدين 256}',
+    '~~ هذا مقطع الآية التالية ولا يجوز أن يدخل في مقطع آية الكرسي عند الاستخراج الصحيح للمقطع المطلوب وحده.',
+  ].join('\n');
+  const extracted255 = extractOpenItiQurtubiAyah(openItiSample, 2, 255, 'البقرة', 'الله لا إله إلا هو الحي القيوم');
+  assert.ok(extracted255?.includes('مقطع آية الكرسي'), 'OpenITI parser must extract the requested ayah segment');
+  assert.equal(extracted255?.includes('مقطع الآية التالية'), false, 'OpenITI parser must not leak the next ayah segment');
+  assert.equal(
+    extractOpenItiQurtubiAyah(openItiSample, 2, 999, 'البقرة', 'نص غير موجود أبداً في العينة'),
+    null,
+    'OpenITI parser must return null rather than guess an unproven segment'
   );
   const adhanViewText = readText('src/components/AdhanView.tsx');
   assert.ok(

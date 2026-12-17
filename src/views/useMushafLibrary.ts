@@ -236,7 +236,8 @@ export function useMushafLibrary({
         ayah.surah.number,
         ayah.numberInSurah,
         ayah.number,
-        currentPage
+        currentPage,
+        { surahName: ayah.surah.name, ayahText: ayah.text }
       );
       setLibraryContent(tafsirResult.text);
       setLibraryTafsirResult(tafsirResult);
