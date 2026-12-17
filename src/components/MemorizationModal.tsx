@@ -606,6 +606,7 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
       className="fixed inset-0 z-50 bg-[#F6F2E9] dark:bg-[#0C1815] text-[#1C1B18] dark:text-[#F6F2E9] font-sans overflow-y-auto overflow-x-hidden flex flex-col animate-fade-in select-none"
       role="dialog"
       aria-modal="true"
+        data-dialog-variant="fullscreen"
       aria-labelledby="memorization-modal-title"
     >
       <audio
@@ -643,9 +644,10 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
                   stopPlayback();
                   onClose();
                 }}
-                className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] border border-[#C59B27]/55 text-xs font-bold flex items-center gap-1.5 transition active:scale-95 rwr-focus shrink-0"
-                title="العودة وحفظ التقدم"
-                aria-label="العودة"
+                data-dialog-close
+                className="min-h-[48px] px-3 py-1.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] border border-[#C59B27]/55 text-xs font-bold flex items-center gap-1.5 transition active:scale-95 rwr-focus shrink-0"
+                title="إغلاق الحفظ والعودة وحفظ التقدم"
+                aria-label="إغلاق الحفظ والعودة"
               >
                 <ArrowRight className="w-4 h-4 shrink-0" />
                 <span>العودة</span>
@@ -1560,9 +1562,6 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
                         return (
                           <div
                             key={`${ayah.surahNumber}-${ayah.ayahNumber}`}
-                            onClick={() => {
-                              if (isTextHidden) toggleRevealSingleAyah(ayah.ayahNumber);
-                            }}
                             className={`p-3.5 sm:p-4 rounded-2xl border transition ${
                               isHidden
                                 ? 'bg-[#FAF7F0]/70 dark:bg-[#0F2E26]/60 border-[#C59B27]/55 cursor-pointer hover:border-[#059669]'
@@ -1574,9 +1573,15 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
                                 الآية {toArabicDigits(ayah.ayahNumber)}
                               </span>
                               {isTextHidden && (
-                                <span className="text-[11px] text-[#047857] dark:text-[#D4AF47] font-semibold">
+                                <button
+                                  type="button"
+                                  aria-label={isHidden ? `كشف الآية ${ayah.ayahNumber} للتحقق` : `إخفاء الآية ${ayah.ayahNumber}`}
+                                  aria-expanded={!isHidden}
+                                  onClick={() => toggleRevealSingleAyah(ayah.ayahNumber)}
+                                  className="min-h-12 px-3 rounded-lg text-[11px] text-[#047857] dark:text-[#D4AF47] font-semibold cursor-pointer"
+                                >
                                   {isHidden ? 'اضغط لكشف الآية والتحقق' : 'تم الكشف (اضغط للإخفاء)'}
-                                </span>
+                                </button>
                               )}
                             </div>
 

@@ -12,6 +12,7 @@ import {
 import { sanitizeQuranText } from '../utils/arabicTextSanitizer';
 import { toArabicDigits } from '../utils/arabicNumbers';
 import { apiUrl } from '../utils/apiBase';
+import { getUnifiedQuranData } from '../utils/quranDataProvider';
 import {
   PageAyah,
   AyahLineSegment,
@@ -282,9 +283,47 @@ function mapAlQuranCloudPayload(cloudJson: any): PageAyah[] | null {
 }
 
 /**
+ * صفحة من quran.json المحلي المصدّق وحده، بلا أي شبكة خارجية:
+ * إصلاح موانع الدمج 2026-12-17 — صفحة غير مكيشة كانت تفشل
+ * بلا إنترنت رغم وجود النص كاملاً محلياً. لا byLine هنا،
+ * فيوزع النص على الأسطر تقديرياً كما في مسار alquran.cloud،
+ * وتُرقّى الذاكرة لاحقاً ببيانات الأسطر الدقيقة عند عودة الشبكة.
+ */
+export async function fetchLocalMushafPage(page: number): Promise<PageAyah[]> {
+  try {
+    const surahs = await getUnifiedQuranData();
+    const out: PageAyah[] = [];
+    let global = 0;
+    for (const surah of surahs) {
+      for (const ayah of surah.ayahs) {
+        global++;
+        if (ayah.page !== page) continue;
+        const meta = SURAHS_LIST.find((s) => s.number === surah.number);
+        out.push({
+          number: global,
+          numberInSurah: ayah.number,
+          text: sanitizeQuranText(ayah.text),
+          juz: ayah.juz,
+          hizbQuarter: 1,
+          surah: {
+            number: surah.number,
+            name: meta ? meta.name : surah.name,
+            englishName: meta ? meta.englishName : surah.englishName || '',
+          },
+        });
+      }
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+/**
  * Fetch exact word-by-word & line_number (1..15) data across ALL 604 pages:
  * Races our cached server route (/api/quran/page/:page) with api.quran.com and api.alquran.cloud
  * so real Quran text renders immediately without ever falling back to placeholder text.
+ * بلا شبكة أو عند فشل المصادر الخارجية: quran.json المحلي.
  */
 export async function fetchAndCacheMushafPage(page: number): Promise<PageAyah[]> {
   const cached = getCachedMushafPageSync(page);
@@ -297,6 +336,16 @@ export async function fetchAndCacheMushafPage(page: number): Promise<PageAyah[]>
   }
 
   const promise = (async (): Promise<PageAyah[]> => {
+    // دون شبكة: المحلي فوراً بلا انتظار مهلات خارجية
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      const local = await fetchLocalMushafPage(page);
+      if (local.length > 0) {
+        saveMushafPageToCache(page, local);
+        return local;
+      }
+      if (cached && cached.length > 0) return cached;
+      return [];
+    }
     const serverAttempt = fetchJsonWithTimeout(apiUrl(`/api/quran/page/${page}`), 4500)
       .then((json) => mapServerQuranPagePayload(page, json))
       .catch(() => null);
@@ -351,6 +400,12 @@ export async function fetchAndCacheMushafPage(page: number): Promise<PageAyah[]>
       return firstValid;
     }
 
+    // فشلت المصادر الخارجية كلها: النص المحلي المصدّق
+    const local = await fetchLocalMushafPage(page);
+    if (local.length > 0) {
+      saveMushafPageToCache(page, local);
+      return local;
+    }
     if (cached && cached.length > 0) return cached;
     return [];
   })();
@@ -584,6 +639,8 @@ export interface MushafDisplayPrefs {
   sideProgressEnabled: boolean;
   autoPlayNextPage: boolean;
   defaultTafsirId: string;
+  /** إظهار أزرار التكبير دائماً لمن لا يستطيع القرص (افتراضياً كبسولة مؤقتة فقط) */
+  showZoomButtons: boolean;
 }
 
 // استهلاك إعدادات عرض المصحف الموصولة (الخطوة 23): كانت مفاتيحها تحفظ
@@ -605,9 +662,12 @@ export function readMushafDisplayPrefs(): MushafDisplayPrefs {
         tajweedPrimary !== null
           ? tajweedPrimary === 'true'
           : localStorage.getItem('rwr_tajweed_enabled_v1') === 'true',
-      sideProgressEnabled: localStorage.getItem('rwr_side_progress_enabled_v1') !== 'false',
+      // الخط الجانبي بسماعته أزيل بطلب المالك: مطفأ افتراضياً
+      // وللجميع بمفتاح جديد، وإظهاره خيار صريح من الإعدادات وحده
+      sideProgressEnabled: false, // إزالة حاسمة بطلب المالك: الخط الجانبي لا يظهر مهما كان الاختيار القديم
       autoPlayNextPage: localStorage.getItem('rwr_auto_play_next_page_v1') !== 'false',
       // معرف الإعدادات saadi يقابل تبويب المكتبة saddi
+      showZoomButtons: localStorage.getItem('rwr_show_zoom_buttons_v1') === 'true',
       defaultTafsirId: (() => {
         const raw = localStorage.getItem('rwr_default_tafsir_source_v1') || 'saadi';
         return raw === 'saadi' ? 'saddi' : raw;
@@ -618,9 +678,10 @@ export function readMushafDisplayPrefs(): MushafDisplayPrefs {
       scrollMode: 'page-flip',
       focusEnabled: true,
       tajweedEnabled: false,
-      sideProgressEnabled: true,
+      sideProgressEnabled: false,
       autoPlayNextPage: true,
       defaultTafsirId: 'saddi',
+      showZoomButtons: false,
     };
   }
 }

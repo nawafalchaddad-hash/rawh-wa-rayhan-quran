@@ -235,9 +235,9 @@ assert.strictEqual(
   'طبقة نص التجويد مفقودة'
 );
 assert.strictEqual(
-  gesturesContent.includes('وضع التركيز: نقر مزدوج في متن الصفحة يخفي الأشرطة أو يظهرها'),
+  gesturesContent.includes('النقر المزدوج يكبر إلى 200٪'),
   true,
-  'وضع التركيز بالنقر المزدوج مفقود'
+  'النقر المزدوج للتكبير مفقود'
 );
 assert.strictEqual(mushafContent.includes('MushafPageFrame'), true, 'إطار صفحة المصحف غير موصول');
 console.log('✓ نجح: قارئ المصحف يلتزم بتوكنز RWR وحماية النص القرآني الشريف');

@@ -96,11 +96,12 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#0F2E26]/45 dark:bg-black/70 backdrop-blur-sm animate-fade-in select-none">
+    <div onClick={onClose} className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#0F2E26]/45 dark:bg-black/70 backdrop-blur-sm animate-fade-in select-none">
       <div
-        className="relative w-full max-w-lg max-h-[92vh] bg-[#FFFDF8] dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#243B34] rounded-3xl shadow-2xl flex flex-col overflow-hidden text-[#1C1B18] dark:text-[#F6F2E9]"
+        className="rwr-dialog-panel relative w-full max-w-lg max-h-[92vh] bg-[#FFFDF8] dark:bg-[#142621] border border-[#D8D1C0] dark:border-[#243B34] rounded-3xl shadow-2xl flex flex-col overflow-hidden text-[#1C1B18] dark:text-[#F6F2E9]"
         role="dialog"
         aria-modal="true"
+        data-dialog-variant="modal"
         aria-label="إعدادات التنبيهات"
         onClick={(e) => e.stopPropagation()}
       >
@@ -121,6 +122,8 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
           </div>
 
           <button
+            data-dialog-close
+            aria-label="إغلاق إعدادات التنبيهات"
             onClick={onClose}
             className="p-1.5 text-[#545149] dark:text-[#B8B3A6] hover:text-[#0F2E26] dark:hover:text-[#F6F2E9] rounded-xl bg-[#F6F2E9] dark:bg-[#142621] hover:bg-[#FAF7F0] dark:hover:bg-[#1B332C] border border-[#D8D1C0] dark:border-[#243B34] transition"
           >

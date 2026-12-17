@@ -115,7 +115,7 @@ function centerAssets(source: string): OfflinePackAsset[] {
  * الأحجام دقيقة من ملفات المستودع بتاريخ 2026-12-15:
  * quran.json ‏1,648,564 + surahs.json ‏36,970 + الخط 87,760؛
  * الميسر 4,443,409؛ الأذكار والأدعية والأسماء مضمنة في الكود
- * (azkar.ts ‏65,715 + duas.json ‏88,088 + asma-allah.json ‏55,926)؛
+ * (azkar.ts ‏65,715 + duas.json ‏88,035 + asma-allah.json ‏55,897)؛
  * ملفات مركز تفسير 685 ملفاً مجموعها 31,547,741 بايت.
  */
 export const OFFLINE_PACKS: OfflinePack[] = [
@@ -165,7 +165,7 @@ export const OFFLINE_PACKS: OfflinePack[] = [
     title: 'الأذكار والأدعية وأسماء الله الحسنى',
     description: 'مضمنة في كود التطبيق نفسه (94 ذكراً و123 دعاءً و99 اسماً)، فلا تنزيل منفصلاً لها',
     category: 'adhkar',
-    sizeBytes: 65715 + 88088 + 55926,
+    sizeBytes: 65715 + 88035 + 55897,
     cacheName: OFFLINE_PACK_CACHE_NAME,
     bundled: true,
     essential: true,

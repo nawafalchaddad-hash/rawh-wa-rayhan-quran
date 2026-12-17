@@ -61,8 +61,19 @@ import { DedicationPage } from './components/DedicationPage';
 import { MushafView } from './views/MushafView';
 import { AudioSharePage } from './components/AudioSharePage';
 import { isAudioSharePathname } from './utils/audioShareCard';
-import { SplashScreen, shouldShowSplashOnLaunch } from './components/SplashScreen';
+import {
+  SplashScreen,
+  shouldShowSplashOnLaunch,
+  shouldReshowSplashOnResume,
+} from './components/SplashScreen';
 import { SwUpdateBanner } from './components/SwUpdateBanner';
+import { BottomNav } from './components/BottomNav';
+import {
+  getMushafSettings,
+  setMushafThemeMatch,
+  MUSHAF_SETTINGS_CHANGED_EVENT,
+  MushafSettings,
+} from './utils/mushafSettings';
 
 type AppView =
   | 'dashboard'
@@ -139,26 +150,41 @@ function readCurrentPrayerSettings(): {
 
 export default function App() {
   const isOnline = useOnlineStatus();
+  // وجهة الفتح (طلب المالك 2026-12-16): بعد شاشة البداية
+  // بالدعاء والشعار يفتح المصحف على آخر موضع قراءة محفوظ،
+  // وأول مرة بلا موضع على الفاتحة صفحة 1 (getLastViewedPage).
+  // روابط الإهداء والاستماع والأذان المباشرة كما هي، والرئيسية
+  // باقية من التنقل السفلي.
   const [currentView, setCurrentView] = useState<AppView>(() =>
     typeof window !== 'undefined' && isAudioSharePathname(window.location.pathname)
       ? 'listen'
       : typeof window !== 'undefined' && isDedicationPathname(window.location.pathname)
         ? 'dedication'
-        : 'dashboard'
+        : typeof window !== 'undefined' &&
+            shouldShowSplashOnLaunch(window.location.pathname, window.location.search)
+          ? 'mushaf'
+          : 'dashboard'
   );
-  // شاشة البداية (الخطوة 23): لحظة إهداء عند كل فتح من الجذر
-  // العادي فقط، لا في /dedication ولا /listen ولا رابط إشعار
-  // الأذان. طبقة فوق التطبيق المهيأ خلفها فلا تحجب تهيئته.
+  // شاشة البداية (الخطوة 23): لحظة إهداء عند كل فتح طبيعي
+  // مهما كان مسار الاستضافة، لا في صفحة الإهداء ولا بطاقة
+  // الاستماع ولا رابط إشعار الأذان المباشرة. طبقة فوق
+  // التطبيق المهيأ خلفها فلا تحجب تهيئته.
   const [isSplashVisible, setIsSplashVisible] = useState<boolean>(() =>
     typeof window !== 'undefined' &&
     shouldShowSplashOnLaunch(window.location.pathname, window.location.search)
   );
+  // مفتاح إعادة تركيب شاشة البداية عند كل فتح جديد، فلا يرث
+  // الفتح الثاني تثبيتاً أو تلاشياً من الفتح الأول
+  const [splashLaunchKey, setSplashLaunchKey] = useState<number>(0);
   const [selectedHadithBookId, setSelectedHadithBookId] = useState<HadithBookId>('bukhari');
   const [selectedHadithNumber, setSelectedHadithNumber] = useState<number | null>(null);
   const [currentPage, setCurrentPage] = useState<number>(() => getLastViewedPage());
   const [isNightMode, setIsNightMode] = useState<boolean>(() => getSavedNightMode());
   const [colorTheme, setColorTheme] = useState<ColorThemeId>(() => getSavedColorTheme());
   const [isThemeMenuOpen, setIsThemeMenuOpen] = useState<boolean>(false);
+  const [mushafMatchTheme, setMushafMatchTheme] = useState<boolean>(
+    () => getMushafSettings().appearanceMode === 'theme'
+  );
   const [isPrayerTimesOpen, setIsPrayerTimesOpen] = useState<boolean>(false);
   const [isDownloadsOpen, setIsDownloadsOpen] = useState<boolean>(false);
   const [isUnifiedSearchOpen, setIsUnifiedSearchOpen] = useState<boolean>(false);
@@ -215,6 +241,51 @@ export default function App() {
     if (activeAdhanAlert) setIsSplashVisible(false);
   }, [activeAdhanAlert]);
 
+  // كل فتح طبيعي جديد يبدأ بالإهداء والدعاء (إصلاح 2026-12-17):
+  // إغلاق التطبيق على الهاتف وفتحه لا يعيد تحميل الصفحة غالباً،
+  // بل يستعيدها مجمدة بحالة إخفاء الشاشة، فظهرت مرة واحدة فقط.
+  // الاستعادة من bfcache أو العودة بعد إخفاء حقيقي فتح جديد:
+  // شاشة البداية من جديد ثم المصحف على آخر علامة قراءة. لا
+  // تعود وهي ظاهرة مثبّتة، ولا فوق تنبيه الأذان، ولا في
+  // الروابط المباشرة المستثناة أصلاً.
+  const splashHiddenAtRef = useRef<number | null>(null);
+  useEffect(() => {
+    const relaunchSplash = (persisted: boolean, hiddenMs: number | null) => {
+      if (isSplashVisible || activeAdhanAlert) return;
+      if (!shouldReshowSplashOnResume({ persisted, hiddenMs })) return;
+      if (
+        !shouldShowSplashOnLaunch(
+          window.location.pathname,
+          window.location.search
+        )
+      ) {
+        return;
+      }
+      setCurrentView('mushaf');
+      setCurrentPage(getLastViewedPage());
+      setSplashLaunchKey((key) => key + 1);
+      setIsSplashVisible(true);
+    };
+    const onPageShow = (event: PageTransitionEvent) => {
+      relaunchSplash(event.persisted, null);
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        splashHiddenAtRef.current = Date.now();
+        return;
+      }
+      const hiddenAt = splashHiddenAtRef.current;
+      splashHiddenAtRef.current = null;
+      relaunchSplash(false, hiddenAt === null ? null : Date.now() - hiddenAt);
+    };
+    window.addEventListener('pageshow', onPageShow);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      window.removeEventListener('pageshow', onPageShow);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [isSplashVisible, activeAdhanAlert]);
+
   // مجدول تذكيرات أذكار الصباح والمساء (الخطوة 23): يعمل أثناء فتح
   // التطبيق فقط، وهو مستقل في إعداداته وأوقاته عن إشعارات الأذان.
   // دالة التنظيف توقف الفحص الدوري عند إلغاء تركيب التطبيق.
@@ -226,6 +297,16 @@ export default function App() {
     saveColorTheme(colorTheme);
     applyThemeToDocument(colorTheme, isNightMode);
   }, [colorTheme, isNightMode]);
+
+  // مفتاح مطابقة المصحف متزامن مع إعدادات المصحف بمصدر حقيقة واحد
+  useEffect(() => {
+    const sync = (e: Event) => {
+      const detail = (e as CustomEvent<MushafSettings>).detail;
+      setMushafMatchTheme((detail || getMushafSettings()).appearanceMode === 'theme');
+    };
+    window.addEventListener(MUSHAF_SETTINGS_CHANGED_EVENT, sync);
+    return () => window.removeEventListener(MUSHAF_SETTINGS_CHANGED_EVENT, sync);
+  }, []);
 
   // إغلاق قائمة السمات عند الضغط خارجها أو عند الضغط على Escape
   useEffect(() => {
@@ -680,34 +761,39 @@ export default function App() {
       {/* الشريط العلوي: الشعار واسم «روح وريحان» + زر الوضع الليلي/النهاري + زر السمات الخمس فقط */}
       {currentView !== 'mushaf' && currentView !== 'dedication' && currentView !== 'listen' && (
         <header
-          className="sticky top-0 z-30 w-full backdrop-blur-md border-b px-4 sm:px-6 py-2.5 transition-colors duration-200"
+          className="sticky top-0 z-40 w-full backdrop-blur-xl border-b transition-colors duration-300 shadow-2xs pt-[env(safe-area-inset-top,0px)]"
           style={{
             backgroundColor: 'var(--theme-header)',
             borderColor: 'var(--theme-border)',
             color: 'var(--theme-header-text)',
           }}
         >
-          <div className="max-w-2xl mx-auto flex items-center justify-between gap-3">
+          <div className="max-w-7xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2">
             {/* الشعار واسم التطبيق */}
             <button
               type="button"
               onClick={() => setCurrentView('dashboard')}
-              className="flex items-center gap-2.5 min-w-0 cursor-pointer focus:outline-none"
+              className="flex items-center gap-2 sm:gap-2.5 cursor-pointer group transition-transform active:scale-95 min-w-0 focus:outline-none"
               aria-label="روح وريحان — الواجهة الرئيسية"
             >
               {/* الشعار دائرته في رسمه وما حولها شفاف، فلا إطار دائري مكرر حوله */}
-              <img
-                src={APP_LOGO_SRC}
-                alt="شعار روح وريحان"
-                referrerPolicy="no-referrer"
-                className="w-11 h-11 object-contain shrink-0"
-              />
-              <h1
-                className="font-surah-title font-bold text-lg sm:text-xl tracking-wide whitespace-nowrap leading-[1.6]"
-                style={{ color: 'var(--theme-header-text)' }}
-              >
-                روح وريحان
-              </h1>
+              <span className="relative w-9 h-9 sm:w-11 sm:h-11 rounded-2xl border overflow-hidden flex items-center justify-center shadow-sm bg-[#fdfcf8] p-0.5 shrink-0" style={{ borderColor: 'var(--theme-border)' }}>
+                <img
+                  src={APP_LOGO_SRC}
+                  alt="شعار روح وريحان"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-contain"
+                />
+              </span>
+              <span className="flex flex-col min-w-0 text-right">
+                <h1
+                  className="text-sm sm:text-base font-extrabold leading-tight truncate"
+                  style={{ color: 'var(--theme-header-text)' }}
+                >
+                  روح وريحان
+                </h1>
+                <span className="text-[10px] font-medium hidden sm:block truncate" style={{ color: 'var(--theme-header-muted)' }}>صدقة جارية · مصادر موثقة</span>
+              </span>
             </button>
 
             {/* أزرار المصادر والوضع الليلي/النهاري والسمات */}
@@ -771,8 +857,8 @@ export default function App() {
                 {isThemeMenuOpen && (
                   <div
                     role="menu"
-                    aria-label="قائمة السمات الخمس"
-                    className="absolute left-0 mt-2 w-44 rounded-2xl border p-1.5 shadow-lg z-50 animate-fade-in"
+                    aria-label="قائمة السمات الست"
+                    className="absolute left-0 mt-2 w-56 rounded-2xl border p-1.5 shadow-lg z-50 animate-fade-in"
                     style={{
                       backgroundColor: 'var(--theme-surface)',
                       borderColor: 'var(--theme-border)',
@@ -814,6 +900,19 @@ export default function App() {
                         </button>
                       );
                     })}
+                    <button
+                      type="button"
+                      role="menuitemcheckbox"
+                      aria-checked={mushafMatchTheme}
+                      data-testid="mushaf-theme-match-toggle"
+                      aria-label="مطابقة ألوان المصحف للسمة"
+                      onClick={() => setMushafMatchTheme(setMushafThemeMatch(!mushafMatchTheme).appearanceMode === 'theme')}
+                      className="w-full min-h-[48px] mt-1 px-3 py-2 rounded-xl flex items-center justify-between gap-2 text-sm font-semibold cursor-pointer border-t"
+                      style={{ color: 'var(--theme-text)', borderColor: 'var(--theme-border)' }}
+                    >
+                      <span>مطابقة ألوان المصحف للسمة</span>
+                      <span aria-hidden="true">{mushafMatchTheme ? 'مفعّلة' : 'موقوفة'}</span>
+                    </button>
                   </div>
                 )}
               </div>
@@ -854,7 +953,7 @@ export default function App() {
           />
         </div>
       ) : (
-        <main className="flex-1 w-full max-w-full flex flex-col">
+        <main className="flex-1 w-full max-w-full flex flex-col rwr-bottomnav-space">
           {currentView === 'dashboard' && (
             <Dashboard
               currentPage={currentPage}
@@ -1098,10 +1197,54 @@ export default function App() {
         />
       )}
 
+      {/* شريط التنقل السفلي لروح وريحان، يختفي في المصحف والإهداء وبطاقة الاستماع */}
+      <BottomNav
+        currentView={currentView}
+        activeDestination={
+          isPrayerTimesOpen ? 'prayer'
+          : isKhatmahOpen ? 'khatmah'
+          : isMemorizationOpen ? 'memorization'
+          : isDownloadsOpen ? 'downloads'
+          : isUnifiedSearchOpen ? 'search'
+          : isUserSpaceOpen ? 'userspace'
+          : isNotificationSettingsOpen ? 'notifications'
+          : shareStudioTarget ? 'share'
+          : null
+        }
+        isNightMode={isNightMode}
+        isVisible={currentView !== 'mushaf' && currentView !== 'dedication' && currentView !== 'listen'}
+        actions={{
+          onHome: () => setCurrentView('dashboard'),
+          onMushaf: () => setCurrentView('mushaf'),
+          onPrayer: () => setIsPrayerTimesOpen(true),
+          onAzkar: () => setCurrentView('azkar'),
+          onTasbih: () => setCurrentView('tasbih'),
+          onHadith: () => handleOpenHadithBook(selectedHadithBookId, null),
+          onSeerah: () => setCurrentView('seerah'),
+          onDuas: () => setCurrentView('duas'),
+          onNames: () => setCurrentView('names'),
+          onQibla: () => setCurrentView('qibla'),
+          onAdhan: () => setCurrentView('adhan'),
+          onKhatmah: () => setIsKhatmahOpen(true),
+          onMemorization: () => setIsMemorizationOpen(true),
+          onReciters: () => { setMushafRecitersSignal((v) => v + 1); setCurrentView('mushaf'); },
+          onSources: () => setCurrentView('sources'),
+          onDedication: () => setCurrentView('dedication'),
+          onDownloads: () => setIsDownloadsOpen(true),
+          onSearch: () => setIsUnifiedSearchOpen(true),
+          onUserSpace: () => setIsUserSpaceOpen(true),
+          onNotifications: () => setIsNotificationSettingsOpen(true),
+          onShareStudio: () => setShareStudioTarget({ category: 'ayah' }),
+        }}
+      />
+
       {/* شاشة البداية (الخطوة 23): طبقة إهداء افتتاحية فوق
-          التطبيق المهيأ خلفها، ثانية ونصف كحد أقصى أو نقرة */}
+          التطبيق المهيأ خلفها، ثلاث ثوانٍ من ظهورها أو نقرة */}
       {isSplashVisible && (
-        <SplashScreen onDismiss={() => setIsSplashVisible(false)} />
+        <SplashScreen
+          key={splashLaunchKey}
+          onDismiss={() => setIsSplashVisible(false)}
+        />
       )}
       <SwUpdateBanner />
     </div>

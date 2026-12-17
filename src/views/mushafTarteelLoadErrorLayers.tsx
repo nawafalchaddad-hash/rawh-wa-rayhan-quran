@@ -55,6 +55,8 @@ export const MushafLoadErrorLayer: React.FC<{
   pageImageError: boolean;
   pageImageLoaded: boolean;
   isDark: boolean;
+  pagePaperColor: string;
+  pageInkColor: string;
   setMushafLoadError: Dispatch<SetStateAction<boolean>>;
   setMushafRetryTick: Dispatch<SetStateAction<number>>;
 }> = ({
@@ -63,6 +65,8 @@ export const MushafLoadErrorLayer: React.FC<{
   pageImageError,
   pageImageLoaded,
   isDark,
+  pagePaperColor,
+  pageInkColor,
   setMushafLoadError,
   setMushafRetryTick,
 }) => {
@@ -72,7 +76,8 @@ export const MushafLoadErrorLayer: React.FC<{
         <div
           role="alert"
           dir="rtl"
-          className={`absolute inset-0 z-30 flex flex-col items-center justify-center gap-4 px-6 text-center ${isDark ? 'bg-[#12110f] text-[#ece6d8]' : 'bg-[#E9F1E2] text-[#141210]'}`}
+          style={{ backgroundColor: pagePaperColor, color: pageInkColor }}
+          className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-4 px-6 text-center"
         >
           <p className="text-lg font-bold">تعذّر تحميل بيانات المصحف حالياً</p>
           <p className="text-sm opacity-80">اذكر الله وصلِّ على النبي ﷺ، ثم أعد المحاولة.</p>

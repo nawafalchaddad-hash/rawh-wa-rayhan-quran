@@ -67,6 +67,7 @@ export const SurahScholarlyModal: React.FC<SurahScholarlyModalProps> = ({
       <div
         role="dialog"
         aria-modal="true"
+        data-dialog-variant="modal"
         aria-label={activeTab === 'virtue' ? 'فضل السورة' : 'سبب نزول السورة'}
         onClick={(e) => e.stopPropagation()}
         className={`w-full max-w-xl max-h-[86dvh] rounded-3xl border shadow-2xl flex flex-col overflow-hidden transition-colors ${
@@ -121,7 +122,9 @@ export const SurahScholarlyModal: React.FC<SurahScholarlyModalProps> = ({
                 ? 'bg-white/5 border-white/10 text-neutral-300 hover:bg-white/10'
                 : 'bg-white/80 border-[#d6c49e] text-[#5c451e] hover:bg-white'
             }`}
-            title="إغلاق"
+            data-dialog-close
+            aria-label="إغلاق نافذة السورة"
+            title="إغلاق نافذة السورة"
           >
             <X className="w-5 h-5" />
           </button>

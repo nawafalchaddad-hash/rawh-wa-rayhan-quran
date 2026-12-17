@@ -528,6 +528,7 @@ export const ShareStudioModal: React.FC<ShareStudioModalProps> = ({
       className="fixed inset-0 z-50 bg-[#F6F2E9] dark:bg-[#0C1815] text-[#1C1B18] dark:text-[#F6F2E9] overflow-y-auto overflow-x-hidden flex flex-col animate-fade-in"
       role="dialog"
       aria-modal="true"
+        data-dialog-variant="fullscreen"
       aria-labelledby="share-studio-title"
     >
       <header className="sticky top-0 z-30 px-3 sm:px-6 py-3 bg-[#0F2E26]/95 dark:bg-[#10201C]/95 backdrop-blur-md border-b border-[#D8D1C0] shadow-md text-[#F6F2E9]">
@@ -560,6 +561,7 @@ export const ShareStudioModal: React.FC<ShareStudioModalProps> = ({
             type="button"
             onClick={onClose}
             className="w-9 h-9 rounded-xl text-[#B8B3A6] hover:text-red-300 bg-white/10 hover:bg-[#A82A2A]/25 flex items-center justify-center transition shrink-0 rwr-focus"
+            data-dialog-close
             aria-label="إغلاق استوديو النشر"
           >
             <X className="w-4 h-4" />

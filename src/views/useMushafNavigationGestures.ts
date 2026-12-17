@@ -1,5 +1,6 @@
 import React, {
   useEffect,
+  useState,
   useRef,
   useCallback,
   useMemo,
@@ -20,6 +21,7 @@ import {
   MushafDisplayPrefs,
 } from './mushafLogic';
 import { MushafGoToPage } from './useMushafAudio';
+import { useMushafZoom } from './useMushafZoom';
 
 // الخطوة 24 المرحلة السابعة تاليها: خطاف تنقل المصحف وإيماءاته
 // مستخرج حرفياً من MushafView دون تغيير سلوك أو أسماء خصائص
@@ -46,10 +48,15 @@ export interface UseMushafNavigationGesturesOptions {
   setIsRangePlaying: (playing: boolean) => void;
   isAyahSheetOpen: boolean;
   setIsAyahSheetOpen: Dispatch<SetStateAction<boolean>>;
+  /** موضع ضغطة الآية لتنسدل قائمتها فوقها بسهم يشير إليها */
+  setAyahMenuAnchor?: Dispatch<SetStateAction<{ x: number; y: number } | null>>;
   setSheetExpanded: Dispatch<SetStateAction<boolean>>;
   setSheetDragOffsetY: Dispatch<SetStateAction<number>>;
   isControlsVisible: boolean;
   toggleControls: (force?: boolean) => void;
+  /** وضع «صفحة فقط»: هامش يخرج، آية تفتح قائمتها، تقليب يبقي الوضع والتكبير */
+  isPureReading?: boolean;
+  onExitPureReading?: () => void;
   mushafPrefs: MushafDisplayPrefs;
   pageLineSegments: AyahLineSegment[];
   pendingAutoPlayPageRef: { current: number | null };
@@ -72,6 +79,7 @@ export interface UseMushafNavigationGesturesOptions {
   setIsJumpModalOpen: Dispatch<SetStateAction<boolean>>;
   showToast: (msg: string) => void;
   goToPageRef: { current: MushafGoToPage };
+  displayScale?: number;
 }
 
 export function useMushafNavigationGestures({
@@ -93,10 +101,13 @@ export function useMushafNavigationGestures({
   setIsRangePlaying,
   isAyahSheetOpen,
   setIsAyahSheetOpen,
+  setAyahMenuAnchor,
   setSheetExpanded,
   setSheetDragOffsetY,
   isControlsVisible,
   toggleControls,
+  isPureReading = false,
+  onExitPureReading,
   mushafPrefs,
   pageLineSegments,
   pendingAutoPlayPageRef,
@@ -119,6 +130,7 @@ export function useMushafNavigationGestures({
   setIsJumpModalOpen,
   showToast,
   goToPageRef,
+  displayScale = 1,
 }: UseMushafNavigationGesturesOptions) {
   // Fast Page Navigation with Instant Synchronous Cache Lookup and Stable Callback Reference
   const currentPageRef = useRef<number>(currentPage);
@@ -137,6 +149,8 @@ export function useMushafNavigationGestures({
     page: number;
     xPctFromLeft: number;
     yPctFromTop: number;
+    clientX: number;
+    clientY: number;
   } | null>(null);
   const prevInitialPageRef = useRef<number | undefined>(initialPage);
 
@@ -269,6 +283,7 @@ export function useMushafNavigationGestures({
           if (tappedAyah) {
             setSelectedAyah(tappedAyah);
             setSheetDragOffsetY(0);
+            setAyahMenuAnchor?.({ x: pendingTap.clientX, y: pendingTap.clientY });
             setIsAyahSheetOpen(true);
           }
         } else {
@@ -375,9 +390,40 @@ export function useMushafNavigationGestures({
   const lastFlipTimeRef = useRef<number>(0);
   const lastTouchTapTimeRef = useRef<number>(0);
   const activePointerIdRef = useRef<number | null>(null);
-  const lastPageTapRef = useRef<{ time: number; x: number; y: number } | null>(null);
   const wheelAccumRef = useRef<number>(0);
   const lastWheelFlipRef = useRef<number>(0);
+
+  // تكبير المصحف وحدة معزولة (الاقتراح الهندسي 2026-12-17):
+  // حالتها وإيماءتاها في useMushafZoom وحده، وهنا يبقى التنقل
+  // وقلب الصفحات ونقر الآية. أثناء التكبير السحب تحريك
+  // للصفحة المكبرة لا قلب، والنقر يفتح الآية بإحداثيات
+  // المستطيل بعد التحويل، ويصفر التكبير عند قلب الصفحة.
+  const {
+    mushafZoom,
+    mushafZoomRef,
+    isZoomGestureActive,
+    resetMushafZoom,
+    stepMushafZoom,
+    toggleDoubleTapZoom,
+    beginPinch,
+    movePinch,
+    beginPan,
+    movePan,
+    commitZoomGesture,
+  } = useMushafZoom({ pageBoxRef, displayScale, currentPage, preserveZoomOnPageChange: isPureReading });
+  const pendingTapRef = useRef<{
+    timer: ReturnType<typeof setTimeout>;
+    x: number;
+    y: number;
+    time: number;
+  } | null>(null);
+  const clearPendingTap = useCallback(() => {
+    if (pendingTapRef.current) {
+      clearTimeout(pendingTapRef.current.timer);
+      pendingTapRef.current = null;
+    }
+  }, []);
+  useEffect(() => clearPendingTap, [currentPage, clearPendingTap]);
 
   // Immediately mark pageImageLoaded = true if the browser already has the image complete in cache
   useEffect(() => {
@@ -394,6 +440,14 @@ export function useMushafNavigationGestures({
     const el = viewportRef.current;
     if (!el) return;
     const onNativeTouchMove = (ev: TouchEvent) => {
+      // لمس زر أو شريط تحكم ليس إيماءة صفحة: لا منع افتراضي
+      // يبتلع نقرة الزر عند اهتزاز الإصبع على هاتف حقيقي
+      const target = ev.target as HTMLElement | null;
+      if (target?.closest?.('button, a, input, select, textarea, [data-no-page-tap="true"]')) return;
+      if (ev.touches.length > 1 && ev.cancelable) {
+        ev.preventDefault();
+        return;
+      }
       if (ev.touches.length === 1 && touchStartX.current !== null && touchStartY.current !== null) {
         touchLastX.current = ev.touches[0].clientX;
         touchLastY.current = ev.touches[0].clientY;
@@ -450,9 +504,10 @@ export function useMushafNavigationGestures({
   );
 
   const handleSelectAyahAndOpenSheet = useCallback(
-    (ayah: PageAyah) => {
+    (ayah: PageAyah, anchor?: { x: number; y: number }) => {
       setSelectedAyah(ayah);
       setSheetDragOffsetY(0);
+      setAyahMenuAnchor?.(anchor ?? null);
       setIsAyahSheetOpen(true);
       // Warm up Muyassar & Ibn Kathir for this page only when user selects an Ayah
       void preloadPageTafsir('muyassar', currentPageRef.current);
@@ -469,15 +524,18 @@ export function useMushafNavigationGestures({
    * Invoked directly from handleTouchEnd on mobile touch devices (so slight finger movement never suppresses taps)
    * and from onClick on desktop mouse devices.
    */
-  const handlePageTapAtClientCoords = useCallback(
+  const resolvePageTapAtClientCoords = useCallback(
     (clientX: number, clientY: number) => {
       const boxEl = pageBoxRef.current;
       if (!boxEl) return;
       const rect = boxEl.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
 
-      // Ignore taps outside the vertical Mushaf page box (e.g. top header or bottom footer)
-      if (clientY < rect.top - 4 || clientY > rect.bottom + 4) return;
+      // ضغطة هامش خارج صندوق الصفحة في «صفحة فقط» تعيد الأشرطة
+      if (clientY < rect.top - 4 || clientY > rect.bottom + 4) {
+        if (isPureReading) onExitPureReading?.();
+        return;
+      }
 
       const rawXPct = ((clientX - rect.left) / rect.width) * 100;
       const rawYPct = ((clientY - rect.top) / rect.height) * 100;
@@ -486,33 +544,27 @@ export function useMushafNavigationGestures({
 
       const activePage = currentPageRef.current;
 
-      // وضع التركيز: نقر مزدوج في متن الصفحة يخفي الأشرطة أو يظهرها
-      if (mushafPrefs.focusEnabled && rawXPct >= 5.5 && rawXPct <= 94.5) {
-        const nowTap = Date.now();
-        const lastTap = lastPageTapRef.current;
-        if (
-          lastTap &&
-          nowTap - lastTap.time < 380 &&
-          Math.hypot(clientX - lastTap.x, clientY - lastTap.y) < 56
-        ) {
-          lastPageTapRef.current = null;
-          toggleControls(!isControlsVisible);
-          if (isAyahSheetOpen) {
-            setIsAyahSheetOpen(false);
-            setSheetExpanded(false);
-            setSelectedAyah(null);
-          }
-          return;
-        }
-        lastPageTapRef.current = { time: nowTap, x: clientX, y: clientY };
+      // حافة الشاشة نفسها في «صفحة فقط» تقلب ولو مكبرة،
+      // فالصندوق المكبر أوسع من الشاشة وحافته خارجها
+      if (isPureReading && clientX < 28) {
+        if (activePage < 604) goToPage(activePage + 1);
+        return;
       }
-
-      // Edge tap navigation (rightmost 5.5% = previous page, leftmost 5.5% = next page)
-      if (rawXPct > 94.5) {
+      if (isPureReading && clientX > window.innerWidth - 28) {
         if (activePage > 1) goToPage(activePage - 1);
         return;
       }
-      if (rawXPct < 5.5) {
+
+      // Edge tap navigation (rightmost 5.5% = previous page, leftmost 5.5% = next page)
+      // معطلة أثناء التكبير حتى لا تقلب الصفحة من حافة مكبرة،
+      // إلا في «صفحة فقط» فالحافة تقلب ويبقى الوضع والتكبير
+      if (mushafZoomRef.current.scale > 1 && !isPureReading) {
+        // يكمل إلى نقر الآية أدناه
+      } else if (rawXPct > 94.5) {
+        if (activePage > 1) goToPage(activePage - 1);
+        return;
+      }
+      else if (rawXPct < 5.5) {
         if (activePage < 604) goToPage(activePage + 1);
         return;
       }
@@ -522,12 +574,19 @@ export function useMushafNavigationGestures({
         pendingTapCoordsRef.current = {
           page: activePage,
           xPctFromLeft,
-          yPctFromTop
+          yPctFromTop,
+          clientX,
+          clientY
         };
         return;
       }
 
       const hitAyah = findAyahAtPagePercent(xPctFromLeft, yPctFromTop);
+      if (!hitAyah && isPureReading) {
+        // هامش بلا آية في «صفحة فقط»: ضغطة تعيد الأشرطة
+        onExitPureReading?.();
+        return;
+      }
       if (hitAyah) {
         if (
           selectedAyah &&
@@ -537,13 +596,15 @@ export function useMushafNavigationGestures({
           if (isAyahSheetOpen) {
             setIsAyahSheetOpen(false);
             setSheetExpanded(false);
+            setAyahMenuAnchor?.(null);
             setSelectedAyah(null);
           } else {
+            setAyahMenuAnchor?.({ x: clientX, y: clientY });
             setIsAyahSheetOpen(true);
             if (isControlsVisible) toggleControls(false);
           }
         } else {
-          handleSelectAyahAndOpenSheet(hitAyah);
+          handleSelectAyahAndOpenSheet(hitAyah, { x: clientX, y: clientY });
         }
       }
     },
@@ -553,12 +614,66 @@ export function useMushafNavigationGestures({
       handleSelectAyahAndOpenSheet,
       isAyahSheetOpen,
       isControlsVisible,
-      mushafPrefs.focusEnabled,
       pageAyahs.length,
       pageAyahsPageNum,
       selectedAyah,
-      toggleControls
+      toggleControls,
+      isPureReading,
+      onExitPureReading
     ]
+  );
+
+  /**
+   * نقر الصفحة: نقرة واحدة في المتن تؤجل 280ms حتى لا تفتح
+   * ورقة الآية قبل نقرة ثانية، والنقر المزدوج يكبر إلى 200٪
+   * عند نقطة النقر أو يعيد الحجم. نقر الحواف فوري كما كان،
+   * والأشرطة تظهر وتختفي بالسحب العمودي كما كانت.
+   */
+  const handlePageTapAtClientCoords = useCallback(
+    (clientX: number, clientY: number) => {
+      const boxEl = pageBoxRef.current;
+      if (!boxEl) return;
+      const rect = boxEl.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      if (clientY < rect.top - 4 || clientY > rect.bottom + 4) {
+        if (isPureReading) onExitPureReading?.();
+        return;
+      }
+      // هامش علوي/سفلي واضح في «صفحة فقط» يخرج دائماً،
+      // فلا يلتبس بنقر آية في أول سطر أو آخره
+      if (
+        isPureReading &&
+        (clientY < 28 || clientY > window.innerHeight - 28)
+      ) {
+        clearPendingTap();
+        onExitPureReading?.();
+        return;
+      }
+      const rawXPct = ((clientX - rect.left) / rect.width) * 100;
+      if ((mushafZoomRef.current.scale <= 1 || isPureReading) && (rawXPct > 94.5 || rawXPct < 5.5 || (isPureReading && (clientX < 28 || clientX > window.innerWidth - 28)))) {
+        clearPendingTap();
+        resolvePageTapAtClientCoords(clientX, clientY);
+        return;
+      }
+      const nowTap = Date.now();
+      const pending = pendingTapRef.current;
+      if (
+        pending &&
+        nowTap - pending.time < 380 &&
+        Math.hypot(clientX - pending.x, clientY - pending.y) < 56
+      ) {
+        clearPendingTap();
+        toggleDoubleTapZoom(clientX, clientY);
+        return;
+      }
+      clearPendingTap();
+      const timer = setTimeout(() => {
+        pendingTapRef.current = null;
+        resolvePageTapAtClientCoords(clientX, clientY);
+      }, 280);
+      pendingTapRef.current = { timer, x: clientX, y: clientY, time: nowTap };
+    },
+    [clearPendingTap, mushafZoomRef, resolvePageTapAtClientCoords, toggleDoubleTapZoom, isPureReading, onExitPureReading]
   );
 
   /**
@@ -567,6 +682,12 @@ export function useMushafNavigationGestures({
    */
   const executeSwipeGesture = useCallback(
     (deltaX: number, deltaY: number) => {
+      // أثناء التكبير السحب تحريك للصفحة المكبرة لا قلب ولا
+      // أشرطة، لكن النقرة بلا حركة تمر لنقر الآية والحافة
+      // والهامش فلا يبتلعها التحريك
+      if (mushafZoomRef.current.scale > 1) {
+        return Math.hypot(deltaX, deltaY) > 28;
+      }
       const now = Date.now();
       const activePage = currentPageRef.current;
 
@@ -619,7 +740,7 @@ export function useMushafNavigationGestures({
       ) {
         lastSwipeTimeRef.current = now;
         if (deltaY < 0) {
-          if (!isControlsVisible) {
+          if (!isControlsVisible && !isPureReading) {
             toggleControls(true);
           }
         } else if (mushafPrefs.focusEnabled) {
@@ -632,12 +753,15 @@ export function useMushafNavigationGestures({
 
       return false;
     },
-    [goToPage, isAyahSheetOpen, isLibraryOpen, isControlsVisible, mushafPrefs.focusEnabled, mushafPrefs.scrollMode, toggleControls]
+    [goToPage, isAyahSheetOpen, isLibraryOpen, isControlsVisible, mushafPrefs.focusEnabled, mushafPrefs.scrollMode, toggleControls, isPureReading]
   );
 
   const handleTouchStart = (e: React.TouchEvent) => {
-    if (e.touches.length > 1) {
-      isPinchGestureRef.current = true;
+    const startTarget = e.target as HTMLElement | null;
+    if (
+      e.touches.length === 1 &&
+      startTarget?.closest?.('button, a, input, select, textarea, [data-no-page-tap="true"]')
+    ) {
       touchStartX.current = null;
       touchStartY.current = null;
       touchLastX.current = null;
@@ -645,6 +769,18 @@ export function useMushafNavigationGestures({
       touchMaxDistanceRef.current = 0;
       return;
     }
+    if (e.touches.length > 1) {
+      clearPendingTap();
+      isPinchGestureRef.current = true;
+      beginPinch(e.touches);
+      touchStartX.current = null;
+      touchStartY.current = null;
+      touchLastX.current = null;
+      touchLastY.current = null;
+      touchMaxDistanceRef.current = 0;
+      return;
+    }
+    beginPan(e.touches[0].clientX, e.touches[0].clientY);
     isPinchGestureRef.current = false;
     const clientX = e.touches[0].clientX;
     const clientY = e.touches[0].clientY;
@@ -659,12 +795,16 @@ export function useMushafNavigationGestures({
   const handleTouchMove = (e: React.TouchEvent) => {
     if (e.touches.length > 1) {
       isPinchGestureRef.current = true;
+      movePinch(e.touches);
       touchStartX.current = null;
       touchStartY.current = null;
       touchLastX.current = null;
       touchLastY.current = null;
       touchMaxDistanceRef.current = 999;
       return;
+    }
+    if (e.touches.length === 1) {
+      movePan(e.touches[0].clientX, e.touches[0].clientY);
     }
     if (touchStartX.current !== null && touchStartY.current !== null && e.touches.length === 1) {
       const curX = e.touches[0].clientX;
@@ -681,6 +821,7 @@ export function useMushafNavigationGestures({
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
+    commitZoomGesture();
     if (isPinchGestureRef.current || touchStartX.current === null) {
       isPinchGestureRef.current = false;
       touchStartX.current = null;
@@ -705,7 +846,7 @@ export function useMushafNavigationGestures({
     touchMaxDistanceRef.current = 0;
 
     const didSwipe = executeSwipeGesture(deltaX, deltaY);
-    if (!didSwipe && maxMove <= 28 && elapsed < 700) {
+    if (!didSwipe && maxMove <= 28 && elapsed < 1000) {
       const targetEl = e.target as HTMLElement | null;
       if (
         targetEl &&
@@ -719,6 +860,7 @@ export function useMushafNavigationGestures({
   };
 
   const handleTouchCancel = (e: React.TouchEvent) => {
+    commitZoomGesture();
     // If the mobile browser/WebView fired touchcancel after the user already dragged a valid swipe distance,
     // complete the swipe instead of dropping it!
     if (!isPinchGestureRef.current && touchStartX.current !== null) {
@@ -727,7 +869,16 @@ export function useMushafNavigationGestures({
       const endY = changedTouch ? changedTouch.clientY : (touchLastY.current ?? (touchStartY.current ?? 0));
       const deltaX = endX - touchStartX.current;
       const deltaY = endY - (touchStartY.current ?? endY);
-      executeSwipeGesture(deltaX, deltaY);
+      const didSwipe = executeSwipeGesture(deltaX, deltaY);
+      // إلغاء لمس من النظام بعد نقرة صغيرة لا يجمّد الصفحة:
+      // أكمل النقرة نفسها إن لم تكن سحباً ولا على زر
+      if (!didSwipe && Math.hypot(deltaX, deltaY) <= 28) {
+        const targetEl = e.target as HTMLElement | null;
+        if (!targetEl?.closest?.('button, a, input, select, textarea, [data-no-page-tap="true"]')) {
+          lastTouchTapTimeRef.current = Date.now();
+          handlePageTapAtClientCoords(endX, endY);
+        }
+      }
     }
     isPinchGestureRef.current = false;
     touchStartX.current = null;
@@ -794,6 +945,11 @@ export function useMushafNavigationGestures({
 
   // عجلة الفأرة في نمط التمرير العمودي: تجميع حتى عتبة ثم صفحة واحدة
   const handleViewportWheel = (e: React.WheelEvent) => {
+    if (e.ctrlKey || e.metaKey) {
+      stepMushafZoom(e.deltaY < 0 ? 1 : -1);
+      return;
+    }
+    if (mushafZoomRef.current.scale > 1) return;
     if (mushafPrefs.scrollMode !== 'vertical-scroll') return;
     if (isTarteelMode || isLibraryOpen || isAyahSheetOpen || isSurahModalOpen || isJuzModalOpen || isJumpModalOpen) return;
     wheelAccumRef.current += e.deltaY;
@@ -868,5 +1024,10 @@ export function useMushafNavigationGestures({
     handleJumpSubmit,
     primaryImageUrl,
     fallbackImageUrl,
+    mushafZoom,
+    mushafZoomRef,
+    isZoomGestureActive,
+    stepMushafZoom,
+    resetMushafZoom,
   };
 }

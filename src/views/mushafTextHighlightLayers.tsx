@@ -148,6 +148,9 @@ export const MushafAyahHighlightSegments: React.FC<{
             data-surah={seg.surahNumber}
             data-ayah={seg.ayahNumberInSurah}
             data-ayah-highlight={savedHighlight || undefined}
+            {...(isThisAyahSelected
+              ? { tabIndex: -1, 'data-ayah-focus-target': '' }
+              : {})}
             style={{
               top: `${seg.topPct}%`,
               height: `${seg.heightPct}%`,

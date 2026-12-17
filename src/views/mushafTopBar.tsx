@@ -4,7 +4,7 @@ import {
   List,
   ChevronDown,
   Search,
-  Heart,
+  Star,
   Bookmark,
 } from 'lucide-react';
 import { IslamicArch } from '../components/IslamicIcons';
@@ -36,7 +36,9 @@ export const MushafTopBar: React.FC<{
   currentHizbMeta: HizbStart;
   setJuzModalTab: Dispatch<SetStateAction<'juz' | 'hizb'>>;
   setIsJuzModalOpen: Dispatch<SetStateAction<boolean>>;
-  onBackToSurahList?: () => void;
+  sideProgressPercent: number;
+  setIsConfirmingProgressReset: Dispatch<SetStateAction<boolean>>;
+  setIsSideProgressDetailsOpen: Dispatch<SetStateAction<boolean>>;
 }> = ({
   isControlsVisible,
   toggleControls,
@@ -52,7 +54,9 @@ export const MushafTopBar: React.FC<{
   currentHizbMeta,
   setJuzModalTab,
   setIsJuzModalOpen,
-  onBackToSurahList,
+  sideProgressPercent,
+  setIsConfirmingProgressReset,
+  setIsSideProgressDetailsOpen,
 }) => {
   return (
     <>
@@ -126,7 +130,7 @@ export const MushafTopBar: React.FC<{
               title="الآيات المفضلة"
               aria-label="الآيات المفضلة"
             >
-              <Heart className="w-4 h-4" />
+              <Star className="w-4 h-4" />
               <span className="hidden sm:inline">المفضلة</span>
             </button>
 
@@ -145,6 +149,28 @@ export const MushafTopBar: React.FC<{
             >
               <Volume2 className="w-4 h-4" />
               <span className="hidden sm:inline">القراء</span>
+            </button>
+
+            {/* مدخل تفاصيل تقدم السورة بعد إزالة الخط الجانبي
+                بسماعته بطلب المالك: الوظيفة باقية من شريط التحكم */}
+            <button
+              type="button"
+              data-testid="mushaf-progress-details-btn"
+              onClick={() => {
+                if (isControlsVisible) toggleControls(false);
+                setIsConfirmingProgressReset(false);
+                setIsSideProgressDetailsOpen(true);
+              }}
+              className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[13px] sm:text-[13.5px] font-bold border cursor-pointer ${
+                isDark
+                  ? 'bg-white/5 hover:bg-white/10 text-emerald-300 border-white/5'
+                  : 'bg-white/80 hover:bg-white text-[#1b8a4e] border-[#dfd1b2]'
+              }`}
+              title={`تفاصيل تقدم سورة ${currentSurahName}`}
+              aria-label={`تفاصيل تقدم سورة ${currentSurahName}: موضع القراءة ${toArabicDigits(Math.round(sideProgressPercent))}٪`}
+              aria-haspopup="dialog"
+            >
+              <span>التقدم {toArabicDigits(Math.round(sideProgressPercent))}٪</span>
             </button>
 
             <button
@@ -187,20 +213,23 @@ export const MushafTopBar: React.FC<{
               />
             </button>
 
-            {onBackToSurahList && (
-              <button
-                onClick={onBackToSurahList}
-                className={`p-1.5 rounded-xl border cursor-pointer ${
-                  isDark
-                    ? 'bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-amber-300 border-white/5'
-                    : 'bg-white/80 hover:bg-white text-[#5c492b] hover:text-[#1b8a4e] border-[#dfd1b2]'
-                }`}
-                title="فهرس السور"
+            <button
+              type="button"
+              data-testid="mushaf-surah-index-btn"
+              onClick={() => {
+                if (isControlsVisible) toggleControls(false);
+                setIsSurahModalOpen(true);
+              }}
+              className={`min-w-[48px] min-h-[48px] flex items-center justify-center rounded-xl border cursor-pointer ${
+                isDark
+                  ? 'bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-amber-300 border-white/5'
+                  : 'bg-white/80 hover:bg-white text-[#5c492b] hover:text-[#1b8a4e] border-[#dfd1b2]'
+              }`}
+              title="فتح فهرس سور القرآن الكريم"
               aria-label="فهرس السور"
-              >
-                <List className="w-4 h-4" />
-              </button>
-            )}
+            >
+              <List className="w-4 h-4" aria-hidden="true" />
+            </button>
           </div>
         </div>
       </div>

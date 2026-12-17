@@ -7,7 +7,7 @@ import {
   Play, 
   Check, 
   Layers,
-  Heart,
+  Star,
   RefreshCw
 } from 'lucide-react';
 import { RECITERS_LIST, syncRecitersFromMp3QuranApi, RECITERS_CATALOG_EVENT } from '../data/recitersData';
@@ -177,9 +177,10 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
       <div 
         role="dialog"
         aria-modal="true"
+        data-dialog-variant="sheet"
         aria-label="اختيار القارئ"
         onClick={(e) => e.stopPropagation()}
-        className="bg-[#fffdf9] dark:bg-[#181316]/95 text-stone-900 dark:text-stone-100 border-t-2 border-x border-amber-400/60 dark:border-amber-500/40 rounded-t-3xl sm:rounded-3xl max-w-xl w-full p-4 sm:p-5 pb-[max(env(safe-area-inset-bottom,0px),18px)] shadow-2xl max-h-[85dvh] flex flex-col space-y-3.5 animate-slide-up backdrop-blur-xl"
+        className="bg-[#fffdf9] dark:bg-[#181316]/95 text-stone-900 dark:text-stone-100 border-t-2 border-x border-amber-400/60 dark:border-amber-500/40 rounded-t-3xl sm:rounded-3xl max-w-xl w-full p-4 sm:p-5 pb-[max(env(safe-area-inset-bottom,0px),18px)] shadow-2xl max-h-[85dvh] flex flex-col space-y-3.5 rwr-dialog-panel backdrop-blur-xl"
       >
         {/* Drag Handle */}
         <div className="w-12 h-1.5 bg-stone-300 dark:bg-neutral-700 rounded-full mx-auto -mt-1 mb-1" />
@@ -201,6 +202,9 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
           </div>
 
           <button
+            type="button"
+            data-dialog-close
+            aria-label="إغلاق اختيار القارئ"
             onClick={onClose}
             className="p-1.5 rounded-full text-stone-500 dark:text-neutral-400 hover:text-stone-900 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
           >
@@ -212,10 +216,16 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
         <div className="p-3 rounded-2xl bg-gradient-to-r from-amber-50 via-white to-amber-50 dark:from-amber-500/15 dark:via-neutral-900 dark:to-amber-500/10 border border-amber-300 dark:border-amber-500/30 flex items-center justify-between gap-3 shadow-inner">
           <div className="flex items-center gap-3">
             <button
+              type="button"
+              data-testid="reciters-stop-listening-btn"
               onClick={onTogglePlay}
-              className="w-10 h-10 rounded-full bg-amber-500 hover:bg-amber-400 text-neutral-950 flex items-center justify-center shadow-lg transition-transform active:scale-95 shrink-0 cursor-pointer"
+              aria-pressed={isPlaying}
+              aria-label={isPlaying ? 'إيقاف الاستماع' : 'تشغيل الاستماع'}
+              title={isPlaying ? 'إيقاف الاستماع' : 'تشغيل الاستماع'}
+              className="min-h-[48px] rounded-full bg-amber-500 hover:bg-amber-400 text-neutral-950 flex items-center gap-1.5 px-3.5 text-[13px] font-bold shadow-lg transition-all duration-300 active:scale-95 shrink-0 cursor-pointer motion-reduce:transition-none"
             >
-              {isPlaying ? <Pause className="w-5 h-5 fill-current" /> : <Play className="w-5 h-5 fill-current ml-0.5" />}
+              {isPlaying ? <Pause className="w-4 h-4 fill-current" aria-hidden="true" /> : <Play className="w-4 h-4 fill-current" aria-hidden="true" />}
+              <span>{isPlaying ? 'إيقاف الاستماع' : 'تشغيل الاستماع'}</span>
             </button>
             <div className="text-right">
               <div className="flex items-center gap-2">
@@ -268,7 +278,7 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
         {favoriteReciters.length > 0 && secondaryFilter !== 'favorites' && (
           <div className="space-y-1.5">
             <div className="text-[11px] font-extrabold text-stone-600 dark:text-neutral-400 flex items-center gap-1">
-              <Heart className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+              <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
               <span>المفضلون</span>
             </div>
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
@@ -365,7 +375,7 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
               onClick={() => setSecondaryFilter('favorites')}
               className={`px-3 py-1 rounded-xl font-bold text-xs transition-colors shrink-0 flex items-center gap-1 ${secondaryFilter === 'favorites' ? 'bg-amber-500 text-neutral-950' : 'bg-stone-100 dark:bg-white/5 hover:bg-stone-200 dark:hover:bg-white/10 text-stone-700 dark:text-neutral-300'}`}
             >
-              <Heart className={`w-3.5 h-3.5 ${secondaryFilter === 'favorites' ? 'fill-neutral-950' : 'fill-amber-500 text-amber-500'}`} />
+              <Star className={`w-3.5 h-3.5 ${secondaryFilter === 'favorites' ? 'fill-neutral-950' : 'fill-amber-500 text-amber-500'}`} />
               <span>المفضلون ({toArabicDigits(favoriteReciters.length)})</span>
             </button>
             <button
@@ -387,7 +397,7 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
               </p>
               <p className="text-xs text-stone-600 dark:text-neutral-400 leading-relaxed">
                 {secondaryFilter === 'favorites'
-                  ? 'اضغط على أيقونة القلب بجانب أي قارئ لإضافته إلى المفضلين والوصول إليه بسرعة.'
+                  ? 'اضغط على أيقونة النجمة بجانب أي قارئ لإضافته إلى المفضلين والوصول إليه بسرعة.'
                   : 'جرّب تغيير الأسلوب أو الفلتر أو مسح عبارة البحث لعرض بقية القراء.'}
               </p>
               <button
@@ -406,16 +416,20 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
             return (
               <div
                 key={reciter.id}
-                onClick={() => {
-                  if (surahAvailable) onSelectReciter(reciter);
-                }}
-                className={`cursor-pointer p-3 rounded-2xl border transition-all flex items-center justify-between gap-3 group ${
+                className={`p-3 rounded-2xl border transition-all flex items-center justify-between gap-3 group ${
                   isSelected
                     ? 'bg-amber-50 dark:bg-amber-500/20 border-amber-400 text-stone-900 dark:text-amber-200 shadow-md scale-[1.01]'
                     : 'bg-white dark:bg-black/35 border-stone-200 dark:border-white/5 hover:border-amber-400 dark:hover:border-amber-500/30 hover:bg-amber-50/40 dark:hover:bg-white/5 text-stone-800 dark:text-neutral-200'
                 }`}
               >
-                <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  disabled={!surahAvailable}
+                  aria-label={surahAvailable ? `اختيار القارئ ${reciter.name}` : `${reciter.name}: هذه السورة غير متوفرة في تسجيله`}
+                  aria-current={isSelected ? 'true' : undefined}
+                  onClick={() => onSelectReciter(reciter)}
+                  className="flex items-center gap-3 flex-1 min-w-0 min-h-12 text-right cursor-pointer disabled:cursor-not-allowed"
+                >
                   {/* Reciter Avatar / Initials */}
                   <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 border ${
                     isSelected
@@ -465,7 +479,7 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
                       )}
                     </p>
                   </div>
-                </div>
+                </button>
 
                 {/* Right Side: Favorite, Checkmark & Action */}
                 <div className="flex items-center gap-2 shrink-0">
@@ -475,9 +489,9 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
                     aria-pressed={isFavorite}
                     aria-label={isFavorite ? `إزالة ${reciter.name} من القراء المفضلين` : `إضافة ${reciter.name} إلى القراء المفضلين`}
                     title={isFavorite ? 'إزالة من القراء المفضلين' : 'إضافة إلى القراء المفضلين'}
-                    className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors cursor-pointer ${isFavorite ? 'text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-500/15 hover:bg-amber-200 dark:hover:bg-amber-500/25' : 'text-stone-400 dark:text-neutral-500 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-stone-100 dark:hover:bg-white/10'}`}
+                    className={`h-12 w-12 rounded-xl flex items-center justify-center shrink-0 transition-colors cursor-pointer ${isFavorite ? 'text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-500/15 hover:bg-amber-200 dark:hover:bg-amber-500/25' : 'text-stone-400 dark:text-neutral-500 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-stone-100 dark:hover:bg-white/10'}`}
                   >
-                    <Heart className={`w-4 h-4 ${isFavorite ? 'fill-amber-500 text-amber-500' : ''}`} />
+                    <Star className={`w-4 h-4 ${isFavorite ? 'fill-amber-500 text-amber-500' : ''}`} />
                   </button>
                   {isSelected ? (
                     <div className="flex items-center gap-1.5">
@@ -489,7 +503,7 @@ export const AudioRecitersBottomSheet: React.FC<AudioRecitersBottomSheetProps> =
                       </span>
                     </div>
                   ) : (
-                    <button className="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-100 dark:bg-white/5 hover:bg-amber-500 hover:text-neutral-950 text-stone-700 dark:text-neutral-300 transition-colors border border-stone-200 dark:border-white/5">
+                    <button type="button" aria-label={`اختيار القارئ ${reciter.name}`} disabled={!surahAvailable} onClick={(e) => { e.stopPropagation(); if (surahAvailable) onSelectReciter(reciter); }} className="min-h-12 px-3 rounded-xl text-xs font-bold bg-stone-100 dark:bg-white/5 hover:bg-amber-500 hover:text-neutral-950 text-stone-700 dark:text-neutral-300 transition-colors border border-stone-200 dark:border-white/5 disabled:opacity-50">
                       تشغيل
                     </button>
                   )}

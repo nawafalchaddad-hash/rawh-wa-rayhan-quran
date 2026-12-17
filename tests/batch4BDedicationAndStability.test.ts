@@ -18,7 +18,9 @@ import {
 } from '../src/utils/hizbQuarters';
 import {
   shouldShowSplashOnLaunch,
+  shouldReshowSplashOnResume,
   SPLASH_MAX_DURATION_MS,
+  SPLASH_RESUME_MIN_HIDDEN_MS,
 } from '../src/components/SplashScreen';
 import {
   getApprovedSurahScholarlyRecords,
@@ -78,6 +80,12 @@ import { MushafTextLayer, MushafAyahHighlightSegments } from '../src/views/musha
 import { MushafTarteelLayer, MushafLoadErrorLayer } from '../src/views/mushafTarteelLoadErrorLayers';
 import { MushafPageSurface, MushafPageImage } from '../src/views/mushafPageSurface';
 import { MushafPageViewport } from '../src/views/mushafPageViewport';
+import {
+  ayahAtTime,
+  fetchSurahAyahTimings,
+  mp3QuranRecitationCode,
+  timingForAyah,
+} from '../src/utils/ayahTimings';
 import { useMushafAudio } from '../src/views/useMushafAudio';
 import { useMushafNavigationGestures } from '../src/views/useMushafNavigationGestures';
 import { useMushafLibrary } from '../src/views/useMushafLibrary';
@@ -217,15 +225,24 @@ async function runTests() {
   assert.equal(dedicationPage.includes('نواف'), false, 'DedicationPage must not name Nawaf as giver or recipient');
   console.log('  ✓ Name components enforce single-line rendering; Dashboard exposes dedication entry; old modal deleted.');
 
-  // 4ب. شاشة البداية (الخطوة 23): موصولة كل فتح من الجذر العادي
-  // فقط، بالصيغة المعتمدة حرفياً وحدها، ثانية ونصف كحد أقصى
+  // 4ب. شاشة البداية (الخطوة 23): موصولة كل فتح طبيعي مهما
+  // كان مسار الاستضافة، بالصيغة المعتمدة حرفياً وحدها،
+  // خمس ثوانٍ من ظهورها (قرار المالك 2026-12-17)
   console.log('Test 4b: Verifying splash dedication screen wiring and wording...');
   assert.equal(shouldShowSplashOnLaunch('/', ''), true, 'Splash must show on ordinary root launch');
+  // إصلاح 2026-12-16: رابط المعاينة المشترك والاستضافة بمسار
+  // فرعي فتحا على الرئيسية بلا دعاء ولا مصحف لأن الشرط كان
+  // المسار '/' حرفياً؛ كل فتح طبيعي يبدأ بالدعاء والشعار
+  assert.equal(shouldShowSplashOnLaunch('/s/rwh-wryhn-m-yn-xuxr6xszcxxxvxixhxi/xD1WVhzaxvwi4ZFXmq4Wo5qSaIT5cPeXRYc67-VKLZg', ''), true, 'Splash must show on the shared preview deep-link path');
+  assert.equal(shouldShowSplashOnLaunch('/app/', ''), true, 'Splash must show under subpath hosting');
+  assert.equal(shouldShowSplashOnLaunch('/index.html', ''), true, 'Splash must show on index.html launch');
   assert.equal(shouldShowSplashOnLaunch('/', '?adhan_prayer=fajr'), false, 'Splash must not show from adhan notification link');
   assert.equal(shouldShowSplashOnLaunch('/dedication', ''), false, 'Splash must not show on /dedication');
   assert.equal(shouldShowSplashOnLaunch('/dedication/', ''), false, 'Splash must not show on /dedication/');
+  assert.equal(shouldShowSplashOnLaunch('/app/dedication/', ''), false, 'Splash must not show on subpath dedication');
   assert.equal(shouldShowSplashOnLaunch('/listen', ''), false, 'Splash must not show on /listen');
-  assert.equal(SPLASH_MAX_DURATION_MS, 1500, 'Splash duration must be capped at 1.5 seconds');
+  assert.equal(shouldShowSplashOnLaunch('/app/listen', ''), false, 'Splash must not show on subpath listen');
+  assert.equal(SPLASH_MAX_DURATION_MS, 7000, 'Splash duration is 7 seconds from appearance so the dua can be read and phone load time cannot eat it');
   const splash = readText('src/components/SplashScreen.tsx');
   assert.ok(splash.includes('إهداء ثواب هذا العمل، بإذن الله تعالى، إلى روح'), 'Splash must carry the approved wording opening verbatim');
   assert.ok(splash.includes('اللهم ارحمه واغفر له، واجعل قبره روضة من رياض الجنة، واجمعنا به في مستقر رحمتك، وجميع موتى المسلمين'), 'Splash must carry the approved wording closing verbatim');
@@ -238,15 +255,58 @@ async function runTests() {
   assert.ok(splash.includes('role="dialog"'), 'Splash must expose dialog semantics to screen readers');
   assert.ok(splash.includes('prefers-reduced-motion'), 'Splash must respect reduced motion');
   assert.ok(splash.includes('var(--theme-bg)'), 'Splash must follow the selected theme colors');
-  assert.ok(splash.includes('onClick={dismissNow}'), 'Splash must dismiss immediately on tap');
+  assert.ok(splash.includes('متابعة إلى المصحف'), 'Splash continue button must say متابعة إلى المصحف');
+  assert.ok(splash.includes('min-h-[52px]'), 'Splash continue button must be a large touch target');
+  assert.ok(splash.includes('onClick={pinSplash}'), 'Touching splash outside the button must pin it until continue');
+  assert.ok(splash.includes("closest('button')"), 'Pin handler must not swallow the continue button');
+  assert.ok(splash.includes('timersRef.current.forEach(clearTimeout)'), 'Pinning must cancel the auto-dismiss timers');
   assert.ok(splash.includes('src="/brand/logo-256.png"'), 'Splash must use the small transparent display logo like the header');
   assert.ok(splash.includes('w-28 h-28 object-contain'), 'Splash logo must have one fixed size from the first moment');
   assert.equal(splash.includes('RuhCardEmblem'), false, 'Splash must not use a second symbolic emblem above the dedication');
   const appForSplash = readText('src/App.tsx');
   assert.ok(appForSplash.includes('<SplashScreen'), 'App must mount the splash screen');
-  assert.ok(appForSplash.includes('shouldShowSplashOnLaunch(window.location.pathname, window.location.search)'), 'App must gate splash to ordinary root launch');
+  assert.ok(appForSplash.includes('shouldShowSplashOnLaunch(window.location.pathname, window.location.search)'), 'App must gate splash to ordinary launch on any hosting path');
   assert.ok(appForSplash.includes('if (activeAdhanAlert) setIsSplashVisible(false)'), 'Splash must yield permanently to the adhan overlay');
+  assert.ok(appForSplash.includes("? 'mushaf'"), 'Ordinary launch must land on the Mushaf after the splash');
+  assert.ok(appForSplash.includes('getLastViewedPage()'), 'Launch Mushaf page must be the last saved reading position (page 1 first time)');
+  // إصلاح 2026-12-17: ظهرت مرة واحدة على الهاتف لأن الإغلاق
+  // والفتح يستعيد الصفحة مجمدة بلا إعادة تحميل؛ كل استئناف
+  // حقيقي فتح جديد يعيدها، والانقطاع العابر لا يعيدها
+  assert.equal(shouldReshowSplashOnResume({ persisted: true, hiddenMs: null }), true, 'BFCache restore is a new launch and must reshow the splash');
+  assert.equal(shouldReshowSplashOnResume({ persisted: false, hiddenMs: SPLASH_RESUME_MIN_HIDDEN_MS }), true, 'Return after a real hide is a new launch and must reshow the splash');
+  assert.equal(shouldReshowSplashOnResume({ persisted: false, hiddenMs: SPLASH_RESUME_MIN_HIDDEN_MS - 1 }), false, 'A transient interruption must not reshow the splash');
+  assert.equal(shouldReshowSplashOnResume({ persisted: false, hiddenMs: null }), false, 'Initial visibility without a hide must not reshow the splash');
+  assert.ok(appForSplash.includes("window.addEventListener('pageshow', onPageShow)"), 'App must reshow the splash on bfcache restore');
+  assert.ok(appForSplash.includes("document.addEventListener('visibilitychange', onVisibilityChange)"), 'App must reshow the splash when reopened after a real hide');
+  assert.ok(appForSplash.includes('key={splashLaunchKey}'), 'Each relaunch must remount the splash so pin/fade state cannot leak between launches');
+  assert.equal(splash.includes('sessionStorage'), false, 'Splash must not be gated by a session flag');
+  assert.equal(splash.includes('localStorage'), false, 'Splash must not be gated by a stored shown flag');
+  // إصلاح تجمّد اللمس 2026-12-17: الشاشة مستثناة من مدير
+  // النوافذ فلا inert ولا قفل تمرير ولا حارس تاريخ بسببها،
+  // وعند الانتقال تُعطَّل عن اللمس فوراً ثم تُزال نهائياً
+  assert.ok(splash.includes('data-launch-splash'), 'Splash must mark itself as the launch screen');
+  const accessibilityForSplash = readText('src/utils/accessibility.ts');
+  assert.ok(accessibilityForSplash.includes(':not([data-launch-splash])'), 'Layer manager must exclude the launch splash from inert/scroll-lock/history-guard isolation');
+  assert.ok(splash.includes("isFading ? 'opacity-0 pointer-events-none'"), 'Fading/dismissing splash must never capture touch');
   console.log('  ✓ Splash dedication screen verified.');
+
+  // موانع الدمج (2026-12-16): مخرج Escape/رجوع لكل نافذة مصنفة،
+  // تركيز ورقة الآية، تباين ذهبي وزر تلاوة، تنبيه القرطبي المعلّق.
+  const settingsModalBlocker = readText('src/components/IslamicSettingsModal.tsx');
+  assert.ok(settingsModalBlocker.includes('data-dialog-close'), 'Settings must expose a dialog close for Escape/back');
+  const memorizationModal = readText('src/components/MemorizationModal.tsx');
+  assert.ok(memorizationModal.includes('data-dialog-close'), 'Memorization must expose a dialog close for Escape/back');
+  const accessibilityLayer = readText('src/utils/accessibility.ts');
+  assert.ok(accessibilityLayer.includes('syncAyahSheetFocus'), 'Ayah sheet focus must move in and return to the ayah');
+  const highlightLayers = readText('src/views/mushafTextHighlightLayers.tsx');
+  assert.ok(highlightLayers.includes('data-ayah-focus-target'), 'Selected ayah segment must be the focus return target');
+  const indexCssBlocker = readText('src/index.css');
+  assert.ok(indexCssBlocker.includes('--theme-primary: #75571F;'), 'Gold daytime primary must pass 4.5:1 on the gold background');
+  const ayahSheet = readText('src/views/mushafAyahSheet.tsx');
+  assert.ok(ayahSheet.includes('الاستماع للآيات') && ayahSheet.includes('text-[#1f2421]'), 'Listen row dark text on light menu must pass 4.5:1');
+  const readme = readText('README.md');
+  assert.ok(readme.includes('تفسير القرطبي معلّق حقوقياً'), 'README must announce the Qurtubi rights hold where it is mentioned');
+  console.log('  ✓ Merge-blocker fixes verified.');
 
   // 5. Verify Publishing Studio (ShareStudioModal) — الخطوة 23: موصول
   // ببطاقة لوحة وفتح سياقي، ونصوصه من مصادر التطبيق الموثقة حصراً
@@ -373,23 +433,34 @@ async function runTests() {
   assert.ok(islamicSettings.includes('mushaf-appearance-preview'), 'Appearance section must carry a live preview');
   assert.ok(islamicSettings.includes('MUSHAF_PAPER_PRESETS'), 'Appearance must offer paper presets');
   assert.ok(islamicSettings.includes('MUSHAF_INK_PRESETS'), 'Appearance must offer ink presets');
-  assert.ok(islamicSettings.includes('MUSHAF_FRAME_COLORS'), 'Appearance must offer frame colors');
   assert.ok(islamicSettings.includes('mushaf-display-scale'), 'Appearance must offer display scale');
   const mushafSettings = readText('src/utils/mushafSettings.ts');
   assert.equal(mushafSettings.includes('GovarJabbar'), false, 'Undocumented image mirror must not be wired');
   assert.equal(mushafSettings.includes('quran.ksu.edu.sa'), false, 'Undocumented image mirror must not be wired');
   assert.equal(mushafSettings.includes('MUSHAF_FRAME_STYLES'), false, 'Unrendered frame styles must not be offered');
   assert.ok(mushafView.includes('getMushafSettings'), 'MushafView must consume appearance settings');
+  for (const token of ['MUSHAF_THEME_RECIPES', 'resolveMushafAppearance', 'isAllowedMushafColorPair', "appearanceMode: 'theme'", 'يطابق السمة', 'كريمي ثابت', 'setMushafThemeMatch', 'appearanceSource', 'previousAppearanceMode']) {
+    assert.ok(mushafSettings.includes(token), `Mushaf theme-match recipe must exist: ${token}`);
+  }
   assert.ok(mushafPageSurfaceText.includes('inkPreset.nightImageFilter'), 'Mushaf page image must use ink filter at night');
   assert.ok(mushafPageSurfaceText.includes('inkPreset.dayImageFilter'), 'Mushaf page image must use ink filter by day');
-  assert.ok(mushafPageSurfaceText.includes('mushaf-page-box'), 'Page box must carry paper, frame, and scale');
+  assert.ok(mushafPageSurfaceText.includes('mushaf-page-box'), 'Page box must carry paper and scale');
+  // إزالة الخط الجانبي والإطار الخارجي بطلب المالك وملء العرض
+  for (const token of ['appearanceVersion: 4', 'showFrame: false']) {
+    assert.ok(mushafSettings.includes(token), `Mushaf frame must default off after migration: ${token}`);
+  }
+  assert.ok(readText('src/views/mushafLogic.ts').includes('sideProgressEnabled: false'), 'Side line must never render even for an old saved choice');
+  assert.ok(!islamicSettings.includes('مؤشر الإنجاز في الهامش الجانبي'), 'Settings must not offer the removed side line');
+  assert.ok(!islamicSettings.includes('لون الإطار وإظهاره'), 'Settings must not offer the removed outer frame');
+  assert.ok(!readText('src/components/AudioResumeBanner.tsx').includes('fixed top-'), 'Resume banner must be in flow, never floating over ayahs');
+  assert.ok(!mushafPageSurfaceText.includes('max-w-[568px]'), 'Page surface must not cap width at 568px');
+  assert.ok(mushafPageSurfaceText.includes('px-0 py-0'), 'Page surface must fill screen width without side padding');
   for (const token of [
     'readMushafDisplayPrefs',
     'vertical-scroll',
     'handleViewportWheel',
-    'lastPageTapRef',
+    'pendingTapRef',
     'showTajweedTextLayer',
-    'mushaf-side-progress',
     'pendingAutoPlayPageRef',
     'defaultTafsirOption',
     'rwr-side-progress-changed',
@@ -552,7 +623,7 @@ async function runTests() {
   assert.ok(duasView.includes('dua.takhrij') && duasView.includes('dua.grade') && duasView.includes('dua.note'), 'Duas view must show takhrij, grade, and warnings');
   assert.ok(downloadManager.includes('AZKAR_DATA.length === 94'), 'Bundled download verification must expect 94 azkar');
   assert.ok(downloadManager.includes('duas.length === 123'), 'Bundled download verification must expect 123 duas');
-  assert.ok(downloadManager.includes('65715 + 88088 + 55926'), 'Bundled download size must match current data files');
+  assert.ok(downloadManager.includes('65715 + 88035 + 55897'), 'Bundled download size must match current data files');
   console.log('  ✓ Approved azkar/duas additions verified.');
 
   // PWA install invitation (step 23): early singleton capture, cleared
@@ -741,6 +812,42 @@ async function runTests() {
   assert.equal(badge.props.title, 'اضغط للانتقال إلى صفحة', 'Page badge title preserved');
   const medallion: any = UthmaniAyahMedallion({ ayahNumber: 255 });
   assert.equal(medallion.props['aria-label'], 'آية ٢٥٥', 'Ayah medallion Arabic-Indic number preserved');
+  // تلاوة قارئ ملف السورة تبدأ من الآية المضغوطة بتوقيتات
+  // MP3Quran الموثقة، وغيابها يعلن ولا يدعى بدء من الآية
+  assert.equal(
+    mp3QuranRecitationCode('https://cdn.mp3quran.net/audio/ahmad-hawashi/r1/'),
+    'ahmad-hawashi/r1',
+    'Hawashi recitation code derives from catalog server'
+  );
+  const fakeTimingsFetch = async () => ({
+    ok: true,
+    json: async () => ({ data: { surah: 4, ayahs: [[0, 9, 2265], [1, 2265, 42920], [168, 3867600, 3878990], [168, 3878994, 3882214], [176, 4039030, 4080150]], estimated: [] } }),
+  });
+  const hawashiTimings = await fetchSurahAyahTimings(
+    'https://cdn.mp3quran.net/audio/ahmad-hawashi/r1/', 4, fakeTimingsFetch as any
+  );
+  assert.equal(timingForAyah(hawashiTimings, 168)?.startSeconds, 3867.6, 'Nisa 168 timing start parsed (live MP3Quran value)');
+  assert.equal(timingForAyah(hawashiTimings, 1)?.startSeconds, 2.265, 'First ayah starts after basmalah');
+  assert.equal(timingForAyah(hawashiTimings, 176)?.startSeconds, 4039.03, 'Last ayah timing start parsed');
+  assert.equal(ayahAtTime(hawashiTimings, 3868), 168, 'Current ayah follows audio position');
+  assert.equal(ayahAtTime(hawashiTimings, 5), 1, 'First ayah timing after basmalah');
+  const noTimings = await fetchSurahAyahTimings(
+    'https://cdn.mp3quran.net/audio/ahmad-hawashi/r1/', 5,
+    (async () => ({ ok: false, json: async () => ({}) })) as any
+  );
+  assert.equal(noTimings, null, 'Missing timings return null explicitly');
+  const mushafAudioText = readText('src/views/useMushafAudio.ts');
+  assert.ok(mushafAudioText.includes('fetchSurahAyahTimings'), 'Ayah play fetches documented timings');
+  assert.ok(mushafAudioText.includes('startAtSeconds,'), 'Ayah play seeks to pressed ayah');
+  assert.ok(mushafAudioText.includes('فستبدأ التلاوة من أول السورة لا من الآية'), 'Missing timings announced honestly');
+  assert.ok(readText('src/utils/unifiedAudioEngine.ts').includes('player.currentTime = seekOffsetSeconds'), 'Engine applies seek before playback');
+  // لا عنوان ورقة ظاهر في انسدال الآية ولا في «المزيد» الموسع
+  // بنفس الشكل (2026-12-17)؛ المرجع لقارئ الشاشة فقط، وأشرطة
+  // الفواصل في صف الترويسة لا معلقة فوق سطر الآيات الأول
+  assert.ok(readText('src/views/mushafAyahSheet.tsx').includes('<h3 className="sr-only">{ayahRef}</h3>'), 'Ayah popover ref is screen-reader only, no sheet title');
+  const ribbonHeaderText = readText('src/views/mushafPageHeader.tsx');
+  assert.ok(ribbonHeaderText.includes('أشرطة الفواصل الملونة داخل صف الترويسة'), 'Bookmark ribbons live in header row');
+  assert.ok(!ribbonHeaderText.includes('absolute top-[calc(2.25rem'), 'Bookmark ribbons no longer hang over ayah text');
   assert.ok(Array.isArray(renderTextWithOrnateMedallions('۞ ذَٰلِكَ ٢')), 'Medallion text rendering preserved');
   console.log('  \u2713 Step 24 phase 3 mushaf ornaments split verified.');
   // الخطوة 24 المرحلة الرابعة: الفهارس المضمّنة ونافذة
@@ -865,7 +972,7 @@ async function runTests() {
 
   // الخطوة 24 المرحلة الخامسة أولها: ورقة الآية في
   // mushafAyahSheet، نقل حرفي والحالة في الأب
-  for (const token of ['AyahBottomSheet', 'AYAH DRAGGABLE BOTTOM SHEET', 'handleSheetDragStart', 'نسخ الآية بالتشكيل', 'معجم كلمة من الآية', 'تمييز الآية بلون محفوظ']) {
+  for (const token of ['AyahBottomSheet', 'AYAH POPOVER MENU', 'handleSheetDragStart', 'نسخ الآية بالتشكيل', 'معجم كلمة من الآية', 'تمييز الآية بلون محفوظ']) {
     assert.ok(mushafAyahSheet.includes(token), `mushafAyahSheet must carry ${token}`);
   }
   assert.ok(mushafView.includes("from './mushafAyahSheet'"), 'MushafView must import its ayah sheet module');
@@ -884,7 +991,7 @@ async function runTests() {
     selectedAyah: sheetAyah,
     sheetDragOffsetY: 0,
     isDark: false,
-    sheetExpanded: false,
+    sheetExpanded: true,
     handleSheetDragStart: (y: number) => sheetCalls.push(['dragStart', y]),
     handleSheetDragMove: (y: number) => sheetCalls.push(['dragMove', y]),
     handleSheetDragEnd: () => sheetCalls.push(['dragEnd']),
@@ -924,19 +1031,14 @@ async function runTests() {
   const sheetText = JSON.stringify(sheetTree);
   assert.ok(sheetText.includes('البقرة'), 'Ayah sheet must open on selected ayah surah');
   assert.ok(sheetText.includes('٢٥٥'), 'Ayah sheet must show ayah number in Arabic digits');
-  const dragHeader = sheetEls.find((el) => el.props && typeof el.props.onTouchStart === 'function' && typeof el.props.onMouseDown === 'function');
-  assert.ok(dragHeader, 'Ayah sheet drag header must render');
-  dragHeader.props.onTouchStart({ touches: [{ clientY: 500 }] });
-  dragHeader.props.onTouchMove({ touches: [{ clientY: 430 }] });
-  dragHeader.props.onTouchEnd();
-  dragHeader.props.onMouseDown({ clientY: 500 });
-  dragHeader.props.onMouseMove({ clientY: 560 });
-  dragHeader.props.onMouseUp();
-  assert.deepEqual(sheetCalls.slice(0, 6), [['dragStart', 500], ['dragMove', 430], ['dragEnd'], ['dragStart', 500], ['dragMove', 560], ['dragEnd']], 'Sheet drag handlers must fire in order');
-  const grabPill = sheetEls.find((el) => el.props && el.props.title === 'اسحب لأعلى أو لأسفل');
-  assert.ok(grabPill, 'Sheet grab pill must render');
-  grabPill.props.onClick();
-  assert.ok(sheetCalls.some((c) => c[0] === 'expand'), 'Grab pill must toggle sheet expansion');
+  // «المزيد» يوسع الانسدال نفسه بلا رأس ورقة ولا مقبض سحب
+  // (2026-12-17)؛ «أقل» يعيده إلى القائمة الصغيرة
+  assert.ok(!sheetEls.some((el) => el.props && el.props.title === 'اسحب لأعلى أو لأسفل'),
+    'Expanded more must not render the old sheet grab pill');
+  const lessButton = sheetEls.find((el) => el.type === 'button' && JSON.stringify(el.props.children).includes('أقل'));
+  assert.ok(lessButton, 'Less button must render inside expanded popover');
+  lessButton.props.onClick();
+  assert.ok(sheetCalls.some((c) => c[0] === 'expand'), 'Less must collapse back to the small popover');
   const sheetButtonByText = (label: string) =>
     sheetEls.find((el) => el.type === 'button' && JSON.stringify(el.props.children).includes(label));
   sheetCalls.length = 0;
@@ -944,6 +1046,15 @@ async function runTests() {
   sheetButtonByText('نسخ الآية بدون تشكيل').props.onClick();
   sheetButtonByText('نسخ نص الصفحة كاملة').props.onClick();
   assert.deepEqual(sheetCalls, [['copyAyah', 255, true], ['copyAyah', 255, false], ['copyPage']], 'Ayah copy buttons must call parent copy handlers');
+  // قائمة الآية المجمع عليها: أفعال أولية بأيقونة وكلمة
+  // ومجموعات معنونة عند المزيد، دون حذف ميزة
+  const sheetSource = readText('src/views/mushafAyahSheet.tsx');
+  for (const token of ['أفعال الآية الأولية', 'تلاوة من هذه الآية', 'القارئ الحالي:', 'تشغيل حتى آية من هذه السورة', 'الحفظ والتمييز', 'ثبّت هنا', 'انتقال إليه', 'إزالة التمييز', 'الدراسة', 'المزيد من خيارات الآية', 'في المفضلة', 'السابقة', 'التالية']) {
+    assert.ok(sheetSource.includes(token), `Ayah sheet consensus menu must carry ${token}`);
+  }
+  for (const label of ['تلاوة', 'نسخ', 'مشاركة', 'مفضلة', 'ملاحظة', 'أقل']) {
+    assert.ok(sheetText.includes(label), `Ayah menu action ${label} must render with a word`);
+  }
   // نسخ الآية في الأب باسم السورة ورقمها، ونسخ التفسير في
   // المكتبة باسم مصدره الفعلي لا المطلوب عند البديل الاحتياطي
   assert.ok(mushafView.includes('[${ayah.surah.name}: ${toArabicDigits(ayah.numberInSurah)}]'), 'Ayah copy must carry surah name and ayah number');
@@ -1376,7 +1487,7 @@ async function runTests() {
     assert.ok(mushafPageFrame.includes(token), `mushafPageFrame must carry ${token}`);
   }
   assert.ok(mushafView.includes("from './mushafPageFrame'"), 'MushafView must import its page frame module');
-  for (const gone of ['Floating Feedback Toast', 'MAIN AUTHENTIC MADINAH MUSHAF VIEWPORT', 'Hanging Colored Bookmark Ribbons', 'DEDICATED BOTTOM FOOTER ROW']) {
+  for (const gone of ['Floating Feedback Toast', 'MAIN AUTHENTIC MADINAH MUSHAF VIEWPORT', 'أشرطة الفواصل الملونة داخل صف الترويسة', 'DEDICATED BOTTOM FOOTER ROW']) {
     assert.ok(!mushafView.includes(gone), `${gone} must leave MushafView`);
   }
   // المراجع المشتركة تمرر هي نفسها لا نسخاً من الأب،
@@ -1463,7 +1574,7 @@ async function runTests() {
     isTarteelMode: false,
     setIsTarteelMode: frameSetter('tarteel'),
     handlePageTapAtClientCoords: (x: number, y: number) => frameCalls.push(['pageTap', x, y]),
-    mushafAppearance: { paperColor: 'cream', inkColor: 'classic-black', frameColor: 'emerald', showFrame: true, displayScale: 1 },
+    mushafAppearance: { appearanceMode: 'neutral', appearanceSource: 'neutral', previousAppearanceMode: 'neutral', appearanceVersion: 2, paperColor: 'cream', inkColor: 'classic-black', frameColor: 'emerald', showFrame: true, displayScale: 1 },
     pageAyahs: shareAyahs,
     pageAyahsPageNum: 42,
     showTajweedTextLayer: false,
@@ -1511,13 +1622,7 @@ async function runTests() {
   const frameSideProgress = frameEls.find((el) => el.type && el.type.name === 'MushafSideProgress');
   assert.ok(frameSideProgress && frameSideProgress.props.sideProgressPercent === 21 && frameSideProgress.props.surahAudioProgress.percent === 2, 'Page frame must render the side progress component with ready percents from parent');
   const sideTree0: any = MushafSideProgress(frameProps);
-  const frameProgress = byTestId(sideTree0, 'mushaf-side-progress');
-  assert.ok(frameProgress, 'Side progress indicator must render');
-  assert.equal(frameProgress.props['data-progress-percent'], 21, 'Side progress percent as before');
-  let frameStopped = false;
-  frameProgress.props.onClick({ stopPropagation: () => { frameStopped = true; } });
-  assert.equal(frameStopped, true, 'Side progress click stops propagation');
-  assert.deepEqual(frameCalls.splice(0), [['confirmReset', false], ['progressDetails', true]], 'Side progress must open details through parent');
+  assert.ok(!byTestId(sideTree0, 'mushaf-side-progress'), 'Side line must never render even when old prefs enabled it');
   assert.ok(JSON.stringify(sideTree0).includes('تفاصيل تقدم سورة البقرة') || JSON.stringify(sideTree0).includes('تقدم سورة البقرة'), 'Progress details window must render inside side progress');
   for (const title of ['الفاصل الأحمر محفوظ في هذه الصفحة', 'الفاصل الأخضر محفوظ في هذه الصفحة', 'الفاصل الأزرق محفوظ في هذه الصفحة']) {
     const ribbon = headerEls0.find((el) => el.type === 'button' && el.props.title === title);
@@ -1669,10 +1774,15 @@ async function runTests() {
   assert.ok(topBarJuz, 'Top bar juz/hizb button must render');
   topBarJuz.props.onClick();
   assert.deepEqual(frameCalls.splice(0), [['controls', false], ['juzTab', 'juz'], ['juzModal', true]], 'Juz button must hide controls, select juz tab, and open index through parent');
-  const topBarBack = topBarEls.find((el) => el.type === 'button' && el.props.title === 'فهرس السور');
+  const topBarBack = topBarEls.find((el) => el.type === 'button' && el.props['aria-label'] === 'فهرس السور');
   assert.ok(topBarBack, 'Top bar surah list button must render');
+  assert.equal(topBarBack.props.title, 'فتح فهرس سور القرآن الكريم', 'Surah list button description must match its destination');
   topBarBack.props.onClick();
-  assert.deepEqual(frameCalls.splice(0), [['back']], 'Surah list button must call parent back handler');
+  assert.deepEqual(frameCalls.splice(0), [['controls', false], ['surahModal', true]], 'Surah list button must hide controls and open the surah index, not go home');
+  const topBarProgress = topBarEls.find((el) => el.props && el.props['data-testid'] === 'mushaf-progress-details-btn');
+  assert.ok(topBarProgress, 'Top bar must carry the surah progress details entry after side line removal');
+  topBarProgress.props.onClick();
+  assert.deepEqual(frameCalls.splice(0), [['controls', false], ['confirmReset', false], ['progressDetails', true]], 'Progress entry must hide controls and open details through parent');
   const frameTopBar = frameEls.find((el) => el.type && el.type.name === 'MushafTopBar');
   assert.ok(frameTopBar && frameTopBar.props.isControlsVisible === true, 'Page frame must render the top bar component');
   console.log('  \\u2713 Step 24 phase 6 frame decomposition step 2 top bar verified.');
@@ -1682,12 +1792,12 @@ async function runTests() {
   // الملونة المعلقة في mushafPageHeader، نقل حرفي وفتح
   // النافذة العلمية والانتقال للفاصل في الأب
   const mushafPageHeader = readText('src/views/mushafPageHeader.tsx');
-  for (const token of ['MushafPageHeader', 'TOP HEADER OF EVERY MUSHAF PAGE', 'Hanging Colored Bookmark Ribbons', 'OrnateSurahInfoCircle', "openSurahScholarlyModal(currentSurahNumber, 'virtue')", "openSurahScholarlyModal(currentSurahNumber, 'reason')", 'setIsSurahModalOpen(true)', "setJuzModalTab('juz')", 'setIsJuzModalOpen(true)', 'hasRedRibbon', 'hasGreenRibbon', 'hasBlueRibbon', 'الفاصل الأحمر محفوظ في هذه الصفحة', 'الفاصل الأخضر محفوظ في هذه الصفحة', 'الفاصل الأزرق محفوظ في هذه الصفحة', 'setIsBookmarksSheetOpen(true)']) {
+  for (const token of ['MushafPageHeader', 'TOP HEADER OF EVERY MUSHAF PAGE', 'أشرطة الفواصل الملونة داخل صف الترويسة', 'OrnateSurahInfoCircle', "openSurahScholarlyModal(currentSurahNumber, 'virtue')", "openSurahScholarlyModal(currentSurahNumber, 'reason')", 'setIsSurahModalOpen(true)', "setJuzModalTab('juz')", 'setIsJuzModalOpen(true)', 'hasRedRibbon', 'hasGreenRibbon', 'hasBlueRibbon', 'الفاصل الأحمر محفوظ في هذه الصفحة', 'الفاصل الأخضر محفوظ في هذه الصفحة', 'الفاصل الأزرق محفوظ في هذه الصفحة', 'setIsBookmarksSheetOpen(true)']) {
     assert.ok(mushafPageHeader.includes(token), `mushafPageHeader must carry ${token}`);
   }
   assert.ok(mushafPageFrame.includes("from './mushafPageHeader'"), 'Page frame must import its page header module');
   assert.ok(!mushafPageFrame.includes('TOP HEADER OF EVERY MUSHAF PAGE'), 'Page header must leave the page frame');
-  assert.ok(!mushafPageFrame.includes('Hanging Colored Bookmark Ribbons'), 'Hanging ribbons must leave the page frame');
+  assert.ok(!mushafPageFrame.includes('أشرطة الفواصل الملونة داخل صف الترويسة'), 'Bookmark ribbons must leave the page frame');
   const pageHeaderTree: any = MushafPageHeader(frameProps);
   const pageHeaderEls = walkElements(pageHeaderTree);
   const pageHeaderText = JSON.stringify(pageHeaderTree);
@@ -1730,7 +1840,7 @@ async function runTests() {
   // في mushafSideProgress، نقل حرفي وحساب النسبتين
   // في الأب يمرر أرقاماً جاهزة لا يعاد حسابه
   const mushafSideProgress = readText('src/views/mushafSideProgress.tsx');
-  for (const token of ['MushafSideProgress', 'mushaf-side-progress', 'نافذة تفاصيل تقدم السورة', 'data-progress-percent={Math.round(sideProgressPercent)}', 'data-audio-progress-percent={surahAudioProgress.percent}', 'setIsSideProgressDetailsOpen(true)', 'goToPage(pNum)', 'markPageAsRecited(currentPage)', 'unmarkPageAsRecited(currentPage)', 'resetSurahRecitedPages(currentSurahNumber)', 'setIsConfirmingProgressReset(true)', 'onPointerDown={(e) => e.stopPropagation()}', 'onTouchStart={(e) => e.stopPropagation()}']) {
+  for (const token of ['MushafSideProgress', 'نافذة تفاصيل تقدم السورة', 'goToPage(pNum)', 'markPageAsRecited(currentPage)', 'unmarkPageAsRecited(currentPage)', 'resetSurahRecitedPages(currentSurahNumber)', 'setIsConfirmingProgressReset(true)', 'onPointerDown={(e) => e.stopPropagation()}', 'onTouchStart={(e) => e.stopPropagation()}']) {
     assert.ok(mushafSideProgress.includes(token), `mushafSideProgress must carry ${token}`);
   }
   assert.ok(mushafPageFrame.includes("from './mushafSideProgress'"), 'Page frame must import its side progress module');
@@ -1740,25 +1850,7 @@ async function runTests() {
   const sideTree: any = MushafSideProgress(frameProps);
   const sideEls = walkElements(sideTree);
   const sideText = JSON.stringify(sideTree);
-  const sideBtn = byTestId(sideTree, 'mushaf-side-progress');
-  assert.ok(sideBtn, 'Side progress button must render');
-  assert.equal(sideBtn.props['data-progress-percent'], 21, 'Reading position percent displayed as passed from parent');
-  assert.equal(sideBtn.props['data-audio-progress-percent'], 2, 'Listened pages percent displayed as passed from parent');
-  assert.ok(sideText.includes('٢١٪') && sideText.includes('٢٪'), 'Both percents must show in Arabic digits');
-  assert.ok(sideText.includes('تقدم سورة البقرة'), 'Details window must show surah progress');
-  // السحب فوق الزر لا يقلب: إيقاف انتشار اللمس والمؤشر
-  // دون أي نداء إيماءة أو تنقل في الأب
-  let sidePointerStopped = false;
-  sideBtn.props.onPointerDown({ stopPropagation: () => { sidePointerStopped = true; } });
-  let sideTouchStopped = false;
-  sideBtn.props.onTouchStart({ stopPropagation: () => { sideTouchStopped = true; } });
-  assert.equal(sidePointerStopped, true, 'Drag over side button must stop pointer propagation');
-  assert.equal(sideTouchStopped, true, 'Drag over side button must stop touch propagation');
-  assert.deepEqual(frameCalls.splice(0), [], 'Drag over side button must not call any page gesture or navigation');
-  let sideClickStopped = false;
-  sideBtn.props.onClick({ stopPropagation: () => { sideClickStopped = true; } });
-  assert.equal(sideClickStopped, true, 'Side button click stops propagation');
-  assert.deepEqual(frameCalls.splice(0), [['confirmReset', false], ['progressDetails', true]], 'Side button must open details through parent');
+  assert.ok(!byTestId(sideTree, 'mushaf-side-progress'), 'Side line removed decisively; details remain via top bar');
   // نقر صفحة في الشبكة ينقل إليها ويغلق التفاصيل
   const sideGridPage = sideEls.find((el) => el.type === 'button' && String(el.props.title).startsWith('صفحة ٤٣'));
   assert.ok(sideGridPage, 'Details grid must render page 43');
@@ -1976,11 +2068,11 @@ async function runTests() {
   const loadErrorAlert = loadErrorEls.find((el) => el.type === 'div' && el.props.role === 'alert');
   assert.ok(loadErrorAlert, 'Load failure alert must render');
   assert.equal(loadErrorAlert.props.dir, 'rtl', 'Load failure alert direction as before');
-  assert.ok(String(loadErrorAlert.props.className).includes('z-30') && String(loadErrorAlert.props.className).includes('bg-[#E9F1E2]'), 'Load failure light layer as before');
+  assert.ok(String(loadErrorAlert.props.className).includes('z-30') && loadErrorAlert.props.style.backgroundColor === frameProps.pagePaperColor && loadErrorAlert.props.style.color === frameProps.pageInkColor, 'Load failure layer follows resolved paper and ink');
   assert.ok(JSON.stringify(loadErrorTree).includes('تعذّر تحميل بيانات المصحف حالياً'), 'Approved load failure first line verbatim');
   assert.ok(JSON.stringify(loadErrorTree).includes('اذكر الله وصلِّ على النبي ﷺ، ثم أعد المحاولة.'), 'Approved load failure dhikr line verbatim');
   const loadErrorDark = walkElements(MushafLoadErrorLayer({ ...loadErrorProps, isDark: true })).find((el) => el.type === 'div' && el.props.role === 'alert');
-  assert.ok(String(loadErrorDark.props.className).includes('bg-[#12110f]'), 'Load failure dark layer as before');
+  assert.equal(loadErrorDark.props.style.backgroundColor, frameProps.pagePaperColor, 'Load failure dark layer follows resolved paper');
   assert.ok(walkElements(MushafLoadErrorLayer({ ...loadErrorProps, pageImageLoaded: true, pageImageError: true })).some((el) => el.props && el.props.role === 'alert'), 'Load failure must render when the page image failed');
   for (const hiddenProps of [
     { ...loadErrorProps, mushafLoadError: false },
@@ -2029,6 +2121,10 @@ async function runTests() {
     assert.equal(variantBox.props.ref, frameRefs.pageBoxRef, 'Page box ref must stay the parent ref itself');
     assert.equal(variantBox.key, null, 'Page box must carry no variable key');
   }
+  const noFrameBox = byTestId(MushafPageSurface({ ...frameProps, mushafAppearance: { ...frameProps.mushafAppearance, showFrame: false }, children: null }), 'mushaf-page-box');
+  assert.equal(noFrameBox.props.style.border, 'none', 'Page box must have no outer frame border by default');
+  assert.equal(noFrameBox.props.style.boxShadow, 'none', 'Page box must have no frame shadow by default');
+  assert.equal(noFrameBox.props.style.borderRadius, '0px', 'Page box must be square full-width by default');
   // نقر الصندوق: يمرر الإحداثيات للأب، ويتجاهل النقر
   // المصطنع بعد السحب أو اللمس، ولا يعمل في التسميع
   const surfaceBox = byTestId(MushafPageSurface({ ...frameProps, children: null }), 'mushaf-page-box');
@@ -2112,7 +2208,7 @@ async function runTests() {
   const viewportChildren = frameViewportComp.props.children;
   assert.deepEqual(
     (Array.isArray(viewportChildren) ? viewportChildren : [viewportChildren]).filter(Boolean).map((el: any) => el.type && el.type.name),
-    ['MushafSideProgress', 'MushafPageHeader', 'MushafPageSurface', 'MushafBottomBar'],
+    ['MushafSideProgress', 'MushafPageHeader', 'AudioResumeBanner', 'MushafPageSurface', 'MushafPlayerBar', 'MushafViewportControls', 'MushafBottomBar'],
     'Viewport children must keep their current order'
   );
   // الحشوات الآمنة ظاهرة ومخفية الأشرطة كما هي،
@@ -2137,7 +2233,7 @@ async function runTests() {
   // العمودي ونقر مزدوج في التركيز يبدل الأشرطة وفتح
   // نافذة وإغلاقها بلا حالة لمس عالقة: منطقها في
   // خطاف التنقل والإيماءات كما كان، والغلاف يربطها فقط
-  for (const token of ['isPinchGestureRef.current = true', 'if (isPinchGestureRef.current || touchStartX.current === null)', "mushafPrefs.scrollMode !== 'vertical-scroll'", 'wheelAccumRef.current += e.deltaY', 'Math.abs(wheelAccumRef.current) < 60', 'now - lastWheelFlipRef.current < 350', 'nowTap - lastTap.time < 380', 'Math.hypot(clientX - lastTap.x, clientY - lastTap.y) < 56', 'toggleControls(!isControlsVisible)', "el.addEventListener('touchmove', onNativeTouchMove, { passive: false })", 'isLibraryOpen,', 'isBookmarksSheetOpen,', 'isFavoritesModalOpen,', 'isAudioRecitersOpen,', 'isSurahModalOpen,', 'isJuzModalOpen,', 'isJumpModalOpen,', 'isShareDialogOpen,', 'isPlayUntilOpen,', 'isNotesOpen']) {
+  for (const token of ['isPinchGestureRef.current = true', 'if (isPinchGestureRef.current || touchStartX.current === null)', "mushafPrefs.scrollMode !== 'vertical-scroll'", 'wheelAccumRef.current += e.deltaY', 'Math.abs(wheelAccumRef.current) < 60', 'now - lastWheelFlipRef.current < 350', 'nowTap - pending.time < 380', 'Math.hypot(clientX - pending.x, clientY - pending.y) < 56', 'toggleDoubleTapZoom(clientX, clientY)', "el.addEventListener('touchmove', onNativeTouchMove, { passive: false })", 'isLibraryOpen,', 'isBookmarksSheetOpen,', 'isFavoritesModalOpen,', 'isAudioRecitersOpen,', 'isSurahModalOpen,', 'isJuzModalOpen,', 'isJumpModalOpen,', 'isShareDialogOpen,', 'isPlayUntilOpen,', 'isNotesOpen']) {
     assert.ok(mushafNavigationHookText.includes(token), `Navigation/gestures hook must keep gesture logic ${token}`);
   }
   console.log('  \u2713 Step 24 phase 6 viewport wrapper verified.');
@@ -2174,13 +2270,15 @@ async function runTests() {
   // الخطوة 23: لون شريط المتصفح يتبع السمة والوضع في النظام
   // الموصول، وشريط تبديل السمة ومديرها القديم محذوفان
   const expectedMetaThemeColors: Record<string, [string, string]> = {
+    cream: ['#F7F3E8', '#0C1815'],
     rose: ['#F6EEF0', '#171013'],
     blue: ['#ECF2F7', '#0E151C'],
     green: ['#E9F1E2', '#0E1612'],
     purple: ['#F2EFF8', '#14101C'],
     gold: ['#F4EFE2', '#16130E'],
   };
-  assert.equal(COLOR_THEMES.length, 5, 'Connected theme system must keep five color themes');
+  assert.equal(COLOR_THEMES.length, 6, 'Cream shared theme plus five color themes');
+  assert.equal(COLOR_THEMES[0].id, 'cream', 'Cream shared theme is first and default');
   const storage = new Map<string, string>();
   const rootAttributes = new Map<string, string>();
   const rootClasses = new Set<string>();
@@ -2775,11 +2873,21 @@ async function runTests() {
   audioHookApi.handlePlayAyahAudio(audioHookAyah, { id: 'partial-test', name: 'قارئ جزئي', server: 'https://example.com/', surahNumbers: [1] });
   assert.ok(audioHookToasts.some((msg) => msg.includes('غير متوفرة في تسجيل')), 'Unavailable surah guard must announce explicitly');
   assert.equal(fakeAudioInstances.length, 0, 'Unavailable surah guard must not create an audio element');
-  // تشغيل فعلي عبر المحرك الموحد
+  // تشغيل فعلي عبر المحرك الموحد: قارئ ملف السورة يجلب
+  // توقيتات الآية أولاً فيبدأ من الآية المضغوطة لا أول السورة
+  const savedFetchForAudioHook = (globalThis as any).fetch;
+  (globalThis as any).fetch = async () => ({
+    ok: true,
+    json: async () => ({ data: { surah: 2, ayahs: [[1, 5000, 12000], [255, 37000, 82000], [286, 90000, 99000]], estimated: [] } }),
+  });
   audioHookApi.handlePlayAyahAudio(audioHookAyah);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  (globalThis as any).fetch = savedFetchForAudioHook;
   assert.equal(fakeAudioInstances.length, 1, 'Play must create the single engine audio element');
   assert.ok(String(fakeAudioInstances[0].src).includes('.mp3'), 'Play must load an mp3 stream');
-  assert.equal(fakeAudioInstances[0].paused, false, 'Play must start playback');
+  fakeAudioInstances[0].onloadedmetadata();
+  assert.equal(fakeAudioInstances[0].currentTime, 37, 'Surah-file reciter must seek to pressed ayah timing');
+  assert.equal(fakeAudioInstances[0].paused, false, 'Play must start playback after seek');
   fakeAudioInstances[0].onplaying();
   // استئناف دقيق: تنقل لصفحة الآية وسرعة محفوظة
   // وموضع بالثانية نفسها عند اكتمال البيانات
@@ -2911,6 +3019,9 @@ async function runTests() {
     navHookNow += 100;
     navHookApi.handleTouchEnd({ changedTouches: [{ clientX: 160, clientY: 300 }], target: null });
     assert.deepEqual(navHookPages, [43, 44, 45], 'Pinch must not flip a page');
+    assert.equal(navHookApi.mushafZoomRef?.current?.scale ?? navHookApi.mushafZoom.scale, 2, 'Pinch must zoom page to 200%');
+    navHookApi.resetMushafZoom();
+    assert.equal(navHookApi.mushafZoomRef.current.scale, 1, 'Zoom reset must clear scale');
     // عجلة الفأرة في النمط العمودي: تجميع حتى العتبة
     // ثم صفحة واحدة، وحارسها يمنع القلب الفوري التالي
     navHookNow += 400;
@@ -2923,14 +3034,23 @@ async function runTests() {
     navHookNow += 400;
     navHookApi.handleViewportWheel({ deltaY: 1 });
     assert.deepEqual(navHookPages, [43, 44, 45, 46, 47], 'Wheel accumulation must resume after its guard');
-    // نقر مزدوج في وضع التركيز يبدل الأشرطة
+    // نقر مزدوج في المتن يكبر إلى 200٪ عند نقطة النقر ولا يبدل الأشرطة
     navHookApi.pageBoxRef.current = {
+      offsetWidth: 400,
+      offsetHeight: 600,
+      style: {},
       getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 600, right: 400, bottom: 600 }),
     };
     navHookApi.handlePageTapAtClientCoords(200, 300);
     navHookNow += 100;
     navHookApi.handlePageTapAtClientCoords(200, 300);
-    assert.deepEqual(navHookToggles, [false], 'Double tap in focus mode must toggle controls');
+    assert.equal(navHookApi.mushafZoomRef.current.scale, 2, 'Double tap must zoom to 200%');
+    assert.deepEqual(navHookToggles, [], 'Double tap zoom must not toggle controls');
+    navHookNow += 500;
+    navHookApi.handlePageTapAtClientCoords(200, 300);
+    navHookNow += 100;
+    navHookApi.handlePageTapAtClientCoords(200, 300);
+    assert.equal(navHookApi.mushafZoomRef.current.scale, 1, 'Second double tap must reset zoom');
   } finally {
     Date.now = savedDateNowForNavHook;
   }
@@ -3382,7 +3502,7 @@ async function runTests() {
     return (hi + 0.05) / (lo + 0.05);
   };
   const themeBlocks = [...cssText.matchAll(/\{([^{}]*--theme-primary:[^{}]*)\}/g)];
-  assert.equal(themeBlocks.length, 10, 'Five themes in day and night must be present');
+  assert.equal(themeBlocks.length, 12, 'Six themes in day and night must be present');
   for (const [, body] of themeBlocks) {
     const vars = new Map(
       [...body.matchAll(/(--theme-[\w-]+):\s*(#[0-9A-Fa-f]{6})/g)].map((m) => [m[1], m[2]])
@@ -3410,7 +3530,7 @@ async function runTests() {
   assert.ok(cssText.includes('button[class]'), 'Touch rule must outrank small height classes');
   assert.ok(cssText.includes('min-height: 44px'), 'Touch targets must be at least 44px');
   assert.ok(
-    readText('src/views/mushafBottomBar.tsx').includes('grid-cols-[1fr_auto_1fr]'),
+    readText('src/views/mushafBottomBar.tsx').includes('flex items-center justify-between'),
     'Mushaf bottom bar must not overlap page number at 320px'
   );
   assert.ok(
@@ -3557,6 +3677,206 @@ async function runTests() {
   );
   assert.ok(!('duha' in DEFAULT_ADHAN_CONFIG), 'Adhan config must not contain Duha');
   console.log('  ✓ Step 8 Sharia review documentation and attribution fixes verified.');
+
+  // إصلاح موانع الدمج 2026-12-17 دفعة 1: ورقة الفواصل والتركيز
+  {
+    const mv = readText('src/views/MushafView.tsx');
+    const shareIdx = mv.indexOf('<MushafShareDialog');
+    const bmIdx = mv.indexOf('<MushafBookmarksSheet');
+    assert.ok(shareIdx > 0 && bmIdx > shareIdx, 'share dialog and bookmarks sheet must render');
+    const between = mv.slice(mv.lastIndexOf('{/*', shareIdx), shareIdx);
+    assert.ok(between.includes('*/}'), 'no unclosed JSX comment may swallow share/bookmarks');
+    const acc = readText('src/utils/accessibility.ts');
+    assert.ok(acc.includes('إعادة تركيز مؤجلة'), 'ayah sheet touch focus must be re-applied after tap click');
+    assert.ok(acc.includes('عودة التركيز ترث فاتح النافذة الأم'), 'dialog return focus must chain through parent sheet');
+    assert.ok(acc.includes('bottomnav-more'), 'return focus must fall back to More button');
+    console.log('  ✓ Merge blockers batch 1 (bookmarks sheet + focus) verified.');
+  }
+
+  // دفعة 2: قرطبي خارج الحزمة وبصمات السجل كلها
+  {
+    const ling = readText('src/data/quranLinguistics.ts');
+    assert.ok(!ling.includes("'qurtubi:46:17'"), 'qurtubi excerpt must not be embedded while rights hold stands');
+    assert.ok(ling.includes('QURTUBI_RIGHTS_HOLD = true'), 'qurtubi tab/structure must remain rights-held');
+    const verify = readText('scripts/verify-hashes.mjs');
+    assert.ok(verify.includes('بصمات سجل المصادر كلها'), 'verify must check every manifest hash');
+    console.log('  ✓ Merge blockers batch 2 (qurtubi out of bundle + all hashes) verified.');
+  }
+
+  // دفعة 3: صفحة مصحف بلا شبكة من quran.json المحلي
+  {
+    const logic = readText('src/views/mushafLogic.ts');
+    assert.ok(logic.includes('fetchLocalMushafPage'), 'local mushaf page fallback must exist');
+    assert.ok(logic.includes('navigator.onLine === false'), 'offline must use local text immediately');
+    assert.ok(logic.includes('getUnifiedQuranData'), 'local fallback must read certified quran.json');
+    console.log('  ✓ Merge blockers batch 3 (offline mushaf page) verified.');
+  }
+
+  // دفعة 4: نطاق/تكرار بلا توقيتات يعلن ولا يكسر صامتاً
+  {
+    const audio = readText('src/views/useMushafAudio.ts');
+    assert.ok(audio.includes('فلا يمكن تحديد نطاق الآيات أو تكراره'), 'range without timings must announce explicitly');
+    assert.ok(audio.includes('playRangeQueueRef.current = [];'), 'range queue must clear without timings');
+    console.log('  ✓ Merge blockers batch 4 (range/repeat without timings) verified.');
+  }
+
+  // تكبير وملء شاشة معزولان عن هيكلة الصفحة (2026-12-17)
+  {
+    const zoom = await import('../src/views/mushafZoom');
+    assert.equal(zoom.clampMushafZoomScale(0.5), 1, 'zoom floor is 1');
+    assert.equal(zoom.clampMushafZoomScale(9), 3, 'zoom ceiling is 3');
+    assert.equal(zoom.pinchMushafZoomScale(1, 100, 200), 2, 'pinch doubles scale');
+    assert.equal(zoom.stepMushafZoomScale(1, 1), 1.25, 'zoom step is 0.25');
+    const clamped = zoom.clampMushafZoomOffset({ scale: 2, offsetX: 9999, offsetY: -9999 }, 400, 600);
+    assert.equal(clamped.offsetX, 200, 'pan offset clamped to half zoom gain');
+    assert.equal(clamped.offsetY, -300, 'pan offset clamped vertically');
+    assert.deepEqual(zoom.clampMushafZoomOffset({ scale: 1, offsetX: 50, offsetY: 50 }, 400, 600),
+      { scale: 1, offsetX: 0, offsetY: 0 }, 'zoom reset clears offset');
+    const focal = zoom.zoomAroundFocalPoint({ scale: 1, offsetX: 0, offsetY: 0 }, 2, 100, 50);
+    assert.deepEqual(focal, { scale: 2, offsetX: -100, offsetY: -50 },
+      'focal zoom keeps content point under focal point');
+    const pinched = zoom.pinchZoomState({ scale: 1, offsetX: 0, offsetY: 0 }, 2, 100, 0, 120, 0);
+    assert.equal(pinched.offsetX, -80, 'moving pinch midpoint carries content with the hand');
+    assert.equal(zoom.doubleTapZoomState({ scale: 1, offsetX: 0, offsetY: 0 }, 0, 0).scale, 2,
+      'double tap zooms to 200%');
+    assert.equal(zoom.doubleTapZoomState({ scale: 2, offsetX: 10, offsetY: 10 }, 0, 0).scale, 1,
+      'double tap while zoomed resets');
+    const zoomHook = readText('src/views/useMushafZoom.ts');
+    assert.ok(zoomHook.includes('pinchMushafZoomScale'), 'pinch must drive zoom');
+    assert.ok(zoomHook.includes('writeTransform'), 'gesture must write transform directly to DOM');
+    const gestures = readText('src/views/useMushafNavigationGestures.ts');
+    assert.ok(gestures.includes('أثناء التكبير السحب تحريك'), 'zoomed drag must pan not flip');
+    assert.ok(gestures.includes('useMushafZoom'), 'zoom state must live in its isolated unit');
+    const view = readText('src/views/MushafView.tsx');
+    assert.ok(view.includes('requestFullscreen'), 'real fullscreen must be requested');
+    assert.ok(view.includes('ملء الشاشة غير متاح هنا'), 'fullscreen fallback must announce honestly');
+    const topBar = readText('src/views/mushafTopBar.tsx');
+    assert.ok(!topBar.includes('mushaf-zoom-in-btn'), 'top bar must carry no zoom buttons');
+    assert.ok(!topBar.includes('mushaf-fullscreen-btn'), 'top bar must carry no fullscreen button');
+    const controls = readText('src/views/mushafViewportControls.tsx');
+    // ملاحظات نواف الثلاث 2026-12-17: تكبير بالقرص والضغطتين
+    // بلا أزرار دائمة، كبسولة مؤقتة − نسبة + إعادة، و«صفحة
+    // فقط» أسفل برمز ونص، وخيار إظهار أزرار التكبير دائماً
+    assert.ok(!controls.includes('mushaf-zoom-lens-btn'), 'no lens maze');
+    assert.ok(controls.includes('mushaf-zoom-capsule'), 'transient zoom capsule must exist');
+    assert.ok(controls.includes('isZoomCapsuleVisible'), 'capsule visibility must be transient');
+    assert.ok(controls.includes('mushaf-zoom-reset-btn') && controls.includes('إعادة'), 'capsule reset with text');
+    assert.ok(controls.includes('mushaf-zoom-in-btn') && controls.includes('تكبير'), 'capsule zoom in');
+    assert.ok(controls.includes('mushaf-zoom-out-btn') && controls.includes('تصغير'), 'capsule zoom out');
+    const bottomBar = readText('src/views/mushafBottomBar.tsx');
+    assert.ok(bottomBar.includes('mushaf-pure-reading-btn') && bottomBar.includes('صفحة فقط'),
+      'pure reading button with icon and text in bottom bar');
+    assert.ok(view.includes('showZoomButtons') && view.includes('3000'),
+      'capsule hides itself, option keeps it');
+    const settings = readText('src/components/IslamicSettingsModal.tsx');
+    assert.ok(settings.includes('إظهار أزرار التكبير دائماً'), 'show zoom buttons option in settings');
+    const ayahMenu = readText('src/views/mushafAyahSheet.tsx');
+    for (const item of ['نسخ الآية', 'علامة مرجعية', 'الاستماع للآيات', 'المزيد من خيارات الآية']) {
+      assert.ok(ayahMenu.includes(item), `small ayah menu must carry ${item}`);
+    }
+    assert.ok(ayahMenu.includes('ayah-menu'), 'small ayah menu testid');
+    // انسدال صورة نواف حرفياً (2026-12-17): قائمة بيضاء بإطار
+    // أزرق سميك مستدير وسهم يشير إلى الآية المضغوطة، بنود
+    // عمودية أيقوناتها يمين النص وبينها فواصل، وتنسدل فوق
+    // موضع الضغطة بحركة من سهمها وتنقلب تحتها إن ضاق الأعلى
+    assert.ok(ayahMenu.includes('border-[5px] border-[#0b6fa4]') && ayahMenu.includes('bg-white'),
+      'ayah popover white with thick blue border like the image');
+    assert.ok(ayahMenu.includes('w-[210px]') && ayahMenu.includes('h-[54px]') && ayahMenu.includes('text-[17px]'),
+      'ayah popover image size: 210 wide, 54 rows, 17 text');
+    assert.ok(ayahMenu.includes('ayah-menu-arrow') && ayahMenu.includes('above-ayah') && ayahMenu.includes('below-ayah'),
+      'ayah popover arrow points at tapped ayah, flips below near top');
+    assert.ok(ayahMenu.includes('ayah-menu-pop') && ayahMenu.includes('الاستماع للآيات'),
+      'ayah popover unfolds with animation and image wording');
+    // «المزيد» يوسع الانسدال نفسه بنفس الشكل والموقع (2026-12-17):
+    // لا ورقة سفلية سابقة ولا رأس ورقة، تمرير مدمج و«أقل» يعيد
+    assert.ok(ayahMenu.includes('expanded-above-ayah') && ayahMenu.includes('ayah-menu-more-scroll'),
+      'more expands the same anchored popover with compact internal scroll');
+    assert.ok(!ayahMenu.includes('max-h-[72dvh]') && !ayahMenu.includes('border-[#c9b586]'),
+      'more must not return to the old cream bottom sheet');
+    const navGestures = readText('src/views/useMushafNavigationGestures.ts');
+    assert.ok(navGestures.includes('setAyahMenuAnchor') && view.includes('ayahMenuAnchor'),
+      'tap anchor must reach the ayah popover');
+    const library = readText('src/views/mushafLibraryModal.tsx');
+    assert.ok(library.includes('tafsir-half-sheet') && library.includes('h-[55dvh]'),
+      'tafsir content sheet starts half height');
+    const playerBar = readText('src/views/mushafPlayerBar.tsx');
+    assert.ok(playerBar.includes('mushaf-stop-listening-btn') && playerBar.includes('إيقاف الاستماع') && playerBar.includes('تشغيل الاستماع'),
+      'clear stop listening button with visible text must exist');
+    const audioHook = readText('src/views/useMushafAudio.ts');
+    assert.ok(audioHook.includes('handleToggleListening') && audioHook.includes('unifiedAudioEngine.pause()') && audioHook.includes('unifiedAudioEngine.resume()'),
+      'stop must pause and resume from the same position');
+    const recitersSheet = readText('src/components/AudioRecitersBottomSheet.tsx');
+    assert.ok(recitersSheet.includes('reciters-stop-listening-btn') && recitersSheet.includes('إيقاف الاستماع'),
+      'reciters sheet stop button must carry visible text');
+    assert.ok(view.includes('mushafRootRef.current.requestFullscreen'),
+      'fullscreen must target the mushaf element only');
+    assert.ok(!view.includes('document.documentElement.requestFullscreen'),
+      'fullscreen must not target the whole document');
+    const surface = readText('src/views/mushafPageSurface.tsx');
+    assert.ok(surface.includes('mushafAppearance.displayScale * mushafZoom.scale'),
+      'zoom must compose with saved display scale, not replace it');
+    console.log('  ✓ Mushaf zoom + fullscreen isolation verified.');
+  }
+
+  // وضع «صفحة فقط» (2026-12-17): صفحة القرآن وحدها ملء
+  // الشاشة، هامش/رجوع/Escape يعيد الأشرطة، والتكبير ونقر
+  // الآية والتقليب كما هي دون مساس بالإعدادات
+  {
+    const view = readText('src/views/MushafView.tsx');
+    assert.ok(view.includes('isPureReading'), 'pure reading state must exist');
+    assert.ok(view.includes('data-pure-reading'), 'pure reading must be observable');
+    assert.ok(view.includes('rwrPureReadingGuard'), 'fallback back guard must exist');
+    assert.ok(view.includes('صفحة فقط داخل التطبيق'), 'fallback must announce honestly');
+    const controls = readText('src/views/mushafViewportControls.tsx');
+    const bottomBar = readText('src/views/mushafBottomBar.tsx');
+    assert.ok(bottomBar.includes('صفحة فقط: ملء الشاشة بلا أشرطة ولا أزرار'),
+      'clear pure reading button must exist in bottom bar');
+    assert.ok(controls.includes('if (isPureReading || !isZoomCapsuleVisible) return null'),
+      'capsule must vanish in pure reading');
+    assert.ok(!controls.includes('mushaf-fullscreen-exit-btn'),
+      'no exit button may remain over the pure page');
+    const frame = readText('src/views/mushafPageFrame.tsx');
+    assert.ok(frame.includes('!isPureReading && ('), 'frame chrome must unmount in pure reading');
+    assert.ok(frame.includes('!isPureReading && toastMessage'), 'toast must hide in pure reading');
+    const gestures = readText('src/views/useMushafNavigationGestures.ts');
+    assert.ok(gestures.includes('هامش بلا آية في «صفحة فقط»'), 'margin tap must exit pure reading');
+    assert.ok(gestures.includes('حافة الشاشة نفسها في «صفحة فقط»'), 'screen edge must flip in pure reading');
+    assert.ok(gestures.includes('preserveZoomOnPageChange: isPureReading'),
+      'zoom must survive page flip in pure reading');
+    const zoomHook = readText('src/views/useMushafZoom.ts');
+    assert.ok(zoomHook.includes('preserveZoomOnPageChange'), 'zoom unit must support preservation');
+    console.log('  ✓ Pure reading (صفحة فقط) verified.');
+  }
+
+  // إصلاح تجمّد اللمس وغطاء الأزرار (لقطة هاتف المالك
+  // 2026-12-17، صفحة 106): صف الأزرار محجوز صلب تحت الصفحة
+  // لا يطفو فوق الآيات، ولمس زر لا يبتلعه محرك السحب،
+  // ولا inert عالق بلا نافذة مفتوحة
+  {
+    const viewport = readText('src/views/mushafPageViewport.tsx');
+    assert.ok(viewport.includes('h-full max-h-full') && !viewport.includes('h-[100dvh]'),
+      'viewport must fit its fixed root, not 100dvh beyond the visible area');
+    const surface = readText('src/views/mushafPageSurface.tsx');
+    assert.ok(surface.includes('overflow-hidden mx-auto'),
+      'page box must clip scaled page inside its reserved surface');
+    const controls = readText('src/views/mushafViewportControls.tsx');
+    assert.ok(controls.includes('pointer-events-none') && controls.includes('pointer-events-auto'),
+      'transient capsule must not block page touch outside its buttons');
+    const bottomBar2 = readText('src/views/mushafBottomBar.tsx');
+    assert.ok(bottomBar2.includes('mushaf-pure-reading-btn'),
+      'pure button lives in reserved bottom bar below page');
+    const gestures = readText('src/views/useMushafNavigationGestures.ts');
+    assert.ok(gestures.includes('لمس زر أو شريط تحكم ليس إيماءة صفحة'),
+      'native touchmove must not swallow button taps');
+    assert.ok(gestures.includes('elapsed < 1000'),
+      'slow tap must still count, not feel frozen');
+    assert.ok(gestures.includes('إلغاء لمس من النظام بعد نقرة صغيرة'),
+      'touchcancel must complete a small tap');
+    const accessibility = readText('src/utils/accessibility.ts');
+    assert.ok(accessibility.includes('صمام أمان ضد تجمّد اللمس'),
+      'no stale inert may remain with no dialog open');
+    console.log('  ✓ Touch-freeze + clean page controls verified.');
+  }
 
   console.log('\n=== ALL BATCH 4B/C & DEDICATION TESTS PASSED SUCCESSFULLY ===');
 }

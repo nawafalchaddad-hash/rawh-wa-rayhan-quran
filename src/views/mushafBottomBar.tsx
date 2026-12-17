@@ -1,5 +1,6 @@
 import React, { Dispatch, SetStateAction } from 'react';
-import { Mic, MicOff, ArrowRight } from 'lucide-react';
+import { Mic, MicOff, ArrowRight, Maximize } from 'lucide-react';
+import { VIEWPORT_CONTROL_PALETTES, type ColorThemeId } from '../utils/themeSystem';
 import { SURAHS_LIST } from '../data/quranData';
 import { toArabicDigits } from '../utils/arabicNumbers';
 import {
@@ -41,6 +42,9 @@ export const MushafBottomBar: React.FC<{
   setJuzModalTab: Dispatch<SetStateAction<'juz' | 'hizb'>>;
   setIsJuzModalOpen: Dispatch<SetStateAction<boolean>>;
   showToast: (msg: string) => void;
+  /** «صفحة فقط» أسفل الصفحة برمز ونص (ملاحظات نواف 2026-12-17) */
+  onEnterPureReading?: () => void;
+  colorTheme?: ColorThemeId;
 }> = ({
   currentPage,
   isDark,
@@ -60,7 +64,10 @@ export const MushafBottomBar: React.FC<{
   setJuzModalTab,
   setIsJuzModalOpen,
   showToast,
+  onEnterPureReading,
+  colorTheme = 'cream',
 }) => {
+  const purePalette = VIEWPORT_CONTROL_PALETTES[colorTheme][isDark ? 'dark' : 'light'];
   /* =================================================================
         DEDICATED BOTTOM FOOTER ROW (OUTSIDE THE 15 VERSE LINES):
         1. Center: Page Number inside its single ornate Islamic frame (٥٠٥)
@@ -71,10 +78,10 @@ export const MushafBottomBar: React.FC<{
   return (
     <div
       data-no-page-tap="true"
-      className="relative w-full max-w-[568px] mx-auto pt-1 pb-2 grid grid-cols-[1fr_auto_1fr] items-center gap-1 px-2 sm:px-4 z-20 shrink-0"
+      className="relative w-full mx-auto pt-1 pb-2 flex items-center justify-between gap-1 px-1 sm:px-4 z-20 shrink-0"
     >
       {/* Bottom-Right Controls: Back-to-Home Arrow Button + Free Tarteel Voice Recitation Mic Button */}
-      <div className="flex items-center gap-1.5 sm:gap-2 justify-self-start min-w-0">
+      <div className="flex items-center gap-1 sm:gap-2 min-w-0 shrink-0">
         <button
           type="button"
           data-testid="mushaf-back-home-btn"
@@ -85,7 +92,7 @@ export const MushafBottomBar: React.FC<{
           }}
           title="العودة إلى الواجهة الرئيسية"
           aria-label="العودة إلى الواجهة الرئيسية"
-          className={`w-[44px] h-[44px] shrink-0 rounded-full border flex items-center justify-center transition-all cursor-pointer select-none ${
+          className={`w-[40px] h-[44px] sm:w-[44px] shrink-0 rounded-full border flex items-center justify-center transition-all cursor-pointer select-none ${
             isDark
               ? 'bg-[#1c1914] border-[#b99b66] text-[#e6cf9e] hover:border-[#d8bc86] shadow-[inset_0_0_0_1.5px_rgba(185,155,102,0.28)]'
               : 'bg-[#f6efe0] border-[#b39868] text-[#4a381d] hover:border-[#8c734b] shadow-[inset_0_0_0_1.5px_rgba(179,152,104,0.32)]'
@@ -117,7 +124,7 @@ export const MushafBottomBar: React.FC<{
               : 'بدء تدريب على الترتيل'
           }
           aria-pressed={isTarteelMode}
-          className={`w-[44px] h-[44px] shrink-0 rounded-full border flex items-center justify-center transition-all cursor-pointer select-none ${
+          className={`w-[40px] h-[44px] sm:w-[44px] shrink-0 rounded-full border flex items-center justify-center transition-all cursor-pointer select-none ${
             isTarteelMode
               ? 'bg-emerald-600 border-emerald-400 text-white shadow-md ring-4 ring-emerald-500/25'
               : isDark
@@ -131,6 +138,28 @@ export const MushafBottomBar: React.FC<{
             <Mic className="w-4 h-4" />
           )}
         </button>
+        {onEnterPureReading && (
+          <button
+            type="button"
+            data-testid="mushaf-pure-reading-btn"
+            aria-pressed={false}
+            onClick={(e) => {
+              e.stopPropagation();
+              onEnterPureReading();
+            }}
+            title="صفحة فقط: ملء الشاشة بلا أشرطة ولا أزرار"
+            aria-label="صفحة فقط: ملء الشاشة بلا أشرطة ولا أزرار"
+            className="h-[44px] shrink-0 rounded-full border-2 flex items-center justify-center gap-1 px-2 sm:px-2.5 text-[11.5px] sm:text-[12.5px] font-extrabold transition-all cursor-pointer select-none active:scale-95 motion-reduce:transition-none"
+            style={{
+              backgroundColor: purePalette.buttonBg,
+              borderColor: purePalette.buttonBorder,
+              color: purePalette.buttonText,
+            }}
+          >
+            <Maximize className="w-4 h-4" aria-hidden="true" />
+            <span>صفحة فقط</span>
+          </button>
+        )}
       </div>
 
       {/* Centered Page Number Frame (منتصف أسفل صفحة المصحف تماماً — 1..604 Western Arabic Numerals) */}
@@ -180,7 +209,7 @@ export const MushafBottomBar: React.FC<{
             }
           }
         }}
-        className="relative justify-self-end inline-flex items-center justify-center min-h-[44px] px-2 sm:px-3 cursor-pointer group select-none min-w-0"
+        className="relative inline-flex shrink-0 items-center justify-center min-h-[44px] px-2 sm:px-3 cursor-pointer group select-none min-w-0"
         title={`${currentHizbQuarterDisplay.fullLabel} — اضغط للانتقال إلى بداية الحزب أو فتح فهرس الأحزاب`}
         aria-label={currentHizbQuarterDisplay.fullLabel}
       >

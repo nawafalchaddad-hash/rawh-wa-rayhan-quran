@@ -1,5 +1,5 @@
 import React, { Dispatch, SetStateAction } from 'react';
-import { X, Heart, Pencil, Trash2 } from 'lucide-react';
+import { X, Star, Pencil, Trash2 } from 'lucide-react';
 import { toArabicDigits } from '../utils/arabicNumbers';
 import { AyahNoteRecord, FavoriteAyahRecord, PageAyah } from './mushafData';
 
@@ -53,13 +53,14 @@ export const MushafNotesModal: React.FC<{
          ===================================================================== */}
       {isNotesOpen && selectedAyah && (
         <div
-          onClick={() => setIsNotesOpen(false)}
+                onClick={() => setIsNotesOpen(false)}
           className="fixed inset-0 z-[60] bg-black/45 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in"
         >
           <div
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
+        data-dialog-variant="sheet"
             aria-label="ملاحظات الآية"
             className="w-full max-w-lg bg-[#f3f2ed] text-[#1f2421] rounded-t-[26px] sm:rounded-[26px] p-5 shadow-2xl max-h-[88dvh] flex flex-col space-y-4"
           >
@@ -77,6 +78,8 @@ export const MushafNotesModal: React.FC<{
               </div>
               <button
                 type="button"
+                data-dialog-close
+                aria-label="إغلاق ملاحظات الآية"
                 onClick={() => setIsNotesOpen(false)}
                 className="p-1.5 rounded-full hover:bg-black/5 text-[#7a7d78]"
               >
@@ -197,25 +200,28 @@ export const MushafFavoritesModal: React.FC<{
          ===================================================================== */}
       {isFavoritesModalOpen && (
         <div
-          onClick={() => setIsFavoritesModalOpen(false)}
+                onClick={() => setIsFavoritesModalOpen(false)}
           className="fixed inset-0 z-[60] bg-black/45 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in"
         >
           <div
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
+        data-dialog-variant="sheet"
             aria-label="الآيات المفضلة"
             className="w-full max-w-lg bg-[#f3f2ed] text-[#1f2421] rounded-t-[26px] sm:rounded-[26px] p-5 shadow-2xl max-h-[85dvh] flex flex-col space-y-3.5"
           >
             <div className="flex items-center justify-between pb-2.5 border-b border-[#e2e0d8]">
               <div className="flex items-center gap-2">
-                <Heart className="w-5 h-5 text-[#1b8a4e] fill-[#1b8a4e]" />
+                <Star className="w-5 h-5 text-[#1b8a4e] fill-[#1b8a4e]" />
                 <h3 className="font-bold text-base text-[#1f2421]">
                   الآيات المفضلة ({toArabicDigits(Object.values(favoriteAyahs).length)})
                 </h3>
               </div>
               <button
                 type="button"
+                data-dialog-close
+                aria-label="إغلاق الآيات المفضلة"
                 onClick={() => setIsFavoritesModalOpen(false)}
                 className="p-1.5 rounded-full hover:bg-black/5 text-[#7a7d78]"
               >

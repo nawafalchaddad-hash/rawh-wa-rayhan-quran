@@ -15,7 +15,7 @@ import {
   BookOpen,
   Scroll,
   Compass,
-  Heart,
+  Star, ShieldCheck,
   Layers,
   Share2,
   Copy,
@@ -280,7 +280,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
             : 'bg-[#0F2E26] text-[#B8B3A6] border-[#4F936C]/30 hover:text-rose-200'
         }`}
       >
-        <Heart className={`w-3.5 h-3.5 ${active ? 'fill-current' : ''}`} />
+        <Star className={`w-3.5 h-3.5 ${active ? 'fill-current' : ''}`} />
         المفضلة
       </button>
     );
@@ -309,7 +309,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
   const tabs: { id: LibraryTab; label: string; icon: React.ReactNode }[] = [
     { id: 'hadith', label: 'السنة النبوية', icon: <Compass className="w-4 h-4 ml-1.5" /> },
     { id: 'lexicon', label: 'غريب القرآن', icon: <Layers className="w-4 h-4 ml-1.5" /> },
-    { id: 'azkar', label: 'الأذكار اليومية', icon: <Heart className="w-4 h-4 ml-1.5" /> },
+    { id: 'azkar', label: 'الأذكار اليومية', icon: <ShieldCheck className="w-4 h-4 ml-1.5" /> },
     { id: 'seerah', label: 'السيرة النبوية', icon: <BookOpen className="w-4 h-4 ml-1.5" /> },
     { id: 'favorites', label: `مفضلة المكتبة (${toArabicDigits(libraryFavorites.length + libraryBookmarks.length)})`, icon: <Bookmark className="w-4 h-4 ml-1.5" /> }
   ];
@@ -377,6 +377,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
       dir="rtl"
       role="dialog"
       aria-modal="true"
+        data-dialog-variant="fullscreen"
       aria-label="مركز المكتبة الإسلامية"
     >
       {/* شريط رأس المكتبة الثابت */}
@@ -443,7 +444,8 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
               type="button"
               onClick={onClose}
               className="w-9 h-9 text-[#B8B3A6] hover:text-red-300 bg-white/10 hover:bg-[#A82A2A]/25 rounded-xl transition-colors flex items-center justify-center"
-              aria-label="إغلاق النافذة"
+              data-dialog-close
+            aria-label="إغلاق النافذة"
             >
               <X className="w-4 h-4" />
             </button>
@@ -506,7 +508,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                 ))}
                 <button type="button" onClick={() => { setShowFavoritesOnly(!showFavoritesOnly); setActiveHadithIndex(0); }}
                   className={`px-2.5 py-1 rounded-lg whitespace-nowrap font-bold border flex items-center gap-1 ${showFavoritesOnly ? 'bg-[#A82A2A] text-white border-[#C59B27]' : 'bg-[#142621] text-rose-300 border-[#A82A2A]/40'}`}>
-                  <Heart className={`w-3.5 h-3.5 ${showFavoritesOnly ? 'fill-current' : ''}`} />
+                  <Star className={`w-3.5 h-3.5 ${showFavoritesOnly ? 'fill-current' : ''}`} />
                   المفضلة ({toArabicDigits(favoriteHadithIds.length)})
                 </button>
               </div>
@@ -527,7 +529,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                     <span className="text-[#B8B3A6]">الراوي: <strong className="text-[#C59B27]">{hadithOfTheDay.narrator}</strong> • <span className="px-2 py-0.5 rounded-md bg-[#059669]/40 font-bold border border-[#D8D1C0]">{hadithOfTheDay.grading}</span></span>
                     <span className="flex items-center gap-2">
                       <button type="button" onClick={() => setFavoriteHadithIds(toggleFavoriteHadith(hadithOfTheDay.id))} className="min-h-[34px] px-3 py-1 rounded-xl bg-[#0F2E26] text-rose-300 text-xs font-bold flex items-center gap-1.5 border border-[#A82A2A]/40">
-                        <Heart className={`w-3.5 h-3.5 ${favoriteHadithIds.includes(hadithOfTheDay.id) ? 'fill-current' : ''}`} />المفضلة
+                        <Star className={`w-3.5 h-3.5 ${favoriteHadithIds.includes(hadithOfTheDay.id) ? 'fill-current' : ''}`} />المفضلة
                       </button>
                       {onOpenShareStudio && (
                         <button type="button" onClick={() => onOpenShareStudio(hadithOfTheDay.id)} className="min-h-[34px] px-3 py-1 rounded-xl bg-[#0F2E26] hover:bg-[#047857] text-[#F6F2E9] text-xs font-bold flex items-center gap-1.5 border border-[#C59B27]/55">
@@ -695,7 +697,7 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                           : 'bg-[#0F2E26] text-[#B8B3A6] hover:bg-[#047857]'
                       }`}
                     >
-                      <Heart className={`w-3.5 h-3.5 ml-1 ${favoriteHadithIds.includes(currentHadith.id) ? 'fill-current' : ''}`} />
+                      <Star className={`w-3.5 h-3.5 ml-1 ${favoriteHadithIds.includes(currentHadith.id) ? 'fill-current' : ''}`} />
                       المفضلة
                     </button>
 
@@ -786,7 +788,6 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                     key={entry.word}
                     id={`library-lexicon-${entry.word}`}
                     data-selected={selectedLexiconWord?.word === entry.word ? 'true' : undefined}
-                    onClick={() => setSelectedLexiconWord(entry)}
                     className={`p-3.5 bg-[#142621] border rounded-xl space-y-2 transition-all ${
                       selectedLexiconWord?.word === entry.word
                         ? 'border-[#C59B27] ring-2 ring-[#C59B27]/60'
@@ -796,12 +797,18 @@ export const IslamicLibraryCenter: React.FC<IslamicLibraryCenterProps> = ({
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-base font-arabic font-bold text-[#C59B27]">
+                      <button
+                        type="button"
+                        aria-label={`اختيار كلمة ${entry.word}`}
+                        aria-pressed={selectedLexiconWord?.word === entry.word}
+                        onClick={() => setSelectedLexiconWord(entry)}
+                        className="text-base font-arabic font-bold text-[#C59B27] min-h-12 px-2 -mx-2 rounded-lg cursor-pointer"
+                      >
                         {entry.word}
                         {selectedLexiconWord?.word === entry.word && (
                           <span className="mr-2 text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#C59B27] text-[#142621]">الكلمة المختارة</span>
                         )}
-                      </span>
+                      </button>
                       <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#059669]/40 text-[#F6F2E9]">
                         الجذر: {entry.root}
                       </span>

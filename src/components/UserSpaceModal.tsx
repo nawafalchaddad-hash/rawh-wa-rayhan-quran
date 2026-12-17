@@ -4,7 +4,7 @@ import {
   Bookmark as BookmarkIcon,
   BookOpen,
   Headphones,
-  Heart,
+  Star,
   Award,
   Download,
   Trash2,
@@ -191,10 +191,13 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in"
       role="dialog"
       aria-modal="true"
+        data-dialog-variant="modal"
       aria-labelledby="user-space-title"
+      onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl max-h-[92vh] flex flex-col rounded-2xl shadow-2xl overflow-hidden border border-[#C59B27]/55"
+        onClick={(e) => e.stopPropagation()}
+        className="rwr-dialog-panel w-full max-w-4xl max-h-[92vh] flex flex-col rounded-2xl shadow-2xl overflow-hidden border border-[#C59B27]/55"
         style={{ backgroundColor: '#F6F2E9', color: '#1C1B18' }}
       >
         {/* ترويسة مساحة المستخدم */}
@@ -219,6 +222,7 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
           <button
             onClick={onClose}
             className="p-2 rounded-xl text-[#B8B3A6] hover:text-white hover:bg-white/10 transition-colors rwr-focus"
+            data-dialog-close
             aria-label="إغلاق مساحة المستخدم"
           >
             <X className="w-5 h-5" />
@@ -295,7 +299,7 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
                 : 'bg-white/60 text-[#545149] hover:bg-white'
             }`}
           >
-            <Heart className="w-3.5 h-3.5" />
+            <Star className="w-3.5 h-3.5" />
             المفضلة ({toArabicDigits(data.favoriteHadiths.length + data.favoriteReciters.length)})
           </button>
 
@@ -357,50 +361,60 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
 
               {/* شبكة الإحصائيات السريعة */}
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                <div
+                <button
+                  type="button"
+                  aria-label="فتح القراء المفضلين"
                   onClick={() => setActiveTab('reciters')}
                   className="p-4 rounded-xl border border-[#C59B27]/55 bg-white/90 hover:bg-white cursor-pointer transition-all shadow-sm text-center"
                 >
                   <Mic className="w-5 h-5 mx-auto text-[#059669] mb-1" />
                   <span className="text-2xl font-bold text-[#0F2E26]">{toArabicDigits(data.favoriteReciters.length)}</span>
                   <p className="text-xs text-[#545149] mt-0.5 font-medium">قراء مفضلون</p>
-                </div>
+                </button>
 
-                <div
+                <button
+                  type="button"
+                  aria-label="فتح العلامات المحفوظة"
                   onClick={() => setActiveTab('bookmarks')}
                   className="p-4 rounded-xl border border-[#D8D1C0] bg-white/80 hover:bg-white cursor-pointer transition-all shadow-sm text-center"
                 >
                   <BookmarkIcon className="w-5 h-5 mx-auto text-[#059669] mb-1" />
                   <span className="text-2xl font-bold text-[#0F2E26]">{toArabicDigits(data.bookmarks.length)}</span>
                   <p className="text-xs text-[#545149] mt-0.5 font-medium">علامات محفوظة</p>
-                </div>
+                </button>
 
-                <div
+                <button
+                  type="button"
+                  aria-label="فتح سجل الاستماع"
                   onClick={() => setActiveTab('history')}
                   className="p-4 rounded-xl border border-[#D8D1C0] bg-white/80 hover:bg-white cursor-pointer transition-all shadow-sm text-center"
                 >
                   <Headphones className="w-5 h-5 mx-auto text-[#059669] mb-1" />
                   <span className="text-2xl font-bold text-[#0F2E26]">{toArabicDigits(data.listeningHistory.length)}</span>
                   <p className="text-xs text-[#545149] mt-0.5 font-medium">تسجيلات استماع</p>
-                </div>
+                </button>
 
-                <div
+                <button
+                  type="button"
+                  aria-label="فتح الختمات الجارية"
                   onClick={() => setActiveTab('khatmah')}
                   className="p-4 rounded-xl border border-[#D8D1C0] bg-white/80 hover:bg-white cursor-pointer transition-all shadow-sm text-center"
                 >
                   <Award className="w-5 h-5 mx-auto text-[#059669] mb-1" />
                   <span className="text-2xl font-bold text-[#0F2E26]">{toArabicDigits(data.khatmahs.length)}</span>
                   <p className="text-xs text-[#545149] mt-0.5 font-medium">ختمات جارية</p>
-                </div>
+                </button>
 
-                <div
+                <button
+                  type="button"
+                  aria-label="فتح الأحاديث المفضلة"
                   onClick={() => setActiveTab('favorites')}
                   className="p-4 rounded-xl border border-[#D8D1C0] bg-white/80 hover:bg-white cursor-pointer transition-all shadow-sm text-center col-span-2 sm:col-span-1"
                 >
-                  <Heart className="w-5 h-5 mx-auto text-[#059669] mb-1" />
+                  <Star className="w-5 h-5 mx-auto text-[#059669] mb-1" />
                   <span className="text-2xl font-bold text-[#0F2E26]">{toArabicDigits(data.favoriteHadiths.length)}</span>
                   <p className="text-xs text-[#545149] mt-0.5 font-medium">أحاديث مفضلة</p>
-                </div>
+                </button>
               </div>
 
               {/* روابط المواضع الموصولة: الختمة والحفظ والتنزيلات والحديث */}
@@ -555,10 +569,12 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {data.bookmarks.slice(0, 4).map((b) => (
-                      <div
+                      <button
+                        type="button"
                         key={b.id}
+                        aria-label={`فتح علامة صفحة ${b.pageNumber}، ${b.surahName}`}
                         onClick={() => handleJumpToPage(b.pageNumber)}
-                        className="p-3 rounded-lg border border-[#D8D1C0] bg-white hover:border-[#059669] cursor-pointer transition-all flex items-center justify-between"
+                        className="p-3 rounded-lg border border-[#D8D1C0] bg-white hover:border-[#059669] cursor-pointer transition-all flex items-center justify-between w-full min-h-12 text-right"
                       >
                         <div>
                           <p className="text-xs font-bold text-[#0F2E26] flex items-center gap-1.5">
@@ -576,8 +592,8 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
                             {b.ayahNumberInSurah ? ` • آية ${toArabicDigits(b.ayahNumberInSurah)}` : ''}
                           </p>
                         </div>
-                        <ArrowLeft className="w-4 h-4 text-[#059669]" />
-                      </div>
+                        <ArrowLeft className="w-4 h-4 text-[#059669]" aria-hidden="true" />
+                      </button>
                     ))}
                   </div>
                 )}
@@ -791,10 +807,14 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
                   {data.bookmarks.map((b) => (
                     <div
                       key={b.id}
-                      onClick={() => handleJumpToPage(b.pageNumber)}
-                      className="p-4 rounded-xl border border-[#D8D1C0] bg-white hover:shadow-md hover:border-[#059669] cursor-pointer transition-all flex items-center justify-between group"
+                      className="p-4 rounded-xl border border-[#D8D1C0] bg-white hover:shadow-md hover:border-[#059669] transition-all flex items-center justify-between group"
                     >
-                      <div className="space-y-1">
+                      <button
+                        type="button"
+                        aria-label={`فتح علامة صفحة ${b.pageNumber}، ${b.surahName}`}
+                        onClick={() => handleJumpToPage(b.pageNumber)}
+                        className="space-y-1 flex-1 min-w-0 min-h-12 text-right cursor-pointer"
+                      >
                         <div className="flex items-center gap-2">
                           <span className="w-7 h-7 rounded-lg bg-[#059669]/10 text-[#059669] flex items-center justify-center font-bold text-xs">
                             {toArabicDigits(b.pageNumber)}
@@ -815,7 +835,7 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
                           {b.ayahNumberInSurah ? ` • آية ${toArabicDigits(b.ayahNumberInSurah)}` : ''}
                           {b.dateStr ? ` • ${b.dateStr}` : b.timestamp ? ` • ${formatTimestamp(b.timestamp)}` : ''}
                         </p>
-                      </div>
+                      </button>
 
                       <div className="flex items-center gap-2">
                         <button
@@ -1080,9 +1100,9 @@ export const UserSpaceModal: React.FC<UserSpaceModalProps> = ({
 
               {data.favoriteHadiths.length === 0 ? (
                 <div className="text-center py-12 bg-white/60 rounded-xl border border-dashed border-[#D8D1C0]">
-                  <Heart className="w-10 h-10 mx-auto text-[#4F936C] mb-2 opacity-50" />
+                  <Star className="w-10 h-10 mx-auto text-[#4F936C] mb-2 opacity-50" />
                   <p className="text-sm font-semibold text-[#0F2E26]">لا توجد أحاديث في المفضلة</p>
-                  <p className="text-xs text-[#545149] mt-1">اضغط على رمز القلب بجوار أي حديث في مكتبة الحديث لحفظه هنا.</p>
+                  <p className="text-xs text-[#545149] mt-1">اضغط على رمز النجمة بجوار أي حديث في مكتبة الحديث لحفظه هنا.</p>
                 </div>
               ) : (
                 <div className="space-y-3">

@@ -63,60 +63,9 @@ export const MushafSideProgress: React.FC<{
     <>
       {/* مؤشر تقدم السورة في الهامش الجانبي (إعداد موصول، الخطوة 23):
           قابل للنقر يفتح تفاصيل تجمع موضع القراءة وصفحات الاستماع/الحفظ */}
-      {mushafPrefs.sideProgressEnabled && (
-        <button
-          type="button"
-          data-testid="mushaf-side-progress"
-          data-progress-percent={Math.round(sideProgressPercent)}
-          data-audio-progress-percent={surahAudioProgress.percent}
-          aria-haspopup="dialog"
-          aria-label={`تفاصيل تقدم سورة ${currentSurahName}: موضع القراءة ${toArabicDigits(Math.round(sideProgressPercent))}٪، والصفحات المستمعة أو المحفوظة ${toArabicDigits(surahAudioProgress.percent)}٪`}
-          title={`سورة ${currentSurahName}: موضع القراءة ${toArabicDigits(Math.round(sideProgressPercent))}٪ · مستمعة/محفوظة ${toArabicDigits(surahAudioProgress.percent)}٪ — انقر للتفاصيل`}
-          onClick={(e) => {
-            e.stopPropagation();
-            setIsConfirmingProgressReset(false);
-            setIsSideProgressDetailsOpen(true);
-          }}
-          onPointerDown={(e) => e.stopPropagation()}
-          onTouchStart={(e) => e.stopPropagation()}
-          className="absolute left-1.5 sm:left-3 top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-1 cursor-pointer select-none"
-        >
-          <span
-            className={`flex items-center justify-center w-6 h-6 rounded-full border ${isPlayingAyahAudio ? 'animate-pulse' : ''}`}
-            style={{ borderColor: frameColorValue, color: frameColorValue, backgroundColor: pagePaperColor }}
-          >
-            <Headphones className="w-3.5 h-3.5" />
-          </span>
-          <span
-            role="progressbar"
-            aria-label={`موضع القراءة في سورة ${currentSurahName}`}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(sideProgressPercent)}
-            className="relative block w-1.5 h-[38dvh] rounded-full overflow-hidden"
-            style={{ backgroundColor: isDark ? 'rgba(246,242,233,0.18)' : 'rgba(15,46,38,0.16)' }}
-          >
-            <span
-              className="absolute bottom-0 inset-x-0 rounded-full transition-all duration-300"
-              style={{ height: `${sideProgressPercent}%`, backgroundColor: frameColorValue }}
-            />
-            {/* علامات تقسيم صفحات السورة إن كانت عشرين صفحة فأقل */}
-            {surahAudioProgress.totalPages <= 20 && (
-              <span className="absolute inset-0 flex flex-col justify-between py-1 pointer-events-none opacity-40">
-                {Array.from({ length: surahAudioProgress.totalPages }).map((_, i) => (
-                  <span key={i} className="block w-full h-px" style={{ backgroundColor: pagePaperColor }} />
-                ))}
-              </span>
-            )}
-          </span>
-          <span className="text-[10px] font-bold" style={{ color: frameColorValue }}>
-            {toArabicDigits(Math.round(sideProgressPercent))}٪
-          </span>
-        </button>
-      )}
-
+      {/* الخط الجانبي بسماعته أزيل نهائياً بطلب المالك؛ تفاصيل التقدم من زر الشريط العلوي */}
       {/* نافذة تفاصيل تقدم السورة: القياسان بصدق، بألوان مظهر الصفحة */}
-      {mushafPrefs.sideProgressEnabled && isSideProgressDetailsOpen && (
+      {isSideProgressDetailsOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/45 backdrop-blur-sm select-none"
           onClick={(e) => {
@@ -128,6 +77,7 @@ export const MushafSideProgress: React.FC<{
           onTouchMove={(e) => e.stopPropagation()}
           role="dialog"
           aria-modal="true"
+        data-dialog-variant="modal"
           aria-label={`تفاصيل تقدم سورة ${currentSurahName}`}
         >
           <div

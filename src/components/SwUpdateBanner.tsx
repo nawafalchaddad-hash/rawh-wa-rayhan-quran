@@ -45,7 +45,7 @@ export const SwUpdateBanner: React.FC = () => {
     <div
       role="status"
       data-testid="sw-update-banner"
-      className="fixed inset-x-3 bottom-3 z-[120] mx-auto flex max-w-md items-center gap-3 rounded-2xl border p-3.5 shadow-lg sm:inset-x-auto sm:left-4 sm:right-auto"
+      className="fixed inset-x-3 bottom-3 z-[2000] mx-auto flex max-w-md items-center gap-3 rounded-2xl border p-3.5 shadow-lg sm:inset-x-auto sm:left-4 sm:right-auto"
       style={{
         backgroundColor: 'var(--theme-surface)',
         borderColor: 'var(--theme-border)',

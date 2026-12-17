@@ -1,6 +1,7 @@
 import React, { Dispatch, RefObject, SetStateAction } from 'react';
 import { loadedPageImagesCache } from './mushafLogic';
 import { MushafSettings, getInkPreset } from '../utils/mushafSettings';
+import { MushafZoomState, MUSHAF_ZOOM_RESET } from './mushafZoom';
 
 /**
  * سطح صفحة المصحف (الخطوة 24 المرحلة السادسة، سطح
@@ -30,6 +31,8 @@ export const MushafPageSurface: React.FC<{
   mushafAppearance: MushafSettings;
   frameColorValue: string;
   frameBandValue: string;
+  mushafZoom?: MushafZoomState;
+  isZoomGestureActive?: boolean;
   children: React.ReactNode;
 }> = ({
   pageBoxRef,
@@ -41,6 +44,8 @@ export const MushafPageSurface: React.FC<{
   mushafAppearance,
   frameColorValue,
   frameBandValue,
+  mushafZoom = MUSHAF_ZOOM_RESET,
+  isZoomGestureActive = false,
   children,
 }) => {
   return (
@@ -51,7 +56,7 @@ export const MushafPageSurface: React.FC<{
         - Enlarged by one step (+1 step) for optimal eye comfort and readability
         - Uses proportional container sizing so ZERO words, verses, or page edges are ever clipped
        ================================================================= */}
-    <div className="relative flex-1 min-h-0 w-full max-w-[568px] mx-auto px-1.5 sm:px-3 py-0.5 flex items-center justify-center overflow-hidden">
+    <div className="relative flex-1 min-h-0 w-full mx-auto px-0 py-0 flex items-center justify-center overflow-hidden">
       <div className="w-full h-full flex items-center justify-center overflow-hidden">
         <div
           ref={pageBoxRef}
@@ -70,18 +75,21 @@ export const MushafPageSurface: React.FC<{
           data-testid="mushaf-page-box"
           style={{
             backgroundColor: pagePaperColor,
-            transform: `scale(${mushafAppearance.displayScale})`,
+            transform: `translate(${mushafZoom.offsetX}px, ${mushafZoom.offsetY}px) scale(${mushafAppearance.displayScale * mushafZoom.scale})`,
             transformOrigin: 'center center',
-            border: mushafAppearance.showFrame
-              ? `3px solid ${frameColorValue}`
-              : '3px solid transparent',
-            boxShadow: mushafAppearance.showFrame
-              ? `inset 0 0 0 2px ${frameBandValue}`
-              : 'none',
-            borderRadius: '6px',
-            transition: 'transform 200ms ease-out',
+            // بلا إطار خارجي نهائياً بطلب المالك: لا حد ولا ظل ولا انحناء مهما كان المحفوظ
+            border: 'none',
+            boxShadow: 'none',
+            borderRadius: '0px',
+            transition:
+              isZoomGestureActive ||
+              (typeof window !== 'undefined' &&
+                window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+                ? 'none'
+                : 'transform 200ms ease-out',
+            willChange: mushafZoom.scale > 1 ? 'transform' : undefined,
           }}
-          className="relative w-full h-full max-w-[calc((100dvh-68px-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))*0.74)] mx-auto select-none cursor-pointer"
+          className="relative w-full h-full max-h-full overflow-hidden mx-auto select-none cursor-pointer"
         >
           {children}
         </div>

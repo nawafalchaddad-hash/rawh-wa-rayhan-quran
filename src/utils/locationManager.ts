@@ -25,6 +25,7 @@ export interface LocationErrorGuidance {
 }
 
 const LOCATION_CHOICE_KEY = 'rwr_location_choice_v1';
+const LOCATION_DEFERRED_KEY = 'rwr_location_deferred_v1';
 const QIBLA_SELECTION_KEY = 'rwr_qibla_location_v1';
 const PRAYER_CITY_KEY = 'rwr_selected_city_v2';
 
@@ -52,6 +53,44 @@ export function hasUserDecidedLocation(): boolean {
 }
 
 /**
+ * تأجيل اختيار الموقع بزر «ليس الآن» (حسم المالك 2026-12-16):
+ * يُحفظ التأجيل فلا تعود النافذة كل دخول للمواقيت أو القبلة،
+ * وتبقى المواقيت على الافتراضي (مكة) مع تنبيه ظاهر وزر تغيير
+ * موقع يعيد فتح النافذة متى شاء المستخدم.
+ */
+export function isLocationDeferred(): boolean {
+  try {
+    return localStorage.getItem(LOCATION_DEFERRED_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
+export function deferLocationChoice(): void {
+  try {
+    localStorage.setItem(
+      LOCATION_DEFERRED_KEY,
+      JSON.stringify({ deferredAt: new Date().toISOString() })
+    );
+  } catch {
+    // ignore storage errors; prompt closes for this session regardless
+  }
+}
+
+/** النافذة تظهر فقط لمن لم يحسم ولم يؤجل. */
+export function shouldShowLocationPrompt(): boolean {
+  return !hasUserDecidedLocation() && !isLocationDeferred();
+}
+
+function clearLocationDeferred(): void {
+  try {
+    localStorage.removeItem(LOCATION_DEFERRED_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+/**
  * حفظ موقع الجهاز محلياً فقط لحساب القبلة ومواقيت الصلاة — لا يُرسل لأي جهة خارجية
  */
 export function saveGpsLocationLocally(lat: number, lng: number): SavedLocationChoice {
@@ -72,6 +111,7 @@ export function saveGpsLocationLocally(lat: number, lng: number): SavedLocationC
     lng,
   };
 
+  clearLocationDeferred();
   try {
     localStorage.setItem(LOCATION_CHOICE_KEY, JSON.stringify(choice));
     localStorage.setItem(PRAYER_CITY_KEY, JSON.stringify(cityPayload));
@@ -118,6 +158,7 @@ export function saveManualArabLocationLocally(
     lng: city.lng,
   };
 
+  clearLocationDeferred();
   try {
     localStorage.setItem(LOCATION_CHOICE_KEY, JSON.stringify(choice));
     localStorage.setItem(

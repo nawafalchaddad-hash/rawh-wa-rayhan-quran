@@ -101,6 +101,7 @@ export const KhatmahModal: React.FC<KhatmahModalProps> = ({
       dir="rtl"
       role="dialog"
       aria-modal="true"
+        data-dialog-variant="fullscreen"
       aria-labelledby="khatmah-page-title"
       className="fixed inset-0 z-50 bg-[#F6F2E9] dark:bg-[#0C1815] text-[#1C1B18] dark:text-[#F6F2E9] overflow-y-auto overflow-x-hidden flex flex-col animate-fade-in"
     >
@@ -139,6 +140,7 @@ export const KhatmahModal: React.FC<KhatmahModalProps> = ({
             onClick={onClose}
             className="w-9 h-9 rounded-xl bg-white/10 hover:bg-[#A82A2A]/25 text-[#B8B3A6] hover:text-red-300 flex items-center justify-center transition shrink-0 rwr-focus"
             title="إغلاق"
+            data-dialog-close
             aria-label="إغلاق"
           >
             <X className="w-4 h-4" />
@@ -352,14 +354,19 @@ export const KhatmahModal: React.FC<KhatmahModalProps> = ({
             return (
               <div
                 key={k.id}
-                onClick={() => handleSelectActive(k.id)}
-                className={`p-4 rounded-2xl border-2 transition cursor-pointer flex flex-wrap items-center justify-between gap-3 ${
+                className={`p-4 rounded-2xl border-2 transition flex flex-wrap items-center justify-between gap-3 ${
                   isSelected
                     ? 'bg-white dark:bg-[#0F2E26] border-[#059669] dark:border-[#D4AF47] shadow-sm'
                     : 'bg-[#FAF7F0] dark:bg-[#0F2E26]/60 border-[#D8D1C0] dark:border-[#243B34] hover:border-[#059669]/45'
                 }`}
               >
-                <div className="space-y-1 min-w-0 flex-1">
+                <button
+                  type="button"
+                  aria-label={`اختيار ختمة ${k.title}`}
+                  aria-pressed={isSelected}
+                  onClick={() => handleSelectActive(k.id)}
+                  className="space-y-1 min-w-0 flex-1 min-h-12 text-right cursor-pointer"
+                >
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-bold text-sm sm:text-base text-[#0F2E26] dark:text-[#F6F2E9] truncate">
                       {k.title}
@@ -391,9 +398,9 @@ export const KhatmahModal: React.FC<KhatmahModalProps> = ({
                       {toArabicDigits(pct)}٪
                     </span>
                   </div>
-                </div>
+                </button>
 
-                <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => {

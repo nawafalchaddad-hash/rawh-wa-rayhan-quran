@@ -87,10 +87,15 @@ import {
   MushafSettings,
   MUSHAF_SETTINGS_CHANGED_EVENT,
   getMushafSettings,
-  getPaperPreset,
-  getInkPreset,
-  getFrameColorPreset,
+  resolveMushafAppearance,
+  getMushafImageInkPreset,
 } from '../utils/mushafSettings';
+import {
+  COLOR_THEME_CHANGED_EVENT,
+  ColorThemeId,
+  getSavedColorTheme,
+  VIEWPORT_CONTROL_PALETTES,
+} from '../utils/themeSystem';
 import {
   AyahHighlightColor,
   AyahHighlightRecord,
@@ -140,19 +145,29 @@ export const MushafView: React.FC<MushafViewProps> = ({
   const [domDark, setDomDark] = useState<boolean>(() =>
     typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : true
   );
+  const [colorTheme, setColorTheme] = useState<ColorThemeId>(() => getSavedColorTheme());
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
     const syncDomTheme = () => {
       setDomDark(document.documentElement.classList.contains('dark'));
+      setColorTheme(getSavedColorTheme());
     };
+    const syncColorTheme = (e: Event) => {
+      const detail = (e as CustomEvent<ColorThemeId>).detail;
+      if (detail) setColorTheme(detail);
+    };
+    window.addEventListener(COLOR_THEME_CHANGED_EVENT, syncColorTheme);
     syncDomTheme();
     const observer = new MutationObserver(syncDomTheme);
     observer.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ['class']
+      attributeFilter: ['class', 'data-color-theme']
     });
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener(COLOR_THEME_CHANGED_EVENT, syncColorTheme);
+    };
   }, [theme]);
 
   const isDark = theme ? theme === 'dark' : domDark;
@@ -173,6 +188,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
       'rwr-side-progress-changed',
       'rwr-auto-play-next-page-changed',
       'rwr-default-tafsir-changed',
+      'rwr-show-zoom-buttons-changed',
       'storage',
     ];
     events.forEach((name) => window.addEventListener(name, syncPrefs));
@@ -221,6 +237,21 @@ export const MushafView: React.FC<MushafViewProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mushafPrefs.focusEnabled]);
 
+  // وضع «صفحة فقط» (2026-12-17): حالة مؤقتة معزولة داخل
+  // المصحف وحده لا تُحفظ في أي إعداد ولا تغيّر سلوكاً آخر؛
+  // صفحة القرآن وحدها ملء الشاشة بلا أشرطة ولا أزرار ولا
+  // عدسة ولا كبسولة ولا شريط تلاوة، وضغطة هامش أو رجوع أو
+  // Escape تعيد الأشرطة. التكبير ونقر الآية والتقليب كما هي.
+  const [isPureReading, setIsPureReading] = useState<boolean>(false);
+  const isPureReadingRef = useRef(false);
+  isPureReadingRef.current = isPureReading;
+  const exitPureReadingRef = useRef<() => void>(() => {});
+  const effectiveControlsVisible = isControlsVisible && !isPureReading;
+  // كبسولة تكبير مؤقتة: تظهر عند التكبير وتختفي وحدها،
+  // أو تبقى بخيار «إظهار أزرار التكبير دائماً»
+  const [isZoomCapsuleVisible, setIsZoomCapsuleVisible] = useState<boolean>(false);
+  const zoomCapsuleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   // Preload & track Mushaf font readiness so text displays immediately with fast fallback then swaps seamlessly
   const isUthmaniFontReady = useMushafFontReady();
   useEffect(() => {
@@ -254,6 +285,8 @@ export const MushafView: React.FC<MushafViewProps> = ({
     return () => window.removeEventListener('rwr-ayah-highlights-changed', sync);
   }, []);
   const [isAyahSheetOpen, setIsAyahSheetOpen] = useState(false);
+  // موضع ضغطة الآية: تنسدل القائمة فوقها بسهم يشير إليها
+  const [ayahMenuAnchor, setAyahMenuAnchor] = useState<{ x: number; y: number } | null>(null);
   const [sheetExpanded, setSheetExpanded] = useState(false);
   const [sheetDragOffsetY, setSheetDragOffsetY] = useState(0);
   const sheetDragStartYRef = useRef<number | null>(null);
@@ -264,6 +297,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
   const [isBookmarksSheetOpen, setIsBookmarksSheetOpen] = useState(false);
   const [isPlayUntilOpen, setIsPlayUntilOpen] = useState(false);
   const [isLibraryOpen, setIsLibraryOpen] = useState(false);
+  const [isTafsirSheetExpanded, setIsTafsirSheetExpanded] = useState(false);
   const [isNotesOpen, setIsNotesOpen] = useState(false);
   const [isFavoritesModalOpen, setIsFavoritesModalOpen] = useState(false);
   // معجم كلمة من الآية: نقر كلمة في ورقة الآية يفتح معناها
@@ -346,7 +380,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
     handleResumeAudio,
     handleStartPlayUntil,
     handleSelectReciterFromSheet,
-    handleTogglePlayFromSheet,
+    handleToggleListening,
   } = useMushafAudio({
     selectedReciterId,
     onReciterChange,
@@ -361,6 +395,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
     selectedAyah,
     setSelectedAyah,
     setIsPlayUntilOpen,
+    onPlaybackStart: () => setIsAyahSheetOpen(false),
     showToastRef,
     goToPageRef,
     currentSurahRef,
@@ -1043,7 +1078,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
         ? `[سورة ${selectedAyah.surah.name}: ${toArabicDigits(minNum)}]`
         : `[سورة ${selectedAyah.surah.name}: ${toArabicDigits(minNum)} - ${toArabicDigits(maxNum)}]`;
 
-    const attribution = shareIncludeAppAttribution ? '\n\nبواسطة تطبيق ترجمان القرآن' : '';
+    const attribution = shareIncludeAppAttribution ? '\n\nبواسطة تطبيق روح وريحان' : '';
     const fullShareText = `﴿ ${versesBody} ﴾\n${rangeRef}${attribution}`;
 
     if (navigator.clipboard) {
@@ -1102,6 +1137,10 @@ export const MushafView: React.FC<MushafViewProps> = ({
     handleJumpSubmit,
     primaryImageUrl,
     fallbackImageUrl,
+    mushafZoom,
+    isZoomGestureActive,
+    stepMushafZoom,
+    resetMushafZoom,
   } = useMushafNavigationGestures({
     initialPage,
     onPageChange,
@@ -1121,10 +1160,13 @@ export const MushafView: React.FC<MushafViewProps> = ({
     setIsRangePlaying,
     isAyahSheetOpen,
     setIsAyahSheetOpen,
+    setAyahMenuAnchor,
     setSheetExpanded,
     setSheetDragOffsetY,
     isControlsVisible,
     toggleControls,
+    isPureReading,
+    onExitPureReading: () => exitPureReadingRef.current(),
     mushafPrefs,
     pageLineSegments,
     pendingAutoPlayPageRef,
@@ -1147,7 +1189,160 @@ export const MushafView: React.FC<MushafViewProps> = ({
     setIsJumpModalOpen,
     showToast,
     goToPageRef,
+    displayScale: mushafAppearance.displayScale,
   });
+
+  // «صفحة فقط»: ملء شاشة على عنصر المصحف وحده مع إخفاء كل
+  // ما حول الصفحة، والخروج بضغطة هامش أو رجوع أو Escape
+  // يعيد الأشرطة. في غلاف أندرويد يعالجها WebChromeClient
+  // غامراً والرجوع يخرج من ملء الشاشة أولاً فيزامن الخروج
+  // هنا، وإن تعذر ملء الشاشة الحقيقي بقي الوضع داخل التطبيق
+  // مع إعلان صادق وحارس تاريخ يجعل الرجوع يخرج منه وحده.
+  const mushafRootRef = useRef<HTMLDivElement | null>(null);
+  const [isMushafFullscreen, setIsMushafFullscreen] = useState<boolean>(false);
+  const [pureAnnouncement, setPureAnnouncement] = useState<string>('');
+  const [showPureHint, setShowPureHint] = useState<boolean>(false);
+  const pureHintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const wasFullscreenRef = useRef(false);
+  const prePureFocusRef = useRef<HTMLElement | null>(null);
+  const pureHistoryGuardRef = useRef(false);
+  const suppressPurePopRef = useRef(false);
+
+  const exitPureReading = useCallback(() => {
+    if (!isPureReadingRef.current) return;
+    setIsPureReading(false);
+    setShowPureHint(false);
+    setPureAnnouncement('خرجت من صفحة فقط، عادت الأشرطة');
+    toggleControls(true);
+    if (pureHistoryGuardRef.current) {
+      pureHistoryGuardRef.current = false;
+      suppressPurePopRef.current = true;
+      try { window.history.back(); } catch { suppressPurePopRef.current = false; }
+    }
+    if (document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => {});
+    }
+    prePureFocusRef.current?.focus?.();
+  }, [toggleControls]);
+  exitPureReadingRef.current = exitPureReading;
+
+  const enterPureReading = useCallback(async () => {
+    if (isPureReadingRef.current) return;
+    prePureFocusRef.current = document.activeElement as HTMLElement | null;
+    setIsPureReading(true);
+    setPureAnnouncement('صفحة فقط: اضغط هامش الصفحة أو زر الرجوع لعودة الأشرطة');
+    // تلميح بصري أول مرة فقط، يختفي وحده ولا يتكرر
+    try {
+      if (!localStorage.getItem('rwr_pure_hint_seen_v1')) {
+        localStorage.setItem('rwr_pure_hint_seen_v1', '1');
+        setShowPureHint(true);
+        if (pureHintTimerRef.current) clearTimeout(pureHintTimerRef.current);
+        pureHintTimerRef.current = setTimeout(() => setShowPureHint(false), 3500);
+      }
+    } catch { /* التلميح تحسين لا يعطل الوضع */ }
+    try {
+      if (!mushafRootRef.current?.requestFullscreen) {
+        throw new Error('fullscreen-unsupported');
+      }
+      await mushafRootRef.current.requestFullscreen();
+    } catch {
+      // بديل آمن بلا ادعاء ملء كاذب: صفحة فقط داخل التطبيق،
+      // وحارس تاريخ واحد يجعل الرجوع يخرج من الوضع وحده.
+      setPureAnnouncement('ملء الشاشة غير متاح هنا، صفحة فقط داخل التطبيق. اضغط الهامش أو الرجوع لعودة الأشرطة');
+      if (!pureHistoryGuardRef.current) {
+        pureHistoryGuardRef.current = true;
+        try {
+          window.history.pushState({ rwrPureReadingGuard: true }, '');
+        } catch {
+          pureHistoryGuardRef.current = false;
+        }
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      const active = Boolean(document.fullscreenElement);
+      setIsMushafFullscreen(active);
+      if (active) {
+        setIsPureReading(true);
+      } else if (wasFullscreenRef.current && isPureReadingRef.current) {
+        // خروج نظامي (رجوع/Escape/إيماءة نظام): يعيد الأشرطة
+        setIsPureReading(false);
+        setPureAnnouncement('خرجت من صفحة فقط، عادت الأشرطة');
+        toggleControls(true);
+        prePureFocusRef.current?.focus?.();
+      }
+      wasFullscreenRef.current = active;
+    };
+    const onPopState = () => {
+      if (suppressPurePopRef.current) {
+        suppressPurePopRef.current = false;
+        return;
+      }
+      if (pureHistoryGuardRef.current && isPureReadingRef.current && !document.fullscreenElement) {
+        pureHistoryGuardRef.current = false;
+        setIsPureReading(false);
+        setPureAnnouncement('خرجت من صفحة فقط، عادت الأشرطة');
+        toggleControls(true);
+        prePureFocusRef.current?.focus?.();
+      }
+    };
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    window.addEventListener('popstate', onPopState);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFullscreenChange);
+      window.removeEventListener('popstate', onPopState);
+    };
+  }, [toggleControls]);
+
+  // لوحة مفاتيح داخل المصحف فقط: +/− تكبير وتصغير، 0 إعادة،
+  // F صفحة فقط دخولاً وخروجاً، وEsc يخرج منها. لا تعمل في
+  // حقول الإدخال، ولا تغيّر أي إعداد محفوظ.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.key === '+' || e.key === '=') stepMushafZoom(1);
+      else if (e.key === '-') stepMushafZoom(-1);
+      else if (e.key === '0') resetMushafZoom();
+      else if (e.key === 'f' || e.key === 'F') {
+        if (isPureReadingRef.current) exitPureReading();
+        else void enterPureReading();
+      } else if (e.key === 'Escape' && isPureReadingRef.current) exitPureReading();
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [enterPureReading, exitPureReading, resetMushafZoom, stepMushafZoom]);
+
+  useEffect(() => {
+    if (mushafPrefs.showZoomButtons) {
+      setIsZoomCapsuleVisible(true);
+      return;
+    }
+    if (isZoomGestureActive || mushafZoom.scale > 1) {
+      setIsZoomCapsuleVisible(true);
+      if (zoomCapsuleTimerRef.current) clearTimeout(zoomCapsuleTimerRef.current);
+      if (!isZoomGestureActive) {
+        zoomCapsuleTimerRef.current = setTimeout(() => setIsZoomCapsuleVisible(false), 3000);
+      }
+    } else {
+      setIsZoomCapsuleVisible(false);
+    }
+    return () => {
+      if (zoomCapsuleTimerRef.current) clearTimeout(zoomCapsuleTimerRef.current);
+    };
+  }, [isZoomGestureActive, mushafZoom.scale, mushafPrefs.showZoomButtons]);
 
   // Bottom Sheet Drag Handlers (سحب اللوحة لأعلى لتوسيعها أو لأسفل لإغلاقها بسلاسة)
   const handleSheetDragStart = (clientY: number) => {
@@ -1204,13 +1399,12 @@ export const MushafView: React.FC<MushafViewProps> = ({
   const selectedAyahSavedNote = selectedAyah ? ayahNotes[getAyahKey(selectedAyah)] : undefined;
 
   // مظهر الصفحة المطبق فعلاً نهاراً وليلاً (الخطوة 23)
-  const paperPreset = getPaperPreset(mushafAppearance.paperColor);
-  const inkPreset = getInkPreset(mushafAppearance.inkColor);
-  const framePreset = getFrameColorPreset(mushafAppearance.frameColor);
-  const pagePaperColor = isDark ? paperPreset.nightBgHex : paperPreset.bgHex;
-  const pageInkColor = isDark ? inkPreset.nightHex : inkPreset.dayHex;
-  const frameColorValue = isDark ? framePreset.nightPrimary : framePreset.primary;
-  const frameBandValue = isDark ? framePreset.nightBand : framePreset.band;
+  const resolvedAppearance = resolveMushafAppearance(mushafAppearance, colorTheme, isDark);
+  const inkPreset = getMushafImageInkPreset(mushafAppearance, colorTheme);
+  const pagePaperColor = resolvedAppearance.paperHex;
+  const pageInkColor = resolvedAppearance.inkHex;
+  const frameColorValue = resolvedAppearance.frameHex;
+  const frameBandValue = resolvedAppearance.frameBandHex;
   const showTajweedTextLayer =
     mushafPrefs.tajweedEnabled &&
     !isTarteelMode &&
@@ -1224,9 +1418,13 @@ export const MushafView: React.FC<MushafViewProps> = ({
 
   return (
     <div
+      ref={mushafRootRef}
       dir="rtl"
       data-preserve-dir="true"
       data-mushaf-root="true"
+      data-pure-reading={isPureReading ? 'true' : 'false'}
+      data-mushaf-appearance-mode={mushafAppearance.appearanceMode}
+      data-color-theme={colorTheme}
       style={{ backgroundColor: pagePaperColor, color: pageInkColor }}
       className="fixed inset-0 z-30 flex flex-col justify-between overflow-hidden select-none transition-colors duration-200"
     >
@@ -1236,6 +1434,13 @@ export const MushafView: React.FC<MushafViewProps> = ({
         isPlayingAyahAudio={isPlayingAyahAudio}
         goToPage={goToPage}
         handleResumeAudio={handleResumeAudio}
+        handleToggleListening={handleToggleListening}
+        colorTheme={colorTheme}
+        mushafZoomScale={mushafZoom.scale}
+        stepMushafZoom={stepMushafZoom}
+        resetMushafZoom={resetMushafZoom}
+        onEnterPureReading={() => void enterPureReading()}
+        isZoomCapsuleVisible={isZoomCapsuleVisible}
         hasAudioTrack={hasAudioTrack}
         isDark={isDark}
         audioCurrentTime={audioCurrentTime}
@@ -1253,7 +1458,8 @@ export const MushafView: React.FC<MushafViewProps> = ({
         setCustomSleepMinutes={setCustomSleepMinutes}
         currentSurahNumber={currentSurahNumber}
         currentSurahName={currentSurahName}
-        isControlsVisible={isControlsVisible}
+        isControlsVisible={effectiveControlsVisible}
+        isPureReading={isPureReading}
         toggleControls={toggleControls}
         setIsSurahModalOpen={setIsSurahModalOpen}
         setIsBookmarksSheetOpen={setIsBookmarksSheetOpen}
@@ -1324,11 +1530,35 @@ export const MushafView: React.FC<MushafViewProps> = ({
         hizbStartOnPage={hizbStartOnPage}
         currentHizbQuarterDisplay={currentHizbQuarterDisplay}
         showToast={showToast}
+        mushafZoom={mushafZoom}
+        isZoomGestureActive={isZoomGestureActive}
       />
+
+      <div aria-live="polite" className="sr-only">{pureAnnouncement}</div>
+      {isPureReading && showPureHint && (
+        <div
+          data-testid="pure-reading-hint"
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-x-0 z-[60] flex justify-center px-4"
+          style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 24px)' }}
+        >
+          <span
+            className="rounded-full border-2 px-4 py-2 text-[13px] font-bold shadow-2xl"
+            style={{
+              backgroundColor: VIEWPORT_CONTROL_PALETTES[colorTheme][isDark ? 'dark' : 'light'].buttonBg,
+              borderColor: VIEWPORT_CONTROL_PALETTES[colorTheme][isDark ? 'dark' : 'light'].buttonBorder,
+              color: VIEWPORT_CONTROL_PALETTES[colorTheme][isDark ? 'dark' : 'light'].buttonText,
+            }}
+          >
+            اضغط هامش الصفحة أو زر الرجوع لعودة الأشرطة
+          </span>
+        </div>
+      )}
 
 
       <AyahBottomSheet
         isAyahSheetOpen={isAyahSheetOpen}
+        ayahMenuAnchor={ayahMenuAnchor}
         selectedAyah={selectedAyah}
         sheetDragOffsetY={sheetDragOffsetY}
         isDark={isDark}
@@ -1367,9 +1597,12 @@ export const MushafView: React.FC<MushafViewProps> = ({
         handleCopyFullPage={handleCopyFullPage}
         ayahHighlights={ayahHighlights}
         handleSetAyahHighlight={handleSetAyahHighlight}
+        onCloseSheet={() => setIsAyahSheetOpen(false)}
       />
 
-      {/* =====================================================================
+      {/* نافذة مشاركة الآية وورقة الفواصل الملونة: إصلاح
+          2026-12-17 — كان تعليق JSX غير مغلق يبتلعهما معاً
+          فلا تفتح ورقة الفواصل أبداً رغم عمل حالتها. */}
       <MushafShareDialog
         isShareDialogOpen={isShareDialogOpen}
         selectedAyah={selectedAyah}
@@ -1422,6 +1655,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
+        data-dialog-variant="modal"
             aria-label="تشغيل إلى آية محددة"
             className="w-full max-w-[360px] bg-[#f4f3ee] text-[#1f2421] rounded-[24px] p-5 shadow-2xl space-y-4"
           >
@@ -1528,6 +1762,8 @@ export const MushafView: React.FC<MushafViewProps> = ({
         libraryIrabData={libraryIrabData}
         libraryContent={libraryContent}
         handleStepAyah={handleStepAyah}
+        isSheetExpanded={isTafsirSheetExpanded}
+        setIsSheetExpanded={setIsTafsirSheetExpanded}
       />
 
       <MushafNotesModal
@@ -1565,7 +1801,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
         selectedReciter={selectedReciter}
         onSelectReciter={handleSelectReciterFromSheet}
         isPlaying={isPlayingAyahAudio}
-        onTogglePlay={handleTogglePlayFromSheet}
+        onTogglePlay={handleToggleListening}
         onOpenQiraatModal={() => setIsQiraatModalOpen(true)}
         activeRiwayahName={selectedRiwayah.name}
       />
@@ -1659,6 +1895,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
           data-no-page-tap="true"
           role="dialog"
           aria-modal="true"
+        data-dialog-variant="modal"
           aria-label={`معجم كلمة ${wordLexicon.word}`}
           className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-black/50"
           onClick={() => setWordLexicon(null)}

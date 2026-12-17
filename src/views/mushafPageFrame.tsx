@@ -5,6 +5,8 @@ import {
   SleepTimerState,
 } from '../utils/unifiedAudioEngine';
 import { MushafPlayerBar } from './mushafPlayerBar';
+import { MushafViewportControls } from './mushafViewportControls';
+import { ColorThemeId } from '../utils/themeSystem';
 import { MushafTopBar } from './mushafTopBar';
 import { MushafPageHeader } from './mushafPageHeader';
 import { MushafSideProgress } from './mushafSideProgress';
@@ -24,6 +26,7 @@ import { ScholarlyEntryType } from '../data/surahVirtuesAndReasonsDb';
 import { getSurahAudioProgress } from '../utils/surahProgress';
 import { MushafSettings, getInkPreset } from '../utils/mushafSettings';
 import { AyahHighlightRecord } from '../utils/ayahHighlights';
+import { MushafZoomState, MUSHAF_ZOOM_RESET } from './mushafZoom';
 
 /**
  * إطار صفحة المصحف (الخطوة 24 المرحلة السادسة، 2026-12-15):
@@ -50,6 +53,13 @@ export const MushafPageFrame: React.FC<{
   isPlayingAyahAudio: boolean;
   goToPage: (newPage: number, targetAyahNumInSurah?: number, targetSurahNum?: number, targetPosition?: 'first' | 'last') => void;
   handleResumeAudio: (state: AudioResumeState) => void;
+  handleToggleListening?: () => void;
+  colorTheme: ColorThemeId;
+  mushafZoomScale: number;
+  stepMushafZoom: (direction: 1 | -1) => void;
+  resetMushafZoom: () => void;
+  onEnterPureReading: () => void;
+  isZoomCapsuleVisible?: boolean;
   hasAudioTrack: boolean;
   isDark: boolean;
   audioCurrentTime: number;
@@ -68,6 +78,7 @@ export const MushafPageFrame: React.FC<{
   currentSurahNumber: number;
   currentSurahName: string;
   isControlsVisible: boolean;
+  isPureReading?: boolean;
   toggleControls: (force?: boolean) => void;
   setIsSurahModalOpen: Dispatch<SetStateAction<boolean>>;
   setIsBookmarksSheetOpen: Dispatch<SetStateAction<boolean>>;
@@ -138,12 +149,21 @@ export const MushafPageFrame: React.FC<{
   hizbStartOnPage: (HizbStart & { topPct: number }) | null;
   currentHizbQuarterDisplay: { hizbNum: number; englishHizbStr: string; quarterFraction: string; fullLabel: string; hizbMeta: HizbStart };
   showToast: (msg: string) => void;
+  mushafZoom?: MushafZoomState;
+  isZoomGestureActive?: boolean;
 }> = ({
   toastMessage,
   currentPage,
   isPlayingAyahAudio,
   goToPage,
   handleResumeAudio,
+  handleToggleListening,
+  colorTheme,
+  mushafZoomScale,
+  stepMushafZoom,
+  resetMushafZoom,
+  onEnterPureReading,
+  isZoomCapsuleVisible = false,
   hasAudioTrack,
   isDark,
   audioCurrentTime,
@@ -162,6 +182,7 @@ export const MushafPageFrame: React.FC<{
   currentSurahNumber,
   currentSurahName,
   isControlsVisible,
+  isPureReading = false,
   toggleControls,
   setIsSurahModalOpen,
   setIsBookmarksSheetOpen,
@@ -232,11 +253,13 @@ export const MushafPageFrame: React.FC<{
   hizbStartOnPage,
   currentHizbQuarterDisplay,
   showToast,
+  mushafZoom = MUSHAF_ZOOM_RESET,
+  isZoomGestureActive = false,
 }) => {
   return (
     <>
       {/* Floating Feedback Toast */}
-      {toastMessage && (
+      {!isPureReading && toastMessage && (
         <div className="fixed top-[calc(3.5rem+env(safe-area-inset-top,0px))] left-1/2 transform -translate-x-1/2 z-[80] bg-[#1f2421]/95 text-[#f7f6f2] px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 text-[13.5px] font-bold pointer-events-none">
           <Check className="w-4 h-4 text-[#22a05b]" />
           <span>{toastMessage}</span>
@@ -244,50 +267,27 @@ export const MushafPageFrame: React.FC<{
       )}
 
 
-      <AudioResumeBanner
-        currentPage={currentPage}
-        isPlaying={isPlayingAyahAudio}
-        onNavigateToPage={(page, ayahNum, surahNum) => goToPage(page, ayahNum, surahNum)}
-        onResumeAudio={handleResumeAudio}
-      />
-
-      <MushafPlayerBar
-        hasAudioTrack={hasAudioTrack}
-        isDark={isDark}
-        audioCurrentTime={audioCurrentTime}
-        setAudioCurrentTime={setAudioCurrentTime}
-        audioDuration={audioDuration}
-        playbackSpeed={playbackSpeed}
-        setPlaybackSpeed={setPlaybackSpeed}
-        repeatTrack={repeatTrack}
-        setRepeatTrack={setRepeatTrack}
-        isSleepMenuOpen={isSleepMenuOpen}
-        setIsSleepMenuOpen={setIsSleepMenuOpen}
-        sleepTimer={sleepTimer}
-        setSleepTimer={setSleepTimer}
-        customSleepMinutes={customSleepMinutes}
-        setCustomSleepMinutes={setCustomSleepMinutes}
-        currentSurahNumber={currentSurahNumber}
-        currentSurahName={currentSurahName}
-      />
-
+      {!isPureReading && (
       <MushafTopBar
-        isControlsVisible={isControlsVisible}
-        toggleControls={toggleControls}
-        isDark={isDark}
-        currentSurahName={currentSurahName}
-        currentSurahNumber={currentSurahNumber}
-        setIsSurahModalOpen={setIsSurahModalOpen}
-        setIsBookmarksSheetOpen={setIsBookmarksSheetOpen}
-        setIsFavoritesModalOpen={setIsFavoritesModalOpen}
-        setIsAudioRecitersOpen={setIsAudioRecitersOpen}
-        setIsJumpModalOpen={setIsJumpModalOpen}
-        currentJuz={currentJuz}
-        currentHizbMeta={currentHizbMeta}
-        setJuzModalTab={setJuzModalTab}
-        setIsJuzModalOpen={setIsJuzModalOpen}
-        onBackToSurahList={onBackToSurahList}
-      />
+          isControlsVisible={isControlsVisible}
+          toggleControls={toggleControls}
+          isDark={isDark}
+          currentSurahName={currentSurahName}
+          currentSurahNumber={currentSurahNumber}
+          setIsSurahModalOpen={setIsSurahModalOpen}
+          setIsBookmarksSheetOpen={setIsBookmarksSheetOpen}
+          setIsFavoritesModalOpen={setIsFavoritesModalOpen}
+          setIsAudioRecitersOpen={setIsAudioRecitersOpen}
+          setIsJumpModalOpen={setIsJumpModalOpen}
+          currentJuz={currentJuz}
+          currentHizbMeta={currentHizbMeta}
+          setJuzModalTab={setJuzModalTab}
+          setIsJuzModalOpen={setIsJuzModalOpen}
+          sideProgressPercent={sideProgressPercent}
+          setIsConfirmingProgressReset={setIsConfirmingProgressReset}
+          setIsSideProgressDetailsOpen={setIsSideProgressDetailsOpen}
+        />
+      )}
 
       <MushafPageViewport
         viewportRef={viewportRef}
@@ -303,42 +303,57 @@ export const MushafPageFrame: React.FC<{
         pagePaperColor={pagePaperColor}
         isControlsVisible={isControlsVisible}
       >
+        {!isPureReading && (
         <MushafSideProgress
-          mushafPrefs={mushafPrefs}
-          currentSurahName={currentSurahName}
-          currentSurahNumber={currentSurahNumber}
-          currentPage={currentPage}
-          isPlayingAyahAudio={isPlayingAyahAudio}
-          isDark={isDark}
-          pagePaperColor={pagePaperColor}
-          pageInkColor={pageInkColor}
-          frameColorValue={frameColorValue}
-          frameBandValue={frameBandValue}
-          sideProgressPercent={sideProgressPercent}
-          surahAudioProgress={surahAudioProgress}
-          setIsConfirmingProgressReset={setIsConfirmingProgressReset}
-          setIsSideProgressDetailsOpen={setIsSideProgressDetailsOpen}
-          isSideProgressDetailsOpen={isSideProgressDetailsOpen}
-          isConfirmingProgressReset={isConfirmingProgressReset}
-          goToPage={goToPage}
-        />
+            mushafPrefs={mushafPrefs}
+            currentSurahName={currentSurahName}
+            currentSurahNumber={currentSurahNumber}
+            currentPage={currentPage}
+            isPlayingAyahAudio={isPlayingAyahAudio}
+            isDark={isDark}
+            pagePaperColor={pagePaperColor}
+            pageInkColor={pageInkColor}
+            frameColorValue={frameColorValue}
+            frameBandValue={frameBandValue}
+            sideProgressPercent={sideProgressPercent}
+            surahAudioProgress={surahAudioProgress}
+            setIsConfirmingProgressReset={setIsConfirmingProgressReset}
+            setIsSideProgressDetailsOpen={setIsSideProgressDetailsOpen}
+            isSideProgressDetailsOpen={isSideProgressDetailsOpen}
+            isConfirmingProgressReset={isConfirmingProgressReset}
+            goToPage={goToPage}
+          />
+        )}
 
+        {!isPureReading && (
         <MushafPageHeader
-          isDark={isDark}
-          currentSurahName={currentSurahName}
-          currentSurahNumber={currentSurahNumber}
-          isControlsVisible={isControlsVisible}
-          toggleControls={toggleControls}
-          setIsSurahModalOpen={setIsSurahModalOpen}
-          openSurahScholarlyModal={openSurahScholarlyModal}
-          currentJuzVerbal={currentJuzVerbal}
-          setJuzModalTab={setJuzModalTab}
-          setIsJuzModalOpen={setIsJuzModalOpen}
-          hasRedRibbon={hasRedRibbon}
-          hasGreenRibbon={hasGreenRibbon}
-          hasBlueRibbon={hasBlueRibbon}
-          setIsBookmarksSheetOpen={setIsBookmarksSheetOpen}
-        />
+            isDark={isDark}
+            currentSurahName={currentSurahName}
+            currentSurahNumber={currentSurahNumber}
+            isControlsVisible={isControlsVisible}
+            toggleControls={toggleControls}
+            setIsSurahModalOpen={setIsSurahModalOpen}
+            openSurahScholarlyModal={openSurahScholarlyModal}
+            currentJuzVerbal={currentJuzVerbal}
+            setJuzModalTab={setJuzModalTab}
+            setIsJuzModalOpen={setIsJuzModalOpen}
+            hasRedRibbon={hasRedRibbon}
+            hasGreenRibbon={hasGreenRibbon}
+            hasBlueRibbon={hasBlueRibbon}
+            setIsBookmarksSheetOpen={setIsBookmarksSheetOpen}
+          />
+        )}
+
+        {/* شريط الاستئناف في التدفق فوق الصفحة لا عائماً فوق الآيات */}
+        {!isPureReading && (
+        <AudioResumeBanner
+            currentPage={currentPage}
+            isPlaying={isPlayingAyahAudio}
+            onNavigateToPage={(page, ayahNum, surahNum) => goToPage(page, ayahNum, surahNum)}
+            onResumeAudio={handleResumeAudio}
+          />
+        )}
+
 
         <MushafPageSurface
           pageBoxRef={pageBoxRef}
@@ -350,6 +365,8 @@ export const MushafPageFrame: React.FC<{
           mushafAppearance={mushafAppearance}
           frameColorValue={frameColorValue}
           frameBandValue={frameBandValue}
+          mushafZoom={mushafZoom}
+          isZoomGestureActive={isZoomGestureActive}
         >
               <MushafTarteelLayer
                 isTarteelMode={isTarteelMode}
@@ -383,6 +400,8 @@ export const MushafPageFrame: React.FC<{
                 pageImageError={pageImageError}
                 pageImageLoaded={pageImageLoaded}
                 isDark={isDark}
+                pagePaperColor={pagePaperColor}
+                pageInkColor={pageInkColor}
                 setMushafLoadError={setMushafLoadError}
                 setMushafRetryTick={setMushafRetryTick}
               />
@@ -412,26 +431,67 @@ export const MushafPageFrame: React.FC<{
               />
         </MushafPageSurface>
 
-        <MushafBottomBar
-          currentPage={currentPage}
+        {!isPureReading && (
+        <MushafPlayerBar
+          hasAudioTrack={hasAudioTrack}
           isDark={isDark}
-          isControlsVisible={isControlsVisible}
-          toggleControls={toggleControls}
-          onBackToSurahList={onBackToSurahList}
-          isTarteelMode={isTarteelMode}
-          setIsTarteelMode={setIsTarteelMode}
-          setIsAyahSheetOpen={setIsAyahSheetOpen}
-          setSelectedAyah={setSelectedAyah}
-          selectedAyah={selectedAyah}
-          pageAyahs={pageAyahs}
-          setIsJumpModalOpen={setIsJumpModalOpen}
-          hizbStartOnPage={hizbStartOnPage}
-          currentHizbQuarterDisplay={currentHizbQuarterDisplay}
-          goToPage={goToPage}
-          setJuzModalTab={setJuzModalTab}
-          setIsJuzModalOpen={setIsJuzModalOpen}
-          showToast={showToast}
+          audioCurrentTime={audioCurrentTime}
+          setAudioCurrentTime={setAudioCurrentTime}
+          audioDuration={audioDuration}
+          playbackSpeed={playbackSpeed}
+          setPlaybackSpeed={setPlaybackSpeed}
+          repeatTrack={repeatTrack}
+          setRepeatTrack={setRepeatTrack}
+          isSleepMenuOpen={isSleepMenuOpen}
+          setIsSleepMenuOpen={setIsSleepMenuOpen}
+          sleepTimer={sleepTimer}
+          setSleepTimer={setSleepTimer}
+          customSleepMinutes={customSleepMinutes}
+          setCustomSleepMinutes={setCustomSleepMinutes}
+          currentSurahNumber={currentSurahNumber}
+          currentSurahName={currentSurahName}
+          isPlaying={isPlayingAyahAudio}
+          onToggleListening={handleToggleListening}
         />
+      )}
+
+
+        {!isPureReading && (
+        <MushafViewportControls
+            isDark={isDark}
+            colorTheme={colorTheme}
+            mushafZoomScale={mushafZoomScale}
+            stepMushafZoom={stepMushafZoom}
+            resetMushafZoom={resetMushafZoom}
+            isPureReading={isPureReading}
+            isZoomCapsuleVisible={isZoomCapsuleVisible}
+          />
+        )}
+
+        {!isPureReading && (
+        <MushafBottomBar
+            currentPage={currentPage}
+            isDark={isDark}
+            isControlsVisible={isControlsVisible}
+            toggleControls={toggleControls}
+            onBackToSurahList={onBackToSurahList}
+            isTarteelMode={isTarteelMode}
+            setIsTarteelMode={setIsTarteelMode}
+            setIsAyahSheetOpen={setIsAyahSheetOpen}
+            setSelectedAyah={setSelectedAyah}
+            selectedAyah={selectedAyah}
+            pageAyahs={pageAyahs}
+            setIsJumpModalOpen={setIsJumpModalOpen}
+            hizbStartOnPage={hizbStartOnPage}
+            currentHizbQuarterDisplay={currentHizbQuarterDisplay}
+            goToPage={goToPage}
+            setJuzModalTab={setJuzModalTab}
+            setIsJuzModalOpen={setIsJuzModalOpen}
+            showToast={showToast}
+            onEnterPureReading={onEnterPureReading}
+            colorTheme={colorTheme}
+          />
+        )}
       </MushafPageViewport>
     </>
   );

@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
-import { ArrowRight, BookOpenCheck, Heart, Search, Star } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ArrowRight, BookOpenCheck, Search } from 'lucide-react';
+import { DESTINATIONS } from './destinationRegistry';
 import duasData from '../../data/duas.json';
 import asmaData from '../../data/asma-allah.json';
 
@@ -46,6 +47,9 @@ const names = asmaData.names as AllahName[];
  */
 export const DuasNamesView: React.FC<DuasNamesViewProps> = ({ initialTab, onBack }) => {
   const [tab, setTab] = useState<'duas' | 'names'>(initialTab);
+  // مزامنة التبويب عند التبديل من المزيد أو الرئيسية دون تصفير
+  // بحث المستخدم أو بابه المختار (الخطوة الثانية، الدفعة الثانية).
+  useEffect(() => { setTab(initialTab); }, [initialTab]);
   const [category, setCategory] = useState<string>('all');
   const [query, setQuery] = useState('');
   const [openName, setOpenName] = useState<number | null>(null);
@@ -92,9 +96,9 @@ export const DuasNamesView: React.FC<DuasNamesViewProps> = ({ initialTab, onBack
 
       <div className="mt-6 flex items-center gap-3">
         {tab === 'duas' ? (
-          <Heart className="w-7 h-7 shrink-0" style={{ color: 'var(--theme-primary-text)' }} aria-hidden="true" />
+          <DESTINATIONS.duas.Icon className="w-7 h-7 shrink-0" />
         ) : (
-          <Star className="w-7 h-7 shrink-0" style={{ color: 'var(--theme-primary-text)' }} aria-hidden="true" />
+          <DESTINATIONS.names.Icon className="w-7 h-7 shrink-0" />
         )}
         <h2 className="text-2xl font-bold" style={{ color: 'var(--theme-text)' }}>
           {tab === 'duas' ? 'الأدعية المأثورة' : 'أسماء الله الحسنى'}
