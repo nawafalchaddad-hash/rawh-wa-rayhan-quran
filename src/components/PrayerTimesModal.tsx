@@ -578,10 +578,10 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
                     </div>
                     <div className="min-w-0 flex-1">
                       <h4 className="font-bold text-sm text-[#0F2E26] dark:text-[#F6F2E9] truncate">
-                        تخصيص أصوات الأذان والمؤذنين والتنبيهات
+                        الأذان والمؤذن والتنبيهات
                       </h4>
                       <p className="text-xs text-[#545149] dark:text-[#B8B3A6] truncate">
-                        ضبط صوت المؤذن وتفعيل أو كتم التنبيه لكل صلاة بصورة مستقلة
+                        اختيار مؤذن واحد للصلوات الخمس وتفعيل أو كتم تنبيه كل صلاة
                       </p>
                     </div>
                   </div>

@@ -1266,7 +1266,7 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
               >
                 <span className="flex items-center gap-2">
                   <Volume2 className="w-5 h-5 shrink-0" />
-                  <span>فتح استوديو المؤذنين وتخصيص أصوات الأذان لكل صلاة</span>
+                  <span>اختيار مؤذن واحد للصلوات الخمس</span>
                 </span>
                 <ChevronLeft className="w-4 h-4 shrink-0" />
               </button>

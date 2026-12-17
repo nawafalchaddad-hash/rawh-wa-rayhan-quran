@@ -55,7 +55,7 @@ export type PrayerKey = 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
 export interface AdhanConfig {
   masterEnabled: boolean;
   selectedVoiceId: string;
-  fajrVoiceId: string; // 'same' أو أحد أصوات الأذان (مثل egypt-cairo-fajr أو iraq-fajr)
+  fajrVoiceId: string; // دائماً 'same': مؤذن واحد للصلوات الخمس، والحقل باقٍ لقراءة البيانات القديمة بلا كسر
   fajr: PrayerAdhanSetting;
   dhuhr: PrayerAdhanSetting;
   asr: PrayerAdhanSetting;
@@ -261,86 +261,115 @@ function sanitizeVoiceId(voiceId?: string): string {
     : DEFAULT_ADHAN_CONFIG.selectedVoiceId;
 }
 
+/**
+ * مؤذن واحد للصلوات الخمس بقرار المالك: اختيار الصوت يُطبَّق
+ * على الخمس كلها، ولا فجر مختلف ولا مؤذن لكل صلاة. تُكتب
+ * القيمة نفسها في selectedVoiceId وفي config[prayer].voiceId
+ * لكل صلاة وfajrVoiceId='same' حتى لا يبقى أي اختلاف مخزّن،
+ * مع بقاء وضع كل صلاة (كامل/مختصر/صامت) وتفعيلها كما هما.
+ */
+export function applyUnifiedAdhanVoice(config: AdhanConfig, voiceId: string): AdhanConfig {
+  const unifiedVoiceId = sanitizeVoiceId(voiceId);
+  return {
+    ...config,
+    selectedVoiceId: unifiedVoiceId,
+    fajrVoiceId: 'same',
+    fajr: { ...config.fajr, voiceId: unifiedVoiceId },
+    dhuhr: { ...config.dhuhr, voiceId: unifiedVoiceId },
+    asr: { ...config.asr, voiceId: unifiedVoiceId },
+    maghrib: { ...config.maghrib, voiceId: unifiedVoiceId },
+    isha: { ...config.isha, voiceId: unifiedVoiceId },
+  };
+}
+
+function cloneDefaultAdhanConfig(): AdhanConfig {
+  return {
+    ...DEFAULT_ADHAN_CONFIG,
+    fajr: { ...DEFAULT_ADHAN_CONFIG.fajr },
+    dhuhr: { ...DEFAULT_ADHAN_CONFIG.dhuhr },
+    asr: { ...DEFAULT_ADHAN_CONFIG.asr },
+    maghrib: { ...DEFAULT_ADHAN_CONFIG.maghrib },
+    isha: { ...DEFAULT_ADHAN_CONFIG.isha },
+  };
+}
+
 export function getAdhanConfig(): AdhanConfig {
   try {
     const raw = localStorage.getItem(ADHAN_SETTINGS_KEY);
-    if (!raw) {
-      return {
-        ...DEFAULT_ADHAN_CONFIG,
-        fajr: { ...DEFAULT_ADHAN_CONFIG.fajr },
-        dhuhr: { ...DEFAULT_ADHAN_CONFIG.dhuhr },
-        asr: { ...DEFAULT_ADHAN_CONFIG.asr },
-        maghrib: { ...DEFAULT_ADHAN_CONFIG.maghrib },
-        isha: { ...DEFAULT_ADHAN_CONFIG.isha },
-      };
-    }
+    if (!raw) return cloneDefaultAdhanConfig();
     const parsed = JSON.parse(raw) as Partial<AdhanConfig>;
-    const selectedVoiceId = sanitizeVoiceId(parsed.selectedVoiceId || parsed.dhuhr?.voiceId);
-    const fajrVoiceId =
-      parsed.fajrVoiceId === 'same'
-        ? 'same'
-        : parsed.fajrVoiceId && ADHAN_VOICES_LIST.some((v) => v.id === parsed.fajrVoiceId)
-          ? parsed.fajrVoiceId
-          : 'same';
+    // البيانات القديمة قد تحمل مؤذناً مختلفاً لكل صلاة أو فجراً
+    // مخصصاً؛ تُقرأ بلا كسر وتُوحَّد على الصوت العام المحفوظ،
+    // فإن غاب أو فسد فأول صوت صالح محفوظ لأي صلاة، وإلا الافتراضي.
+    const legacyCandidates = [
+      parsed.selectedVoiceId,
+      parsed.dhuhr?.voiceId,
+      parsed.fajr?.voiceId,
+      parsed.asr?.voiceId,
+      parsed.maghrib?.voiceId,
+      parsed.isha?.voiceId,
+      parsed.fajrVoiceId && parsed.fajrVoiceId !== 'same' ? parsed.fajrVoiceId : undefined,
+    ];
+    const selectedVoiceId = sanitizeVoiceId(
+      legacyCandidates.find((id) => ADHAN_VOICES_LIST.some((v) => v.id === id))
+    );
 
-    return {
+    const merged: AdhanConfig = {
       ...DEFAULT_ADHAN_CONFIG,
       ...parsed,
       masterEnabled: parsed.masterEnabled !== false,
       selectedVoiceId,
-      fajrVoiceId,
-      // إصلاح بقايا 18: صوت كل صلاة ووضعها مستقلان كما اختارهما
-      // المستخدم؛ كان التحميل يطمسهما بالصوت العام فلا يعمل الخيار.
-      fajr: {
-        ...DEFAULT_ADHAN_CONFIG.fajr,
-        ...(parsed.fajr || {}),
-        voiceId: sanitizeVoiceId(parsed.fajr?.voiceId || (fajrVoiceId === 'same' ? selectedVoiceId : fajrVoiceId)),
-      },
-      dhuhr: { ...DEFAULT_ADHAN_CONFIG.dhuhr, ...(parsed.dhuhr || {}), voiceId: sanitizeVoiceId(parsed.dhuhr?.voiceId || selectedVoiceId) },
-      asr: { ...DEFAULT_ADHAN_CONFIG.asr, ...(parsed.asr || {}), voiceId: sanitizeVoiceId(parsed.asr?.voiceId || selectedVoiceId) },
-      maghrib: { ...DEFAULT_ADHAN_CONFIG.maghrib, ...(parsed.maghrib || {}), voiceId: sanitizeVoiceId(parsed.maghrib?.voiceId || selectedVoiceId) },
-      isha: { ...DEFAULT_ADHAN_CONFIG.isha, ...(parsed.isha || {}), voiceId: sanitizeVoiceId(parsed.isha?.voiceId || selectedVoiceId) },
+      fajrVoiceId: 'same',
+      fajr: { ...DEFAULT_ADHAN_CONFIG.fajr, ...(parsed.fajr || {}) },
+      dhuhr: { ...DEFAULT_ADHAN_CONFIG.dhuhr, ...(parsed.dhuhr || {}) },
+      asr: { ...DEFAULT_ADHAN_CONFIG.asr, ...(parsed.asr || {}) },
+      maghrib: { ...DEFAULT_ADHAN_CONFIG.maghrib, ...(parsed.maghrib || {}) },
+      isha: { ...DEFAULT_ADHAN_CONFIG.isha, ...(parsed.isha || {}) },
     };
+    return applyUnifiedAdhanVoice(merged, selectedVoiceId);
   } catch {
-    return {
-      ...DEFAULT_ADHAN_CONFIG,
-      fajr: { ...DEFAULT_ADHAN_CONFIG.fajr },
-      dhuhr: { ...DEFAULT_ADHAN_CONFIG.dhuhr },
-      asr: { ...DEFAULT_ADHAN_CONFIG.asr },
-      maghrib: { ...DEFAULT_ADHAN_CONFIG.maghrib },
-      isha: { ...DEFAULT_ADHAN_CONFIG.isha },
-    };
+    return cloneDefaultAdhanConfig();
   }
 }
 
 export function saveAdhanConfig(config: AdhanConfig): void {
+  // الحفظ نفسه يوحّد المؤذن مهما كان مصدر الإعداد، فلا يُخزَّن
+  // اختلاف بين الصلوات أبداً؛ الصوت العام هو المرجع، فإن فسد
+  // فأول صوت صالح محفوظ لأي صلاة كما في القراءة.
+  const legacyCandidates = [
+    config.selectedVoiceId,
+    config.dhuhr?.voiceId,
+    config.fajr?.voiceId,
+    config.asr?.voiceId,
+    config.maghrib?.voiceId,
+    config.isha?.voiceId,
+    config.fajrVoiceId && config.fajrVoiceId !== 'same' ? config.fajrVoiceId : undefined,
+  ];
+  const normalized = applyUnifiedAdhanVoice(
+    config,
+    sanitizeVoiceId(
+      legacyCandidates.find((id) => ADHAN_VOICES_LIST.some((v) => v.id === id))
+    )
+  );
   try {
-    localStorage.setItem(ADHAN_SETTINGS_KEY, JSON.stringify(config));
+    localStorage.setItem(ADHAN_SETTINGS_KEY, JSON.stringify(normalized));
   } catch (err) {
     console.error('Failed to save adhan config', err);
   }
-  // تخزين ملفات الأذان المختارة مؤقتاً لسرعة التشغيل حتى في وضع السكون
-  const voiceIds = new Set<string>([
-    config.selectedVoiceId,
-    config.fajr.voiceId, config.dhuhr.voiceId, config.asr.voiceId,
-    config.maghrib.voiceId, config.isha.voiceId,
-  ]);
-  if (config.fajrVoiceId && config.fajrVoiceId !== 'same') voiceIds.add(config.fajrVoiceId);
-  for (const id of voiceIds) void precacheAdhanVoice(id);
+  // تخزين ملف المؤذن الموحد مؤقتاً لسرعة التشغيل حتى في وضع السكون
+  void precacheAdhanVoice(normalized.selectedVoiceId);
 }
 
 /**
- * تحديد صوت الأذان الفعلي لصلاة معينة (مع احترام أذان الفجر المخصص إذا اختاره المستخدم)
+ * صوت الأذان الفعلي: المؤذن الموحد نفسه للصلوات الخمس كلها
+ * دائماً، مهما حملت البيانات القديمة من اختلاف لكل صلاة أو
+ * فجر مخصص. يبقى prayerKey في التوقيع لتوافق المستدعين.
  */
 export function resolveAdhanVoiceForPrayer(
   config: AdhanConfig,
-  prayerKey: PrayerKey
+  _prayerKey: PrayerKey
 ): AdhanVoiceItem {
-  if (prayerKey === 'fajr' && config.fajrVoiceId && config.fajrVoiceId !== 'same') {
-    return getAdhanVoiceById(config.fajrVoiceId);
-  }
-  // صوت هذه الصلاة المستقل أولاً، والعام احتياط فقط
-  return getAdhanVoiceById(config[prayerKey]?.voiceId || config.selectedVoiceId);
+  return getAdhanVoiceById(config.selectedVoiceId);
 }
 
 /**
