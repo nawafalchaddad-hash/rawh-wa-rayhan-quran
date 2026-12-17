@@ -756,7 +756,7 @@ async function runTests() {
     assert.ok(segs.length > 0, `Page ${page} must compute line segments`);
     const hit = findAyahInSegments(segs, ayahs, 100 - (segs[0].rightPct + segs[0].widthPct / 2), segs[0].topPct + segs[0].heightPct / 2);
     assert.equal(hit ? `${hit.surah.number}:${hit.numberInSurah}` : null, firstKey, `Page ${page} tap must hit first ayah`);
-    assert.deepEqual(getOptimalMushafImageUrl(page), { primary: '', fallback: '' }, `Page ${page} provider image held from distribution`);
+    assert.deepEqual(getOptimalMushafImageUrl(page), { primary: `/mushaf-pages/page${String(page).padStart(3, '0')}.webp`, fallback: `/mushaf-pages/page${String(page).padStart(3, '0')}.webp` }, `Page ${page} local King Fahd Complex image restored`);
   }
   // دون اتصال: جلب صفحة غير مخزنة يعود فارغاً فتظهر
   // رسالة فشل التحميل المعتمدة في المصحف
@@ -2136,8 +2136,8 @@ async function runTests() {
     assert.equal(walkElements(surfaceTextTree).filter((el) => el.props && el.props.style && el.props.style.height === '6.45%').length, 15, `Page ${page} text layer must render fifteen lines`);
     assert.ok(pageSegs.length > 0 && pageSegs.every((seg: any) => seg.textUthmani), `Page ${page} segments must carry their Uthmani text`);
     const urls = getOptimalMushafImageUrl(page);
-    assert.deepEqual(urls, { primary: '', fallback: '' }, `Page ${page} provider image held, local text layer alone`);
-    assert.ok(!walkElements(MushafPageImage({ ...frameProps, currentPage: page, primaryImageUrl: urls.primary, fallbackImageUrl: urls.fallback })).some((el) => el.type === 'img'), `Page ${page} held image must not render or request`);
+    assert.deepEqual(urls, { primary: `/mushaf-pages/page${String(page).padStart(3, '0')}.webp`, fallback: `/mushaf-pages/page${String(page).padStart(3, '0')}.webp` }, `Page ${page} local King Fahd Complex image restored`);
+    assert.ok(walkElements(MushafPageImage({ ...frameProps, currentPage: page, primaryImageUrl: urls.primary, fallbackImageUrl: urls.fallback })).some((el) => el.type === 'img' && el.props.src === urls.primary), `Page ${page} restored local image must render`);
     // مكوّن الصورة نفسه باقٍ يعمل متى رُفع الحجز برابط صريح
     const explicitImg = walkElements(MushafPageImage({ ...frameProps, currentPage: page, primaryImageUrl: `page${String(page).padStart(3, '0')}.png`, fallbackImageUrl: 'fallback.png' })).find((el) => el.type === 'img');
     assert.ok(explicitImg && explicitImg.props.src.includes(`page${String(page).padStart(3, '0')}.png`), `Page ${page} image component must remain`);
@@ -3067,8 +3067,8 @@ async function runTests() {
   }
   renderToString(React.createElement(MushafNavigationProbe));
   assert.ok(navHookApi && navHookApi.viewportRef && navHookApi.pageBoxRef && navHookApi.pageImgRef, 'Navigation hook must expose its single refs');
-  assert.equal(navHookApi.primaryImageUrl, '', 'Navigation hook must carry held (empty) provider image url');
-  assert.equal(navHookApi.fallbackImageUrl, '', 'Held fallback image url must be empty');
+  assert.equal(navHookApi.primaryImageUrl, '/mushaf-pages/page042.webp', 'Navigation hook must carry restored local King Fahd Complex image url');
+  assert.equal(navHookApi.fallbackImageUrl, '/mushaf-pages/page042.webp', 'Restored local fallback image url');
   const savedDateNowForNavHook = Date.now;
   let navHookNow = 1000000;
   Date.now = () => navHookNow;
@@ -4011,7 +4011,7 @@ async function runTests() {
   // ويوزَّع، والمعلّق باقٍ بنية بلا عرض ولا جلب ولا حزمة.
   {
     const rights = readText('src/utils/distributionRights.ts');
-    for (const token of ['ORIGINAL_ADHAN_DISTRIBUTION_HOLD = true', 'HADITH_PENDING_LAYERS_HOLD = true', 'MUSHAF_PAGE_IMAGES_HOLD = true']) {
+    for (const token of ['ORIGINAL_ADHAN_DISTRIBUTION_HOLD = true', 'HADITH_PENDING_LAYERS_HOLD = true', 'MUSHAF_PAGE_IMAGES_HOLD = false']) {
       assert.ok(rights.includes(token), `distribution hold must stay: ${token}`);
     }
     assert.equal(DISTRIBUTED_ADHAN_VOICES.length, 2);
@@ -4022,7 +4022,7 @@ async function runTests() {
     assert.ok(!adhanView.includes('ADHAN_VOICES_LIST.map'), 'adhan list must not show pending originals');
     assert.ok(readText('vite.config.ts').includes('rooh-exclude-pending-adhan'), 'build must exclude pending adhan files from dist');
     const sw = readText('public/sw.js');
-    assert.ok(sw.includes("const SW_VERSION = '51'"), 'SW version bumped for distribution separation');
+    assert.ok(sw.includes("const SW_VERSION = '52'"), 'SW version bumped for restored local mushaf pages');
     assert.ok(sw.includes('isPendingDistributionRequest'), 'SW must block pending distribution requests');
     assert.ok(sw.includes("caches.delete('rooh-wa-rayhan-hadith-v1')"), 'SW must purge old hadith cache');
     assert.ok(!readText('index.html').includes('files.quran.app'), 'no provider image preconnect');

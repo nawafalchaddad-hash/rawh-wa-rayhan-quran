@@ -576,11 +576,11 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
   const displayedAyahs = filteredAyahs.length > 0 ? filteredAyahs : pageAyahs;
 
   const pad = String(selectedPage).padStart(3, '0');
-  // فصل المعلّق عن التوزيع: صورة صفحة المزوّد محجوبة حتى إذن
-  // مثبت، فيعرض نص آيات الصفحة المحلي مكانها بلا حذف للميزة.
+  // صورة محلية مولّدة من نسخة مجمع الملك فهد الرقمية الرسمية
+  // بإذنه المنشور؛ لا صورة مزوّد خارجي.
   const imageUrl = MUSHAF_PAGE_IMAGES_HOLD
     ? ''
-    : `https://files.quran.app/hafs/madani/width_1024/page${pad}.png`;
+    : `/mushaf-pages/page${pad}.webp`;
 
   const dailyGoalLabels: Record<SavedMemorizationPlan['dailyGoalType'], string> = {
     half_page: 'نصف صفحة يومياً',
@@ -1639,8 +1639,7 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
               ) : (
                 <div className="w-full max-w-2xl mx-auto py-2 space-y-3">
                   <p className="text-xs font-semibold text-center" style={{ color: 'var(--theme-text-muted)' }}>
-                    عرض نصي بالرسم العثماني من نص المصحف المحلي؛ صورة الصفحة
-                    بانتظار إذن مصدرها فلا تُعرض في هذه النسخة.
+                    عرض نصي بالرسم العثماني من نص المصحف المحلي.
                   </p>
                   <div className="rounded-2xl border-2 border-[var(--theme-hero-accent)]/55 bg-[var(--theme-surface)] shadow-xl p-5 space-y-4">
                     {displayedAyahs.map((ayah) => (
