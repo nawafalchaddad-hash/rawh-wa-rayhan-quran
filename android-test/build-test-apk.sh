@@ -10,15 +10,15 @@
 #   - bun أو npm لبناء الويب (dist)
 #
 # الاستعمال:  bash android-test/build-test-apk.sh [versionCode] [versionName]
-# الناتج:    android-test/out/rooh-wa-rayhan.apk + بصمته .sha256
+# الناتج:    android-test/out/rawh-wa-rayhan.apk + بصمته .sha256
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 APP="$ROOT/android-test"
 OUT="$APP/out"
 BUILD="$OUT/build"
-VERSION_CODE="${1:-4}"
-VERSION_NAME="${2:-0.1.4}"
+VERSION_CODE="${1:-13}"
+VERSION_NAME="${2:-0.1.12}"
 
 BUILD_TOOLS="${BUILD_TOOLS:-$(ls -d "${ANDROID_HOME:-$HOME/Android/Sdk}"/build-tools/* 2>/dev/null | sort -V | tail -1)}"
 ANDROID_JAR="${ANDROID_JAR:-${ANDROID_HOME:-$HOME/Android/Sdk}/platforms/android-34/android.jar}"
@@ -83,8 +83,8 @@ if [ ! -f "$KEYSTORE" ]; then
 fi
 mkdir -p "$OUT"
 "$BUILD_TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-pass pass:android \
-  --key-pass pass:android --out "$OUT/rooh-wa-rayhan.apk" "$BUILD/aligned.apk"
-"$BUILD_TOOLS/apksigner" verify --verbose "$OUT/rooh-wa-rayhan.apk"
-(cd "$OUT" && sha256sum rooh-wa-rayhan.apk > rooh-wa-rayhan.apk.sha256)
-echo "تم: $OUT/rooh-wa-rayhan.apk"
-cat "$OUT/rooh-wa-rayhan.apk.sha256"
+  --key-pass pass:android --out "$OUT/rawh-wa-rayhan.apk" "$BUILD/aligned.apk"
+"$BUILD_TOOLS/apksigner" verify --verbose "$OUT/rawh-wa-rayhan.apk"
+(cd "$OUT" && sha256sum rawh-wa-rayhan.apk > rawh-wa-rayhan.apk.sha256)
+echo "تم: $OUT/rawh-wa-rayhan.apk"
+cat "$OUT/rawh-wa-rayhan.apk.sha256"
