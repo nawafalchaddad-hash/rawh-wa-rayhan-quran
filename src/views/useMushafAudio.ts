@@ -482,18 +482,54 @@ export function useMushafAudio({
         a.numberInSurah <= playUntilEndAyahNum
     );
     const queue = sameSurahAyahs.length > 0 ? sameSurahAyahs : [selectedAyah];
-    playRangeQueueRef.current = queue;
-    playRangeIndexRef.current = 0;
-    playRangeRemainingRepeatsRef.current = playRangeRepeatCount;
-    rangeActiveRef.current = true;
-    setIsRangePlaying(true);
-    setIsPlayUntilOpen(false);
-    handlePlayAyahAudio(queue[0], undefined, true);
-    showToast(
-      `تشغيل من ${selectedAyah.surah.name}: ${toArabicDigits(
-        queue[0].numberInSurah
-      )} إلى ${toArabicDigits(queue[queue.length - 1].numberInSurah)}`
-    );
+    const startRange = () => {
+      playRangeQueueRef.current = queue;
+      playRangeIndexRef.current = 0;
+      playRangeRemainingRepeatsRef.current = playRangeRepeatCount;
+      rangeActiveRef.current = true;
+      setIsRangePlaying(true);
+      setIsPlayUntilOpen(false);
+      handlePlayAyahAudio(queue[0], undefined, true);
+      showToast(
+        `تشغيل من ${selectedAyah.surah.name}: ${toArabicDigits(
+          queue[0].numberInSurah
+        )} إلى ${toArabicDigits(queue[queue.length - 1].numberInSurah)}`
+      );
+    };
+    // ملفات آية مفردة: النطاق والتكرار يعملان آية آية دائماً.
+    if (selectedReciter.everyAyahFolder) {
+      startRange();
+      return;
+    }
+    // ملف سورة كامل: النطاق لا يُحدّ إلا بتوقيتات آيات موثقة.
+    // بلا توقيتات كان النطاق مكسوراً صامتاً يعيد السورة كاملة
+    // لكل آية في القائمة؛ الآن يُعلن صراحة وتُشغَّل السورة مرة
+    // واحدة من أولها بلا نطاق ولا تكرار نطاق.
+    void (async () => {
+      const timings = await fetchSurahAyahTimings(
+        selectedReciter.server,
+        selectedAyah.surah.number
+      );
+      const first = timingForAyah(timings, queue[0].numberInSurah);
+      const last = timingForAyah(
+        timings,
+        queue[queue.length - 1].numberInSurah
+      );
+      if (first && last) {
+        startRange();
+        return;
+      }
+      playRangeQueueRef.current = [];
+      playRangeIndexRef.current = 0;
+      playRangeRemainingRepeatsRef.current = 1;
+      rangeActiveRef.current = false;
+      setIsRangePlaying(false);
+      setIsPlayUntilOpen(false);
+      showToast(
+        `لا توقيتات آيات موثقة لسورة ${selectedAyah.surah.name} بصوت ${selectedReciter.name}، فلا يمكن تحديد نطاق الآيات أو تكراره؛ ستُشغَّل السورة مرة واحدة من أولها`
+      );
+      handlePlayAyahAudio(queue[0], undefined, false);
+    })();
   };
 
   const handleSelectReciterFromSheet = (r: Reciter) => {

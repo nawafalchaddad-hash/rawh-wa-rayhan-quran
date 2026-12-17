@@ -3704,6 +3704,14 @@ async function runTests() {
     console.log('  ✓ Merge blockers batch 3 (offline mushaf page) verified.');
   }
 
+  // دفعة 4: نطاق/تكرار بلا توقيتات يعلن ولا يكسر صامتاً
+  {
+    const audio = readText('src/views/useMushafAudio.ts');
+    assert.ok(audio.includes('فلا يمكن تحديد نطاق الآيات أو تكراره'), 'range without timings must announce explicitly');
+    assert.ok(audio.includes('playRangeQueueRef.current = [];'), 'range queue must clear without timings');
+    console.log('  ✓ Merge blockers batch 4 (range/repeat without timings) verified.');
+  }
+
   console.log('\n=== ALL BATCH 4B/C & DEDICATION TESTS PASSED SUCCESSFULLY ===');
 }
 

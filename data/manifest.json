@@ -50,7 +50,7 @@
         },
         {
           "path": "src/views/useMushafAudio.ts",
-          "sha256": "c176fa2a4dd093b6ad348c86935e95f71d32e7b54fea4d631822846ecca7879f"
+          "sha256": "eca58bc04713bd2a4e9d11197257ffc308d21ec5914818c689ebea42d1bfaba2"
         },
         {
           "path": "src/views/useMushafNavigationGestures.ts",
@@ -603,7 +603,7 @@
         },
         {
           "path": "public/sw.js",
-          "sha256": "6dc970747ce211928eb1d279cba7cb8e7bd650772141333a5d1d3ce83904a814"
+          "sha256": "acaa3d508a8226154548ef762cd32710e3b1cd12fece36caa63dd3d1aa1861f2"
         },
         {
           "path": "src/services/repoDataSource.ts",
