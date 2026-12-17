@@ -46,11 +46,11 @@
         },
         {
           "path": "src/views/MushafView.tsx",
-          "sha256": "64c51381cf93156ba82b268b221b25b1399cf4319658358c30297839c38be241"
+          "sha256": "4dafddfd047c420bd606057614e78f6f9d6fbf2948b0f1d72380cff7e153befb"
         },
         {
           "path": "src/views/useMushafAudio.ts",
-          "sha256": "eca58bc04713bd2a4e9d11197257ffc308d21ec5914818c689ebea42d1bfaba2"
+          "sha256": "167b91e4e21d312548675b874506ea6426d06c6777d69dad04e4163084d167d4"
         },
         {
           "path": "src/views/useMushafNavigationGestures.ts",
@@ -98,7 +98,7 @@
         },
         {
           "path": "src/views/mushafPageFrame.tsx",
-          "sha256": "1308202ca6e3801ee78574463e5871731de939c080d6f87ba82c92e8d93e5db5"
+          "sha256": "69de4c565873db72a6fa990bf26ab6e35aba6ad121884d4b7eebd53071467a9c"
         },
         {
           "path": "src/views/mushafPageViewport.tsx",
@@ -134,7 +134,7 @@
         },
         {
           "path": "src/views/mushafPlayerBar.tsx",
-          "sha256": "dca8fbb6983783f9725753d1d2f12def6ab9707b24b234709148029cadd7937d"
+          "sha256": "3373abde6a0cdde10cc28ee67ac7e146811bd44038ce5d9a12ed732e6f636572"
         },
         {
           "path": "src/components/IslamicSettingsModal.tsx",
@@ -603,7 +603,7 @@
         },
         {
           "path": "public/sw.js",
-          "sha256": "2bd6dee158627161a3f575979bf102474233af54fa4bee6df0748ef812fb5293"
+          "sha256": "d1b651f545d2ee1503b8472f9cf01f89081f88deb2d54e4e01ea80830a81c9e5"
         },
         {
           "path": "src/services/repoDataSource.ts",

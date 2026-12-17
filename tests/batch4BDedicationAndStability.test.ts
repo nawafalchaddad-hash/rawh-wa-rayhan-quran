@@ -2212,7 +2212,7 @@ async function runTests() {
   const viewportChildren = frameViewportComp.props.children;
   assert.deepEqual(
     (Array.isArray(viewportChildren) ? viewportChildren : [viewportChildren]).filter(Boolean).map((el: any) => el.type && el.type.name),
-    ['MushafSideProgress', 'MushafPageHeader', 'AudioResumeBanner', 'MushafPageSurface', 'MushafBottomBar'],
+    ['MushafSideProgress', 'MushafPageHeader', 'AudioResumeBanner', 'MushafPageSurface', 'MushafPlayerBar', 'MushafViewportControls', 'MushafBottomBar'],
     'Viewport children must keep their current order'
   );
   // الحشوات الآمنة ظاهرة ومخفية الأشرطة كما هي،
@@ -3758,9 +3758,22 @@ async function runTests() {
     assert.ok(!topBar.includes('mushaf-zoom-in-btn'), 'top bar must carry no zoom buttons');
     assert.ok(!topBar.includes('mushaf-fullscreen-btn'), 'top bar must carry no fullscreen button');
     const controls = readText('src/views/mushafViewportControls.tsx');
-    assert.ok(controls.includes('mushaf-zoom-lens-btn'), 'single lens button must open the capsule');
-    assert.ok(controls.includes('mushaf-zoom-capsule'), 'temporary capsule must exist');
-    assert.ok(controls.includes('3000'), 'capsule must auto-hide after 3 seconds');
+    // تبسيط نواف 2026-12-17: لا عدسة ولا كبسولة ولا متاهة،
+    // ثلاثة أزرار بنصها ظاهرة دائماً في المصحف
+    assert.ok(!controls.includes('mushaf-zoom-lens-btn'), 'no lens maze');
+    assert.ok(!controls.includes('mushaf-zoom-capsule'), 'no capsule maze');
+    assert.ok(controls.includes('mushaf-pure-reading-btn'), 'pure reading button must be independent and always visible');
+    assert.ok(controls.includes('mushaf-zoom-in-btn') && controls.includes('تكبير'), 'zoom in button with visible text');
+    assert.ok(controls.includes('mushaf-zoom-out-btn') && controls.includes('تصغير'), 'zoom out button with visible text');
+    const playerBar = readText('src/views/mushafPlayerBar.tsx');
+    assert.ok(playerBar.includes('mushaf-stop-listening-btn') && playerBar.includes('إيقاف الاستماع') && playerBar.includes('تشغيل الاستماع'),
+      'clear stop listening button with visible text must exist');
+    const audioHook = readText('src/views/useMushafAudio.ts');
+    assert.ok(audioHook.includes('handleToggleListening') && audioHook.includes('unifiedAudioEngine.pause()') && audioHook.includes('unifiedAudioEngine.resume()'),
+      'stop must pause and resume from the same position');
+    const recitersSheet = readText('src/components/AudioRecitersBottomSheet.tsx');
+    assert.ok(recitersSheet.includes('reciters-stop-listening-btn') && recitersSheet.includes('إيقاف الاستماع'),
+      'reciters sheet stop button must carry visible text');
     assert.ok(view.includes('mushafRootRef.current.requestFullscreen'),
       'fullscreen must target the mushaf element only');
     assert.ok(!view.includes('document.documentElement.requestFullscreen'),
