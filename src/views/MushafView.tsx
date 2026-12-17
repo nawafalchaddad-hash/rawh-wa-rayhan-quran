@@ -1385,7 +1385,9 @@ export const MushafView: React.FC<MushafViewProps> = ({
         onCloseSheet={() => setIsAyahSheetOpen(false)}
       />
 
-      {/* =====================================================================
+      {/* نافذة مشاركة الآية وورقة الفواصل الملونة: إصلاح
+          2026-12-17 — كان تعليق JSX غير مغلق يبتلعهما معاً
+          فلا تفتح ورقة الفواصل أبداً رغم عمل حالتها. */}
       <MushafShareDialog
         isShareDialogOpen={isShareDialogOpen}
         selectedAyah={selectedAyah}

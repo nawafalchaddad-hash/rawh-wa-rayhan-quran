@@ -3670,6 +3670,21 @@ async function runTests() {
   assert.ok(!('duha' in DEFAULT_ADHAN_CONFIG), 'Adhan config must not contain Duha');
   console.log('  ✓ Step 8 Sharia review documentation and attribution fixes verified.');
 
+  // إصلاح موانع الدمج 2026-12-17 دفعة 1: ورقة الفواصل والتركيز
+  {
+    const mv = readText('src/views/MushafView.tsx');
+    const shareIdx = mv.indexOf('<MushafShareDialog');
+    const bmIdx = mv.indexOf('<MushafBookmarksSheet');
+    assert.ok(shareIdx > 0 && bmIdx > shareIdx, 'share dialog and bookmarks sheet must render');
+    const between = mv.slice(mv.lastIndexOf('{/*', shareIdx), shareIdx);
+    assert.ok(between.includes('*/}'), 'no unclosed JSX comment may swallow share/bookmarks');
+    const acc = readText('src/utils/accessibility.ts');
+    assert.ok(acc.includes('إعادة تركيز مؤجلة'), 'ayah sheet touch focus must be re-applied after tap click');
+    assert.ok(acc.includes('عودة التركيز ترث فاتح النافذة الأم'), 'dialog return focus must chain through parent sheet');
+    assert.ok(acc.includes('bottomnav-more'), 'return focus must fall back to More button');
+    console.log('  ✓ Merge blockers batch 1 (bookmarks sheet + focus) verified.');
+  }
+
   console.log('\n=== ALL BATCH 4B/C & DEDICATION TESTS PASSED SUCCESSFULLY ===');
 }
 

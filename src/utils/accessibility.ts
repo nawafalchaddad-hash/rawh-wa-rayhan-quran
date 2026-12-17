@@ -215,6 +215,21 @@ export function installAccessibilityLayer(): () => void {
           sheet.setAttribute('tabindex', '-1');
         }
         target.focus({ preventScroll: true });
+        // باللمس يصل click الصفحة بعد تركيب الورقة فيعيد
+        // التركيز إلى BODY؛ إعادة تركيز مؤجلة قصيرة تثبّته
+        // داخل الورقة ما دامت مفتوحة ولم ينتقل لعنصر آخر.
+        for (const delay of [60, 180]) {
+          window.setTimeout(() => {
+            const now = document.activeElement as HTMLElement | null;
+            if (
+              trackedAyahSheet === sheet &&
+              document.contains(sheet) &&
+              (!now || now === document.body || !document.contains(now))
+            ) {
+              target.focus({ preventScroll: true });
+            }
+          }, delay);
+        }
       }
     } else if (!sheet && trackedAyahSheet) {
       trackedAyahSheet = null;
@@ -296,6 +311,14 @@ export function installAccessibilityLayer(): () => void {
           applyIsolation();
           if (back && document.contains(back) && !back.closest('[inert]')) {
             back.focus({ preventScroll: true });
+          } else if (
+            stack.length === 0 &&
+            document.querySelector<HTMLElement>('[data-testid="bottomnav-more"]')
+          ) {
+            // فاتح زال مع ورقته: العودة لزر «المزيد» نفسه
+            document
+              .querySelector<HTMLElement>('[data-testid="bottomnav-more"]')!
+              .focus({ preventScroll: true });
           } else if (stack.length > 0) {
             const below = stack[stack.length - 1];
             (focusableIn(below)[0] ?? below).focus({ preventScroll: true });
@@ -310,7 +333,23 @@ export function installAccessibilityLayer(): () => void {
     for (const dialog of current) {
       if (!stack.includes(dialog)) {
         const active = document.activeElement as HTMLElement | null;
-        returnFocus.set(dialog, active && active !== document.body ? active : null);
+        // نافذة تُفتح من نافذة ستُغلق (إعدادات/حفظ من «المزيد»):
+        // عودة التركيز ترث فاتح النافذة الأم، وإلا ضاعت إلى
+        // BODY لأن زر الفتح نفسه يزول مع ورقة «المزيد».
+        const parentDialog = stack.find(
+          (d) => active && d.contains(active)
+        );
+        const inherited = parentDialog
+          ? returnFocus.get(parentDialog)
+          : undefined;
+        returnFocus.set(
+          dialog,
+          inherited && document.contains(inherited)
+            ? inherited
+            : active && active !== document.body
+              ? active
+              : null
+        );
         stack.push(dialog);
         opened = dialog;
       }

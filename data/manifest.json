@@ -46,7 +46,7 @@
         },
         {
           "path": "src/views/MushafView.tsx",
-          "sha256": "6f6ee4a1830f1cffe215105555c33cc147b3df474e087a131ab3bc9e3ea88e02"
+          "sha256": "ed50e0d23481f941c5af2ee076366718777005ff9f612d2f38ece7cc35fdb80a"
         },
         {
           "path": "src/views/useMushafAudio.ts",
@@ -603,7 +603,7 @@
         },
         {
           "path": "public/sw.js",
-          "sha256": "31c80bb86099c443cd7b97cccb4016da95a1aa2b55adfc5c8fe631f20c22f6dd"
+          "sha256": "cbdcbdee7e189dc6347c57700a6c0fbaec2d618b63881802ad7cc8d3dae507e9"
         },
         {
           "path": "src/services/repoDataSource.ts",
@@ -765,7 +765,7 @@
         },
         {
           "path": "src/utils/accessibility.ts",
-          "sha256": "181099d2d59f103caa033b3a5e9975efa6b980edce48dfb78b5ce5760d3b36d6"
+          "sha256": "e5b0c7c01db35183b314bcc9d8ccc98d72a21ed131e56ba1e5bb8e1a81e7b4b9"
         },
         {
           "path": "docs/ACCESSIBILITY_STEP7.md",
