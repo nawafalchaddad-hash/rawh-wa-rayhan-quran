@@ -3779,6 +3779,12 @@ async function runTests() {
       assert.ok(ayahMenu.includes(item), `small ayah menu must carry ${item}`);
     }
     assert.ok(ayahMenu.includes('ayah-menu'), 'small ayah menu testid');
+    // انسدال أصغر بنحو النصف طولاً وعرضاً بلا فراغات (نواف
+    // 2026-12-17): شبكة عمودين، عرض 188، لمس 48، نص مقروء
+    assert.ok(ayahMenu.includes('grid-cols-2') && ayahMenu.includes('w-[min(50vw,188px)]'),
+      'compact ayah menu about half width, two columns, no empty space');
+    assert.ok(ayahMenu.includes('min-h-[48px]') && ayahMenu.includes('text-[13.5px]'),
+      'compact tiles keep clear touch and readable text');
     const library = readText('src/views/mushafLibraryModal.tsx');
     assert.ok(library.includes('tafsir-half-sheet') && library.includes('h-[55dvh]'),
       'tafsir content sheet starts half height');
