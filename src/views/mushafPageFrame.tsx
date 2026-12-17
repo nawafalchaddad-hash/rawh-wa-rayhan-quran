@@ -141,10 +141,6 @@ export const MushafPageFrame: React.FC<{
   showToast: (msg: string) => void;
   mushafZoom?: MushafZoomState;
   isZoomGestureActive?: boolean;
-  stepMushafZoom?: (direction: 1 | -1) => void;
-  resetMushafZoom?: () => void;
-  isMushafFullscreen?: boolean;
-  toggleMushafFullscreen?: () => void;
 }> = ({
   toastMessage,
   currentPage,
@@ -241,10 +237,6 @@ export const MushafPageFrame: React.FC<{
   showToast,
   mushafZoom = MUSHAF_ZOOM_RESET,
   isZoomGestureActive = false,
-  stepMushafZoom = () => {},
-  resetMushafZoom = () => {},
-  isMushafFullscreen = false,
-  toggleMushafFullscreen = () => {},
 }) => {
   return (
     <>
@@ -295,11 +287,6 @@ export const MushafPageFrame: React.FC<{
         sideProgressPercent={sideProgressPercent}
         setIsConfirmingProgressReset={setIsConfirmingProgressReset}
         setIsSideProgressDetailsOpen={setIsSideProgressDetailsOpen}
-        mushafZoomScale={mushafZoom.scale}
-        stepMushafZoom={stepMushafZoom}
-        resetMushafZoom={resetMushafZoom}
-        isMushafFullscreen={isMushafFullscreen}
-        toggleMushafFullscreen={toggleMushafFullscreen}
       />
 
       <MushafPageViewport

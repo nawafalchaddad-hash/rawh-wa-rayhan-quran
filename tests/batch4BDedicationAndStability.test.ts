@@ -3754,6 +3754,17 @@ async function runTests() {
     const view = readText('src/views/MushafView.tsx');
     assert.ok(view.includes('requestFullscreen'), 'real fullscreen must be requested');
     assert.ok(view.includes('ملء الشاشة غير متاح هنا'), 'fullscreen fallback must announce honestly');
+    const topBar = readText('src/views/mushafTopBar.tsx');
+    assert.ok(!topBar.includes('mushaf-zoom-in-btn'), 'top bar must carry no zoom buttons');
+    assert.ok(!topBar.includes('mushaf-fullscreen-btn'), 'top bar must carry no fullscreen button');
+    const controls = readText('src/views/mushafViewportControls.tsx');
+    assert.ok(controls.includes('mushaf-zoom-lens-btn'), 'single lens button must open the capsule');
+    assert.ok(controls.includes('mushaf-zoom-capsule'), 'temporary capsule must exist');
+    assert.ok(controls.includes('3000'), 'capsule must auto-hide after 3 seconds');
+    assert.ok(view.includes('mushafRootRef.current.requestFullscreen'),
+      'fullscreen must target the mushaf element only');
+    assert.ok(!view.includes('document.documentElement.requestFullscreen'),
+      'fullscreen must not target the whole document');
     const surface = readText('src/views/mushafPageSurface.tsx');
     assert.ok(surface.includes('mushafAppearance.displayScale * mushafZoom.scale'),
       'zoom must compose with saved display scale, not replace it');

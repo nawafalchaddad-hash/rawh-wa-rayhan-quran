@@ -81,7 +81,12 @@ export const MushafPageSurface: React.FC<{
             border: 'none',
             boxShadow: 'none',
             borderRadius: '0px',
-            transition: isZoomGestureActive ? 'none' : 'transform 200ms ease-out',
+            transition:
+              isZoomGestureActive ||
+              (typeof window !== 'undefined' &&
+                window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+                ? 'none'
+                : 'transform 200ms ease-out',
             willChange: mushafZoom.scale > 1 ? 'transform' : undefined,
           }}
           className="relative w-full h-full max-w-[calc((100dvh-68px-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))*0.74)] mx-auto select-none cursor-pointer"
