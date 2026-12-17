@@ -3685,6 +3685,16 @@ async function runTests() {
     console.log('  ✓ Merge blockers batch 1 (bookmarks sheet + focus) verified.');
   }
 
+  // دفعة 2: قرطبي خارج الحزمة وبصمات السجل كلها
+  {
+    const ling = readText('src/data/quranLinguistics.ts');
+    assert.ok(!ling.includes("'qurtubi:46:17'"), 'qurtubi excerpt must not be embedded while rights hold stands');
+    assert.ok(ling.includes('QURTUBI_RIGHTS_HOLD = true'), 'qurtubi tab/structure must remain rights-held');
+    const verify = readText('scripts/verify-hashes.mjs');
+    assert.ok(verify.includes('بصمات سجل المصادر كلها'), 'verify must check every manifest hash');
+    console.log('  ✓ Merge blockers batch 2 (qurtubi out of bundle + all hashes) verified.');
+  }
+
   console.log('\n=== ALL BATCH 4B/C & DEDICATION TESTS PASSED SUCCESSFULLY ===');
 }
 

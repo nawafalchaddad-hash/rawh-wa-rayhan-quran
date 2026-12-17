@@ -196,7 +196,7 @@
       "localFiles": [
         {
           "path": "src/data/quranLinguistics.ts",
-          "sha256": "4193030dfaaf1841cab6b8e13745d90d871ee2fd56d4a0da171bc33637a87a58"
+          "sha256": "389dcd9444f25e20dde3c5c26f99d7cd8acb92a347f3ebf472e666fe6eb4bc58"
         },
         {
           "path": "src/services/tafsirCenterService.ts",
@@ -371,7 +371,7 @@
         },
         {
           "path": "src/data/quranLinguistics.ts",
-          "sha256": "4193030dfaaf1841cab6b8e13745d90d871ee2fd56d4a0da171bc33637a87a58"
+          "sha256": "389dcd9444f25e20dde3c5c26f99d7cd8acb92a347f3ebf472e666fe6eb4bc58"
         }
       ],
       "status": "مصدّق جزئياً",
@@ -603,7 +603,7 @@
         },
         {
           "path": "public/sw.js",
-          "sha256": "cbdcbdee7e189dc6347c57700a6c0fbaec2d618b63881802ad7cc8d3dae507e9"
+          "sha256": "cc03e8b875aa9a07f928bfd6ed719e585c9172f25f3b090990f740db773b7b7f"
         },
         {
           "path": "src/services/repoDataSource.ts",
@@ -733,7 +733,7 @@
         },
         {
           "path": "scripts/verify-hashes.mjs",
-          "sha256": "d12fea9766dd7d3c493f512cd8c6d6302a587f77e84548f17d13b9bb2d16717d"
+          "sha256": "5259db27ddc0942c82450611f666eb955b330efe2e72a8c21215bbdca2ebf6ec"
         },
         {
           "path": "package.json",
