@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   X,
   Clock,
@@ -141,13 +141,25 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
   const lat = customCoords ? customCoords.lat : selectedCity.lat;
   const lng = customCoords ? customCoords.lng : selectedCity.lng;
 
-  const { prayers, nextPrayer, remainingSeconds, highLatitudeNoteAr } = calculatePrayerTimes(lat, lng, now, {
-    methodId: calcMethod,
-    asrMethodId: asrMethod,
-    timeZone: customCoords ? undefined : resolveCityTimeZone(selectedCity)
-  });
+  // الحساب الفلكي مرة كل دقيقة لا كل ثانية؛ العدّاد وحده
+  // يتحدث بالثانية من وقت الصلاة القادمة المحسوب، فلا تعاد
+  // حسابات المواقيت ولا رسم النافذة ثقيلاً مع كل نبضة.
+  const nowMinute = Math.floor(now.getTime() / 60000);
+  const cityTimeZone = customCoords ? undefined : resolveCityTimeZone(selectedCity);
+  const summary = useMemo(
+    () => calculatePrayerTimes(lat, lng, new Date(nowMinute * 60000), {
+      methodId: calcMethod,
+      asrMethodId: asrMethod,
+      timeZone: cityTimeZone
+    }),
+    [lat, lng, nowMinute, calcMethod, asrMethod, cityTimeZone]
+  );
+  const { prayers, nextPrayer, highLatitudeNoteAr } = summary;
+  const remainingSeconds = nextPrayer
+    ? Math.max(0, Math.floor((nextPrayer.timestamp - now.getTime()) / 1000))
+    : summary.remainingSeconds;
 
-  const qiblaInfo = calculateQibla(lat, lng);
+  const qiblaInfo = useMemo(() => calculateQibla(lat, lng), [lat, lng]);
   // الخطوة 8: الحارس نفسه في شاشة القبلة؛ داخل مكة لا تُعرض زاوية
   // اعتباطية من إحداثيات مركز المدينة القريبة من الكعبة.
   const isInMakkah = qiblaInfo.distanceKm < 15;

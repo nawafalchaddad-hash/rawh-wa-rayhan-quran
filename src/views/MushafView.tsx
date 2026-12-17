@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense } from 'react';
 import {
   Play,
   X,
@@ -54,16 +54,17 @@ import { BACK_PRIORITY } from '../utils/accessibility';
 import { MushafShareDialog } from './mushafShareDialog';
 import { MushafBookmarksSheet } from './mushafBookmarksSheet';
 import { MushafNotesModal, MushafFavoritesModal } from './mushafNotesFavorites';
-import { MushafLibraryModal } from './mushafLibraryModal';
+const MushafLibraryModal = lazy(() => import('./mushafLibraryModal').then((m) => ({ default: m.MushafLibraryModal })));
 import { MushafPageFrame } from './mushafPageFrame';
 import {
   MUSHAF_60_HIZBS,
   getPageHizbInfo,
 } from '../utils/hizbQuarters';
-import { AyahImageCardModal, SharedAyahItem } from '../components/AyahImageCardModal';
-import { QiraatTreeModal } from '../components/QiraatTreeModal';
-import { AudioRecitersBottomSheet } from '../components/AudioRecitersBottomSheet';
-import { SurahScholarlyModal } from '../components/SurahScholarlyModal';
+import type { SharedAyahItem } from '../components/AyahImageCardModal';
+const AyahImageCardModal = lazy(() => import('../components/AyahImageCardModal').then((m) => ({ default: m.AyahImageCardModal })));
+const QiraatTreeModal = lazy(() => import('../components/QiraatTreeModal').then((m) => ({ default: m.QiraatTreeModal })));
+const AudioRecitersBottomSheet = lazy(() => import('../components/AudioRecitersBottomSheet').then((m) => ({ default: m.AudioRecitersBottomSheet })));
+const SurahScholarlyModal = lazy(() => import('../components/SurahScholarlyModal').then((m) => ({ default: m.SurahScholarlyModal })));
 import { ScholarlyEntryType } from '../data/surahVirtuesAndReasonsDb';
 import {
   getWordMeaning,
@@ -1762,7 +1763,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
         </div>
       )}
 
-      <MushafLibraryModal
+      {isLibraryOpen && (<Suspense fallback={null}><MushafLibraryModal
         isLibraryOpen={isLibraryOpen}
         setIsLibraryOpen={setIsLibraryOpen}
         selectedAyah={selectedAyah}
@@ -1789,7 +1790,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
         handleStepAyah={handleStepAyah}
         isSheetExpanded={isTafsirSheetExpanded}
         setIsSheetExpanded={setIsTafsirSheetExpanded}
-      />
+      /></Suspense>)}
 
       <MushafNotesModal
         isNotesOpen={isNotesOpen}
@@ -1817,7 +1818,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
       />
 
       {/* Audio & MP3 Quran Reciters Bottom Sheet */}
-      <AudioRecitersBottomSheet
+      {isAudioRecitersOpen && (<Suspense fallback={null}><AudioRecitersBottomSheet
         isOpen={isAudioRecitersOpen}
         onClose={() => setIsAudioRecitersOpen(false)}
         currentSurahNumber={currentSurahNumber}
@@ -1829,10 +1830,10 @@ export const MushafView: React.FC<MushafViewProps> = ({
         onTogglePlay={handleToggleListening}
         onOpenQiraatModal={() => setIsQiraatModalOpen(true)}
         activeRiwayahName={selectedRiwayah.name}
-      />
+      /></Suspense>)}
 
       {/* Hierarchical Qira'at Tree Modal */}
-      <QiraatTreeModal
+      {isQiraatModalOpen && (<Suspense fallback={null}><QiraatTreeModal
         isOpen={isQiraatModalOpen}
         onClose={() => setIsQiraatModalOpen(false)}
         selectedRiwayahId={selectedRiwayah.id}
@@ -1844,11 +1845,11 @@ export const MushafView: React.FC<MushafViewProps> = ({
           }
           showToast(`تم تفعيل: ${r.name}`);
         }}
-      />
+      /></Suspense>)}
 
       {/* Ayah Image Card Modal (مشاركة صورة الآية بالرسم العثماني الأصلي) */}
-      {selectedAyah && (
-        <AyahImageCardModal
+      {selectedAyah && isImageCardModalOpen && (
+        <Suspense fallback={null}><AyahImageCardModal
           isOpen={isImageCardModalOpen}
           onClose={() => setIsImageCardModalOpen(false)}
           ayahText={selectedAyah.text}
@@ -1866,7 +1867,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
           ayahsList={sharedImageAyahsList}
           pageNumber={currentPage}
           includeAppAttribution={shareIncludeAppAttribution}
-        />
+        /></Suspense>
       )}
 
       <SurahIndexModal
@@ -1990,7 +1991,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
       )}
 
       {/* Surah Virtues (ف) and Reasons for Revelation (س) Modal */}
-      <SurahScholarlyModal
+      {scholarlyModalState.isOpen && (<Suspense fallback={null}><SurahScholarlyModal
         isOpen={scholarlyModalState.isOpen}
         surahNumber={scholarlyModalState.surahNumber}
         initialTab={scholarlyModalState.initialTab}
@@ -1998,7 +1999,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
         onClose={() =>
           setScholarlyModalState((prev) => ({ ...prev, isOpen: false }))
         }
-      />
+      /></Suspense>)}
     </div>
   );
 };

@@ -477,6 +477,13 @@ body {
   transform: translateZ(0);
 }
 
+/* بطاقات طويلة خارج الشاشة: المتصفح يتخطى رسمها حتى تقترب،
+   فلا يدفع فتح القسم والتمرير ثمن كل البطاقات دفعة واحدة */
+.rwr-offscreen-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 220px;
+}
+
 .virtual-row-isolated {
   contain: layout style paint;
   backface-visibility: hidden;

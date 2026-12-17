@@ -1349,7 +1349,7 @@ async function runTests() {
   for (const token of ['MushafLibraryModal', 'LIBRARY MODAL', 'TAFSIR & QURANIC LIBRARY WINDOW', 'تفسير الصفحة كاملة', 'نسخ باسم المصدر الفعلي', 'التفسير الميسر (بديل احتياطي)', 'libraryTafsirResult?.actualSource']) {
     assert.ok(mushafLibraryModal.includes(token), `mushafLibraryModal must carry ${token}`);
   }
-  assert.ok(mushafView.includes("from './mushafLibraryModal'"), 'MushafView must import its library modal module');
+  assert.ok(mushafView.includes("import('./mushafLibraryModal')"), 'MushafView must lazy-import its library modal module');
   assert.ok(!mushafView.includes('LIBRARY MODAL'), 'Library modal must leave MushafView');
   assert.ok(!mushafView.includes('TAFSIR & QURANIC LIBRARY WINDOW'), 'Library window must leave MushafView');
   assert.equal(LINGUISTIC_OPTIONS.length, 10, 'Library keeps nine tabs plus the OpenITI addition');

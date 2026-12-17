@@ -46,7 +46,7 @@
         },
         {
           "path": "src/views/MushafView.tsx",
-          "sha256": "6c5d120d2af4842413547aabb1aa23edacc126925fbfe02589b9a07e9e15dada"
+          "sha256": "aa41cf3fdb2d966309ee8d5359e7e3dd4c29922a8f32131f1434267ccb99ba2b"
         },
         {
           "path": "src/views/useMushafAudio.ts",
@@ -54,7 +54,7 @@
         },
         {
           "path": "src/views/useMushafNavigationGestures.ts",
-          "sha256": "05976b03cbd56da890b4f2338b481af9b944b971879a715f3a4928d99741059d"
+          "sha256": "6a22aeaf9ee7e2683b6a4f7053dab8723ed5d4ac4f785b5a0c6b704317f9a56d"
         },
         {
           "path": "src/views/useMushafLibrary.ts",
@@ -348,7 +348,7 @@
         },
         {
           "path": "src/components/AzkarView.tsx",
-          "sha256": "832039e7791576fdc5f3164f1fd56778bf9c3c2356291264e466980dbd5501b3"
+          "sha256": "004e1a16862c764ebaa5dd1ddf535526dc7b824589755ae1fc32318e4fc538cc"
         },
         {
           "path": "src/types/quran.ts",
@@ -623,7 +623,7 @@
         },
         {
           "path": "public/sw.js",
-          "sha256": "3ab6f77ca8bf59f8b55a14417645cca563f5be0961b671dbc66d50637d1a0880"
+          "sha256": "9263a88b458370222cb93b7c63ecf72f88af8f8c9229bb2122ea738981201796"
         },
         {
           "path": "src/services/repoDataSource.ts",
@@ -797,7 +797,7 @@
         },
         {
           "path": "LICENSE-SOURCE.txt",
-          "sha256": "4b5363dc1357f5b75482df4ebcdcfef4d0584f452605158c8dbde9fa931c1157"
+          "sha256": "efb0fc17a6ad023cd0f84185be632053b1b70aa9e6c3a5aa12b08cb2ed99785b"
         }
       ],
       "status": "مصدّق جزئياً",
