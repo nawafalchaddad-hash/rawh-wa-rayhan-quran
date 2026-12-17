@@ -443,6 +443,16 @@ async function runTests() {
   }
   assert.ok(mushafPageSurfaceText.includes('inkPreset.nightImageFilter'), 'Mushaf page image must use ink filter at night');
   assert.ok(mushafPageSurfaceText.includes('inkPreset.dayImageFilter'), 'Mushaf page image must use ink filter by day');
+  // رأس السورة وعلامة نهاية الآية بلون السمة وخط خارجي أشد (2026-12-17)
+  for (const token of ['MUSHAF_ORNAMENT_HUE_ROTATION', 'cream: 0', 'rose: 219', 'blue: 84', 'green: 30', 'purple: 139', 'gold: -85', 'shouldShowMushafOrnamentOutline']) {
+    assert.ok(mushafSettings.includes(token), `Mushaf ornament theme recipe must exist: ${token}`);
+  }
+  const mushafOrnamentsText = readText('src/views/mushafOrnaments.tsx');
+  for (const token of ['MushafOrnamentOutlineImage', 'feMorphology', 'feFlood', 'var(--theme-accent-strong)', 'data-mushaf-ornament-outline', 'data-ayah-medallion-outer-path']) {
+    assert.ok(mushafOrnamentsText.includes(token), `Ornament outline path must exist: ${token}`);
+  }
+  assert.ok(mushafPageSurfaceText.includes('MushafOrnamentOutlineImage'), 'Page image must render the ornament outline');
+  assert.ok(mushafPageFrameText.includes('shouldShowMushafOrnamentOutline(mushafAppearance)'), 'Frame must gate the ornament outline on theme match');
   assert.ok(mushafPageSurfaceText.includes('mushaf-page-box'), 'Page box must carry paper and scale');
   // إزالة الخط الجانبي والإطار الخارجي بطلب المالك وملء العرض
   for (const token of ['appearanceVersion: 4', 'showFrame: false']) {

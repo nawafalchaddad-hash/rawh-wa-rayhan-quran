@@ -23,7 +23,7 @@ import { MushafDisplayPrefs } from './mushafLogic';
 import { HizbStart } from '../utils/hizbQuarters';
 import { ScholarlyEntryType } from '../data/surahVirtuesAndReasonsDb';
 import { getSurahAudioProgress } from '../utils/surahProgress';
-import { MushafSettings, getInkPreset } from '../utils/mushafSettings';
+import { MushafSettings, getInkPreset, shouldShowMushafOrnamentOutline } from '../utils/mushafSettings';
 import { AyahHighlightRecord } from '../utils/ayahHighlights';
 import { MushafZoomState, MUSHAF_ZOOM_RESET } from './mushafZoom';
 
@@ -392,6 +392,7 @@ export const MushafPageFrame: React.FC<{
                 isDark={isDark}
                 inkPreset={inkPreset}
                 pageImageLoaded={pageImageLoaded}
+                ornamentOutline={shouldShowMushafOrnamentOutline(mushafAppearance)}
               />
 
               <MushafAyahHighlightSegments

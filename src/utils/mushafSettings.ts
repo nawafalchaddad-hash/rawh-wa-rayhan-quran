@@ -239,7 +239,7 @@ export const MUSHAF_APPEARANCE_MODES: Array<{
   {
     id: 'theme',
     nameAr: 'يطابق السمة',
-    descriptionAr: 'السمة الكريمية الافتراضية كما ورقة المصحف، والملونة تغير الورق والإطار بوصفات معتمدة نهاراً وليلاً',
+    descriptionAr: 'السمة الكريمية الافتراضية كما ورقة المصحف، والملونة تغير الورق ورأس السورة وعلامات نهاية الآيات بلون السمة نهاراً وليلاً',
   },
   {
     id: 'custom',
@@ -264,8 +264,10 @@ export interface MushafThemeRecipe {
 
 /**
  * وصفات مصحف معتمدة لكل سمة، مكتوبة ومختبرة مسبقاً بدرجات هادئة.
- * لا اشتقاق حسابي حر من لون الواجهة وقت التشغيل، ولا قلب لصورة
- * الصفحة ولا مرشح لوني جديد: اللون طبقة عرض للورق والحبر والإطار فقط.
+ * لا اشتقاق حسابي حر من لون الواجهة وقت التشغيل. زخرفة الصفحة
+ * وحدها (رأس السورة وعلامات نهاية الآيات) تتلون بصبغة السمة
+ * بقرار المالك 2026-12-17، والحبر المحايد لا يتغير كما هو موثق
+ * عند MUSHAF_ORNAMENT_HUE_ROTATION.
  * تباين الحبر على الورق في الوصفات العشر كلها فوق 11:1، والإطار فوق 4.8:1.
  */
 export const MUSHAF_THEME_RECIPES: Record<ColorThemeId, MushafThemeRecipe> = {
@@ -475,18 +477,56 @@ export function getFrameColorPreset(id: MushafFrameColorId): MushafFrameColorPre
 
 
 /**
- * حبر صورة الصفحة مدمج فيها فلا مرشح عام جديد ولا قلب إضافي؛
- * في المطابقة يتغير الورق والإطار بوضوح والحبر ثابت تقليدي.
+ * تدوير صبغة زخرفة صفحة المصحف لكل سمة (قرار المالك 2026-12-17:
+ * رأس السورة وعلامة نهاية الآية يتغيران مع لون السمة).
+ *
+ * اللون الوحيد غير المحايد في صور صفحات مجمع الملك فهد المحلية هو
+ * الأخضر الفاتح (191,232,193) لشريط رأس السورة وعلامات نهاية
+ * الآيات ولوحتي الفاتحة وأول البقرة؛ النص أسود والورق أبيض.
+ * تدوير الصبغة وتشبيعها في CSS يبقيان كل بكسل محايد (أسود/رمادي/
+ * أبيض) كما هو حسابياً، فلا يمس رسم حرف ولا حبره، ويتحرك الأخضر
+ * وحده إلى صبغة إطار السمة. الكريمي صفر: يبقى كما اعتمد المالك
+ * «الكريمية بدون تعديل كماهي». القيم درجات ثابتة مكتوبة ومختبرة
+ * لا اشتقاق وقت تشغيل: صبغة الأخضر 123° والهدف صبغة إطار كل سمة.
+ */
+export const MUSHAF_ORNAMENT_HUE_ROTATION: Record<ColorThemeId, number> = {
+  cream: 0,
+  rose: 219,
+  blue: 84,
+  green: 30,
+  purple: 139,
+  gold: -85,
+};
+
+/**
+ * حبر صورة الصفحة مدمج فيها ويبقى ثابتاً تقليدياً؛ في مطابقة
+ * السمة تتلون زخرفة رأس السورة وعلامات نهاية الآيات وحدها بصبغة
+ * السمة (انظر MUSHAF_ORNAMENT_HUE_ROTATION)، وفي المحايد تبقى
+ * الصفحة كريمية ثابتة، وفي المخصص يغلب اختيار الحبر اليدوي.
  */
 export function getMushafImageInkPreset(
   settings: MushafSettings,
   colorTheme: ColorThemeId
 ): MushafInkPreset {
   if (settings.appearanceMode === 'custom') return getInkPreset(settings.inkColor);
-  // حبر صورة الآيات مدمج فيها ولا يعزل نظيفاً، فيبقى ثابتاً تقليدياً
-  // في المطابقة والمحايد دون مرشح عام جديد؛ الورق والإطار يتغيران.
-  void colorTheme;
-  return getInkPreset(DEFAULT_MUSHAF_SETTINGS.inkColor);
+  const classic = getInkPreset(DEFAULT_MUSHAF_SETTINGS.inkColor);
+  if (settings.appearanceMode !== 'theme') return classic;
+  const rotation = MUSHAF_ORNAMENT_HUE_ROTATION[colorTheme] || 0;
+  if (rotation === 0) return classic;
+  return {
+    ...classic,
+    dayImageFilter: `${classic.dayImageFilter} hue-rotate(${rotation}deg) saturate(1.25)`,
+    nightImageFilter: `${classic.nightImageFilter} hue-rotate(${rotation}deg)`,
+  };
+}
+
+/**
+ * خط بسيط خارج علامة نهاية الآية (وشريط رأس السورة) بلون سمة
+ * أشد، بقرار المالك 2026-12-17. يظهر في مطابقة السمة وحدها:
+ * المحايد كريمي ثابت والمخصص يغلب فيه اختيار المستخدم اليدوي.
+ */
+export function shouldShowMushafOrnamentOutline(settings: MushafSettings): boolean {
+  return settings.appearanceMode === 'theme';
 }
 
 /** مفتاح مطابقة المصحف للسمة: مصدر حقيقة واحد لمنتقي السمات والإعدادات. */

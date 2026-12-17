@@ -2,6 +2,7 @@ import React, { Dispatch, RefObject, SetStateAction } from 'react';
 import { loadedPageImagesCache } from './mushafLogic';
 import { MushafSettings, getInkPreset } from '../utils/mushafSettings';
 import { MushafZoomState, MUSHAF_ZOOM_RESET } from './mushafZoom';
+import { MushafOrnamentOutlineImage } from './mushafOrnaments';
 
 /**
  * سطح صفحة المصحف (الخطوة 24 المرحلة السادسة، سطح
@@ -115,6 +116,8 @@ export const MushafPageImage: React.FC<{
   isDark: boolean;
   inkPreset: ReturnType<typeof getInkPreset>;
   pageImageLoaded: boolean;
+  /** خط بسيط خارج علامة نهاية الآية ورأس السورة بلون سمة أشد */
+  ornamentOutline?: boolean;
 }> = ({
   isTarteelMode,
   pageImageError,
@@ -128,6 +131,7 @@ export const MushafPageImage: React.FC<{
   isDark,
   inkPreset,
   pageImageLoaded,
+  ornamentOutline = false,
 }) => {
   return (
     <>
@@ -161,6 +165,11 @@ export const MushafPageImage: React.FC<{
           loading="eager"
           draggable={false}
         />
+      )}
+      {/* خط خارجي بسيط حول علامات نهاية الآيات وشريط رأس السورة
+          بلون سمة أشد؛ يظهر بعد تحميل الصورة حتى لا يسبقها */}
+      {!isTarteelMode && !pageImageError && !showTajweedTextLayer && primaryImageUrl && ornamentOutline && pageImageLoaded && (
+        <MushafOrnamentOutlineImage src={primaryImageUrl} />
       )}
     </>
   );

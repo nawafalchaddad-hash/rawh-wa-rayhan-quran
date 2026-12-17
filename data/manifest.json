@@ -42,7 +42,7 @@
         },
         {
           "path": "src/utils/mushafSettings.ts",
-          "sha256": "4d7f7c0722240bbe6944f45360a3d1e6756a01cdba3b9ed595de81af04029b48"
+          "sha256": "ef53281ca564b70736d229e51d2e43349858f7033ef2049d262187ae177e1c19"
         },
         {
           "path": "src/views/MushafView.tsx",
@@ -70,7 +70,7 @@
         },
         {
           "path": "src/views/mushafOrnaments.tsx",
-          "sha256": "4b77f318f7f3b7bb6da15a630a75ef7326058c256fd0d53b67fdeeed6c7421ae"
+          "sha256": "a5b68f09b0093c0285d9474e5f2049bf46f9a08f55e31b177a85ea577ae6c091"
         },
         {
           "path": "src/views/mushafIndexes.tsx",
@@ -98,7 +98,7 @@
         },
         {
           "path": "src/views/mushafPageFrame.tsx",
-          "sha256": "4b37110741f23d0fffea9f910631f4bc51b3c59b01297b83814d5003a7cb4374"
+          "sha256": "724d7edc3ac5ce50b07332d6037d4d64c724c8fded6338032b88497686451375"
         },
         {
           "path": "src/views/mushafPageViewport.tsx",
@@ -114,7 +114,7 @@
         },
         {
           "path": "src/views/mushafPageSurface.tsx",
-          "sha256": "751d5e113f21b7e52bee0fb07cc1efe2402b3d8cbee7482b9e60e35dd9b3c040"
+          "sha256": "9330cf1488b57f0125b81b7cbf416f554780b91843a048f3f03d5d6020e41555"
         },
         {
           "path": "src/views/mushafPageHeader.tsx",
@@ -158,7 +158,7 @@
         },
         {
           "path": "public/mushaf-pages/manifest.json",
-          "sha256": "291598cfa56166e1563bae49e2bc8ee2747b7ca9069d084f0d3b34149ec5b345"
+          "sha256": "75083195c1d8c62714778c728dda17e797c18f69e6a5cb9d6840fd1953b5fca0"
         }
       ],
       "status": "مصدّق",

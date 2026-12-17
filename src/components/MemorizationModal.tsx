@@ -32,6 +32,14 @@ import { toArabicDigits } from '../utils/arabicNumbers';
 import { PageAyah, getAyahsForPage } from '../utils/pageAyahs';
 import { MUSHAF_PAGE_IMAGES_HOLD } from '../utils/distributionRights';
 import {
+  getMushafSettings,
+  getMushafImageInkPreset,
+  resolveMushafAppearance,
+  shouldShowMushafOrnamentOutline
+} from '../utils/mushafSettings';
+import { getSavedColorTheme, getSavedNightMode } from '../utils/themeSystem';
+import { MushafOrnamentOutlineImage } from '../views/mushafOrnaments';
+import {
   getRecitedPages,
   markPageAsRecited,
   unmarkPageAsRecited,
@@ -581,6 +589,23 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
   const imageUrl = MUSHAF_PAGE_IMAGES_HOLD
     ? ''
     : `/mushaf-pages/page${pad}.webp`;
+  // صورة الحفظ تخضع لوصفة سمة المصحف نفسها: رأس السورة وعلامات
+  // نهاية الآيات بلون السمة وخط خارجي أشد حول العلامة، والحبر ثابت.
+  const memorizationMushafSettings = getMushafSettings();
+  const memorizationColorTheme = getSavedColorTheme();
+  const memorizationIsNight = getSavedNightMode();
+  const memorizationInkPreset = getMushafImageInkPreset(
+    memorizationMushafSettings,
+    memorizationColorTheme
+  );
+  const memorizationPaperColor = resolveMushafAppearance(
+    memorizationMushafSettings,
+    memorizationColorTheme,
+    memorizationIsNight
+  ).paperHex;
+  const memorizationOrnamentOutline = shouldShowMushafOrnamentOutline(
+    memorizationMushafSettings
+  );
 
   const dailyGoalLabels: Record<SavedMemorizationPlan['dailyGoalType'], string> = {
     half_page: 'نصف صفحة يومياً',
@@ -1626,15 +1651,33 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
                 </div>
               ) : imageUrl ? (
                 <div className="w-full flex items-center justify-center py-2">
-                  <img
-                    src={imageUrl}
-                    alt={`مصحف المدينة - صفحة ${selectedPage}`}
+                  <div
                     className={
                       viewMode === 'fit'
-                        ? 'max-h-[75vh] max-w-full w-auto h-auto object-contain rounded-2xl shadow-xl border-2 border-[var(--theme-hero-accent)]/55 bg-[var(--theme-surface)]'
-                        : 'w-full max-w-lg h-auto block object-contain rounded-2xl shadow-xl border-2 border-[var(--theme-hero-accent)]/55 bg-[var(--theme-surface)]'
+                        ? 'relative inline-block max-w-full rounded-2xl shadow-xl border-2 border-[var(--theme-hero-accent)]/55 overflow-hidden'
+                        : 'relative w-full max-w-lg rounded-2xl shadow-xl border-2 border-[var(--theme-hero-accent)]/55 overflow-hidden'
                     }
-                  />
+                    style={{ backgroundColor: memorizationPaperColor }}
+                  >
+                    <img
+                      src={imageUrl}
+                      alt={`مصحف المدينة - صفحة ${selectedPage}`}
+                      style={{
+                        filter: memorizationIsNight
+                          ? memorizationInkPreset.nightImageFilter
+                          : memorizationInkPreset.dayImageFilter,
+                        mixBlendMode: memorizationIsNight ? 'normal' : 'multiply'
+                      }}
+                      className={
+                        viewMode === 'fit'
+                          ? 'max-h-[75vh] max-w-full w-auto h-auto block object-contain'
+                          : 'w-full h-auto block object-contain'
+                      }
+                    />
+                    {memorizationOrnamentOutline && (
+                      <MushafOrnamentOutlineImage src={imageUrl} />
+                    )}
+                  </div>
                 </div>
               ) : (
                 <div className="w-full max-w-2xl mx-auto py-2 space-y-3">
