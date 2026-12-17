@@ -841,3 +841,68 @@ html.dark[data-color-theme="gold"] {
 .dark { color-scheme: dark; }
 select { background-color: var(--theme-surface); color: var(--theme-text); }
 select option { background-color: var(--theme-surface); color: var(--theme-text); }
+
+/* إصلاح TalkBack وأهداف اللمس (طلب نواف 2026-12-17):
+   قاعدة 48px السابقة كانت مقيدة بالمؤشر الخشن وحده فبقيت
+   عناصر صغيرة فعلية: رابط تعديل طريقة الحساب 15px، منزلق
+   صوت الأذان 16px، روابط المصدر والترخيص 17px، وعناصر
+   كثيرة دون 44px. صارت القاعدة عامة لكل مؤشر، وتشمل
+   المنزلق والروابط النصية ومربعات الاختيار ومفاتيح
+   التبديل، بلا حذف وبلا تغيير ألوان السمة. */
+button,
+[role="button"],
+[role="tab"],
+[role="menuitem"],
+[role="menuitemradio"],
+[role="menuitemcheckbox"],
+summary,
+select,
+textarea,
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]) {
+  min-height: 48px;
+}
+button[aria-label],
+[role="button"][aria-label] {
+  min-width: 48px;
+}
+/* الروابط: النصية المزخرفة بخط سفلي داخل الفقرات هدفها
+   48px ارتفاعاً وعرضاً، وروابط البطاقات والمشاركة صف
+   كامل بارتفاع 48px على الأقل */
+a[href] {
+  min-height: 48px;
+}
+a[href].underline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  padding-inline: 0.375rem;
+  vertical-align: middle;
+}
+a[href]:not(.underline) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* المنزلق: مسار اللمس كله 48px ارتفاعاً لا خطه الرفيع */
+input[type="range"] {
+  min-height: 48px;
+  cursor: pointer;
+}
+/* مربع الاختيار الظاهر أكبر، وهدف تسميته 48px؛ ومفتاح
+   التبديل المخفي بصرياً هدفه تسميته كلها 48px */
+input[type="checkbox"]:not(.sr-only),
+input[type="radio"]:not(.sr-only) {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+label:has(> input[type="checkbox"]),
+label:has(> input[type="radio"]) {
+  min-height: 48px;
+}
+label:has(> input[type="checkbox"].sr-only),
+label:has(> input[type="radio"].sr-only) {
+  min-width: 48px;
+  justify-content: center;
+}

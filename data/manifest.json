@@ -623,7 +623,7 @@
         },
         {
           "path": "public/sw.js",
-          "sha256": "f49cb351cb5504fb00bb7c7ee58dd45d335a4a9541cc38aef5e1d09d7a80bf69"
+          "sha256": "0a291577b289fdf1d6d41dc74ccf729737bdbc20dcaa10f8796d5d9565b6c2b5"
         },
         {
           "path": "src/services/repoDataSource.ts",

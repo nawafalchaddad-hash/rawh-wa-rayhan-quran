@@ -126,6 +126,25 @@ type AppView =
   | 'dedication'
   | 'listen';
 
+// إعلان الشاشة لقارئ الشاشة (TalkBack، طلب نواف 2026-12-17):
+// اسم عربي واضح لكل شاشة يُنطق عند الانتقال إليها، ويصير
+// عنوان المستند أيضاً، فلا يبقى تغيّر الشاشة صامتاً.
+const VIEW_TITLES_AR: Record<AppView, string> = {
+  dashboard: 'الشاشة الرئيسية',
+  mushaf: 'المصحف',
+  azkar: 'الأذكار',
+  seerah: 'السيرة النبوية',
+  qibla: 'القبلة',
+  hadith: 'الحديث الشريف',
+  tasbih: 'التسبيح',
+  adhan: 'الأذان',
+  duas: 'الأدعية',
+  names: 'أسماء الله الحسنى',
+  sources: 'المصادر والتراخيص',
+  dedication: 'الإهداء',
+  listen: 'بطاقة الاستماع',
+};
+
 // نسخة العرض الصغيرة للواجهة والإشعارات؛ الأصل الكبير 1191
 // باقٍ للأيقونة والهوية وبطاقات المشاركة
 const APP_LOGO_SRC = '/brand/logo-256.png';
@@ -325,6 +344,56 @@ export default function App() {
     if (firstViewRef.current) { firstViewRef.current = false; return; }
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   }, [currentView]);
+
+  // إعلان تغيّر الشاشة صوتياً لقارئ الشاشة (TalkBack): منطقة
+  // حية مهذبة واحدة في الجذر تنطق اسم الشاشة الجديدة،
+  // والتركيز ينتقل إلى محتواها الرئيسي فتبدأ القراءة منها
+  // لا من زر التنقل السابق، وعنوان المستند يتبعها. لا إعلان
+  // وشاشة البداية ظاهرة؛ عند انقضائها يُعلن دخول المصحف.
+  // النوافذ النمطية تعلن نفسها بنقل التركيز داخلها أصلاً.
+  const [screenAnnouncement, setScreenAnnouncement] = useState<string>('');
+  const mainContentRef = useRef<HTMLElement | null>(null);
+  const announcedViewRef = useRef<AppView | null>(null);
+  const splashWasVisibleRef = useRef<boolean>(isSplashVisible);
+  useEffect(() => {
+    document.title =
+      currentView === 'dashboard'
+        ? 'روح وريحان: القرآن الكريم بدون انترنت'
+        : `${VIEW_TITLES_AR[currentView]} — روح وريحان`;
+    const splashJustDismissed = splashWasVisibleRef.current && !isSplashVisible;
+    splashWasVisibleRef.current = isSplashVisible;
+    if (isSplashVisible) return;
+    if (announcedViewRef.current === currentView && !splashJustDismissed) return;
+    const isFirstScreen = announcedViewRef.current === null && !splashJustDismissed;
+    announcedViewRef.current = currentView;
+    if (isFirstScreen) return;
+    const title = VIEW_TITLES_AR[currentView];
+    setScreenAnnouncement('');
+    const raf = requestAnimationFrame(() => {
+      setScreenAnnouncement(`شاشة ${title}`);
+      mainContentRef.current?.focus({ preventScroll: true });
+    });
+    // إغلاق نافذة «المزيد» أو نافذة نمطية يعيد التركيز لزر
+    // فتحها بعد انتقال الشاشة، فيسرقه من محتواها؛ إعادة
+    // تركيز مؤجلة واحدة إن بقي التركيز على شريط التنقل أو
+    // الجسم، ولا تسرقه ممن انتقل داخل الشاشة فعلاً.
+    const refocusTimer = window.setTimeout(() => {
+      const active = document.activeElement;
+      const main = mainContentRef.current;
+      if (!main || active === main) return;
+      if (
+        !active ||
+        active === document.body ||
+        active.closest('nav[aria-label="التنقل الرئيسي"]')
+      ) {
+        main.focus({ preventScroll: true });
+      }
+    }, 500);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(refocusTimer);
+    };
+  }, [currentView, isSplashVisible]);
 
   // تهيئة الشاشات الثانوية خاملاً بعد الإقلاع، واحدة كل خمول،
   // فلا تنافس اللمس والتمرير ولا تحجب الخيط الرئيسي دفعة واحدة.
@@ -1058,7 +1127,12 @@ export default function App() {
 
       {/* العرض النشط */}
       {currentView === 'mushaf' ? (
-        <div className="flex-1 flex flex-col relative overflow-hidden">
+        <div
+          ref={(el) => { mainContentRef.current = el; }}
+          tabIndex={-1}
+          aria-label={VIEW_TITLES_AR[currentView]}
+          className="flex-1 flex flex-col relative overflow-hidden outline-none"
+        >
           <MushafView
             initialPage={currentPage}
             onPageChange={handlePageChange}
@@ -1073,7 +1147,12 @@ export default function App() {
           />
         </div>
       ) : (
-        <main className="flex-1 w-full max-w-full flex flex-col rwr-bottomnav-space">
+        <main
+          ref={(el) => { mainContentRef.current = el; }}
+          tabIndex={-1}
+          aria-label={VIEW_TITLES_AR[currentView]}
+          className="flex-1 w-full max-w-full flex flex-col rwr-bottomnav-space outline-none"
+        >
           {currentView === 'dashboard' && (
             <Dashboard
               currentPage={currentPage}
@@ -1368,6 +1447,17 @@ export default function App() {
         />
       )}
       <SwUpdateBanner />
+      {/* منطقة إعلان الشاشة لقارئ الشاشة: مخفية بصرياً، تنطق
+          اسم كل شاشة جديدة عند الانتقال إليها */}
+      <div
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        data-testid="screen-announcer"
+        className="sr-only"
+      >
+        {screenAnnouncement}
+      </div>
     </div>
   );
 }
