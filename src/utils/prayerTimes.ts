@@ -17,7 +17,23 @@ export type CalculationMethodId =
   | 'mwl'
   | 'egyptian'
   | 'karachi'
-  | 'isna';
+  | 'isna'
+  | 'gulf'
+  | 'kuwait'
+  | 'qatar'
+  | 'dubai'
+  | 'diyanet'
+  | 'france_uoif'
+  | 'russia'
+  | 'singapore'
+  | 'jakim'
+  | 'kemenag'
+  | 'tunisia'
+  | 'algeria'
+  | 'morocco'
+  | 'portugal'
+  | 'tehran'
+  | 'jafari';
 export type AsrMethodId = 'standard' | 'hanafi';
 
 /**
@@ -36,6 +52,10 @@ export interface CalculationMethodMeta {
   fajrAngle: number;
   ishaAngle?: number;
   ishaIntervalMinutes?: number;
+  /** زاوية المغرب تحت الأفق (طهران ٤.٥°، الجعفري ٤°)؛ غيابها = الغروب */
+  maghribAngle?: number;
+  /** دقائق المغرب بعد الغروب (البرتغال ٣) */
+  maghribIntervalMinutes?: number;
   adjustmentsMinutes?: PrayerMinuteAdjustments;
 }
 
@@ -91,8 +111,43 @@ export const CALCULATION_METHODS: CalculationMethodMeta[] = [
     subnameAr: 'الفجر ١٥.٠° • العشاء ١٥.٠°',
     fajrAngle: 15.0,
     ishaAngle: 15.0
-  }
+  },
+  // طرق العالم الموثقة بمعاملات Aladhan الرسمية (فحص 2026-12-17):
+  // كل طريقة بزواياها المنشورة، والمستخدم يختار طريقة بلده/مسجده.
+  { id: 'gulf', nameAr: 'منطقة الخليج', subnameAr: 'الفجر ١٩.٥° • العشاء بعد المغرب بـ ٩٠ دقيقة', fajrAngle: 19.5, ishaIntervalMinutes: 90 },
+  { id: 'kuwait', nameAr: 'الكويت', subnameAr: 'الفجر ١٨.٠° • العشاء ١٧.٥°', fajrAngle: 18.0, ishaAngle: 17.5 },
+  { id: 'qatar', nameAr: 'قطر', subnameAr: 'الفجر ١٨.٠° • العشاء بعد المغرب بـ ٩٠ دقيقة', fajrAngle: 18.0, ishaIntervalMinutes: 90 },
+  { id: 'dubai', nameAr: 'دبي (الإمارات)', subnameAr: 'الفجر ١٨.٢° • العشاء ١٨.٢°', fajrAngle: 18.2, ishaAngle: 18.2 },
+  { id: 'diyanet', nameAr: 'الشؤون الدينية التركية (ديانت)', subnameAr: 'الفجر ١٨.٠° • العشاء ١٧.٠°', fajrAngle: 18.0, ishaAngle: 17.0 },
+  { id: 'france_uoif', nameAr: 'اتحاد المنظمات الإسلامية بفرنسا', subnameAr: 'الفجر ١٢.٠° • العشاء ١٢.٠°', fajrAngle: 12.0, ishaAngle: 12.0 },
+  { id: 'russia', nameAr: 'الإدارة الدينية لمسلمي روسيا', subnameAr: 'الفجر ١٦.٠° • العشاء ١٥.٠°', fajrAngle: 16.0, ishaAngle: 15.0 },
+  { id: 'singapore', nameAr: 'مجلس الشؤون الإسلامية بسنغافورة', subnameAr: 'الفجر ٢٠.٠° • العشاء ١٨.٠°', fajrAngle: 20.0, ishaAngle: 18.0 },
+  { id: 'jakim', nameAr: 'جاكيم (ماليزيا)', subnameAr: 'الفجر ٢٠.٠° • العشاء ١٨.٠°', fajrAngle: 20.0, ishaAngle: 18.0 },
+  { id: 'kemenag', nameAr: 'وزارة الشؤون الدينية الإندونيسية', subnameAr: 'الفجر ٢٠.٠° • العشاء ١٨.٠°', fajrAngle: 20.0, ishaAngle: 18.0 },
+  { id: 'tunisia', nameAr: 'تونس', subnameAr: 'الفجر ١٨.٠° • العشاء ١٨.٠°', fajrAngle: 18.0, ishaAngle: 18.0 },
+  { id: 'algeria', nameAr: 'الجزائر', subnameAr: 'الفجر ١٨.٠° • العشاء ١٧.٠°', fajrAngle: 18.0, ishaAngle: 17.0 },
+  { id: 'morocco', nameAr: 'المغرب', subnameAr: 'الفجر ١٩.٠° • العشاء ١٧.٠°', fajrAngle: 19.0, ishaAngle: 17.0 },
+  { id: 'portugal', nameAr: 'الجالية الإسلامية بلشبونة (البرتغال)', subnameAr: 'الفجر ١٨.٠° • المغرب بعد الغروب بـ ٣ دقائق • العشاء بعد المغرب بـ ٧٧ دقيقة', fajrAngle: 18.0, maghribIntervalMinutes: 3, ishaIntervalMinutes: 77 },
+  { id: 'tehran', nameAr: 'معهد الجيوفيزياء بطهران', subnameAr: 'الفجر ١٧.٧° • المغرب ٤.٥° • العشاء ١٤.٠°', fajrAngle: 17.7, maghribAngle: 4.5, ishaAngle: 14.0 },
+  { id: 'jafari', nameAr: 'الشيعة الإثنا عشرية (قم)', subnameAr: 'الفجر ١٦.٠° • المغرب ٤.٠° • العشاء ١٤.٠°', fajrAngle: 16.0, maghribAngle: 4.0, ishaAngle: 14.0 }
 ];
+
+/** الطريقة المقترحة لبلد المدينة المختارة (اقتراح لا فرض؛ اختيار المستخدم المحفوظ يتقدم) */
+export const SUGGESTED_METHOD_BY_COUNTRY: Record<string, CalculationMethodId> = {
+  'السعودية': 'umm_al_qura', 'الأردن': 'jordan_awqaf', 'مصر': 'egyptian',
+  'الكويت': 'kuwait', 'قطر': 'qatar', 'الإمارات': 'dubai', 'البحرين': 'gulf',
+  'سلطنة عمان': 'gulf', 'اليمن': 'gulf', 'تركيا': 'diyanet', 'فرنسا': 'france_uoif',
+  'روسيا': 'russia', 'سنغافورة': 'singapore', 'ماليزيا': 'jakim', 'إندونيسيا': 'kemenag',
+  'تونس': 'tunisia', 'الجزائر': 'algeria', 'المغرب': 'morocco', 'البرتغال': 'portugal',
+  'إيران': 'tehran', 'أمريكا': 'isna', 'كندا': 'isna', 'باكستان': 'karachi',
+  'الهند': 'karachi', 'بنغلاديش': 'karachi', 'أفغانستان': 'karachi',
+  'سوريا': 'egyptian', 'لبنان': 'egyptian', 'العراق': 'egyptian', 'فلسطين': 'egyptian',
+  'ليبيا': 'egyptian', 'السودان': 'egyptian', 'بريطانيا': 'mwl', 'ألمانيا': 'mwl'
+};
+
+export function suggestedMethodForCity(city: LocationCity): CalculationMethodId | undefined {
+  return SUGGESTED_METHOD_BY_COUNTRY[city.country];
+}
 
 export const POPULAR_CITIES: LocationCity[] = [
   // الخليج والجزيرة
@@ -136,7 +191,37 @@ export const POPULAR_CITIES: LocationCity[] = [
   { id: 'newyork', name: 'نيويورك', country: 'أمريكا', region: 'أمريكا الشمالية', lat: 40.7128, lng: -74.0060, timeZone: 'America/New_York' },
   { id: 'toronto', name: 'تورونتو', country: 'كندا', region: 'أمريكا الشمالية', lat: 43.6532, lng: -79.3832, timeZone: 'America/Toronto' },
   { id: 'kualalumpur', name: 'كوالالمبور', country: 'ماليزيا', region: 'جنوب شرق آسيا', lat: 3.1390, lng: 101.6869, timeZone: 'Asia/Kuala_Lumpur' },
-  { id: 'jakarta', name: 'جاكرتا', country: 'إندونيسيا', region: 'جنوب شرق آسيا', lat: -6.2088, lng: 106.8456, timeZone: 'Asia/Jakarta' }
+  { id: 'jakarta', name: 'جاكرتا', country: 'إندونيسيا', region: 'جنوب شرق آسيا', lat: -6.2088, lng: 106.8456, timeZone: 'Asia/Jakarta' },
+
+  // محافظات الأردن الاثنتا عشرة (عواصمها) — اختلاف المدينة يغير الدقائق
+  { id: 'irbid', name: 'إربد', country: 'الأردن', region: 'بلاد الشام', lat: 32.5556, lng: 35.85, timeZone: 'Asia/Amman' },
+  { id: 'zarqa', name: 'الزرقاء', country: 'الأردن', region: 'بلاد الشام', lat: 32.0728, lng: 36.088, timeZone: 'Asia/Amman' },
+  { id: 'salt', name: 'السلط (البلقاء)', country: 'الأردن', region: 'بلاد الشام', lat: 32.0392, lng: 35.7272, timeZone: 'Asia/Amman' },
+  { id: 'mafraq', name: 'المفرق', country: 'الأردن', region: 'بلاد الشام', lat: 32.3429, lng: 36.208, timeZone: 'Asia/Amman' },
+  { id: 'jerash', name: 'جرش', country: 'الأردن', region: 'بلاد الشام', lat: 32.2747, lng: 35.8961, timeZone: 'Asia/Amman' },
+  { id: 'ajloun', name: 'عجلون', country: 'الأردن', region: 'بلاد الشام', lat: 32.3326, lng: 35.7517, timeZone: 'Asia/Amman' },
+  { id: 'karak', name: 'الكرك', country: 'الأردن', region: 'بلاد الشام', lat: 31.1853, lng: 35.7048, timeZone: 'Asia/Amman' },
+  { id: 'tafilah', name: 'الطفيلة', country: 'الأردن', region: 'بلاد الشام', lat: 30.8375, lng: 35.6042, timeZone: 'Asia/Amman' },
+  { id: 'maan', name: 'معان', country: 'الأردن', region: 'بلاد الشام', lat: 30.1962, lng: 35.7341, timeZone: 'Asia/Amman' },
+  { id: 'aqaba', name: 'العقبة', country: 'الأردن', region: 'بلاد الشام', lat: 29.5321, lng: 35.0063, timeZone: 'Asia/Amman' },
+
+  // مدن عالمية إضافية بنصف الكرة الجنوبي وخطوط العرض العليا
+  { id: 'karachi', name: 'كراتشي', country: 'باكستان', region: 'جنوب آسيا', lat: 24.8608, lng: 67.0011, timeZone: 'Asia/Karachi' },
+  { id: 'dhaka', name: 'دكا', country: 'بنغلاديش', region: 'جنوب آسيا', lat: 23.8103, lng: 90.4125, timeZone: 'Asia/Dhaka' },
+  { id: 'delhi', name: 'نيودلهي', country: 'الهند', region: 'جنوب آسيا', lat: 28.6139, lng: 77.209, timeZone: 'Asia/Kolkata' },
+  { id: 'singapore', name: 'سنغافورة', country: 'سنغافورة', region: 'جنوب شرق آسيا', lat: 1.3521, lng: 103.8198, timeZone: 'Asia/Singapore' },
+  { id: 'tehran', name: 'طهران', country: 'إيران', region: 'الشرق الأوسط', lat: 35.6892, lng: 51.389, timeZone: 'Asia/Tehran' },
+  { id: 'ankara', name: 'أنقرة', country: 'تركيا', region: 'أوروبا/آسيا', lat: 39.9334, lng: 32.8597, timeZone: 'Europe/Istanbul' },
+  { id: 'moscow', name: 'موسكو', country: 'روسيا', region: 'أوروبا', lat: 55.7558, lng: 37.6173, timeZone: 'Europe/Moscow' },
+  { id: 'lisbon', name: 'لشبونة', country: 'البرتغال', region: 'أوروبا', lat: 38.7223, lng: -9.1393, timeZone: 'Europe/Lisbon' },
+  { id: 'stockholm', name: 'ستوكهولم', country: 'السويد', region: 'أوروبا', lat: 59.3293, lng: 18.0686, timeZone: 'Europe/Stockholm' },
+  { id: 'reykjavik', name: 'ريكيافيك', country: 'آيسلندا', region: 'أوروبا', lat: 64.1466, lng: -21.9426, timeZone: 'Atlantic/Reykjavik' },
+  { id: 'losangeles', name: 'لوس أنجلوس', country: 'أمريكا', region: 'أمريكا الشمالية', lat: 34.0522, lng: -118.2437, timeZone: 'America/Los_Angeles' },
+  { id: 'saopaulo', name: 'ساو باولو', country: 'البرازيل', region: 'أمريكا الجنوبية', lat: -23.5505, lng: -46.6333, timeZone: 'America/Sao_Paulo' },
+  { id: 'lagos', name: 'لاغوس', country: 'نيجيريا', region: 'أفريقيا', lat: 6.5244, lng: 3.3792, timeZone: 'Africa/Lagos' },
+  { id: 'johannesburg', name: 'جوهانسبرغ', country: 'جنوب أفريقيا', region: 'أفريقيا', lat: -26.2041, lng: 28.0473, timeZone: 'Africa/Johannesburg' },
+  { id: 'sydney', name: 'سيدني', country: 'أستراليا', region: 'أوقيانيا', lat: -33.8688, lng: 151.2093, timeZone: 'Australia/Sydney' },
+  { id: 'auckland', name: 'أوكلاند', country: 'نيوزيلندا', region: 'أوقيانيا', lat: -36.8485, lng: 174.7633, timeZone: 'Pacific/Auckland' }
 ];
 
 export interface AdhanVoice {
@@ -177,6 +262,10 @@ export interface PrayerCalculationOptions {
   hijriOffsetDays?: number;
   /** منطقة المدينة الزمنية IANA؛ غيابها = توقيت الجهاز (GPS) */
   timeZone?: string;
+  /** ارتفاع الموقع بالمتر؛ يصحح انخفاض الأفق للشروق والغروب فقط */
+  elevationMeters?: number;
+  /** تجاوز كشف رمضان لعشاء أم القرى (١٢٠ دقيقة في رمضان) */
+  isRamadan?: boolean;
 }
 
 
@@ -216,9 +305,21 @@ export function resolveCityTimeZone(city: LocationCity): string | undefined {
   return POPULAR_CITIES.find((c) => c.id === city.id || c.name === city.name)?.timeZone;
 }
 
+/** هل التاريخ الميلادي في رمضان بتقويم أم القرى؟ لعشاء أم القرى ١٢٠ دقيقة */
+export function isRamadanDate(year: number, month: number, day: number): boolean {
+  try {
+    const parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
+      timeZone: 'UTC', month: 'numeric',
+    }).formatToParts(new Date(Date.UTC(year, month - 1, day, 12)));
+    return Number(parts.find((p) => p.type === 'month')?.value) === 9;
+  } catch {
+    return false;
+  }
+}
+
 /**
- * حساب مواقيت الصلاة فلكياً بدقة عالية مع دعم المذاهب وطرق الحساب الست المعلنة
- * (أم القرى افتراضياً، ووزارة الأوقاف الأردنية، وMWL، والمصرية، وكراتشي، وISNA).
+ * حساب مواقيت الصلاة فلكياً بدقة عالية مع دعم المذاهب وطرق حساب العالم المعلنة
+ * (أم القرى افتراضياً، والأردنية، وMWL، والمصرية، وكراتشي، وISNA، والخليج والكويت وقطر ودبي وديانت وفرنسا وروسيا وسنغافورة وجاكيم وكمناغ وتونس والجزائر والمغرب والبرتغال وطهران والجعفرية).
  * تغيير الطريقة الافتراضية قرار صاحب المشروع، لا يغير صامتاً (الخطوة 18).
  */
 export function calculatePrayerTimes(
@@ -257,85 +358,120 @@ export function calculatePrayerTimes(
     Math.floor(y / 400) -
     32045;
 
-  const D = jd - 2451545.0; // days since J2000.0
-  const g = (357.529 + 0.98560028 * D) % 360;
-  const q = (280.459 + 0.98564736 * D) % 360;
-  const L = (q + 1.915 * Math.sin((g * Math.PI) / 180) + 0.02 * Math.sin((2 * g * Math.PI) / 180)) % 360;
-
-  const e = 23.439 - 0.00000036 * D;
-  const decRad = Math.asin(Math.sin((e * Math.PI) / 180) * Math.sin((L * Math.PI) / 180));
-  const RA = (Math.atan2(Math.cos((e * Math.PI) / 180) * Math.sin((L * Math.PI) / 180), Math.cos((L * Math.PI) / 180)) * 180) / Math.PI;
-
-  const eqt = (q / 15 - (RA < 0 ? RA + 360 : RA) / 15) * 60; // Equation of time in minutes
-  // إصلاح بقايا الخطوة 18 بتوجيه صاحب المشروع: المنطقة الزمنية من
-  // المدينة المختارة (IANA مع التوقيت الصيفي) لا من جهاز المستخدم،
-  // فاختيار مدينة في بلد آخر لا يزيح مواقيتها. غيابها (GPS) = الجهاز.
+  // إصلاح فحص المواقيت 2026-12-17: موقع الشمس يُحسب عند لحظة كل
+  // صلاة بتكرارين لا مرة واحدة عند منتصف الليل، ومعادلة الزمن
+  // تُطبَّع إلى ±12 ساعة (كان التفافها قرب الاعتدال الربيعي يزيح
+  // لحظات اليوم كله 24 ساعة فينهار العد والأذان وإن صح العرض).
   const timezone = timeZone
-    ? getTimeZoneOffsetMinutes(timeZone, d) / 60
+    ? getTimeZoneOffsetMinutes(timeZone, new Date(Date.UTC(year, month - 1, day, 12))) / 60
     : -date.getTimezoneOffset() / 60;
-  const noonMinutes = 12 * 60 + timezone * 60 - (lng * 4) - eqt;
 
-  const latRad = (lat * Math.PI) / 180;
-
-  const hourAngleRaw = (angle: number): number | null => {
-    const angleRad = (angle * Math.PI) / 180;
-    const cosHA = (Math.sin(angleRad) - Math.sin(latRad) * Math.sin(decRad)) / (Math.cos(latRad) * Math.cos(decRad));
-    if (cosHA > 1 || cosHA < -1) return null; // الشمس لا تبلغ هذه الزاوية اليوم
-    return (Math.acos(cosHA) * 180) / Math.PI / 15 * 60; // in minutes
+  const sunAt = (localMinutes: number): { decRad: number; eqtMinutes: number } => {
+    const D = jd - 2451545.0 + (localMinutes - timezone * 60 - 720) / 1440;
+    const g = ((357.529 + 0.98560028 * D) % 360 + 360) % 360;
+    const q = ((280.459 + 0.98564736 * D) % 360 + 360) % 360;
+    const L = ((q + 1.915 * Math.sin((g * Math.PI) / 180) + 0.02 * Math.sin((2 * g * Math.PI) / 180)) % 360 + 360) % 360;
+    const e = 23.439 - 0.00000036 * D;
+    const decRad = Math.asin(Math.sin((e * Math.PI) / 180) * Math.sin((L * Math.PI) / 180));
+    let RA = (Math.atan2(Math.cos((e * Math.PI) / 180) * Math.sin((L * Math.PI) / 180), Math.cos((L * Math.PI) / 180)) * 180) / Math.PI;
+    if (RA < 0) RA += 360;
+    let eqtMinutes = (q / 15 - RA / 15) * 60;
+    if (eqtMinutes > 720) eqtMinutes -= 1440;
+    if (eqtMinutes < -720) eqtMinutes += 1440;
+    return { decRad, eqtMinutes };
   };
-  const hourAngle = (angle: number): number => hourAngleRaw(angle) ?? 0;
+  const noonAt = (guess: number): number => 720 + timezone * 60 - lng * 4 - sunAt(guess).eqtMinutes;
+  let noonMinutes = noonAt(720);
+  noonMinutes = noonAt(noonMinutes);
 
-  // Fajr based on selected calculation method angle
-  let fajrHA = hourAngle(-method.fajrAngle);
-  const fajrAngleUnreachable = hourAngleRaw(-method.fajrAngle) === null;
-  // Sunrise: sun at -0.833 deg
-  const sunriseHA = hourAngle(-0.833);
-  const sunsetHA = sunriseHA;
+  // انخفاض الأفق بالارتفاع للشروق والغروب والمغرب الزاوي فقط
+  const dipDegrees = 0.0347 * Math.sqrt(Math.max(0, options?.elevationMeters ?? 0));
+  const horizonAngle = -(0.833 + dipDegrees);
 
-  // Asr: standard = 1 shadow, hanafi = 2 shadow
-  const shadowMultiplier = asrMethod === 'hanafi' ? 2 : 1;
-  const asrAlt = (Math.atan(1 / (shadowMultiplier + Math.tan(Math.abs(latRad - decRad)))) * 180) / Math.PI;
-  const asrHA = hourAngle(asrAlt);
+  // القطب: الشمس لا تشرق أو لا تغرب اليوم، فلا وقت فلكي أصلاً؛
+  // يُقدَّر بأقرب بلد معتدل (خط عرض 48.5) مع تنبيه صريح، بدل
+  // انهيار كل المواقيت إلى الظهر كما كان.
+  const hourAngleWithLat = (latDeg: number, angle: number, guess: number): number | null => {
+    const latRad = (latDeg * Math.PI) / 180;
+    const { decRad } = sunAt(guess);
+    const cosHA = (Math.sin((angle * Math.PI) / 180) - Math.sin(latRad) * Math.sin(decRad)) / (Math.cos(latRad) * Math.cos(decRad));
+    if (cosHA > 1 || cosHA < -1) return null;
+    return (Math.acos(cosHA) * 180) / Math.PI / 15 * 60;
+  };
+  const polarDayOrNight = hourAngleWithLat(lat, horizonAngle, noonMinutes) === null;
+  const effectiveLat = polarDayOrNight ? Math.sign(lat || 1) * 48.5 : lat;
+  const latRad = (effectiveLat * Math.PI) / 180;
 
-  // Isha
-  let ishaHA: number;
-  let ishaAngleUnreachable = false;
-  if (method.ishaIntervalMinutes !== undefined) {
-    ishaHA = sunsetHA + method.ishaIntervalMinutes;
+  /** وقت صلاة بزاوية شمس، بموقع شمس لحظتها (تكراران)؛ null إن لم تبلغها */
+  const timeAtAngle = (angle: number, beforeNoon: boolean): number | null => {
+    let guess = noonMinutes + (beforeNoon ? -360 : 360);
+    for (let i = 0; i < 3; i++) {
+      const ha = hourAngleWithLat(effectiveLat, angle, guess);
+      if (ha === null) return null;
+      guess = noonAt(guess) + (beforeNoon ? -ha : ha);
+    }
+    return guess;
+  };
+
+  const sunriseRaw = timeAtAngle(horizonAngle, true);
+  const sunsetRaw = timeAtAngle(horizonAngle, false);
+  const sunriseMin0 = sunriseRaw ?? noonMinutes - 360;
+  const sunsetMin0 = sunsetRaw ?? noonMinutes + 360;
+  const nightMinutes = 1440 - (sunsetMin0 - sunriseMin0);
+
+  let highLatitudeAdjusted = polarDayOrNight;
+  let fajrMin0 = timeAtAngle(-method.fajrAngle, true);
+  if (fajrMin0 === null) {
+    fajrMin0 = sunriseMin0 - (method.fajrAngle / 60) * nightMinutes;
+    highLatitudeAdjusted = true;
+  }
+  let maghribMin0: number;
+  if (method.maghribAngle !== undefined) {
+    maghribMin0 = timeAtAngle(-(method.maghribAngle + dipDegrees), false)
+      ?? sunsetMin0 + (method.maghribAngle / 60) * nightMinutes;
+    if (timeAtAngle(-(method.maghribAngle + dipDegrees), false) === null) highLatitudeAdjusted = true;
   } else {
-    ishaAngleUnreachable = hourAngleRaw(-(method.ishaAngle || 17.5)) === null;
-    ishaHA = hourAngle(-(method.ishaAngle || 17.5));
+    maghribMin0 = sunsetMin0 + (method.maghribIntervalMinutes ?? 0);
+  }
+  let ishaMin0: number;
+  if (method.ishaIntervalMinutes !== undefined) {
+    // أم القرى: العشاء بعد المغرب 90 دقيقة و120 في رمضان
+    let interval = method.ishaIntervalMinutes;
+    if (method.id === 'umm_al_qura') {
+      const ramadan = options?.isRamadan ?? isRamadanDate(year, month, day);
+      if (ramadan) interval = 120;
+    }
+    ishaMin0 = maghribMin0 + interval;
+  } else {
+    const ishaRaw = timeAtAngle(-(method.ishaAngle || 17.5), false);
+    if (ishaRaw === null) {
+      ishaMin0 = sunsetMin0 + ((method.ishaAngle || 17.5) / 60) * nightMinutes;
+      highLatitudeAdjusted = true;
+    } else {
+      ishaMin0 = ishaRaw;
+    }
   }
 
-  // تقدير خطوط العرض العليا (إصلاح بقايا 18): إذا لم تبلغ الشمس زاوية
-  // الفجر أو العشاء (صيف لندن ونحوها) فلا وقت فلكياً، ويُقدَّر بقاعدة
-  // الزاوية من الليل (Angle-Based) المعتمدة في PrayTimes وتطبيقات
-  // المواقيت: الفجر قبل الشروق بنسبة زاويته من مدة الليل، والعشاء بعد
-  // المغرب بنسبة زاويته منها. وهو تقدير شرعي معلن للمستخدم لا وقت قطعي،
-  // ويظهر تنبيهه في الواجهة. لا يمس هذا المدن التي تبلغ الشمس زاويتها.
-  const nightMinutes = 1440 - 2 * sunsetHA;
-  let highLatitudeAdjusted = false;
-  if (fajrAngleUnreachable && nightMinutes > 0) {
-    fajrHA = sunriseHA + (method.fajrAngle / 60) * nightMinutes;
-    highLatitudeAdjusted = true;
-  }
-  if (ishaAngleUnreachable && nightMinutes > 0 && method.ishaAngle) {
-    ishaHA = sunsetHA + (method.ishaAngle / 60) * nightMinutes;
-    highLatitudeAdjusted = true;
+  // العصر بظل مثل (الجمهور) أو مثلين (الحنفية)، بموقع شمس لحظته
+  const shadowMultiplier = asrMethod === 'hanafi' ? 2 : 1;
+  let asrGuess = noonMinutes + 180;
+  let asrMin0 = asrGuess;
+  for (let i = 0; i < 3; i++) {
+    const { decRad } = sunAt(asrGuess);
+    const asrAlt = (Math.atan(1 / (shadowMultiplier + Math.tan(Math.abs(latRad - decRad)))) * 180) / Math.PI;
+    const ha = hourAngleWithLat(effectiveLat, asrAlt, asrGuess);
+    if (ha === null) { highLatitudeAdjusted = true; break; }
+    asrGuess = noonAt(asrGuess) + ha;
+    asrMin0 = asrGuess;
   }
 
-  // تعديلات الدقائق الموثقة للطريقة إن وجدت (الأردنية: شروق −6، مغرب +5)؛
-  // بقية الطرق بلا تعديلات فلا تتغير مواقيتها.
   const adj = method.adjustmentsMinutes ?? {};
-  const fajrMin = noonMinutes - fajrHA + (adj.fajr ?? 0);
-  const sunriseMin = noonMinutes - sunriseHA + (adj.sunrise ?? 0);
+  const fajrMin = fajrMin0 + (adj.fajr ?? 0);
+  const sunriseMin = sunriseMin0 + (adj.sunrise ?? 0);
   const dhuhrMin = noonMinutes + (adj.dhuhr ?? 0);
-  const asrMin = noonMinutes + asrHA + (adj.asr ?? 0);
-  const maghribMin = noonMinutes + sunsetHA + (adj.maghrib ?? 0);
-  const ishaMin =
-    (method.ishaIntervalMinutes
-      ? noonMinutes + sunsetHA + method.ishaIntervalMinutes
-      : noonMinutes + ishaHA) + (adj.isha ?? 0);
+  const asrMin = asrMin0 + (adj.asr ?? 0);
+  const maghribMin = maghribMin0 + (adj.maghrib ?? 0);
+  const ishaMin = ishaMin0 + (adj.isha ?? 0);
 
   const toTimeString = (totalMinutes: number): string => {
     let mins = Math.round(totalMinutes);
@@ -401,7 +537,7 @@ export function calculatePrayerTimes(
     remainingSeconds: Math.max(0, Math.floor(minDiff / 1000)),
     highLatitudeAdjusted,
     highLatitudeNoteAr: highLatitudeAdjusted
-      ? 'تنبيه: الشمس لا تبلغ زاوية الفجر/العشاء اليوم في هذا الموقع، فالوقتان مقدّران بقاعدة الزاوية من مدة الليل (تقدير خطوط العرض العليا)، فراجع جدول مسجدك المحلي.'
+      ? 'تنبيه: الشمس لا تبلغ زاوية الفجر/العشاء اليوم في هذا الموقع (أو لا تشرق/تغرب أصلاً قرب القطبين)، فالأوقات مقدّرة بقاعدة الزاوية من مدة الليل أو بأقرب بلد معتدل، فراجع جدول مسجدك المحلي.'
       : undefined,
     timeZoneUsed: timeZone,
   };
@@ -545,10 +681,20 @@ export interface IslamicNightTimes {
   nightDurationLabel: string; // مدة الليل الكلية
 }
 
-function formatDateTo12HourAr(d: Date): string {
-  const hh = String(d.getHours()).padStart(2, '0');
-  const mm = String(d.getMinutes()).padStart(2, '0');
-  return formatTime12HourAr(`${hh}:${mm}`);
+function formatDateTo12HourAr(d: Date, timeZone?: string): string {
+  // بتوقيت مدينة المواقيت لا جهاز المستخدم (فحص 2026-12-17)
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone, hourCycle: 'h23', hour: '2-digit', minute: '2-digit',
+    }).formatToParts(d);
+    const v: Record<string, string> = {};
+    for (const part of parts) if (part.type !== 'literal') v[part.type] = part.value;
+    return formatTime12HourAr(`${String(Number(v.hour) % 24).padStart(2, '0')}:${v.minute}`);
+  } catch {
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    return formatTime12HourAr(`${hh}:${mm}`);
+  }
 }
 
 /**
@@ -561,8 +707,7 @@ export function calculateNightTimes(
   options?: PrayerCalculationOptions
 ): IslamicNightTimes {
   const todayCalc = calculatePrayerTimes(lat, lng, date, options);
-  const tomorrowDate = new Date(date);
-  tomorrowDate.setDate(tomorrowDate.getDate() + 1);
+  const tomorrowDate = new Date(date.getTime() + 24 * 3600 * 1000);
   const tomorrowCalc = calculatePrayerTimes(lat, lng, tomorrowDate, options);
 
   const maghribItem = todayCalc.prayers.find((p) => p.id === 'maghrib');
@@ -587,11 +732,11 @@ export function calculateNightTimes(
   const durMins = totalMins % 60;
 
   return {
-    nightStartStr: formatDateTo12HourAr(new Date(maghribTs)),
-    firstThirdEndStr: formatDateTo12HourAr(firstThirdEnd),
-    midnightStr: formatDateTo12HourAr(midnight),
-    lastThirdStartStr: formatDateTo12HourAr(lastThirdStart),
-    nightEndStr: formatDateTo12HourAr(new Date(fajrTs)),
+    nightStartStr: formatDateTo12HourAr(new Date(maghribTs), options?.timeZone),
+    firstThirdEndStr: formatDateTo12HourAr(firstThirdEnd, options?.timeZone),
+    midnightStr: formatDateTo12HourAr(midnight, options?.timeZone),
+    lastThirdStartStr: formatDateTo12HourAr(lastThirdStart, options?.timeZone),
+    nightEndStr: formatDateTo12HourAr(new Date(fajrTs), options?.timeZone),
     nightDurationLabel: `${durHours} ساعة و ${durMins} دقيقة`,
   };
 }

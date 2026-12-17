@@ -245,7 +245,7 @@ LOCAL_FILES_SHA256:
 
 [prayer-qibla] مواقيت الصلاة والقبلة
 STATUS=PARTIALLY_VERIFIED
-SOURCE=حساب محلي في src/utils/prayerTimes.ts بست طرق معلنة: أم القرى (الافتراضية)، وزارة الأوقاف الأردنية (فجر 18°، عشاء 18°، شروق −6 دقائق ومغرب +5 دقائق عن الفلكي؛ موثقة في Aladhan برقم 23)، MWL، المصرية، كراتشي، ISNA. اسم الطريقة المستخدمة ظاهر في واجهة الأذان والإعدادات، ومدينة مادبا (31.7167، 35.8) في قائمة المدن
+SOURCE=حساب محلي في src/utils/prayerTimes.ts بـ22 طريقة حساب عالمية بمعاملات Aladhan الرسمية و61 مدينة منها محافظات الأردن الاثنتا عشرة (تفصيلها في docs/SOURCES.md)
 PLANNED_APPROVED_SOURCE=معادلات PrayTimes بطرق معلنة، مقارنة بجداول رسمية محلية
 VERSION=مقابلة 2026-12-15
 URL=NONE
@@ -254,7 +254,7 @@ REGISTRY_STATUS_AR=مصدّق جزئياً
 APPROVED_AT=2026-12-15
 CHANGES_FROM_SOURCE=NONE_RECORDED
 LOCAL_FILES_SHA256:
-- src/utils/prayerTimes.ts  sha256=4c7114a41dea6f5189785eb81f1fad0229b535ac6b93c877dbb5aec387e567ea
+- src/utils/prayerTimes.ts  sha256=8855108325a7a76ada0e6bd4ee999ec97305ce1fb3058dd1789e1e97e1fc55f6
 
 [seerah] السيرة النبوية
 STATUS=PARTIALLY_VERIFIED
@@ -311,7 +311,7 @@ CHANGES_FROM_SOURCE=NONE_RECORDED
 LOCAL_FILES_SHA256:
 - src/utils/downloadManager.ts  sha256=d6fa35a92f3aad8a0b1ed5e08b38ce19f28ee2b56778e9abc803b37e540c937e
 - src/components/IslamicSettingsModal.tsx  sha256=b60bf0958cacdcb2b9c2b5a52f044f3cc78008f4b41fc3ff2e8f62f9e0ac9993
-- public/sw.js  sha256=9263a88b458370222cb93b7c63ecf72f88af8f8c9229bb2122ea738981201796
+- public/sw.js  sha256=f49cb351cb5504fb00bb7c7ee58dd45d335a4a9541cc38aef5e1d09d7a80bf69
 - src/services/repoDataSource.ts  sha256=ea61c54187824430acc8c829251a79494689de468948b2bd512e5f45aee0c813
 - public/brand/logo-256.png  sha256=6310ad07f5f6e74a910a34efd7f5693702bb8dd4902b8c341de3c6733607139c
 - src/components/SwUpdateBanner.tsx  sha256=2bd82587887ebdd687304b0cb1b015fba8b586b47ae793f87cebc55f5612431c
