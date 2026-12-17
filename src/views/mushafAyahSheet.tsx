@@ -36,14 +36,16 @@ import {
 } from '../utils/ayahHighlights';
 
 /**
- * AYAH DRAGGABLE BOTTOM SHEET — قائمة الآية المجمع عليها
- * (2026-12-16): ضغط الآية يفتح ورقة قصيرة فيها الأفعال
- * الأولية ظاهرة دون تمرير بأيقونة وكلمة ولمس كبير، وزر
- * «المزيد» أو السحب لأعلى يوسعها لمجموعات معنونة: الاستماع،
- * الحفظ والتمييز، الدراسة، النسخ. كل ميزات الورقة السابقة
- * باقية دون حذف، والحالة كلها في الأب MushafView.
- * الإغلاق بالسحب لأسفل أو زر الإغلاق أو Escape أو زر
- * الرجوع (مدير الطبقات)، والتركيز ينتقل للورقة عند فتحها.
+ * AYAH DRAGGABLE BOTTOM SHEET — قائمة آية صغيرة نظيفة
+ * (ملاحظات نواف الثلاث 2026-12-17): ضغط الآية يفتح قائمة
+ * صغيرة لا ورقة كبيرة تغطي الشاشة: تفسير، نسخ الآية،
+ * علامة مرجعية/فاصل، الاستماع للآية، مشاركة، المزيد.
+ * المرجع مرة واحدة في رأسها، ولا سابقة وتالية ظاهرتين
+ * (السحب للصفحات وضغط آية أخرى، وبقاؤهما داخل «المزيد»
+ * لقارئ الشاشة وكبير السن). «المزيد» يوسع القائمة نفسها
+ * لمجموعات معنونة فيها كل الميزات بلا حذف، والحالة كلها
+ * في الأب MushafView. الإغلاق بالسحب لأسفل أو زر الإغلاق
+ * أو Escape أو زر الرجوع، والتركيز ينتقل للقائمة عند فتحها.
  */
 
 export const AyahBottomSheet: React.FC<{
@@ -162,9 +164,8 @@ export const AyahBottomSheet: React.FC<{
     setIsPlayUntilOpen(true);
   };
 
-  const primaryBtn =
-    'flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl px-1 py-2 text-[15px] font-bold cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1b8a4e]';
-  const primaryPlain = `${primaryBtn} ${isDark ? 'bg-white/5 hover:bg-white/10 text-[#f2ede2]' : 'bg-white hover:bg-[#faf9f5] text-[#1f2421] shadow-[0_1px_2px_rgba(0,0,0,0.06)]'}`;
+  const menuRow =
+    'flex min-h-[52px] w-full items-center gap-3.5 px-4 text-right text-[17px] font-semibold cursor-pointer transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#1b8a4e]';
 
   const bookmarkRows: Array<{
     color: 'red' | 'green' | 'blue';
@@ -185,7 +186,7 @@ export const AyahBottomSheet: React.FC<{
       data-no-page-tap="true"
       role="dialog"
       aria-modal="false"
-      aria-label={`ورقة الآية ${ayahRef}`}
+      aria-label={`قائمة الآية ${ayahRef}`}
       data-dialog-variant="sheet"
       data-nonmodal-sheet="ayah"
       className="fixed inset-x-0 bottom-0 z-[70] pointer-events-none flex flex-col justify-end transition-opacity duration-200"
@@ -195,21 +196,25 @@ export const AyahBottomSheet: React.FC<{
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
         style={{ transform: `translateY(${Math.max(-40, sheetDragOffsetY)}px)` }}
-        className={`pointer-events-auto w-full max-w-lg mx-auto rounded-t-[28px] border-t shadow-[0_-14px_44px_rgba(0,0,0,0.38)] flex flex-col pb-[max(env(safe-area-inset-bottom,0px),12px)] transition-all duration-200 ease-out outline-none ${
+        data-testid="ayah-menu"
+        className={`pointer-events-auto mx-auto mb-[max(env(safe-area-inset-bottom,0px),10px)] flex w-[min(92vw,340px)] flex-col overflow-hidden rounded-[24px] border-2 shadow-[0_18px_50px_rgba(0,0,0,0.42)] transition-all duration-200 ease-out outline-none ${
           isDark
-            ? 'bg-[#191815] border-amber-500/20 text-[#f2ede2]'
-            : 'bg-[#f3f2ed] border-[#d5c49e] text-[#1f2421]'
-        } ${sheetExpanded ? 'max-h-[88dvh]' : ''}`}
+            ? 'bg-[#1d1b17] border-amber-500/30 text-[#f2ede2]'
+            : 'bg-white border-[#c9b586] text-[#1f2421]'
+        } ${sheetExpanded ? 'max-h-[72dvh]' : ''}`}
       >
-        {/* المقبض والرأس: العنوان سطر واحد وإغلاق كبير */}
+        {/* رأس صغير: المرجع مرة واحدة وإغلاق، والمقبض للسحب */}
         <div
-          className={`pt-1 pb-2 px-4 border-b select-none shrink-0 ${
-            isDark ? 'border-white/10' : 'border-[#e2e0d8]'
+          className={`flex items-center gap-1 px-3 pt-1 border-b select-none shrink-0 ${
+            isDark ? 'border-white/10' : 'border-[#e8e2d2]'
           }`}
         >
+          <h3 className={`flex-1 text-[16px] font-bold tracking-tight whitespace-nowrap shrink-0 ${titleClass}`}>
+            {ayahRef}
+          </h3>
           <button
             type="button"
-            aria-label="مقبض ورقة الآية: اسحب لأسفل للإغلاق أو انقر للتوسيع والطي"
+            aria-label="مقبض قائمة الآية: اسحب لأسفل للإغلاق أو انقر للمزيد والأقل"
             aria-expanded={sheetExpanded}
             title="اسحب لأعلى أو لأسفل"
             onClick={() => setSheetExpanded((prev) => !prev)}
@@ -221,155 +226,113 @@ export const AyahBottomSheet: React.FC<{
               if (sheetDragStartYRef.current !== null) handleSheetDragMove(e.clientY);
             }}
             onMouseUp={handleSheetDragEnd}
-            className="mx-auto flex h-12 w-24 cursor-grab items-center justify-center active:cursor-grabbing"
+            className="flex h-11 w-16 cursor-grab items-center justify-center active:cursor-grabbing"
             style={{ touchAction: 'none' }}
           >
-            <span className={`block h-1.5 w-11 rounded-full ${isDark ? 'bg-white/20' : 'bg-[#c9c7be]'}`} />
+            <span className={`block h-1.5 w-10 rounded-full ${isDark ? 'bg-white/25' : 'bg-[#c9c0a4]'}`} />
           </button>
-
-          <div className="flex items-center justify-between gap-2">
-            <h3 className={`text-[22px] font-bold tracking-tight whitespace-nowrap shrink-0 ${titleClass}`}>
-              {ayahRef}
-            </h3>
-            <button
-              type="button"
-              data-dialog-close
-              aria-label="إغلاق ورقة الآية"
-              title="إغلاق ورقة الآية"
-              onClick={() => onCloseSheet?.()}
-              className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full cursor-pointer ${isDark ? 'hover:bg-white/10' : 'hover:bg-black/5'}`}
-            >
-              <X className="w-6 h-6" aria-hidden="true" />
-            </button>
-          </div>
-
-          {/* السابقة والتالية بكلمات */}
-          <div className="mt-1 flex gap-2">
-            <button
-              type="button"
-              onClick={() => handleStepAyah('prev')}
-              aria-label="الآية السابقة"
-              className={`flex min-h-12 flex-1 items-center justify-center gap-1 rounded-xl text-[16px] font-bold cursor-pointer ${chipClass}`}
-            >
-              <ChevronRight className="w-5 h-5" aria-hidden="true" />
-              السابقة
-            </button>
-            <button
-              type="button"
-              onClick={() => handleStepAyah('next')}
-              aria-label="الآية التالية"
-              className={`flex min-h-12 flex-1 items-center justify-center gap-1 rounded-xl text-[16px] font-bold cursor-pointer ${chipClass}`}
-            >
-              التالية
-              <ChevronLeft className="w-5 h-5" aria-hidden="true" />
-            </button>
-          </div>
+          <button
+            type="button"
+            data-dialog-close
+            aria-label="إغلاق قائمة الآية"
+            title="إغلاق قائمة الآية"
+            onClick={() => onCloseSheet?.()}
+            className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full cursor-pointer ${isDark ? 'hover:bg-white/10' : 'hover:bg-black/5'}`}
+          >
+            <X className="w-5 h-5" aria-hidden="true" />
+          </button>
         </div>
 
-        <div className={`px-4 py-3 space-y-3 ${sheetExpanded ? 'flex-1 overflow-y-auto' : ''}`}>
-          {/* الأفعال الأولية ظاهرة دون تمرير: صفان أيقونة وكلمة */}
-          <div className="grid grid-cols-4 gap-2" role="group" aria-label="أفعال الآية الأولية">
+        <div className={`space-y-3 ${sheetExpanded ? 'flex-1 overflow-y-auto px-3 py-3' : ''}`}>
+          {/* قائمة صغيرة: ستة بنود فقط، والباقي في المزيد */}
+          {!sheetExpanded && (
+          <div className={`divide-y ${isDark ? 'divide-white/10' : 'divide-[#eee8d8]'}`} role="group" aria-label="أفعال الآية الأولية">
+            <button type="button" onClick={openLibrary} aria-label={`تفسير ${ayahRef}`} className={`${menuRow} ${rowHover}`}>
+              <BookOpen className="w-5 h-5 shrink-0 text-[#1b8a4e]" aria-hidden="true" />
+              تفسير
+            </button>
+            <button type="button" onClick={() => handleCopyAyah(selectedAyah, true)} aria-label={`نسخ ${ayahRef} بالتشكيل`} className={`${menuRow} ${rowHover}`}>
+              <Copy className="w-5 h-5 shrink-0 text-[#1b8a4e]" aria-hidden="true" />
+              نسخ الآية
+            </button>
+            <button type="button" onClick={() => handleSetColoredBookmark('red')} aria-label={`ثبّت علامة مرجعية على ${ayahRef}`} className={`${menuRow} ${rowHover}`}>
+              <Bookmark className="w-5 h-5 shrink-0 text-[#d92d20] fill-[#d92d20]" aria-hidden="true" />
+              علامة مرجعية
+            </button>
             <button
               type="button"
               onClick={() => handlePlayAyahAudio(selectedAyah)}
-              aria-label={
-                isPlayingThisAyah
-                  ? `إيقاف تلاوة ${ayahRef}`
-                  : `تلاوة ${ayahRef} بصوت ${selectedReciter.name} من هذه الآية`
-              }
+              aria-label={isPlayingThisAyah ? `إيقاف الاستماع لتلاوة ${ayahRef}` : `الاستماع للآية ${ayahRef} بصوت ${selectedReciter.name}`}
               aria-pressed={isPlayingThisAyah}
-              className={`${primaryBtn} bg-[#187a44] text-white hover:bg-[#14663a]`}
+              className={`${menuRow} ${rowHover}`}
             >
-              {isPlayingThisAyah ? (
-                <Pause className="w-6 h-6" aria-hidden="true" />
-              ) : (
-                <Play className="w-6 h-6" aria-hidden="true" />
-              )}
-              {isPlayingThisAyah ? 'إيقاف' : 'تلاوة'}
+              {isPlayingThisAyah ? <Pause className="w-5 h-5 shrink-0 text-[#1b8a4e]" aria-hidden="true" /> : <Headphones className="w-5 h-5 shrink-0 text-[#1b8a4e]" aria-hidden="true" />}
+              {isPlayingThisAyah ? 'إيقاف الاستماع' : 'الاستماع للآية'}
             </button>
-            <button
-              type="button"
-              onClick={openLibrary}
-              aria-label={`تفسير ${ayahRef} في المكتبة`}
-              className={primaryPlain}
-            >
-              <BookOpen className="w-6 h-6 text-[#1b8a4e]" aria-hidden="true" />
-              تفسير
-            </button>
-            <button
-              type="button"
-              onClick={() => handleCopyAyah(selectedAyah, true)}
-              aria-label={`نسخ ${ayahRef} بالتشكيل`}
-              className={primaryPlain}
-            >
-              <Copy className="w-6 h-6 text-[#1b8a4e]" aria-hidden="true" />
-              نسخ
-            </button>
-            <button
-              type="button"
-              onClick={handleOpenShareDialog}
-              aria-label={`مشاركة ${ayahRef}`}
-              className={primaryPlain}
-            >
-              <Share2 className="w-6 h-6 text-[#1b8a4e]" aria-hidden="true" />
+            <button type="button" onClick={handleOpenShareDialog} aria-label={`مشاركة ${ayahRef}`} className={`${menuRow} ${rowHover}`}>
+              <Share2 className="w-5 h-5 shrink-0 text-[#1b8a4e]" aria-hidden="true" />
               مشاركة
             </button>
             <button
               type="button"
-              onClick={() => handleToggleFavoriteAyah(selectedAyah)}
-              aria-label={
-                isSelectedAyahFavorited
-                  ? `إزالة ${ayahRef} من المفضلة`
-                  : `أضف ${ayahRef} إلى المفضلة`
-              }
-              aria-pressed={isSelectedAyahFavorited}
-              className={primaryPlain}
-            >
-              <Star
-                className={`w-6 h-6 text-[#1b8a4e] ${isSelectedAyahFavorited ? 'fill-[#1b8a4e]' : ''}`}
-                aria-hidden="true"
-              />
-              {isSelectedAyahFavorited ? 'في المفضلة' : 'مفضلة'}
-            </button>
-            <button
-              type="button"
-              onClick={() => handleSetColoredBookmark('red')}
-              aria-label={`ثبّت الفاصل الأحمر على ${ayahRef}`}
-              className={primaryPlain}
-            >
-              <Bookmark className="w-6 h-6 text-[#d92d20] fill-[#d92d20]" aria-hidden="true" />
-              فاصل
-            </button>
-            <button
-              type="button"
-              onClick={openNotes}
-              aria-label={
-                selectedAyahSavedNote
-                  ? `ملاحظة ${ayahRef}: ${selectedAyahSavedNote.noteText}`
-                  : `أضف ملاحظة على ${ayahRef}`
-              }
-              className={primaryPlain}
-            >
-              <Pencil className="w-6 h-6 text-[#1b8a4e]" aria-hidden="true" />
-              ملاحظة
-            </button>
-            <button
-              type="button"
-              onClick={() => setSheetExpanded((prev) => !prev)}
-              aria-label={sheetExpanded ? 'طي خيارات الآية الإضافية' : 'المزيد من خيارات الآية'}
+              onClick={() => setSheetExpanded(true)}
+              aria-label="المزيد من خيارات الآية"
               aria-expanded={sheetExpanded}
-              className={primaryPlain}
+              className={`${menuRow} ${rowHover}`}
             >
-              <MoreHorizontal className="w-6 h-6 text-[#1b8a4e]" aria-hidden="true" />
-              {sheetExpanded ? 'أقل' : 'المزيد'}
+              <MoreHorizontal className="w-5 h-5 shrink-0 text-[#1b8a4e]" aria-hidden="true" />
+              المزيد
             </button>
           </div>
+          )}
           <span className="sr-only" role="status" aria-live="polite">
             {isPlayingThisAyah ? `تُتلى الآن ${ayahRef} بصوت ${selectedReciter.name}` : ''}
           </span>
 
           {sheetExpanded && (
             <>
+              <button
+                type="button"
+                onClick={() => setSheetExpanded(false)}
+                aria-label="أقل: عودة إلى قائمة الآية الصغيرة"
+                aria-expanded={sheetExpanded}
+                className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-xl text-[16px] font-bold cursor-pointer ${chipClass}`}
+              >
+                <MoreHorizontal className="w-5 h-5" aria-hidden="true" />
+                أقل
+              </button>
+              {/* المفضلة والسابقة والتالية داخل المزيد فقط لا ظاهرة */}
+              <div className={`rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.06)] divide-y overflow-hidden ${cardClass} ${isDark ? 'divide-white/10' : 'divide-[#f0efea]'}`}>
+                <button
+                  type="button"
+                  onClick={() => handleToggleFavoriteAyah(selectedAyah)}
+                  aria-label={isSelectedAyahFavorited ? `إزالة ${ayahRef} من المفضلة` : `أضف ${ayahRef} إلى المفضلة`}
+                  aria-pressed={isSelectedAyahFavorited}
+                  className={`w-full min-h-12 px-4 py-3 flex items-center gap-3.5 text-right cursor-pointer ${rowHover}`}
+                >
+                  <Star className={`w-5 h-5 text-[#1b8a4e] shrink-0 ${isSelectedAyahFavorited ? 'fill-[#1b8a4e]' : ''}`} aria-hidden="true" />
+                  <span className={`text-[17px] font-medium ${titleClass}`}>{isSelectedAyahFavorited ? 'في المفضلة' : 'مفضلة'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleOpenShareDialog}
+                  aria-label={`مشاركة ${ayahRef}`}
+                  className={`w-full min-h-12 px-4 py-3 flex items-center gap-3.5 text-right cursor-pointer ${rowHover}`}
+                >
+                  <Share2 className="w-5 h-5 text-[#1b8a4e] shrink-0" aria-hidden="true" />
+                  <span className={`text-[17px] font-medium ${titleClass}`}>مشاركة</span>
+                </button>
+                <div className="flex">
+                  <button type="button" onClick={() => handleStepAyah('prev')} aria-label="الآية السابقة" className={`flex min-h-12 flex-1 items-center justify-center gap-1 text-[16px] font-bold cursor-pointer ${rowHover}`}>
+                    <ChevronRight className="w-5 h-5" aria-hidden="true" />
+                    السابقة
+                  </button>
+                  <button type="button" onClick={() => handleStepAyah('next')} aria-label="الآية التالية" className={`flex min-h-12 flex-1 items-center justify-center gap-1 text-[16px] font-bold cursor-pointer ${rowHover}`}>
+                    التالية
+                    <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
               {/* الاستماع */}
               {groupHeading('الاستماع')}
               <div className={`rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.06)] divide-y overflow-hidden ${cardClass} ${isDark ? 'divide-white/10' : 'divide-[#f0efea]'}`}>
