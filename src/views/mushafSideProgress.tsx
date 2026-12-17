@@ -117,7 +117,7 @@ export const MushafSideProgress: React.FC<{
               </div>
               <div
                 className="w-full h-2.5 rounded-full overflow-hidden"
-                style={{ backgroundColor: isDark ? 'rgba(246,242,233,0.18)' : 'rgba(15,46,38,0.16)' }}
+                style={{ backgroundColor: 'var(--theme-primary-soft)' }}
                 role="progressbar"
                 aria-valuemin={0}
                 aria-valuemax={100}
@@ -141,7 +141,7 @@ export const MushafSideProgress: React.FC<{
               </div>
               <div
                 className="w-full h-2.5 rounded-full overflow-hidden"
-                style={{ backgroundColor: isDark ? 'rgba(246,242,233,0.18)' : 'rgba(15,46,38,0.16)' }}
+                style={{ backgroundColor: 'var(--theme-primary-soft)' }}
                 role="progressbar"
                 aria-valuemin={0}
                 aria-valuemax={100}

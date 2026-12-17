@@ -7,8 +7,8 @@
 /* ===================================================================== */
 
 /* السمة الكريمية المشتركة الافتراضية: ورقة المصحف نفسها لكل التطبيق */
-:root,
-[data-color-theme="cream"] {
+html:not(.dark),
+html:not(.dark)[data-color-theme="cream"] {
   --theme-bg: #F7F3E8;
   --theme-reading-bg: #FBF8F0;
   --theme-surface: #FCF9F1;
@@ -41,8 +41,8 @@
   --rwr-focus-ring: var(--theme-primary-text);
 }
 
-.dark,
-.dark[data-color-theme="cream"] {
+html.dark,
+html.dark[data-color-theme="cream"] {
   --theme-bg: #0C1815;
   --theme-reading-bg: #101E1A;
   --theme-surface: #14231F;
@@ -68,7 +68,7 @@
   --theme-border-strong: #8A7434;
 }
 
-[data-color-theme="green"] {
+html:not(.dark)[data-color-theme="green"] {
   --theme-bg: #E9F1E2;
   --theme-reading-bg: #F3F7EE;
   --theme-surface: #F7FAF4;
@@ -101,7 +101,7 @@
   --rwr-focus-ring: var(--theme-primary-text);
 }
 
-.dark[data-color-theme="green"] {
+html.dark[data-color-theme="green"] {
   --theme-bg: #0E1612;
   --theme-reading-bg: #121D17;
   --theme-surface: #16221C;
@@ -128,7 +128,7 @@
 }
 
 /* السمة الوردية الهادئة */
-[data-color-theme="rose"] {
+html:not(.dark)[data-color-theme="rose"] {
   --theme-bg: #F6EEF0;
   --theme-reading-bg: #FBF6F7;
   --theme-surface: #FEFBFC;
@@ -154,7 +154,7 @@
   --theme-border-strong: #D0B2BC;
 }
 
-.dark[data-color-theme="rose"] {
+html.dark[data-color-theme="rose"] {
   --theme-bg: #171013;
   --theme-reading-bg: #1E1519;
   --theme-surface: #23181D;
@@ -181,7 +181,7 @@
 }
 
 /* السمة الزرقاء الهادئة */
-[data-color-theme="blue"] {
+html:not(.dark)[data-color-theme="blue"] {
   --theme-bg: #ECF2F7;
   --theme-reading-bg: #F5F9FC;
   --theme-surface: #FAFDFE;
@@ -207,7 +207,7 @@
   --theme-border-strong: #A9C2D8;
 }
 
-.dark[data-color-theme="blue"] {
+html.dark[data-color-theme="blue"] {
   --theme-bg: #0E151C;
   --theme-reading-bg: #131D26;
   --theme-surface: #16212C;
@@ -234,7 +234,7 @@
 }
 
 /* السمة البنفسجية الهادئة */
-[data-color-theme="purple"] {
+html:not(.dark)[data-color-theme="purple"] {
   --theme-bg: #F2EFF8;
   --theme-reading-bg: #F8F6FC;
   --theme-surface: #FCFBFD;
@@ -260,7 +260,7 @@
   --theme-border-strong: #BEB0DA;
 }
 
-.dark[data-color-theme="purple"] {
+html.dark[data-color-theme="purple"] {
   --theme-bg: #14101C;
   --theme-reading-bg: #1A1524;
   --theme-surface: #1F192B;
@@ -287,7 +287,7 @@
 }
 
 /* السمة الذهبية الهادئة */
-[data-color-theme="gold"] {
+html:not(.dark)[data-color-theme="gold"] {
   --theme-bg: #F4EFE2;
   --theme-reading-bg: #FAF7EE;
   --theme-surface: #FDFBF5;
@@ -313,7 +313,7 @@
   --theme-border-strong: #C9B892;
 }
 
-.dark[data-color-theme="gold"] {
+html.dark[data-color-theme="gold"] {
   --theme-bg: #16130E;
   --theme-reading-bg: #1D1811;
   --theme-surface: #221C14;
@@ -444,8 +444,8 @@ body {
 
 /* Exact inline Ayah highlight that wraps strictly around the selected Ayah's words across 1, 2, or 3+ lines */
 .ayah-highlight-active {
-  background-color: rgba(196, 174, 120, 0.32);
-  box-shadow: 0 0 0 1px rgba(168, 142, 85, 0.26);
+  background-color: var(--theme-ayah-highlight);
+  box-shadow: 0 0 0 1px var(--theme-ayah-highlight-ring);
   border-radius: 6px;
   padding-top: 2px;
   padding-bottom: 2px;
@@ -475,6 +475,13 @@ body {
   -webkit-overflow-scrolling: touch;
   contain: layout paint;
   transform: translateZ(0);
+}
+
+/* بطاقات طويلة خارج الشاشة: المتصفح يتخطى رسمها حتى تقترب،
+   فلا يدفع فتح القسم والتمرير ثمن كل البطاقات دفعة واحدة */
+.rwr-offscreen-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 220px;
 }
 
 .virtual-row-isolated {
@@ -765,3 +772,72 @@ body { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-are
     max-height: 100%;
   }
 }
+
+/* ألوان السمة في المواضع الثابتة سابقاً (طلب نواف 2026-12-17):
+   تظليل الآية المختارة وبطاقة الإهداء وترويستا الإهداء والحفظ
+   والتسميع وأزرارها — لكل سمة لونها نهاراً وليلاً، ونص البطاقة
+   فاتح دائماً فوق خلفيتها العميقة بتباين واضح. زخرفة رأس السورة
+   وعلامة نهاية الآية وألوان الفواصل المسماة وألوان التظليل التي
+   يختارها المستخدم بنفسه باقية كما هي. */
+html:not(.dark), html:not(.dark)[data-color-theme="cream"] {
+  --theme-hero-bg: #0F2E26; --theme-hero-accent: #D8B45A;
+  --theme-ayah-highlight: rgba(196,174,120,0.34); --theme-ayah-highlight-ring: rgba(168,142,85,0.40);
+}
+html.dark, html.dark[data-color-theme="cream"] {
+  --theme-hero-bg: #071D15; --theme-hero-accent: #E2C57E;
+  --theme-ayah-highlight: rgba(214,180,98,0.26); --theme-ayah-highlight-ring: rgba(214,180,98,0.42);
+}
+html:not(.dark)[data-color-theme="rose"] {
+  --theme-hero-bg: #5C2233; --theme-hero-accent: #F0B9C9;
+  --theme-ayah-highlight: rgba(207,126,150,0.38); --theme-ayah-highlight-ring: rgba(168,86,110,0.45);
+}
+html.dark[data-color-theme="rose"] {
+  --theme-hero-bg: #33141F; --theme-hero-accent: #F3C3D0;
+  --theme-ayah-highlight: rgba(218,141,164,0.30); --theme-ayah-highlight-ring: rgba(218,141,164,0.46);
+}
+html:not(.dark)[data-color-theme="blue"] {
+  --theme-hero-bg: #173A52; --theme-hero-accent: #A9CFEE;
+  --theme-ayah-highlight: rgba(90,148,196,0.36); --theme-ayah-highlight-ring: rgba(46,98,142,0.45);
+}
+html.dark[data-color-theme="blue"] {
+  --theme-hero-bg: #0E2436; --theme-hero-accent: #BFD9EE;
+  --theme-ayah-highlight: rgba(113,168,218,0.30); --theme-ayah-highlight-ring: rgba(113,168,218,0.46);
+}
+html:not(.dark)[data-color-theme="green"] {
+  --theme-hero-bg: #173D2C; --theme-hero-accent: #A9D9BE;
+  --theme-ayah-highlight: rgba(71,153,115,0.36); --theme-ayah-highlight-ring: rgba(45,106,79,0.45);
+}
+html.dark[data-color-theme="green"] {
+  --theme-hero-bg: #0F2A1E; --theme-hero-accent: #BFE3CF;
+  --theme-ayah-highlight: rgba(94,180,141,0.30); --theme-ayah-highlight-ring: rgba(94,180,141,0.46);
+}
+html:not(.dark)[data-color-theme="purple"] {
+  --theme-hero-bg: #38295C; --theme-hero-accent: #CDBBEC;
+  --theme-ayah-highlight: rgba(150,124,198,0.36); --theme-ayah-highlight-ring: rgba(104,79,148,0.45);
+}
+html.dark[data-color-theme="purple"] {
+  --theme-hero-bg: #241A3D; --theme-hero-accent: #D8CBF2;
+  --theme-ayah-highlight: rgba(172,147,218,0.30); --theme-ayah-highlight-ring: rgba(172,147,218,0.46);
+}
+html:not(.dark)[data-color-theme="gold"] {
+  --theme-hero-bg: #4A350E; --theme-hero-accent: #E7CA8B;
+  --theme-ayah-highlight: rgba(201,162,85,0.40); --theme-ayah-highlight-ring: rgba(148,111,45,0.45);
+}
+html.dark[data-color-theme="gold"] {
+  --theme-hero-bg: #2E2108; --theme-hero-accent: #EED9A8;
+  --theme-ayah-highlight: rgba(214,178,105,0.30); --theme-ayah-highlight-ring: rgba(214,178,105,0.46);
+}
+:root {
+  --theme-hero-text: #FFFDF7;
+  --theme-hero-muted: color-mix(in srgb, #FFFFFF 78%, var(--theme-hero-bg));
+  --theme-hero-surface: color-mix(in srgb, var(--theme-hero-bg) 84%, #FFFFFF 16%);
+  --theme-hero-surface-hover: color-mix(in srgb, var(--theme-hero-bg) 72%, #FFFFFF 28%);
+  --theme-hero-via: color-mix(in srgb, var(--theme-hero-bg) 88%, #FFFFFF 12%);
+  --theme-hero-to: color-mix(in srgb, var(--theme-hero-bg) 82%, #000000 18%);
+}
+
+/* القوائم المنسدلة الأصلية وخياراتها بلون السمة نهاراً وليلاً */
+:root { color-scheme: light; }
+.dark { color-scheme: dark; }
+select { background-color: var(--theme-surface); color: var(--theme-text); }
+select option { background-color: var(--theme-surface); color: var(--theme-text); }

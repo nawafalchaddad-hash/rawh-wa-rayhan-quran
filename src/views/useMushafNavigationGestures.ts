@@ -323,21 +323,29 @@ export function useMushafNavigationGestures({
         setMushafLoadError(true);
       }
 
-      // Preload next & previous pages (text + image) quickly in the background while reading current page
-      preloadTimer = setTimeout(() => {
+      // تحميل الصفحتين المجاورتين في الخمول فقط، لا أثناء اللمس
+      // أو تقليب الصفحة، فلا ينافس الشبكة وفك الصور إصبع القارئ.
+      const preloadNeighbors = () => {
         if (isCancelled || currentPageRef.current !== currentPage) return;
         if (currentPage < 604) {
           preloadMushafPageImage(currentPage + 1);
           void fetchAndCacheMushafPage(currentPage + 1);
         }
-        if (currentPage + 2 <= 604) {
-          void fetchAndCacheMushafPage(currentPage + 2);
-        }
         if (currentPage > 1) {
           preloadMushafPageImage(currentPage - 1);
           void fetchAndCacheMushafPage(currentPage - 1);
         }
-      }, 120);
+      };
+      const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback;
+      if (ric) {
+        const idleId = ric(preloadNeighbors, { timeout: 900 });
+        preloadTimer = setTimeout(() => {
+          const cic = (window as unknown as { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback;
+          cic?.(idleId);
+        }, 1000);
+      } else {
+        preloadTimer = setTimeout(preloadNeighbors, 700);
+      }
     };
 
     void loadCurrentAndPreloadNeighbors();
@@ -509,8 +517,13 @@ export function useMushafNavigationGestures({
       setSheetDragOffsetY(0);
       setAyahMenuAnchor?.(anchor ?? null);
       setIsAyahSheetOpen(true);
-      // Warm up Muyassar & Ibn Kathir for this page only when user selects an Ayah
-      void preloadPageTafsir('muyassar', currentPageRef.current);
+      // تهيئة الميسر بعد استقرار قائمة الآية وفي الخمول؛ جلب
+      // ملف التفسير كاملاً وتحليله لحظة النقر كان يجمد القائمة.
+      const tafsirPage = currentPageRef.current;
+      const warmTafsir = () => { void preloadPageTafsir('muyassar', tafsirPage); };
+      const ricTafsir = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback;
+      if (ricTafsir) ricTafsir(warmTafsir, { timeout: 1800 });
+      else setTimeout(warmTafsir, 900);
       // Coordinate with BottomNav & Top Controls Bar so they never overlap the open Ayah sheet
       if (isControlsVisible) {
         toggleControls(false);

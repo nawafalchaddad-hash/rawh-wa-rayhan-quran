@@ -66,7 +66,7 @@ export const MushafPlayerBar: React.FC<{
       {/* مشغل المصحف الموحد: تمرير زمني وسرعة ومؤقت نوم (منقول من شريط الصوت القديم) */}
       {hasAudioTrack && (
         <div dir="rtl" data-no-page-tap="true" className="relative z-20 w-full shrink-0 px-3 py-1 transition-all duration-300 ease-out motion-reduce:transition-none">
-          <div className={`max-w-lg mx-auto rounded-2xl border shadow-2xl px-3 py-2.5 space-y-2 transition-all duration-300 motion-reduce:transition-none ${isDark ? 'bg-[#1b1916]/95 border-amber-500/25 text-white' : 'bg-[#fffdf9]/95 border-[#d5c49e] text-[#2b2317]'}`}>
+          <div className={`max-w-lg mx-auto rounded-2xl border shadow-2xl px-3 py-2.5 space-y-2 transition-all duration-300 motion-reduce:transition-none bg-[var(--theme-surface)] border-[var(--theme-border)] text-[var(--theme-text)]`}>
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -75,7 +75,7 @@ export const MushafPlayerBar: React.FC<{
                 aria-pressed={isPlaying}
                 aria-label={isPlaying ? 'إيقاف الاستماع' : 'تشغيل الاستماع'}
                 title={isPlaying ? 'إيقاف الاستماع' : 'تشغيل الاستماع'}
-                className="min-h-[48px] shrink-0 flex items-center gap-1.5 rounded-full px-4 text-[13px] font-bold cursor-pointer bg-[#1b8a4e] text-white shadow-lg transition-all duration-300 active:scale-95 motion-reduce:transition-none"
+                className="min-h-[48px] shrink-0 flex items-center gap-1.5 rounded-full px-4 text-[13px] font-bold cursor-pointer bg-[var(--theme-primary)] text-[var(--theme-on-primary)] shadow-lg transition-all duration-300 active:scale-95 motion-reduce:transition-none"
               >
                 {isPlaying ? (
                   <Pause className="w-4 h-4 fill-current" aria-hidden="true" />
@@ -91,7 +91,7 @@ export const MushafPlayerBar: React.FC<{
                   value={Math.min(audioCurrentTime, audioDuration || audioCurrentTime)}
                   disabled={!audioDuration}
                   onChange={(e) => { const v = Number(e.target.value); setAudioCurrentTime(v); unifiedAudioEngine.seekTo(v); }}
-                  aria-label="التمرير الزمني للتلاوة" className="flex-1 min-w-0 accent-[#1b8a4e] cursor-pointer"
+                  aria-label="التمرير الزمني للتلاوة" className="flex-1 min-w-0 accent-[var(--theme-primary)] cursor-pointer"
                 />
                 <span>{formatAudioTimestamp(audioDuration)}</span>
               </div>
@@ -100,7 +100,7 @@ export const MushafPlayerBar: React.FC<{
               <button type="button" className="px-2 py-1 rounded-lg bg-black/5 dark:bg-white/10 font-bold cursor-pointer"
                 onClick={() => { const speeds = [1, 1.25, 1.5]; const next = speeds[(speeds.indexOf(playbackSpeed) + 1) % speeds.length]; setPlaybackSpeed(unifiedAudioEngine.setPlaybackRate(next)); }}
                 aria-label="سرعة التشغيل">{playbackSpeed}×</button>
-              <button type="button" className={`px-2 py-1 rounded-lg font-bold cursor-pointer ${repeatTrack ? 'bg-[#1b8a4e] text-white' : 'bg-black/5 dark:bg-white/10'}`}
+              <button type="button" className={`px-2 py-1 rounded-lg font-bold cursor-pointer ${repeatTrack ? 'bg-[var(--theme-primary)] text-[var(--theme-on-primary)]' : 'bg-black/5 dark:bg-white/10'}`}
                 onClick={() => setRepeatTrack(unifiedAudioEngine.setRepeatTrack(!repeatTrack))} aria-label="تكرار المقطع">تكرار</button>
               <button type="button" className="px-2 py-1 rounded-lg bg-black/5 dark:bg-white/10 font-bold cursor-pointer"
                 onClick={() => setIsSleepMenuOpen((v) => !v)} aria-label="مؤقت النوم">

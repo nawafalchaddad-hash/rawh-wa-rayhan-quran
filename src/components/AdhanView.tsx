@@ -353,7 +353,7 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
       */}
       <section
         aria-label="الأذان"
-        className="rounded-[26px] border p-4 sm:p-5 space-y-4 shadow-[0_10px_28px_-16px_rgba(20,30,22,0.14)]"
+        className="rounded-[26px] border p-4 sm:p-5 space-y-4 shadow-[0_10px_28px_-16px_color-mix(in_srgb,var(--theme-hero-bg)_14%,transparent)]"
         style={{
           backgroundColor: 'var(--theme-surface)',
           borderColor: 'var(--theme-border)',
@@ -803,7 +803,7 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
               >
                 طريقة الحساب: {currentMethodMeta.nameAr} ({currentMethodMeta.subnameAr})
                 {todaySummary.highLatitudeNoteAr && (
-                  <span className="block mt-1 text-amber-600 dark:text-amber-400">{todaySummary.highLatitudeNoteAr}</span>
+                  <span className="block mt-1 text-[var(--theme-accent-strong)] dark:text-[var(--theme-hero-accent)]">{todaySummary.highLatitudeNoteAr}</span>
                 )}
               </p>
             </div>

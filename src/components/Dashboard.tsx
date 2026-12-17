@@ -268,7 +268,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
            ============================================================ */}
         <section
           aria-label="التاريخ وتذكير الأذكار"
-          className="rounded-[26px] border p-4 sm:p-5 shadow-[0_8px_28px_-16px_rgba(20,30,22,0.14)] transition-colors"
+          className="rounded-[26px] border p-4 sm:p-5 shadow-[0_8px_28px_-16px_color-mix(in_srgb,var(--theme-hero-bg)_14%,transparent)] transition-colors"
           style={{
             backgroundColor: 'var(--theme-surface-alt)',
             borderColor: 'var(--theme-border)',
@@ -379,7 +379,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
            ============================================================ */}
         <section
           aria-label="مواقيت الصلاة"
-          className="rounded-[26px] border p-5 sm:p-6 shadow-[0_10px_30px_-16px_rgba(20,30,22,0.14)] transition-colors"
+          className="rounded-[26px] border p-5 sm:p-6 shadow-[0_10px_30px_-16px_color-mix(in_srgb,var(--theme-hero-bg)_14%,transparent)] transition-colors"
           style={{
             backgroundColor: 'var(--theme-surface)',
             borderColor: 'var(--theme-border)',
@@ -543,7 +543,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
            ============================================================ */}
         <section
           aria-label="أوقات الليل"
-          className="rounded-[24px] border shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] overflow-hidden transition-colors"
+          className="rounded-[24px] border shadow-[0_8px_24px_-16px_color-mix(in_srgb,var(--theme-hero-bg)_12%,transparent)] overflow-hidden transition-colors"
           style={{
             backgroundColor: 'var(--theme-surface)',
             borderColor: 'var(--theme-border)',
@@ -685,7 +685,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             data-testid="open-mushaf-btn"
             aria-label={DESTINATIONS.mushaf.ariaLabel}
             onClick={onOpenMushaf}
-            className="w-full min-h-[76px] rounded-[24px] px-5 sm:px-6 py-4 flex items-center justify-between gap-4 shadow-[0_12px_28px_-14px_rgba(20,40,28,0.35)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
+            className="w-full min-h-[76px] rounded-[24px] px-5 sm:px-6 py-4 flex items-center justify-between gap-4 shadow-[0_12px_28px_-14px_color-mix(in_srgb,var(--theme-hero-bg)_35%,transparent)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
             style={{
               backgroundColor: 'var(--theme-primary)',
               color: 'var(--theme-on-primary)',
@@ -726,7 +726,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               data-testid="open-azkar-btn"
             aria-label={DESTINATIONS.azkar.ariaLabel}
               onClick={onOpenAzkar}
-              className="rounded-[24px] border p-4 sm:p-5 text-right flex flex-col justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
+              className="rounded-[24px] border p-4 sm:p-5 text-right flex flex-col justify-between gap-3.5 shadow-[0_8px_24px_-16px_color-mix(in_srgb,var(--theme-hero-bg)_12%,transparent)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
               style={{
                 backgroundColor: 'var(--theme-surface)',
                 borderColor: 'var(--theme-border)',
@@ -770,7 +770,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               data-testid="open-seerah-btn"
             aria-label={DESTINATIONS.seerah.ariaLabel}
               onClick={onOpenSeerah}
-              className="rounded-[24px] border p-4 sm:p-5 text-right flex flex-col justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
+              className="rounded-[24px] border p-4 sm:p-5 text-right flex flex-col justify-between gap-3.5 shadow-[0_8px_24px_-16px_color-mix(in_srgb,var(--theme-hero-bg)_12%,transparent)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
               style={{
                 backgroundColor: 'var(--theme-surface)',
                 borderColor: 'var(--theme-border)',
@@ -817,7 +817,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               data-testid="open-qibla-btn"
             aria-label={DESTINATIONS.qibla.ariaLabel}
               onClick={onOpenQibla}
-              className="rounded-[22px] border p-3.5 sm:p-4 text-center flex flex-col items-center justify-center gap-2.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.98] transition-all cursor-pointer rwr-focus"
+              className="rounded-[22px] border p-3.5 sm:p-4 text-center flex flex-col items-center justify-center gap-2.5 shadow-[0_8px_24px_-16px_color-mix(in_srgb,var(--theme-hero-bg)_12%,transparent)] active:scale-[0.98] transition-all cursor-pointer rwr-focus"
               style={{
                 backgroundColor: 'var(--theme-surface)',
                 borderColor: 'var(--theme-border)',
@@ -854,7 +854,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               data-testid="open-tasbih-btn"
             aria-label={DESTINATIONS.tasbih.ariaLabel}
               onClick={onOpenTasbih}
-              className="rounded-[22px] border p-3.5 sm:p-4 text-center flex flex-col items-center justify-center gap-2.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.98] transition-all cursor-pointer rwr-focus"
+              className="rounded-[22px] border p-3.5 sm:p-4 text-center flex flex-col items-center justify-center gap-2.5 shadow-[0_8px_24px_-16px_color-mix(in_srgb,var(--theme-hero-bg)_12%,transparent)] active:scale-[0.98] transition-all cursor-pointer rwr-focus"
               style={{
                 backgroundColor: 'var(--theme-surface)',
                 borderColor: 'var(--theme-border)',
@@ -891,7 +891,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               data-testid="open-adhan-btn"
             aria-label={DESTINATIONS.adhan.ariaLabel}
               onClick={onOpenAdhan}
-              className="rounded-[22px] border p-3.5 sm:p-4 text-center flex flex-col items-center justify-center gap-2.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.98] transition-all cursor-pointer rwr-focus"
+              className="rounded-[22px] border p-3.5 sm:p-4 text-center flex flex-col items-center justify-center gap-2.5 shadow-[0_8px_24px_-16px_color-mix(in_srgb,var(--theme-hero-bg)_12%,transparent)] active:scale-[0.98] transition-all cursor-pointer rwr-focus"
               style={{
                 backgroundColor: 'var(--theme-surface)',
                 borderColor: 'var(--theme-border)',
@@ -931,7 +931,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               data-testid="open-duas-btn"
             aria-label={DESTINATIONS.duas.ariaLabel}
               onClick={onOpenDuas}
-              className="rounded-[24px] border p-4 sm:p-5 text-right flex flex-col justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
+              className="rounded-[24px] border p-4 sm:p-5 text-right flex flex-col justify-between gap-3.5 shadow-[0_8px_24px_-16px_color-mix(in_srgb,var(--theme-hero-bg)_12%,transparent)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
               style={{
                 backgroundColor: 'var(--theme-surface)',
                 borderColor: 'var(--theme-border)',
@@ -974,7 +974,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               data-testid="open-names-btn"
             aria-label={DESTINATIONS.names.ariaLabel}
               onClick={onOpenNames}
-              className="rounded-[24px] border p-4 sm:p-5 text-right flex flex-col justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
+              className="rounded-[24px] border p-4 sm:p-5 text-right flex flex-col justify-between gap-3.5 shadow-[0_8px_24px_-16px_color-mix(in_srgb,var(--theme-hero-bg)_12%,transparent)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
               style={{
                 backgroundColor: 'var(--theme-surface)',
                 borderColor: 'var(--theme-border)',
@@ -1019,7 +1019,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             data-testid="open-dedication-btn"
             aria-label={DESTINATIONS.dedication.ariaLabel}
             onClick={onOpenDedication}
-            className="w-full rounded-[24px] border p-4 sm:p-5 text-right flex items-center justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
+            className="w-full rounded-[24px] border p-4 sm:p-5 text-right flex items-center justify-between gap-3.5 shadow-[0_8px_24px_-16px_color-mix(in_srgb,var(--theme-hero-bg)_12%,transparent)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
             style={{
               backgroundColor: 'var(--theme-surface)',
               borderColor: 'var(--theme-border)',
@@ -1062,7 +1062,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             data-testid="open-downloads-btn"
             aria-label={DESTINATIONS.downloads.ariaLabel}
             onClick={onOpenDownloads}
-            className="w-full rounded-[24px] border p-4 sm:p-5 text-right flex items-center justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
+            className="w-full rounded-[24px] border p-4 sm:p-5 text-right flex items-center justify-between gap-3.5 shadow-[0_8px_24px_-16px_color-mix(in_srgb,var(--theme-hero-bg)_12%,transparent)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
             style={{
               backgroundColor: 'var(--theme-surface)',
               borderColor: 'var(--theme-border)',
@@ -1105,7 +1105,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             data-testid="open-unified-search-btn"
             aria-label={DESTINATIONS.search.ariaLabel}
             onClick={onOpenUnifiedSearch}
-            className="w-full rounded-[24px] border p-4 sm:p-5 text-right flex items-center justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
+            className="w-full rounded-[24px] border p-4 sm:p-5 text-right flex items-center justify-between gap-3.5 shadow-[0_8px_24px_-16px_color-mix(in_srgb,var(--theme-hero-bg)_12%,transparent)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
             style={{ backgroundColor: 'var(--theme-surface)', borderColor: 'var(--theme-border)' }}
           >
             <div className="flex items-center gap-3.5 min-w-0">
@@ -1125,7 +1125,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             data-testid="open-memorization-btn"
             aria-label={DESTINATIONS.memorization.ariaLabel}
             onClick={onOpenMemorization}
-            className="w-full rounded-[24px] border p-4 sm:p-5 text-right flex items-center justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
+            className="w-full rounded-[24px] border p-4 sm:p-5 text-right flex items-center justify-between gap-3.5 shadow-[0_8px_24px_-16px_color-mix(in_srgb,var(--theme-hero-bg)_12%,transparent)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
             style={{ backgroundColor: 'var(--theme-surface)', borderColor: 'var(--theme-border)' }}
           >
             <div className="flex items-center gap-3.5 min-w-0">
@@ -1145,7 +1145,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             data-testid="open-user-space-btn"
             aria-label={DESTINATIONS.userspace.ariaLabel}
             onClick={onOpenUserSpace}
-            className="w-full rounded-[24px] border p-4 sm:p-5 text-right flex items-center justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
+            className="w-full rounded-[24px] border p-4 sm:p-5 text-right flex items-center justify-between gap-3.5 shadow-[0_8px_24px_-16px_color-mix(in_srgb,var(--theme-hero-bg)_12%,transparent)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
             style={{ backgroundColor: 'var(--theme-surface)', borderColor: 'var(--theme-border)' }}
           >
             <div className="flex items-center gap-3.5 min-w-0">
@@ -1165,7 +1165,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             data-testid="open-khatmah-btn"
             aria-label={DESTINATIONS.khatmah.ariaLabel}
             onClick={onOpenKhatmah}
-            className="w-full rounded-[24px] border p-4 sm:p-5 text-right flex items-center justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
+            className="w-full rounded-[24px] border p-4 sm:p-5 text-right flex items-center justify-between gap-3.5 shadow-[0_8px_24px_-16px_color-mix(in_srgb,var(--theme-hero-bg)_12%,transparent)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
             style={{ backgroundColor: 'var(--theme-surface)', borderColor: 'var(--theme-border)' }}
           >
             <div className="flex items-center gap-3.5 min-w-0">
@@ -1185,7 +1185,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             data-testid="open-notification-settings-btn"
             aria-label={DESTINATIONS.notifications.ariaLabel}
             onClick={onOpenNotificationSettings}
-            className="w-full rounded-[24px] border p-4 sm:p-5 text-right flex items-center justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
+            className="w-full rounded-[24px] border p-4 sm:p-5 text-right flex items-center justify-between gap-3.5 shadow-[0_8px_24px_-16px_color-mix(in_srgb,var(--theme-hero-bg)_12%,transparent)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
             style={{ backgroundColor: 'var(--theme-surface)', borderColor: 'var(--theme-border)' }}
           >
             <div className="flex items-center gap-3.5 min-w-0">
@@ -1205,7 +1205,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             data-testid="open-share-studio-btn"
             aria-label={DESTINATIONS.share.ariaLabel}
             onClick={onOpenShareStudio}
-            className="w-full rounded-[24px] border p-4 sm:p-5 text-right flex items-center justify-between gap-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
+            className="w-full rounded-[24px] border p-4 sm:p-5 text-right flex items-center justify-between gap-3.5 shadow-[0_8px_24px_-16px_color-mix(in_srgb,var(--theme-hero-bg)_12%,transparent)] active:scale-[0.99] transition-all cursor-pointer rwr-focus group"
             style={{ backgroundColor: 'var(--theme-surface)', borderColor: 'var(--theme-border)' }}
           >
             <div className="flex items-center gap-3.5 min-w-0">
@@ -1229,7 +1229,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
            ============================================================ */}
         <section
           aria-label="كتب الحديث الصحيحة"
-          className="rounded-[26px] border p-4 sm:p-5 space-y-4 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)]"
+          className="rounded-[26px] border p-4 sm:p-5 space-y-4 shadow-[0_8px_24px_-16px_color-mix(in_srgb,var(--theme-hero-bg)_12%,transparent)]"
           style={{
             backgroundColor: 'var(--theme-surface)',
             borderColor: 'var(--theme-border)',

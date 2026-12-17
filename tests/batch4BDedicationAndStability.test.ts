@@ -302,7 +302,7 @@ async function runTests() {
   const indexCssBlocker = readText('src/index.css');
   assert.ok(indexCssBlocker.includes('--theme-primary: #75571F;'), 'Gold daytime primary must pass 4.5:1 on the gold background');
   const ayahSheet = readText('src/views/mushafAyahSheet.tsx');
-  assert.ok(ayahSheet.includes('الاستماع للآيات') && ayahSheet.includes('text-[#1f2421]'), 'Listen row dark text on light menu must pass 4.5:1');
+  assert.ok(ayahSheet.includes('الاستماع للآيات') && ayahSheet.includes('text-[var(--theme-text)]'), 'Listen row dark text on light menu must pass 4.5:1');
   const readme = readText('README.md');
   assert.ok(readme.includes('تفسير القرطبي معلّق حقوقياً'), 'README must announce the Qurtubi rights hold where it is mentioned');
   console.log('  ✓ Merge-blocker fixes verified.');
@@ -1349,7 +1349,7 @@ async function runTests() {
   for (const token of ['MushafLibraryModal', 'LIBRARY MODAL', 'TAFSIR & QURANIC LIBRARY WINDOW', 'تفسير الصفحة كاملة', 'نسخ باسم المصدر الفعلي', 'التفسير الميسر (بديل احتياطي)', 'libraryTafsirResult?.actualSource']) {
     assert.ok(mushafLibraryModal.includes(token), `mushafLibraryModal must carry ${token}`);
   }
-  assert.ok(mushafView.includes("from './mushafLibraryModal'"), 'MushafView must import its library modal module');
+  assert.ok(mushafView.includes("import('./mushafLibraryModal')"), 'MushafView must lazy-import its library modal module');
   assert.ok(!mushafView.includes('LIBRARY MODAL'), 'Library modal must leave MushafView');
   assert.ok(!mushafView.includes('TAFSIR & QURANIC LIBRARY WINDOW'), 'Library window must leave MushafView');
   assert.equal(LINGUISTIC_OPTIONS.length, 10, 'Library keeps nine tabs plus the OpenITI addition');
@@ -1984,7 +1984,7 @@ async function runTests() {
   // وطبقته، ويختفي بإخفاء التمييز أو في التسميع
   const selectedSeg = walkElements(MushafAyahHighlightSegments(frameProps)).find((el) => el.props && el.props['data-verse-key'] === '2:255');
   assert.ok(selectedSeg, 'Selected/heard ayah segment must render');
-  assert.equal(selectedSeg.props.style.backgroundColor, 'rgba(196, 174, 120, 0.34)', 'Selected ayah highlight color as before');
+  assert.equal(selectedSeg.props.style.backgroundColor, 'var(--theme-ayah-highlight)', 'Selected ayah highlight follows the chosen theme');
   assert.ok(String(selectedSeg.props.className).includes('z-20') && String(selectedSeg.props.className).includes('pointer-events-none'), 'Selected segment layer and pointer behavior as before');
   assert.ok(!JSON.stringify(MushafAyahHighlightSegments({ ...frameProps, isHighlightVisible: false })).includes('data-verse-key'), 'Hidden highlight must not render');
   assert.ok(!JSON.stringify(MushafAyahHighlightSegments({ ...frameProps, isTarteelMode: true })).includes('data-verse-key'), 'Highlight must not render in tarteel mode');
@@ -3877,8 +3877,8 @@ async function runTests() {
     // أزرق سميك مستدير وسهم يشير إلى الآية المضغوطة، بنود
     // عمودية أيقوناتها يمين النص وبينها فواصل، وتنسدل فوق
     // موضع الضغطة بحركة من سهمها وتنقلب تحتها إن ضاق الأعلى
-    assert.ok(ayahMenu.includes('border-[5px] border-[#0b6fa4]') && ayahMenu.includes('bg-white'),
-      'ayah popover white with thick blue border like the image');
+    assert.ok(ayahMenu.includes('border-[5px] border-[var(--theme-primary)]') && ayahMenu.includes('bg-[var(--theme-surface)]'),
+      'ayah popover thick border and surface follow the chosen theme');
     assert.ok(ayahMenu.includes('w-[210px]') && ayahMenu.includes('h-[54px]') && ayahMenu.includes('text-[17px]'),
       'ayah popover image size: 210 wide, 54 rows, 17 text');
     assert.ok(ayahMenu.includes('ayah-menu-arrow') && ayahMenu.includes('above-ayah') && ayahMenu.includes('below-ayah'),

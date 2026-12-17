@@ -255,8 +255,8 @@ export const MushafPageFrame: React.FC<{
     <>
       {/* Floating Feedback Toast */}
       {!isPureReading && toastMessage && (
-        <div className="fixed top-[calc(3.5rem+env(safe-area-inset-top,0px))] left-1/2 transform -translate-x-1/2 z-[80] bg-[#1f2421]/95 text-[#f7f6f2] px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 text-[13.5px] font-bold pointer-events-none">
-          <Check className="w-4 h-4 text-[#22a05b]" />
+        <div className="fixed top-[calc(3.5rem+env(safe-area-inset-top,0px))] left-1/2 transform -translate-x-1/2 z-[80] bg-[var(--theme-hero-bg)]/95 text-[var(--theme-hero-text)] px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 text-[13.5px] font-bold pointer-events-none">
+          <Check className="w-4 h-4 text-[var(--theme-text-muted)]" />
           <span>{toastMessage}</span>
         </div>
       )}

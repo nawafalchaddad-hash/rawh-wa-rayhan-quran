@@ -112,11 +112,11 @@ assert.strictEqual(
   false,
   'يُمنع استخدام دوال تطبيع تسقط التشكيل عند النسخ'
 );
-assert.strictEqual(tafsirContent.includes('#0A9363'), true, 'الرمز الدلالي للنجاح مفقود');
+assert.strictEqual(tafsirContent.includes('var(--theme-primary-text)'), true, 'رمز نجاح السمة مفقود');
 // سطحا النافذة الفعليان الحاليان نهاراً وليلاً، بدل رمزين
 // قديمين لم يعودا في النافذة؛ التأكيد على وجود السطحين كما هو.
-assert.strictEqual(tafsirContent.includes('#fbf9f1'), true, 'لون السطح الفاتح مفقود');
-assert.strictEqual(tafsirContent.includes('#161512'), true, 'لون السطح الداكن مفقود');
+assert.strictEqual(tafsirContent.includes('var(--theme-surface)'), true, 'سطح السمة مفقود');
+assert.strictEqual(tafsirContent.includes('var(--theme-hero-bg)'), true, 'خلفية السمة العميقة مفقودة');
 console.log('✓ نجح: قالب النسخ الصادق الإسناد والصيغة المعتمدة والرموز الدلالية مطابقة');
 passedTests++;
 
@@ -219,7 +219,7 @@ const gesturesContent = fs.readFileSync(
 const indexCssContent = fs.readFileSync(path.join(rootDir, 'src/index.css'), 'utf-8');
 
 assert.strictEqual(
-  highlightContent.includes('rgba(196, 174, 120, 0.34)'),
+  highlightContent.includes('var(--theme-ayah-highlight)') && indexCssContent.includes('--theme-ayah-highlight: rgba(196,174,120,0.34)'),
   true,
   'تظليل الآية المحددة أو المسموعة مفقود'
 );

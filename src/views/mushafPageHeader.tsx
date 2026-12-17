@@ -69,11 +69,8 @@ export const MushafPageHeader: React.FC<{
             setIsSurahModalOpen(true);
           }}
           title={`سورة ${currentSurahName} ${currentSurahNumber} — اضغط لفتح فهرس السور`}
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-[13px] sm:text-[14.5px] font-extrabold transition-colors cursor-pointer select-none ${
-            isDark
-              ? 'bg-[#1a1713]/90 border-[#b99b66]/35 text-[#e6cf9e] hover:border-[#d4b67d]'
-              : 'bg-[#f6efe0]/95 border-[#c8b282] text-[#4a381d] hover:border-[#9e814d]'
-          }`}
+          style={{ backgroundColor: 'var(--theme-surface)', borderColor: 'var(--theme-border-strong)', color: 'var(--theme-text-heading)' }}
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-[13px] sm:text-[14.5px] font-extrabold transition-colors cursor-pointer select-none"
         >
           <span>سورة {currentSurahName}</span>
           <span
@@ -166,11 +163,8 @@ export const MushafPageHeader: React.FC<{
             setIsJuzModalOpen(true);
           }}
           title={`${currentJuzVerbal} — اضغط لفتح فهرس الأجزاء الثلاثين`}
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-[13px] sm:text-[14.5px] font-extrabold transition-colors cursor-pointer select-none ${
-            isDark
-              ? 'bg-[#1a1713]/90 border-[#b99b66]/35 text-[#e6cf9e] hover:border-[#d4b67d]'
-              : 'bg-[#f6efe0]/95 border-[#c8b282] text-[#4a381d] hover:border-[#9e814d]'
-          }`}
+          style={{ backgroundColor: 'var(--theme-surface)', borderColor: 'var(--theme-border-strong)', color: 'var(--theme-text-heading)' }}
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-[13px] sm:text-[14.5px] font-extrabold transition-colors cursor-pointer select-none"
         >
           <span>{currentJuzVerbal}</span>
         </button>

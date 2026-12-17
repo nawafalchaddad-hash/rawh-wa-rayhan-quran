@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
 import { Sun, Moon, Palette, Check } from 'lucide-react';
 import { getLastViewedPage, saveLastViewedPage } from './utils/quranStorage';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
@@ -33,21 +33,60 @@ import {
 } from './utils/adhanManager';
 import { HadithBookId } from './data/canonicalHadiths';
 import { Dashboard } from './components/Dashboard';
-import { AzkarView } from './components/AzkarView';
-import { SeerahView } from './components/SeerahView';
-import { QiblaView } from './components/QiblaView';
-import { HadithBookView } from './components/HadithBookView';
-import { TasbihView } from './components/TasbihView';
-import { AdhanView } from './components/AdhanView';
-import { FullScreenAdhanOverlay } from './components/FullScreenAdhanOverlay';
-import { PrayerTimesModal } from './components/PrayerTimesModal';
-import { IslamicSettingsModal } from './components/IslamicSettingsModal';
-import { UnifiedSearchModal } from './components/UnifiedSearchModal';
-import { MemorizationModal } from './components/MemorizationModal';
-import { KhatmahModal } from './components/KhatmahModal';
-import { UserSpaceModal } from './components/UserSpaceModal';
-import { NotificationSettingsModal } from './components/NotificationSettingsModal';
-import { ShareStudioModal, ShareCardCategory } from './components/ShareStudioModal';
+import type { ShareCardCategory } from './components/ShareStudioModal';
+// سلاسة التنقل (2026-12-17): الشاشات الثانوية والنوافذ لا تُحلَّل
+// مع حزمة الفتح؛ المصحف والرئيسية فقط في المسار الحرج، والباقي
+// يُجلب عند أول فتحه ثم يُهيَّأ خاملاً واحداً واحداً بعد الإقلاع
+// فلا يتجمد الفتح ولا يتأخر التنقل بعدها. لا حذف لأي شاشة.
+const AzkarView = lazy(() => import('./components/AzkarView').then((m) => ({ default: m.AzkarView })));
+const SeerahView = lazy(() => import('./components/SeerahView').then((m) => ({ default: m.SeerahView })));
+const QiblaView = lazy(() => import('./components/QiblaView').then((m) => ({ default: m.QiblaView })));
+const HadithBookView = lazy(() => import('./components/HadithBookView').then((m) => ({ default: m.HadithBookView })));
+const TasbihView = lazy(() => import('./components/TasbihView').then((m) => ({ default: m.TasbihView })));
+const AdhanView = lazy(() => import('./components/AdhanView').then((m) => ({ default: m.AdhanView })));
+const FullScreenAdhanOverlay = lazy(() => import('./components/FullScreenAdhanOverlay').then((m) => ({ default: m.FullScreenAdhanOverlay })));
+const PrayerTimesModal = lazy(() => import('./components/PrayerTimesModal').then((m) => ({ default: m.PrayerTimesModal })));
+const IslamicSettingsModal = lazy(() => import('./components/IslamicSettingsModal').then((m) => ({ default: m.IslamicSettingsModal })));
+const UnifiedSearchModal = lazy(() => import('./components/UnifiedSearchModal').then((m) => ({ default: m.UnifiedSearchModal })));
+const MemorizationModal = lazy(() => import('./components/MemorizationModal').then((m) => ({ default: m.MemorizationModal })));
+const KhatmahModal = lazy(() => import('./components/KhatmahModal').then((m) => ({ default: m.KhatmahModal })));
+const UserSpaceModal = lazy(() => import('./components/UserSpaceModal').then((m) => ({ default: m.UserSpaceModal })));
+const NotificationSettingsModal = lazy(() => import('./components/NotificationSettingsModal').then((m) => ({ default: m.NotificationSettingsModal })));
+const ShareStudioModal = lazy(() => import('./components/ShareStudioModal').then((m) => ({ default: m.ShareStudioModal })));
+const IslamicLibraryCenter = lazy(() => import('./components/IslamicLibraryCenter').then((m) => ({ default: m.IslamicLibraryCenter })));
+const SourcesPage = lazy(() => import('./components/SourcesPage').then((m) => ({ default: m.SourcesPage })));
+const DuasNamesView = lazy(() => import('./components/DuasNamesView').then((m) => ({ default: m.DuasNamesView })));
+const DedicationPage = lazy(() => import('./components/DedicationPage').then((m) => ({ default: m.DedicationPage })));
+const AudioSharePage = lazy(() => import('./components/AudioSharePage').then((m) => ({ default: m.AudioSharePage })));
+const SECONDARY_LOADERS: Array<() => Promise<unknown>> = [
+  () => import('./components/PrayerTimesModal'),
+  () => import('./components/AzkarView'),
+  () => import('./components/TasbihView'),
+  () => import('./components/AdhanView'),
+  () => import('./components/QiblaView'),
+  () => import('./components/HadithBookView'),
+  () => import('./components/SeerahView'),
+  () => import('./components/DuasNamesView'),
+  () => import('./components/MemorizationModal'),
+  () => import('./components/KhatmahModal'),
+  () => import('./components/UserSpaceModal'),
+  () => import('./components/UnifiedSearchModal'),
+  () => import('./components/IslamicSettingsModal'),
+  () => import('./components/NotificationSettingsModal'),
+  () => import('./components/ShareStudioModal'),
+  () => import('./components/IslamicLibraryCenter'),
+  () => import('./components/SourcesPage'),
+  () => import('./components/DedicationPage'),
+  () => import('./components/AudioSharePage'),
+  () => import('./components/FullScreenAdhanOverlay'),
+];
+function ViewLoadingFallback() {
+  return (
+    <div role="status" aria-live="polite" className="flex-1 flex items-center justify-center py-16 text-sm font-semibold" style={{ color: 'var(--theme-text-muted)' }}>
+      جارٍ فتح القسم…
+    </div>
+  );
+}
 import { initNotificationScheduler } from './utils/notificationService';
 import { RECITERS_LIST } from './data/recitersData';
 import { Reciter } from './types';
@@ -55,13 +94,8 @@ import {
   getSelectedReciterId,
   saveSelectedReciterId,
 } from './utils/selectedReciter';
-import { IslamicLibraryCenter } from './components/IslamicLibraryCenter';
 import { SearchNavigationPayload } from './types/searchNavigation';
-import { SourcesPage } from './components/SourcesPage';
-import { DuasNamesView } from './components/DuasNamesView';
-import { DedicationPage } from './components/DedicationPage';
 import { MushafView } from './views/MushafView';
-import { AudioSharePage } from './components/AudioSharePage';
 import { isAudioSharePathname } from './utils/audioShareCard';
 import {
   SplashScreen,
@@ -283,6 +317,42 @@ export default function App() {
   useEffect(() => {
     saveLastViewedPage(currentPage);
   }, [currentPage]);
+
+  // كل شاشة جديدة تبدأ من أعلاها فوراً؛ بقاء تمرير الشاشة
+  // الطويلة السابقة كان يفتح القسم من وسطه فيبدو متجمداً.
+  const firstViewRef = useRef(true);
+  useEffect(() => {
+    if (firstViewRef.current) { firstViewRef.current = false; return; }
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [currentView]);
+
+  // تهيئة الشاشات الثانوية خاملاً بعد الإقلاع، واحدة كل خمول،
+  // فلا تنافس اللمس والتمرير ولا تحجب الخيط الرئيسي دفعة واحدة.
+  useEffect(() => {
+    if (isSplashVisible) return;
+    let cancelled = false;
+    let index = 0;
+    let idleId: number | null = null;
+    let timerId: ReturnType<typeof setTimeout> | null = null;
+    const step = () => {
+      if (cancelled || index >= SECONDARY_LOADERS.length) return;
+      const load = SECONDARY_LOADERS[index++];
+      void load().catch(() => {}).finally(schedule);
+    };
+    const schedule = () => {
+      if (cancelled || index >= SECONDARY_LOADERS.length) return;
+      const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback;
+      if (ric) idleId = ric(step, { timeout: 900 });
+      else timerId = setTimeout(step, 250);
+    };
+    schedule();
+    return () => {
+      cancelled = true;
+      const cic = (window as unknown as { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback;
+      if (idleId !== null && cic) cic(idleId);
+      if (timerId !== null) clearTimeout(timerId);
+    };
+  }, [isSplashVisible]);
 
   // إن دخل وقت الأذان أثناء شاشة البداية اختفت نهائياً، فلا
   // تبقى حاجز تفاعل خلف طبقة الأذان الكاملة ولا تعود بعدها.
@@ -810,7 +880,7 @@ export default function App() {
       {/* الشريط العلوي: الشعار واسم «روح وريحان» + زر الوضع الليلي/النهاري + زر السمات الخمس فقط */}
       {currentView !== 'mushaf' && currentView !== 'dedication' && currentView !== 'listen' && (
         <header
-          className="sticky top-0 z-40 w-full backdrop-blur-xl border-b transition-colors duration-300 shadow-2xs pt-[env(safe-area-inset-top,0px)]"
+          className="sticky top-0 z-40 w-full border-b shadow-2xs pt-[env(safe-area-inset-top,0px)]"
           style={{
             backgroundColor: 'var(--theme-header)',
             borderColor: 'var(--theme-border)',
@@ -826,7 +896,7 @@ export default function App() {
               aria-label="روح وريحان — الواجهة الرئيسية"
             >
               {/* الشعار دائرته في رسمه وما حولها شفاف، فلا إطار دائري مكرر حوله */}
-              <span className="relative w-9 h-9 sm:w-11 sm:h-11 rounded-2xl border overflow-hidden flex items-center justify-center shadow-sm bg-[#fdfcf8] p-0.5 shrink-0" style={{ borderColor: 'var(--theme-border)' }}>
+              <span className="relative w-9 h-9 sm:w-11 sm:h-11 rounded-2xl border overflow-hidden flex items-center justify-center shadow-sm bg-[var(--theme-surface)] p-0.5 shrink-0" style={{ borderColor: 'var(--theme-border)' }}>
                 <img
                   src={APP_LOGO_SRC}
                   alt="شعار روح وريحان"
@@ -970,6 +1040,7 @@ export default function App() {
         </header>
       )}
 
+      <Suspense fallback={<ViewLoadingFallback />}>
       {/* شاشة تنبيه الأذان الكاملة عند دخول وقت الصلاة */}
       {activeAdhanAlert && (
         <FullScreenAdhanOverlay
@@ -1246,6 +1317,7 @@ export default function App() {
         />
       )}
 
+      </Suspense>
       {/* شريط التنقل السفلي لروح وريحان، يختفي في المصحف والإهداء وبطاقة الاستماع */}
       <BottomNav
         currentView={currentView}

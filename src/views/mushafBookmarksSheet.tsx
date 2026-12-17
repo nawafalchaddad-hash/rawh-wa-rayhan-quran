@@ -76,12 +76,12 @@ export const MushafBookmarksSheet: React.FC<{
             aria-modal="true"
         data-dialog-variant="sheet"
             aria-label="الفواصل الملونة"
-            className="w-full max-w-lg bg-[#f3f2ed] text-[#1f2421] rounded-t-[26px] sm:rounded-[26px] p-5 shadow-2xl max-h-[88dvh] flex flex-col space-y-4"
+            className="w-full max-w-lg bg-[var(--theme-surface)] text-[var(--theme-text)] rounded-t-[26px] sm:rounded-[26px] p-5 shadow-2xl max-h-[88dvh] flex flex-col space-y-4"
           >
-            <div className="flex items-center justify-between pb-2.5 border-b border-[#e2e0d8]">
+            <div className="flex items-center justify-between pb-2.5 border-b border-[var(--theme-border)]">
               <div>
-                <h3 className="text-lg font-bold text-[#1f2421]">الفواصل الملونة</h3>
-                <p className="text-xs text-[#7a7d78]">
+                <h3 className="text-lg font-bold text-[var(--theme-text)]">الفواصل الملونة</h3>
+                <p className="text-xs text-[var(--theme-text-muted)]">
                   احفظ موضع قراءتك في ٣ فواصل ملونة مستقلة أو أنشئ فاصلاً إضافياً
                 </p>
               </div>
@@ -90,7 +90,7 @@ export const MushafBookmarksSheet: React.FC<{
                 data-dialog-close
                 aria-label="إغلاق الفواصل"
                 onClick={() => setIsBookmarksSheetOpen(false)}
-                className="p-1.5 rounded-full hover:bg-black/5 text-[#7a7d78]"
+                className="p-1.5 rounded-full hover:bg-black/5 text-[var(--theme-text-muted)]"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -98,7 +98,7 @@ export const MushafBookmarksSheet: React.FC<{
 
             <div className="flex-1 overflow-y-auto space-y-3 pr-0.5">
               {/* The 3 Independent Colored Bookmarks: Red, Green, Blue */}
-              <div className="bg-white rounded-2xl shadow-xs divide-y divide-[#f0efea] overflow-hidden">
+              <div className="bg-[var(--theme-surface)] rounded-2xl shadow-xs divide-y divide-[var(--theme-surface)] overflow-hidden">
                 {(['red', 'green', 'blue'] as const).map((colorKey) => {
                   const bm = bookmarks[colorKey];
                   const iconColor =
@@ -121,7 +121,7 @@ export const MushafBookmarksSheet: React.FC<{
                                   type="text"
                                   value={editingBookmarkTitle}
                                   onChange={(e) => setEditingBookmarkTitle(e.target.value)}
-                                  className="px-2.5 py-1 rounded-lg border border-[#d5d3cb] text-sm font-bold bg-[#faf9f5] focus:outline-none"
+                                  className="px-2.5 py-1 rounded-lg border border-[var(--theme-border)] text-sm font-bold bg-[var(--theme-surface)] focus:outline-none"
                                 />
                                 <button
                                   type="button"
@@ -135,25 +135,25 @@ export const MushafBookmarksSheet: React.FC<{
                                     setEditingBookmarkId(null);
                                     showToast('تم تعديل اسم الفاصل');
                                   }}
-                                  className="px-2.5 py-1 rounded-lg bg-[#1b8a4e] text-white text-xs font-bold"
+                                  className="px-2.5 py-1 rounded-lg bg-[var(--theme-primary)] text-[var(--theme-on-primary)] text-xs font-bold"
                                 >
                                   حفظ
                                 </button>
                               </div>
                             ) : (
-                              <div className="text-[15.5px] font-bold text-[#1f2421]">
+                              <div className="text-[15.5px] font-bold text-[var(--theme-text)]">
                                 {bm.title}
                               </div>
                             )}
 
                             {bm.page > 0 ? (
-                              <div className="text-xs text-[#7a7d78] mt-0.5">
+                              <div className="text-xs text-[var(--theme-text-muted)] mt-0.5">
                                 {bm.dateStr} &nbsp;·&nbsp; سورة {bm.surahName}: الآية{' '}
                                 {toArabicDigits(bm.ayahNumberInSurah)} - الصفحة{' '}
                                 {toArabicDigits(bm.page)}
                               </div>
                             ) : (
-                              <div className="text-xs text-[#9c9e99] mt-0.5">
+                              <div className="text-xs text-[var(--theme-text-muted)] mt-0.5">
                                 غير محفوظ حالياً — اضغط «حفظ هنا» لتثبيته
                               </div>
                             )}
@@ -167,7 +167,7 @@ export const MushafBookmarksSheet: React.FC<{
                               setEditingBookmarkId(bm.id);
                               setEditingBookmarkTitle(bm.title);
                             }}
-                            className="p-1.5 rounded-lg text-[#7a7d78] hover:text-[#1f2421] hover:bg-[#f3f2ed] cursor-pointer"
+                            className="p-1.5 rounded-lg text-[var(--theme-text-muted)] hover:text-[var(--theme-text)] hover:bg-[var(--theme-surface)] cursor-pointer"
                             title="تعديل اسم الفاصل"
                             aria-label={`تعديل اسم ${bm.title}`}
                           >
@@ -177,7 +177,7 @@ export const MushafBookmarksSheet: React.FC<{
                             <button
                               type="button"
                               onClick={() => handleClearColoredBookmark(colorKey)}
-                              className="p-1.5 rounded-lg text-[#7a7d78] hover:text-[#d92d20] hover:bg-rose-50 cursor-pointer"
+                              className="p-1.5 rounded-lg text-[var(--theme-text-muted)] hover:text-[#d92d20] hover:bg-rose-50 cursor-pointer"
                               title="حذف موضع الفاصل"
                               aria-label={`حذف موضع ${bm.title}`}
                             >
@@ -191,7 +191,7 @@ export const MushafBookmarksSheet: React.FC<{
                         <button
                           type="button"
                           onClick={() => handleSetColoredBookmark(colorKey)}
-                          className="flex-1 py-2 px-3 rounded-xl bg-[#1b8a4e] hover:bg-[#15713f] text-white text-xs font-bold transition-colors cursor-pointer"
+                          className="flex-1 py-2 px-3 rounded-xl bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-on-primary)] text-xs font-bold transition-colors cursor-pointer"
                         >
                           حفظ في هذا الموضع ({selectedAyah?.surah.name || currentSurahName}:{' '}
                           {toArabicDigits(selectedAyah?.numberInSurah || 1)})
@@ -201,9 +201,9 @@ export const MushafBookmarksSheet: React.FC<{
                           <button
                             type="button"
                             onClick={() => handleJumpToBookmark(bm)}
-                            className="py-2 px-3.5 rounded-xl bg-[#f3f2ed] hover:bg-[#e5e3dc] text-[#1f2421] text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer"
+                            className="py-2 px-3.5 rounded-xl bg-[var(--theme-surface)] hover:bg-[var(--theme-surface-alt)] text-[var(--theme-text)] text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer"
                           >
-                            <CornerDownLeft className="w-3.5 h-3.5 text-[#1b8a4e]" />
+                            <CornerDownLeft className="w-3.5 h-3.5 text-[var(--theme-primary-text)]" />
                             <span>العودة إليه (ص {toArabicDigits(bm.page)})</span>
                           </button>
                         )}
@@ -216,10 +216,10 @@ export const MushafBookmarksSheet: React.FC<{
               {/* Create Another Custom Bookmark (إنشاء فاصل آخر) */}
               <form
                 onSubmit={handleCreateCustomBookmark}
-                className="bg-white rounded-2xl p-4 shadow-xs space-y-3"
+                className="bg-[var(--theme-surface)] rounded-2xl p-4 shadow-xs space-y-3"
               >
-                <div className="text-xs font-bold text-[#1f2421] flex items-center gap-1.5">
-                  <Plus className="w-4 h-4 text-[#1b8a4e]" />
+                <div className="text-xs font-bold text-[var(--theme-text)] flex items-center gap-1.5">
+                  <Plus className="w-4 h-4 text-[var(--theme-primary-text)]" />
                   <span>إنشاء فاصل آخر جديد في الموضع الحالي:</span>
                 </div>
 
@@ -229,17 +229,17 @@ export const MushafBookmarksSheet: React.FC<{
                     placeholder="اسم الفاصل (مثال: ورد المراجعة، ختمة رمضان)..."
                     value={newBookmarkTitle}
                     onChange={(e) => setNewBookmarkTitle(e.target.value)}
-                    className="flex-1 px-3 py-2 rounded-xl bg-[#f4f3ee] border border-[#e2e0d8] text-xs text-[#1f2421] focus:outline-none focus:border-[#1b8a4e]"
+                    className="flex-1 px-3 py-2 rounded-xl bg-[var(--theme-surface)] border border-[var(--theme-border)] text-xs text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-primary)]"
                   />
 
-                  <div className="flex items-center gap-1 bg-[#f4f3ee] p-1 rounded-xl border border-[#e2e0d8]">
+                  <div className="flex items-center gap-1 bg-[var(--theme-surface)] p-1 rounded-xl border border-[var(--theme-border)]">
                     {(['red', 'green', 'blue'] as const).map((c) => (
                       <button
                         key={c}
                         type="button"
                         onClick={() => setNewBookmarkColor(c)}
                         className={`w-6 h-6 rounded-lg flex items-center justify-center transition-transform ${
-                          newBookmarkColor === c ? 'scale-110 ring-2 ring-[#1f2421]/30' : 'opacity-60'
+                          newBookmarkColor === c ? 'scale-110 ring-2 ring-[var(--theme-hero-bg)]/30' : 'opacity-60'
                         }`}
                       >
                         <span
@@ -257,7 +257,7 @@ export const MushafBookmarksSheet: React.FC<{
 
                   <button
                     type="submit"
-                    className="px-3.5 py-2 rounded-xl bg-[#1b8a4e] text-white text-xs font-bold shrink-0 cursor-pointer"
+                    className="px-3.5 py-2 rounded-xl bg-[var(--theme-primary)] text-[var(--theme-on-primary)] text-xs font-bold shrink-0 cursor-pointer"
                   >
                     إضافة
                   </button>
@@ -266,7 +266,7 @@ export const MushafBookmarksSheet: React.FC<{
 
               {/* Additional Custom Bookmarks List */}
               {customBookmarks.length > 0 && (
-                <div className="bg-white rounded-2xl shadow-xs divide-y divide-[#f0efea] overflow-hidden">
+                <div className="bg-[var(--theme-surface)] rounded-2xl shadow-xs divide-y divide-[var(--theme-surface)] overflow-hidden">
                   {customBookmarks.map((cbm) => (
                     <div
                       key={cbm.id}
@@ -278,8 +278,8 @@ export const MushafBookmarksSheet: React.FC<{
                           style={{ color: cbm.colorHex, fill: cbm.colorHex }}
                         />
                         <div>
-                          <div className="text-sm font-bold text-[#1f2421]">{cbm.title}</div>
-                          <div className="text-[11.5px] text-[#7a7d78]">
+                          <div className="text-sm font-bold text-[var(--theme-text)]">{cbm.title}</div>
+                          <div className="text-[11.5px] text-[var(--theme-text-muted)]">
                             {cbm.dateStr} · {cbm.surahName}:{' '}
                             {toArabicDigits(cbm.ayahNumberInSurah)} - الصفحة{' '}
                             {toArabicDigits(cbm.page)}
@@ -291,7 +291,7 @@ export const MushafBookmarksSheet: React.FC<{
                         <button
                           type="button"
                           onClick={() => handleJumpToBookmark(cbm)}
-                          className="px-2.5 py-1 rounded-lg bg-[#f3f2ed] hover:bg-[#e5e3dc] text-[#1b8a4e] text-xs font-bold cursor-pointer"
+                          className="px-2.5 py-1 rounded-lg bg-[var(--theme-surface)] hover:bg-[var(--theme-surface-alt)] text-[var(--theme-primary-text)] text-xs font-bold cursor-pointer"
                         >
                           انتقال
                         </button>
@@ -302,7 +302,7 @@ export const MushafBookmarksSheet: React.FC<{
                             persistBookmarks(bookmarks, filtered);
                             showToast('تم حذف الفاصل');
                           }}
-                          className="p-1.5 rounded-lg text-[#7a7d78] hover:text-[#d92d20] cursor-pointer"
+                          className="p-1.5 rounded-lg text-[var(--theme-text-muted)] hover:text-[#d92d20] cursor-pointer"
                           aria-label={`حذف ${cbm.title}`}
                         >
                           <Trash2 className="w-4 h-4" />

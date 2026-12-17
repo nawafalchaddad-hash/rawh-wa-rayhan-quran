@@ -97,7 +97,7 @@ export const MushafTextLayer: React.FC<{
               >
                 <div
                   className={`h-3.5 rounded-full animate-pulse ${
-                    isDark ? 'bg-[#2a251d]' : 'bg-[#d6e2cc]'
+                    'bg-[var(--theme-surface-alt)]'
                   }`}
                   style={{ width: idx === 0 || idx === 14 ? '72%' : '96%' }}
                 />
@@ -158,13 +158,11 @@ export const MushafAyahHighlightSegments: React.FC<{
               right: `${seg.rightPct}%`,
               width: `${seg.widthPct}%`,
               backgroundColor: isThisAyahSelected
-                ? (isDark ? 'rgba(214, 180, 98, 0.24)' : 'rgba(196, 174, 120, 0.34)')
+                ? 'var(--theme-ayah-highlight)'
                 : (highlightRgba as string),
               mixBlendMode: isDark ? 'normal' : 'multiply',
               boxShadow: isThisAyahSelected
-                ? (isDark
-                  ? 'inset 0 0 0 1px rgba(214, 180, 98, 0.36)'
-                  : 'inset 0 0 0 1px rgba(168, 142, 85, 0.32)')
+                ? 'inset 0 0 0 1px var(--theme-ayah-highlight-ring)'
                 : `inset 0 0 0 1px ${highlightRgba}`
             }}
             className={`absolute rounded-[5px] transition-colors duration-100 pointer-events-none ${isThisAyahSelected ? 'z-20' : 'z-10'}`}

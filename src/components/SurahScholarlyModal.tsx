@@ -72,16 +72,16 @@ export const SurahScholarlyModal: React.FC<SurahScholarlyModalProps> = ({
         onClick={(e) => e.stopPropagation()}
         className={`w-full max-w-xl max-h-[86dvh] rounded-3xl border shadow-2xl flex flex-col overflow-hidden transition-colors ${
           isDark
-            ? 'bg-[#191612] border-[#b99b66]/40 text-[#efe6d5]'
-            : 'bg-[#fdfbf5] border-[#c8b282] text-[#2b2317]'
+            ? 'bg-[var(--theme-hero-bg)] border-[var(--theme-accent)]/40 text-[var(--theme-hero-text)]'
+            : 'bg-[var(--theme-surface)] border-[var(--theme-border)] text-[var(--theme-text)]'
         }`}
       >
         {/* Modal Header */}
         <div
           className={`px-5 py-4 border-b flex items-center justify-between gap-3 shrink-0 ${
             isDark
-              ? 'bg-[#211d17] border-[#b99b66]/25'
-              : 'bg-[#f5eedc] border-[#d9c7a0]'
+              ? 'bg-[var(--theme-hero-bg)] border-[var(--theme-accent)]/25'
+              : 'bg-[var(--theme-surface)] border-[var(--theme-border)]'
           }`}
         >
           <div className="flex items-center gap-3">
@@ -92,8 +92,8 @@ export const SurahScholarlyModal: React.FC<SurahScholarlyModalProps> = ({
               }}
               className={`w-10 h-10 rounded-full border-2 inline-flex items-center justify-center text-center text-lg font-extrabold shrink-0 select-none ${
                 isDark
-                  ? 'bg-[#14120f] border-[#c8ab75] text-[#e6cf9e]'
-                  : 'bg-[#fbf7ec] border-[#a88952] text-[#5c451e]'
+                  ? 'bg-[var(--theme-hero-bg)] border-[var(--theme-border)] text-[var(--theme-accent-strong)]'
+                  : 'bg-[var(--theme-surface)] border-[var(--theme-border)] text-[var(--theme-accent-strong)]'
               }`}
             >
               {activeTab === 'virtue' ? 'ف' : 'س'}
@@ -104,7 +104,7 @@ export const SurahScholarlyModal: React.FC<SurahScholarlyModalProps> = ({
               </h3>
               <p
                 className={`text-xs font-semibold mt-0.5 ${
-                  isDark ? 'text-[#c4b28f]' : 'text-[#6e5836]'
+                  isDark ? 'text-[var(--theme-text-muted)]' : 'text-[var(--theme-text-muted)]'
                 }`}
               >
                 {activeTab === 'virtue'
@@ -119,8 +119,8 @@ export const SurahScholarlyModal: React.FC<SurahScholarlyModalProps> = ({
             onClick={onClose}
             className={`p-2 rounded-full border transition-colors cursor-pointer ${
               isDark
-                ? 'bg-white/5 border-white/10 text-neutral-300 hover:bg-white/10'
-                : 'bg-white/80 border-[#d6c49e] text-[#5c451e] hover:bg-white'
+                ? 'bg-white/5 border-white/10 text-[var(--theme-text-muted)] hover:bg-white/10'
+                : 'bg-white/80 border-[var(--theme-border)] text-[var(--theme-accent-strong)] hover:bg-white'
             }`}
             data-dialog-close
             aria-label="إغلاق نافذة السورة"
@@ -134,8 +134,8 @@ export const SurahScholarlyModal: React.FC<SurahScholarlyModalProps> = ({
         <div
           className={`px-5 py-2.5 border-b grid grid-cols-2 gap-2.5 shrink-0 ${
             isDark
-              ? 'bg-[#15130f] border-white/10'
-              : 'bg-[#f8f3e6] border-[#e2d4b5]'
+              ? 'bg-[var(--theme-hero-bg)] border-white/10'
+              : 'bg-[var(--theme-surface)] border-[var(--theme-border)]'
           }`}
         >
           <button
@@ -144,11 +144,11 @@ export const SurahScholarlyModal: React.FC<SurahScholarlyModalProps> = ({
             className={`py-2 px-3 rounded-2xl border text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all cursor-pointer ${
               activeTab === 'virtue'
                 ? isDark
-                  ? 'bg-[#b99b66]/25 border-[#d4b475] text-[#f3e3be] shadow-xs'
-                  : 'bg-[#e8dbc0] border-[#9c7e47] text-[#3b2c14] shadow-xs'
+                  ? 'bg-[var(--theme-hero-accent)]/25 border-[var(--theme-border)] text-[var(--theme-hero-text)] shadow-xs'
+                  : 'bg-[var(--theme-surface)] border-[var(--theme-border)] text-[var(--theme-accent-strong)] shadow-xs'
                 : isDark
-                ? 'bg-white/[0.03] border-white/10 text-neutral-400 hover:text-neutral-200'
-                : 'bg-white/60 border-[#dfd1b4] text-[#736041] hover:text-[#3b2c14]'
+                ? 'bg-white/[0.03] border-white/10 text-[var(--theme-text-muted)] hover:text-[var(--theme-text-muted)]'
+                : 'bg-white/60 border-[var(--theme-border)] text-[var(--theme-text-muted)] hover:text-[var(--theme-accent-strong)]'
             }`}
           >
             <span
@@ -169,11 +169,11 @@ export const SurahScholarlyModal: React.FC<SurahScholarlyModalProps> = ({
             className={`py-2 px-3 rounded-2xl border text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all cursor-pointer ${
               activeTab === 'reason'
                 ? isDark
-                  ? 'bg-[#b99b66]/25 border-[#d4b475] text-[#f3e3be] shadow-xs'
-                  : 'bg-[#e8dbc0] border-[#9c7e47] text-[#3b2c14] shadow-xs'
+                  ? 'bg-[var(--theme-hero-accent)]/25 border-[var(--theme-border)] text-[var(--theme-hero-text)] shadow-xs'
+                  : 'bg-[var(--theme-surface)] border-[var(--theme-border)] text-[var(--theme-accent-strong)] shadow-xs'
                 : isDark
-                ? 'bg-white/[0.03] border-white/10 text-neutral-400 hover:text-neutral-200'
-                : 'bg-white/60 border-[#dfd1b4] text-[#736041] hover:text-[#3b2c14]'
+                ? 'bg-white/[0.03] border-white/10 text-[var(--theme-text-muted)] hover:text-[var(--theme-text-muted)]'
+                : 'bg-white/60 border-[var(--theme-border)] text-[var(--theme-text-muted)] hover:text-[var(--theme-accent-strong)]'
             }`}
           >
             <span
@@ -196,15 +196,15 @@ export const SurahScholarlyModal: React.FC<SurahScholarlyModalProps> = ({
             <div
               className={`rounded-2xl border p-6 text-center space-y-3 ${
                 isDark
-                  ? 'bg-[#201c16] border-[#b99b66]/30'
-                  : 'bg-[#f7f1e1] border-[#d5c39c]'
+                  ? 'bg-[var(--theme-hero-bg)] border-[var(--theme-accent)]/30'
+                  : 'bg-[var(--theme-surface)] border-[var(--theme-border)]'
               }`}
             >
               <div
                 className={`w-12 h-12 rounded-2xl border mx-auto flex items-center justify-center ${
                   isDark
-                    ? 'bg-[#b99b66]/15 border-[#b99b66]/35 text-[#e2c792]'
-                    : 'bg-[#ebe0c5] border-[#b39868] text-[#6b5226]'
+                    ? 'bg-[var(--theme-hero-accent)]/15 border-[var(--theme-accent)]/35 text-[var(--theme-hero-text)]'
+                    : 'bg-[var(--theme-surface)] border-[var(--theme-accent)] text-[var(--theme-text-muted)]'
                 }`}
               >
                 <ShieldCheck className="w-6 h-6" />
@@ -212,7 +212,7 @@ export const SurahScholarlyModal: React.FC<SurahScholarlyModalProps> = ({
 
               <p
                 className={`text-sm sm:text-base font-extrabold leading-relaxed ${
-                  isDark ? 'text-[#f2e5c7]' : 'text-[#3b2c14]'
+                  isDark ? 'text-[var(--theme-hero-text)]' : 'text-[var(--theme-accent-strong)]'
                 }`}
               >
                 {activeTab === 'virtue'
@@ -222,7 +222,7 @@ export const SurahScholarlyModal: React.FC<SurahScholarlyModalProps> = ({
 
               <p
                 className={`text-xs leading-relaxed max-w-md mx-auto ${
-                  isDark ? 'text-[#b5a689]' : 'text-[#6e5d40]'
+                  isDark ? 'text-[var(--theme-text-muted)]' : 'text-[var(--theme-text-muted)]'
                 }`}
               >
                 {activeTab === 'virtue'
@@ -236,10 +236,10 @@ export const SurahScholarlyModal: React.FC<SurahScholarlyModalProps> = ({
               {fullSurahRecords.length > 0 && (
                 <div className="space-y-3">
                   <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-amber-500" />
+                    <span className="w-2 h-2 rounded-full bg-[var(--theme-hero-accent)]" />
                     <h4
                       className={`text-xs sm:text-sm font-extrabold ${
-                        isDark ? 'text-[#e6cf9e]' : 'text-[#5c451e]'
+                        isDark ? 'text-[var(--theme-accent-strong)]' : 'text-[var(--theme-accent-strong)]'
                       }`}
                     >
                       {activeTab === 'virtue'
@@ -258,10 +258,10 @@ export const SurahScholarlyModal: React.FC<SurahScholarlyModalProps> = ({
               {specificAyatRecords.length > 0 && (
                 <div className="space-y-3">
                   <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                    <span className="w-2 h-2 rounded-full bg-[var(--theme-primary)]" />
                     <h4
                       className={`text-xs sm:text-sm font-extrabold ${
-                        isDark ? 'text-[#e6cf9e]' : 'text-[#5c451e]'
+                        isDark ? 'text-[var(--theme-accent-strong)]' : 'text-[var(--theme-accent-strong)]'
                       }`}
                     >
                       {activeTab === 'virtue'
@@ -283,12 +283,12 @@ export const SurahScholarlyModal: React.FC<SurahScholarlyModalProps> = ({
         <div
           className={`px-5 py-3 border-t text-[11px] flex items-center justify-between gap-2 shrink-0 ${
             isDark
-              ? 'bg-[#15130f] border-white/10 text-[#a89a7e]'
-              : 'bg-[#f5eedc] border-[#dfd1b4] text-[#6e5d40]'
+              ? 'bg-[var(--theme-hero-bg)] border-white/10 text-[var(--theme-text-muted)]'
+              : 'bg-[var(--theme-surface)] border-[var(--theme-border)] text-[var(--theme-text-muted)]'
           }`}
         >
           <div className="flex items-center gap-1.5 font-semibold">
-            <Info className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+            <Info className="w-3.5 h-3.5 text-[var(--theme-hero-accent)] shrink-0" />
             <span>
               المصادر المعتمدة: صحيح البخاري، صحيح مسلم، السنن والمسند، وتفاسير الطبري وابن كثير والقرطبي بأحكام المحققين.
             </span>
@@ -307,8 +307,8 @@ const ScholarlyRecordCard: React.FC<{
     <div
       className={`rounded-2xl border p-4 space-y-3 transition-colors ${
         isDark
-          ? 'bg-[#211d17] border-[#b99b66]/30'
-          : 'bg-[#faf6eb] border-[#d6c49e]'
+          ? 'bg-[var(--theme-hero-bg)] border-[var(--theme-accent)]/30'
+          : 'bg-[var(--theme-surface)] border-[var(--theme-border)]'
       }`}
     >
       {/* Scope Badge & Grade Badge */}
@@ -317,11 +317,11 @@ const ScholarlyRecordCard: React.FC<{
           className={`text-xs font-extrabold px-2.5 py-1 rounded-xl border ${
             record.scope === 'full-surah'
               ? isDark
-                ? 'bg-amber-500/15 border-amber-500/35 text-amber-200'
-                : 'bg-amber-100 border-amber-300 text-amber-950'
+                ? 'bg-[var(--theme-hero-accent)]/15 border-[var(--theme-accent)]/35 text-[var(--theme-hero-accent)]'
+                : 'bg-[var(--theme-accent-soft)] border-[var(--theme-accent)] text-[var(--theme-accent-strong)]'
               : isDark
-              ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-200'
-              : 'bg-emerald-100 border-emerald-300 text-emerald-950'
+              ? 'bg-[var(--theme-primary)]/15 border-[var(--theme-primary)]/35 text-[var(--theme-primary-text)]'
+              : 'bg-[var(--theme-primary-soft)] border-[var(--theme-primary)] text-[var(--theme-primary-text)]'
           }`}
         >
           {record.ayatScopeLabel}
@@ -330,8 +330,8 @@ const ScholarlyRecordCard: React.FC<{
         <span
           className={`inline-flex items-center gap-1 text-xs font-extrabold px-2.5 py-1 rounded-xl border ${
             isDark
-              ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
-              : 'bg-emerald-50 border-emerald-400 text-emerald-900'
+              ? 'bg-[var(--theme-primary)]/20 border-[var(--theme-primary)]/40 text-[var(--theme-primary-text)]'
+              : 'bg-[var(--theme-primary-soft)] border-[var(--theme-primary)] text-[var(--theme-primary-text)]'
           }`}
         >
           <CheckCircle2 className="w-3.5 h-3.5" />
@@ -342,7 +342,7 @@ const ScholarlyRecordCard: React.FC<{
       {/* Full Hadith / Narration Text */}
       <p
         className={`font-quran text-base sm:text-lg leading-[2.05] text-justify ${
-          isDark ? 'text-[#f5ebd6]' : 'text-[#1f1910]'
+          isDark ? 'text-[var(--theme-hero-text)]' : 'text-[var(--theme-text)]'
         }`}
       >
         {record.narrationText}
@@ -352,19 +352,19 @@ const ScholarlyRecordCard: React.FC<{
       <div
         className={`rounded-xl border p-3 text-xs space-y-1.5 ${
           isDark
-            ? 'bg-[#16130f] border-white/10 text-[#d8cbb0]'
-            : 'bg-[#f2ead7] border-[#d8c7a3] text-[#4a3b22]'
+            ? 'bg-[var(--theme-hero-bg)] border-white/10 text-[var(--theme-hero-text)]'
+            : 'bg-[var(--theme-surface)] border-[var(--theme-border)] text-[var(--theme-text)]'
         }`}
       >
         <div>
-          <span className="font-extrabold text-amber-600 dark:text-amber-300">
+          <span className="font-extrabold text-[var(--theme-accent-strong)] dark:text-[var(--theme-hero-accent)]">
             الصحابي الراوي:{' '}
           </span>
           <span className="font-semibold">{record.companionNarrator}</span>
         </div>
 
         <div>
-          <span className="font-extrabold text-amber-600 dark:text-amber-300">
+          <span className="font-extrabold text-[var(--theme-accent-strong)] dark:text-[var(--theme-hero-accent)]">
             المصدر الأصلي ورقم الحديث:{' '}
           </span>
           <span className="font-semibold">
@@ -373,20 +373,20 @@ const ScholarlyRecordCard: React.FC<{
         </div>
 
         <div>
-          <span className="font-extrabold text-amber-600 dark:text-amber-300">
+          <span className="font-extrabold text-[var(--theme-accent-strong)] dark:text-[var(--theme-hero-accent)]">
             حكم العالم المصحح / المحسن:{' '}
           </span>
           <span className="font-semibold">{record.gradingScholarAndRef}</span>
         </div>
 
         {record.note && (
-          <div className="rounded-lg border border-amber-500/50 bg-amber-500/10 p-2.5 font-semibold leading-relaxed">
+          <div className="rounded-lg border border-[var(--theme-accent)]/50 bg-[var(--theme-hero-accent)]/10 p-2.5 font-semibold leading-relaxed">
             {record.note}
           </div>
         )}
 
         <div className="pt-1 border-t border-black/10 dark:border-white/10 flex items-center gap-1.5 text-[11px] opacity-85">
-          <BookOpen className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+          <BookOpen className="w-3.5 h-3.5 text-[var(--theme-hero-accent)] shrink-0" />
           <span>مرجع التوثيق والتحقق: {record.verificationReference}</span>
         </div>
       </div>

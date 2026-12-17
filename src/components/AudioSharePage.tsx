@@ -135,29 +135,29 @@ function SegmentTextCard({
   return (
     <section
       aria-label={displayKind ? audioShareDisplayLabel(displayKind, segment, pages) : 'نص المقطع'}
-      className="rounded-2xl border border-[#c9a45c]/60 bg-[#fffaf0] overflow-hidden text-right"
+      className="rounded-2xl border border-[var(--theme-accent)]/60 bg-[var(--theme-surface)] overflow-hidden text-right"
     >
-      <div className="flex items-center gap-2.5 px-4 py-2.5 bg-[#0f2e26] text-[#f5f0df]">
-        <img src={AUDIO_SHARE_LOGO_SRC} alt="" className="w-8 h-8 rounded-full object-cover border border-[#c9a45c] shrink-0" />
+      <div className="flex items-center gap-2.5 px-4 py-2.5 bg-[var(--theme-hero-bg)] text-[var(--theme-hero-text)]">
+        <img src={AUDIO_SHARE_LOGO_SRC} alt="" className="w-8 h-8 rounded-full object-cover border border-[var(--theme-accent)] shrink-0" />
         <div className="min-w-0">
           <div className="text-[13px] font-extrabold leading-5 truncate">
             {displayKind ? audioShareDisplayLabel(displayKind, segment, pages) : audioShareRangeLabel(segment)}
           </div>
-          <div className="text-[11px] leading-4 text-[#d8c690] truncate">
+          <div className="text-[11px] leading-4 text-[var(--theme-hero-text)] truncate">
             {AUDIO_SHARE_APP_NAME} — بصوت {segment.reciter.name} — {segment.riwayahName}
           </div>
         </div>
       </div>
       {displayKind === 'surah' && (
-        <div className="mx-4 mt-3 rounded-xl border border-[#c9a45c]/70 bg-[#f7ecd2] py-2 text-center">
-          <span className="font-quran text-xl text-[#7a5c1e]">﴿ سورة {segment.surahName} ﴾</span>
+        <div className="mx-4 mt-3 rounded-xl border border-[var(--theme-accent)]/70 bg-[var(--theme-surface)] py-2 text-center">
+          <span className="font-quran text-xl text-[var(--theme-text-muted)]">﴿ سورة {segment.surahName} ﴾</span>
         </div>
       )}
       <div ref={scrollRef} className={`px-4 py-3 overflow-y-auto ${compact ? 'max-h-44' : 'max-h-80'}`}>
         {textError ? (
           <div className="text-center space-y-3">
             <p className="leading-8">تعذّر تحميل بيانات المصحف حالياً. اذكر الله وصلِّ على النبي ﷺ، ثم أعد المحاولة</p>
-            <button type="button" onClick={onRetry} className="px-4 py-2 rounded-xl bg-[#1b8a4e] text-white font-bold cursor-pointer">
+            <button type="button" onClick={onRetry} className="px-4 py-2 rounded-xl bg-[var(--theme-primary)] text-[var(--theme-on-primary)] font-bold cursor-pointer">
               إعادة المحاولة
             </button>
           </div>
@@ -165,10 +165,10 @@ function SegmentTextCard({
           groups.map((group) => (
             <div key={group.page}>
               {showPageSeparators && (
-                <div className="flex items-center gap-2 my-2 text-[11px] font-bold text-[#8b734b]">
-                  <span className="flex-1 border-t border-[#c9a45c]/50" />
+                <div className="flex items-center gap-2 my-2 text-[11px] font-bold text-[var(--theme-text-muted)]">
+                  <span className="flex-1 border-t border-[var(--theme-accent)]/50" />
                   صفحة {toArabicDigits(group.page)} من المصحف
-                  <span className="flex-1 border-t border-[#c9a45c]/50" />
+                  <span className="flex-1 border-t border-[var(--theme-accent)]/50" />
                 </div>
               )}
               <p className={`font-quran text-center ${compact ? 'text-[19px] leading-[2.1]' : 'text-[23px] leading-[2.25]'}`}>
@@ -176,16 +176,16 @@ function SegmentTextCard({
                   <span
                     key={a.number}
                     data-share-ayah={a.number}
-                    className={isCurrent(a) ? 'bg-[#c4ae78]/35 rounded-md px-0.5 text-[#145c34]' : undefined}
+                    className={isCurrent(a) ? 'bg-[var(--theme-surface-alt)]/35 rounded-md px-0.5 text-[var(--theme-text-muted)]' : undefined}
                   >
-                    {a.text} <span className="text-[#8b734b]">﴿{toArabicDigits(a.number)}﴾</span>{' '}
+                    {a.text} <span className="text-[var(--theme-text-muted)]">﴿{toArabicDigits(a.number)}﴾</span>{' '}
                   </span>
                 ))}
               </p>
             </div>
           ))
         ) : (
-          <p className="text-center text-[#6e716c]">جارٍ تحميل نص المقطع من المصحف المصدّق…</p>
+          <p className="text-center text-[var(--theme-text-muted)]">جارٍ تحميل نص المقطع من المصحف المصدّق…</p>
         )}
       </div>
     </section>
@@ -459,9 +459,15 @@ export function AudioSharePage({ onOpenApp }: { onOpenApp: () => void }) {
       canvas.height = height;
       const ctx = canvas.getContext('2d');
       if (!ctx) throw new Error('no canvas');
-      ctx.fillStyle = '#0f2e26';
+      const themeVar = (name: string, fallback: string) =>
+        getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+      const heroBg = themeVar('--theme-hero-bg', '#0f2e26');
+      const heroAccent = themeVar('--theme-hero-accent', '#c9a45c');
+      const heroText = themeVar('--theme-hero-text', '#fffaf0');
+      const heroMuted = themeVar('--theme-hero-muted', '#f5f0df');
+      ctx.fillStyle = heroBg;
       ctx.fillRect(0, 0, width, height);
-      ctx.strokeStyle = '#c9a45c';
+      ctx.strokeStyle = heroAccent;
       ctx.lineWidth = 6;
       ctx.strokeRect(24, 24, width - 48, height - 48);
 
@@ -471,7 +477,7 @@ export function AudioSharePage({ onOpenApp }: { onOpenApp: () => void }) {
       // الشعار دائرته في رسمه وما حولها شفاف، فيُرسم كما هو بلا قص دائري مكرر
       ctx.drawImage(logo, 528, 58, 144, 144);
 
-      ctx.fillStyle = '#f5f0df';
+      ctx.fillStyle = heroMuted;
       ctx.textAlign = 'center';
       ctx.font = 'bold 50px Cairo, sans-serif';
       ctx.fillText(AUDIO_SHARE_APP_NAME, 600, 262);
@@ -479,7 +485,7 @@ export function AudioSharePage({ onOpenApp }: { onOpenApp: () => void }) {
       ctx.fillText(audioShareDisplayLabel(displayKind, segment, pages), 600, 330);
       ctx.font = '36px Cairo, sans-serif';
       ctx.fillText(`بصوت ${segment.reciter.name} — ${segment.riwayahName}`, 600, 392);
-      ctx.strokeStyle = '#c9a45c';
+      ctx.strokeStyle = heroAccent;
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(120, 428);
@@ -487,14 +493,14 @@ export function AudioSharePage({ onOpenApp }: { onOpenApp: () => void }) {
       ctx.stroke();
 
       // نص الآية أو السورة أو الصفحة بخط المصحف
-      ctx.fillStyle = '#fffaf0';
+      ctx.fillStyle = heroText;
       ctx.font = `${fontSize}px UthmanicHafs, serif`;
       shownLines.forEach((line, i) => {
         ctx.fillText(line, 600, headerHeight + (i + 1) * lineHeight - fontSize * 0.55);
       });
 
       const footerY = height - footerHeight + 56;
-      ctx.fillStyle = '#c9a45c';
+      ctx.fillStyle = heroAccent;
       ctx.font = '30px Cairo, sans-serif';
       ctx.fillText(
         truncated
@@ -522,15 +528,15 @@ export function AudioSharePage({ onOpenApp }: { onOpenApp: () => void }) {
 
   if (!segment) {
     return (
-      <div dir="rtl" className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: '#0f2e26' }}>
-        <div className="w-full max-w-md rounded-3xl bg-[#fffdf9] text-[#1f2421] p-6 text-center space-y-4 shadow-2xl">
+      <div dir="rtl" className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: 'var(--theme-hero-bg)' }}>
+        <div className="w-full max-w-md rounded-3xl bg-[var(--theme-surface)] text-[var(--theme-text)] p-6 text-center space-y-4 shadow-2xl">
           <img src={AUDIO_SHARE_LOGO_SRC} alt={`شعار ${AUDIO_SHARE_APP_NAME}`} className="w-20 h-20 mx-auto object-contain" />
           <h1 className="text-xl font-extrabold">{AUDIO_SHARE_APP_NAME}</h1>
           <p className="flex items-start gap-2 text-right text-[15px] leading-7">
-            <AlertTriangle className="w-5 h-5 shrink-0 mt-1 text-amber-600" />
+            <AlertTriangle className="w-5 h-5 shrink-0 mt-1 text-[var(--theme-accent-strong)]" />
             <span>{resolution.ok ? '' : resolution.reason}</span>
           </p>
-          <button type="button" onClick={onOpenApp} className="w-full py-3 rounded-xl bg-[#1b8a4e] text-white font-bold cursor-pointer">
+          <button type="button" onClick={onOpenApp} className="w-full py-3 rounded-xl bg-[var(--theme-primary)] text-[var(--theme-on-primary)] font-bold cursor-pointer">
             فتح تطبيق {AUDIO_SHARE_APP_NAME}
           </button>
         </div>
@@ -545,13 +551,13 @@ export function AudioSharePage({ onOpenApp }: { onOpenApp: () => void }) {
   // بالشعار والقارئ والسورة وزر تشغيل كبير ومحاولة تشغيل فوري.
   if (isEmbed) {
     return (
-      <div dir="rtl" className="min-h-screen flex items-center justify-center p-3" style={{ backgroundColor: '#0f2e26' }}>
+      <div dir="rtl" className="min-h-screen flex items-center justify-center p-3" style={{ backgroundColor: 'var(--theme-hero-bg)' }}>
         <audio ref={audioRef} preload="auto" autoPlay playsInline onEnded={handleEnded} onError={() => setPlayerState('error')} />
-        <div className="w-full max-w-md rounded-3xl bg-[#fffdf9] text-[#1f2421] p-5 shadow-2xl text-center space-y-3">
+        <div className="w-full max-w-md rounded-3xl bg-[var(--theme-surface)] text-[var(--theme-text)] p-5 shadow-2xl text-center space-y-3">
           <img src={AUDIO_SHARE_LOGO_SRC} alt={`شعار ${AUDIO_SHARE_APP_NAME}`} className="w-16 h-16 mx-auto object-contain" />
           <div className="font-extrabold">{AUDIO_SHARE_APP_NAME}</div>
           <h1 className="text-lg font-extrabold">{audioShareRangeLabel(segment)}</h1>
-          <p className="text-sm font-bold text-[#1b8a4e]">بصوت {segment.reciter.name} — {segment.riwayahName}</p>
+          <p className="text-sm font-bold text-[var(--theme-primary-text)]">بصوت {segment.reciter.name} — {segment.riwayahName}</p>
           <SegmentTextCard
             segment={segment}
             ayahTexts={ayahTexts}
@@ -566,7 +572,7 @@ export function AudioSharePage({ onOpenApp }: { onOpenApp: () => void }) {
             type="button"
             onClick={handleToggle}
             aria-label={playerState === 'playing' ? 'إيقاف مؤقت' : 'تشغيل المقطع'}
-            className="w-20 h-20 rounded-full bg-[#1b8a4e] hover:bg-[#177a42] active:scale-95 text-white flex items-center justify-center shadow-xl cursor-pointer transition-all mx-auto"
+            className="w-20 h-20 rounded-full bg-[var(--theme-primary)] hover:bg-[var(--theme-hero-bg)] active:scale-95 text-[var(--theme-on-primary)] flex items-center justify-center shadow-xl cursor-pointer transition-all mx-auto"
           >
             {playerState === 'playing' ? <Pause className="w-9 h-9" /> : <Play className="w-9 h-9 -mr-1" />}
           </button>
@@ -577,7 +583,7 @@ export function AudioSharePage({ onOpenApp }: { onOpenApp: () => void }) {
             {playerState === 'error' && 'تعذّر بث المقطع حالياً'}
             {playerState === 'idle' && (autoplayBlocked ? 'اضغط للتشغيل الفوري' : 'جارٍ التجهيز…')}
           </div>
-          <a href={pageUrl} target="_blank" rel="noreferrer" className="block text-xs font-bold text-[#1b8a4e] underline">
+          <a href={pageUrl} target="_blank" rel="noreferrer" className="block text-xs font-bold text-[var(--theme-primary-text)] underline">
             فتح البطاقة كاملة في {AUDIO_SHARE_APP_NAME}
           </a>
         </div>
@@ -586,19 +592,19 @@ export function AudioSharePage({ onOpenApp }: { onOpenApp: () => void }) {
   }
 
   return (
-    <div dir="rtl" className="min-h-screen flex items-start sm:items-center justify-center p-4 py-8" style={{ backgroundColor: '#0f2e26' }}>
+    <div dir="rtl" className="min-h-screen flex items-start sm:items-center justify-center p-4 py-8" style={{ backgroundColor: 'var(--theme-hero-bg)' }}>
       <audio ref={audioRef} preload="auto" autoPlay playsInline onEnded={handleEnded} onError={() => setPlayerState('error')} />
-      <div className="w-full max-w-lg rounded-3xl bg-[#fffdf9] text-[#1f2421] p-6 shadow-2xl space-y-5">
+      <div className="w-full max-w-lg rounded-3xl bg-[var(--theme-surface)] text-[var(--theme-text)] p-6 shadow-2xl space-y-5">
         <div className="text-center space-y-2">
           <img src={AUDIO_SHARE_LOGO_SRC} alt={`شعار ${AUDIO_SHARE_APP_NAME}`} className="w-24 h-24 mx-auto object-contain" />
           <div className="text-lg font-extrabold">{AUDIO_SHARE_APP_NAME}</div>
-          <div className="text-xs text-[#6e716c]">وقف لوجه الله تعالى — صدقة جارية</div>
+          <div className="text-xs text-[var(--theme-text-muted)]">وقف لوجه الله تعالى — صدقة جارية</div>
         </div>
 
         <div className="text-center space-y-1">
           <h1 className="text-2xl font-extrabold">{audioShareRangeLabel(segment)}</h1>
-          <p className="text-[16px] font-bold text-[#1b8a4e]">بصوت {segment.reciter.name}</p>
-          <p className="text-sm text-[#6e716c]">{segment.riwayahName}</p>
+          <p className="text-[16px] font-bold text-[var(--theme-primary-text)]">بصوت {segment.reciter.name}</p>
+          <p className="text-sm text-[var(--theme-text-muted)]">{segment.riwayahName}</p>
         </div>
 
         <div className="flex flex-col items-center gap-3">
@@ -606,11 +612,11 @@ export function AudioSharePage({ onOpenApp }: { onOpenApp: () => void }) {
             type="button"
             onClick={handleToggle}
             aria-label={playerState === 'playing' ? 'إيقاف مؤقت' : 'تشغيل المقطع'}
-            className="w-24 h-24 rounded-full bg-[#1b8a4e] hover:bg-[#177a42] active:scale-95 text-white flex items-center justify-center shadow-xl cursor-pointer transition-all"
+            className="w-24 h-24 rounded-full bg-[var(--theme-primary)] hover:bg-[var(--theme-hero-bg)] active:scale-95 text-[var(--theme-on-primary)] flex items-center justify-center shadow-xl cursor-pointer transition-all"
           >
             {playerState === 'playing' ? <Pause className="w-11 h-11" /> : <Play className="w-11 h-11 -mr-1" />}
           </button>
-          <div className="text-sm font-bold text-[#1f2421]" aria-live="polite">
+          <div className="text-sm font-bold text-[var(--theme-text)]" aria-live="polite">
             {playerState === 'playing' &&
               (segment.mode === 'ayahs'
                 ? `يُبثّ الآن: الآية ${toArabicDigits(currentAyahNumber)} من ${toArabicDigits(segment.params.toAyah)}`
@@ -640,18 +646,18 @@ export function AudioSharePage({ onOpenApp }: { onOpenApp: () => void }) {
           playerState={playerState}
         />
 
-        <p className="text-center text-xs leading-6 text-[#6e716c]">
+        <p className="text-center text-xs leading-6 text-[var(--theme-text-muted)]">
           يُبثّ المقطع من مصدره الأصلي{' '}
-          <a href={segment.sourceUrl} target="_blank" rel="noreferrer" className="font-bold text-[#1b8a4e] underline">
+          <a href={segment.sourceUrl} target="_blank" rel="noreferrer" className="font-bold text-[var(--theme-primary-text)] underline">
             {segment.sourceName}
           </a>{' '}
           على حدود آيات كاملة، دون نسخ أو اقتطاع ملف.
         </p>
 
-        {notice && <p className="text-center text-sm font-bold text-[#1b8a4e]" aria-live="polite">{notice}</p>}
+        {notice && <p className="text-center text-sm font-bold text-[var(--theme-primary-text)]" aria-live="polite">{notice}</p>}
 
         <div className="grid grid-cols-2 gap-3">
-          <button type="button" onClick={handleShare} className="flex items-center justify-center gap-2 py-3 rounded-xl bg-[#1b8a4e] text-white font-bold cursor-pointer">
+          <button type="button" onClick={handleShare} className="flex items-center justify-center gap-2 py-3 rounded-xl bg-[var(--theme-primary)] text-[var(--theme-on-primary)] font-bold cursor-pointer">
             <Share2 className="w-5 h-5" /> مشاركة البطاقة
           </button>
           <button type="button" onClick={handleDownloadPreviewImage} className="flex items-center justify-center gap-2 py-3 rounded-xl bg-black/5 font-bold cursor-pointer">
@@ -662,33 +668,33 @@ export function AudioSharePage({ onOpenApp }: { onOpenApp: () => void }) {
           <a
             href={`https://wa.me/?text=${encodeURIComponent(formatAudioShareText(segment, pageUrl))}`}
             target="_blank" rel="noreferrer"
-            className="py-2.5 rounded-xl bg-[#e7f6ec] text-[#177a42]"
+            className="py-2.5 rounded-xl bg-[var(--theme-surface)] text-[var(--theme-text-muted)]"
           >
             واتساب
           </a>
           <a
             href={`https://t.me/share/url?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(formatAudioShareText(segment, pageUrl))}`}
             target="_blank" rel="noreferrer"
-            className="py-2.5 rounded-xl bg-[#e8f2fb] text-[#1d6fb8]"
+            className="py-2.5 rounded-xl bg-[var(--theme-surface)] text-[var(--theme-text-muted)]"
           >
             تيليغرام
           </a>
           <a
             href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`}
             target="_blank" rel="noreferrer"
-            className="py-2.5 rounded-xl bg-[#e9eefb] text-[#2b4c9b]"
+            className="py-2.5 rounded-xl bg-[var(--theme-surface)] text-[var(--theme-text-muted)]"
           >
             فيسبوك
           </a>
           <a
             href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(formatAudioShareText(segment, pageUrl))}`}
             target="_blank" rel="noreferrer"
-            className="py-2.5 rounded-xl bg-black/5 text-[#1f2421]"
+            className="py-2.5 rounded-xl bg-black/5 text-[var(--theme-text)]"
           >
             X
           </a>
         </div>
-        <button type="button" onClick={onOpenApp} className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border border-[#d5d3cb] font-bold cursor-pointer">
+        <button type="button" onClick={onOpenApp} className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border border-[var(--theme-border)] font-bold cursor-pointer">
           <Home className="w-5 h-5" /> فتح تطبيق {AUDIO_SHARE_APP_NAME}
         </button>
       </div>

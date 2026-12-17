@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   X,
   Clock,
@@ -22,7 +22,11 @@ import {
   calculatePrayerTimes,
   resolveCityTimeZone,
   calculateQibla,
-  formatRemainingTime
+  formatRemainingTime,
+  ClockFormat,
+  getSavedClockFormat,
+  saveClockFormat,
+  formatClockTime
 } from '../utils/prayerTimes';
 import { toArabicDigits } from '../utils/arabicNumbers';
 import { RuhCardEmblem } from './RuhCardEmblem';
@@ -105,6 +109,11 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
   const [gpsStatusMessage, setGpsStatusMessage] = useState<{ type: 'info' | 'warning'; text: string } | null>(null);
   const [gpsGuidance, setGpsGuidance] = useState<LocationErrorGuidance | null>(null);
   const [activeTab, setActiveTab] = useState<'schedule' | 'qibla' | 'settings'>('schedule');
+  const [clockFormat, setClockFormat] = useState<ClockFormat>(() => getSavedClockFormat());
+  const handleSelectClockFormat = (format: ClockFormat) => {
+    setClockFormat(format);
+    saveClockFormat(format);
+  };
 
   const [now, setNow] = useState<Date>(new Date());
 
@@ -132,13 +141,25 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
   const lat = customCoords ? customCoords.lat : selectedCity.lat;
   const lng = customCoords ? customCoords.lng : selectedCity.lng;
 
-  const { prayers, nextPrayer, remainingSeconds, highLatitudeNoteAr } = calculatePrayerTimes(lat, lng, now, {
-    methodId: calcMethod,
-    asrMethodId: asrMethod,
-    timeZone: customCoords ? undefined : resolveCityTimeZone(selectedCity)
-  });
+  // الحساب الفلكي مرة كل دقيقة لا كل ثانية؛ العدّاد وحده
+  // يتحدث بالثانية من وقت الصلاة القادمة المحسوب، فلا تعاد
+  // حسابات المواقيت ولا رسم النافذة ثقيلاً مع كل نبضة.
+  const nowMinute = Math.floor(now.getTime() / 60000);
+  const cityTimeZone = customCoords ? undefined : resolveCityTimeZone(selectedCity);
+  const summary = useMemo(
+    () => calculatePrayerTimes(lat, lng, new Date(nowMinute * 60000), {
+      methodId: calcMethod,
+      asrMethodId: asrMethod,
+      timeZone: cityTimeZone
+    }),
+    [lat, lng, nowMinute, calcMethod, asrMethod, cityTimeZone]
+  );
+  const { prayers, nextPrayer, highLatitudeNoteAr } = summary;
+  const remainingSeconds = nextPrayer
+    ? Math.max(0, Math.floor((nextPrayer.timestamp - now.getTime()) / 1000))
+    : summary.remainingSeconds;
 
-  const qiblaInfo = calculateQibla(lat, lng);
+  const qiblaInfo = useMemo(() => calculateQibla(lat, lng), [lat, lng]);
   // الخطوة 8: الحارس نفسه في شاشة القبلة؛ داخل مكة لا تُعرض زاوية
   // اعتباطية من إحداثيات مركز المدينة القريبة من الكعبة.
   const isInMakkah = qiblaInfo.distanceKm < 15;
@@ -236,24 +257,24 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
   return (
     <div
       dir="rtl"
-      className="fixed inset-0 z-50 bg-[#F6F2E9] dark:bg-[#0C1815] text-[#1C1B18] dark:text-[#F6F2E9] overflow-y-auto overflow-x-hidden flex flex-col animate-fade-in font-sans transition-colors"
+      className="fixed inset-0 z-50 bg-[var(--theme-bg)] dark:bg-[var(--theme-bg)] text-[var(--theme-text)] dark:text-[var(--theme-text)] overflow-y-auto overflow-x-hidden flex flex-col animate-fade-in font-sans transition-colors"
       role="dialog"
       aria-modal="true"
         data-dialog-variant="fullscreen"
       aria-labelledby="prayer-times-title"
     >
       {/* ترويسة الصفحة الثابتة */}
-      <header className="sticky top-0 z-30 bg-[#0F2E26]/95 dark:bg-[#10201C]/95 backdrop-blur-md border-b border-[#D8D1C0] px-3 sm:px-6 py-3 shadow-md">
+      <header className="sticky top-0 z-30 bg-[var(--theme-hero-bg)]/95 dark:bg-[var(--theme-hero-bg)]/95 backdrop-blur-md border-b border-[var(--theme-border)] px-3 sm:px-6 py-3 shadow-md">
         <div className="max-w-4xl mx-auto flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] text-xs font-bold flex items-center gap-1.5 border border-[#C59B27]/55 transition shrink-0 rwr-focus"
+              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-hero-text)] text-xs font-bold flex items-center gap-1.5 border border-[var(--theme-hero-accent)]/55 transition shrink-0 rwr-focus"
               title="العودة للرئيسية"
               aria-label="العودة للرئيسية"
             >
-              <ArrowRight className="w-4 h-4 text-[#C59B27]" />
+              <ArrowRight className="w-4 h-4 text-[var(--theme-hero-accent)]" />
               <span>العودة</span>
             </button>
 
@@ -262,11 +283,11 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
             <div className="min-w-0 flex-1">
               <h3
                 id="prayer-times-title"
-                className="font-bold text-sm sm:text-base text-[#F6F2E9] font-surah-title truncate"
+                className="font-bold text-sm sm:text-base text-[var(--theme-hero-text)] font-surah-title truncate"
               >
                 مواقيت الصلوات الخمس والقبلة
               </h3>
-              <p className="text-[11px] text-[#B8B3A6] font-medium truncate">
+              <p className="text-[11px] text-[var(--theme-hero-muted)] font-medium truncate">
                 حساب فلكي محلي دقيق دون إنترنت • اتجاه القبلة لكافة مدن العالم
               </p>
             </div>
@@ -275,7 +296,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-xl flex items-center justify-center bg-white/10 text-[#B8B3A6] hover:bg-[#A82A2A]/25 hover:text-red-300 transition rwr-focus shrink-0"
+            className="w-9 h-9 rounded-xl flex items-center justify-center bg-white/10 text-[var(--theme-hero-muted)] hover:bg-[#A82A2A]/25 hover:text-red-300 transition rwr-focus shrink-0"
             title="إغلاق النافذة"
             data-dialog-close
             aria-label="إغلاق النافذة"
@@ -288,14 +309,14 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
       {/* محتوى الصفحة الكاملة القابل للتمرير */}
       <main className="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4">
         {/* شريط التبويبات المتجاوب */}
-        <div className="p-2 rounded-2xl border border-[#D8D1C0] dark:border-[#243B34] bg-[#FAF7F0] dark:bg-[#0F2E26]/80 grid grid-cols-3 gap-1.5 sm:gap-2">
+        <div className="p-2 rounded-2xl border border-[var(--theme-border)] dark:border-[var(--theme-border)] bg-[var(--theme-surface)] dark:bg-[var(--theme-surface)] grid grid-cols-3 gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={() => setActiveTab('schedule')}
             className={`py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1.5 rwr-focus min-h-[40px] ${
               activeTab === 'schedule'
-                ? 'bg-[#047857] text-[#F6F2E9] shadow-xs ring-1 ring-[#C59B27]/50'
-                : 'bg-[#F6F2E9] dark:bg-[#0C1815] text-[#1C1B18] dark:text-[#B8B3A6] hover:text-[#0F2E26] dark:hover:text-[#F6F2E9]'
+                ? 'bg-[var(--theme-primary)] text-[var(--theme-hero-text)] shadow-xs ring-1 ring-[var(--theme-hero-accent)]/50'
+                : 'bg-[var(--theme-bg)] dark:bg-[var(--theme-bg)] text-[var(--theme-text)] dark:text-[var(--theme-text-muted)] hover:text-[var(--theme-text-heading)] dark:hover:text-[var(--theme-hero-text)]'
             }`}
           >
             <Clock className="w-3.5 h-3.5 shrink-0" />
@@ -307,8 +328,8 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
             onClick={() => setActiveTab('qibla')}
             className={`py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1.5 rwr-focus min-h-[40px] ${
               activeTab === 'qibla'
-                ? 'bg-[#047857] text-[#F6F2E9] shadow-xs ring-1 ring-[#C59B27]/50'
-                : 'bg-[#F6F2E9] dark:bg-[#0C1815] text-[#1C1B18] dark:text-[#B8B3A6] hover:text-[#0F2E26] dark:hover:text-[#F6F2E9]'
+                ? 'bg-[var(--theme-primary)] text-[var(--theme-hero-text)] shadow-xs ring-1 ring-[var(--theme-hero-accent)]/50'
+                : 'bg-[var(--theme-bg)] dark:bg-[var(--theme-bg)] text-[var(--theme-text)] dark:text-[var(--theme-text-muted)] hover:text-[var(--theme-text-heading)] dark:hover:text-[var(--theme-hero-text)]'
             }`}
           >
             <Compass className="w-3.5 h-3.5 shrink-0" />
@@ -320,8 +341,8 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
             onClick={() => setActiveTab('settings')}
             className={`py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1.5 rwr-focus min-h-[40px] ${
               activeTab === 'settings'
-                ? 'bg-[#047857] text-[#F6F2E9] shadow-xs ring-1 ring-[#C59B27]/50'
-                : 'bg-[#F6F2E9] dark:bg-[#0C1815] text-[#1C1B18] dark:text-[#B8B3A6] hover:text-[#0F2E26] dark:hover:text-[#F6F2E9]'
+                ? 'bg-[var(--theme-primary)] text-[var(--theme-hero-text)] shadow-xs ring-1 ring-[var(--theme-hero-accent)]/50'
+                : 'bg-[var(--theme-bg)] dark:bg-[var(--theme-bg)] text-[var(--theme-text)] dark:text-[var(--theme-text-muted)] hover:text-[var(--theme-text-heading)] dark:hover:text-[var(--theme-hero-text)]'
             }`}
           >
             <Sliders className="w-3.5 h-3.5 shrink-0" />
@@ -341,10 +362,10 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
           )}
 
           {/* شريط اختيار الدولة والمحافظة والمدينة وتحديد الموقع الجغرافي */}
-          <div className="bg-[#FAF7F0] dark:bg-[#0F2E26]/80 border border-[#D8D1C0] dark:border-[#243B34] rounded-2xl p-3 space-y-2.5">
+          <div className="bg-[var(--theme-surface)] dark:bg-[var(--theme-surface)] border border-[var(--theme-border)] dark:border-[var(--theme-border)] rounded-2xl p-3 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs text-[#1C1B18] dark:text-[#F6F2E9] font-bold">
-                <MapPin className="w-4 h-4 text-[#047857] dark:text-[#D4AF47] shrink-0" />
+              <div className="flex items-center gap-2 text-xs text-[var(--theme-text)] dark:text-[var(--theme-text)] font-bold">
+                <MapPin className="w-4 h-4 text-[var(--theme-primary-text)] shrink-0" />
                 <span>
                   الموقع الحالي: {isUsingGPS ? 'موقعي الجغرافي (GPS)' : `${selectedCity.name} (${selectedCity.country})`}
                 </span>
@@ -353,9 +374,9 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
               <button
                 type="button"
                 onClick={handleRequestGPS}
-                className="px-3 py-1.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] text-xs font-bold flex items-center gap-1.5 transition active:scale-95 shrink-0 rwr-focus min-h-[36px] cursor-pointer"
+                className="px-3 py-1.5 rounded-xl bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-hero-text)] text-xs font-bold flex items-center gap-1.5 transition active:scale-95 shrink-0 rwr-focus min-h-[36px] cursor-pointer"
               >
-                <Navigation className="w-3.5 h-3.5 text-[#7A5A12] dark:text-[#D4AF47] shrink-0" />
+                <Navigation className="w-3.5 h-3.5 text-[var(--theme-accent-strong)] shrink-0" />
                 <span>تحديد الموقع (GPS)</span>
               </button>
             </div>
@@ -371,7 +392,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
                   const firstCity = firstGov.cities[0];
                   handleSelectArabManual(nextCountry.id, firstGov.id, firstCity.id);
                 }}
-                className="bg-[#F6F2E9] dark:bg-[#0C1815] text-[#0F2E26] dark:text-[#F6F2E9] border border-[#D8D1C0] dark:border-[#D4AF47]/40 rounded-xl px-2.5 py-2 text-xs font-bold focus:outline-none cursor-pointer rwr-focus"
+                className="bg-[var(--theme-bg)] dark:bg-[var(--theme-bg)] text-[var(--theme-text-heading)] dark:text-[var(--theme-text)] border border-[var(--theme-border)] dark:border-[var(--theme-accent)]/40 rounded-xl px-2.5 py-2 text-xs font-bold focus:outline-none cursor-pointer rwr-focus"
               >
                 {ARAB_COUNTRIES.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -388,7 +409,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
                   if (!nextGov) return;
                   handleSelectArabManual(activeArabCountry.id, nextGov.id, nextGov.cities[0].id);
                 }}
-                className="bg-[#F6F2E9] dark:bg-[#0C1815] text-[#0F2E26] dark:text-[#F6F2E9] border border-[#D8D1C0] dark:border-[#D4AF47]/40 rounded-xl px-2.5 py-2 text-xs font-bold focus:outline-none cursor-pointer rwr-focus"
+                className="bg-[var(--theme-bg)] dark:bg-[var(--theme-bg)] text-[var(--theme-text-heading)] dark:text-[var(--theme-text)] border border-[var(--theme-border)] dark:border-[var(--theme-accent)]/40 rounded-xl px-2.5 py-2 text-xs font-bold focus:outline-none cursor-pointer rwr-focus"
               >
                 {activeArabCountry.governorates.map((g) => (
                   <option key={g.id} value={g.id}>
@@ -403,7 +424,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
                 onChange={(e) => {
                   handleSelectArabManual(activeArabCountry.id, activeArabGov.id, e.target.value);
                 }}
-                className="bg-[#F6F2E9] dark:bg-[#0C1815] text-[#0F2E26] dark:text-[#F6F2E9] border border-[#D8D1C0] dark:border-[#D4AF47]/40 rounded-xl px-2.5 py-2 text-xs font-bold focus:outline-none cursor-pointer rwr-focus"
+                className="bg-[var(--theme-bg)] dark:bg-[var(--theme-bg)] text-[var(--theme-text-heading)] dark:text-[var(--theme-text)] border border-[var(--theme-border)] dark:border-[var(--theme-accent)]/40 rounded-xl px-2.5 py-2 text-xs font-bold focus:outline-none cursor-pointer rwr-focus"
               >
                 {activeArabGov.cities.map((ct) => (
                   <option key={ct.id} value={ct.id}>
@@ -414,9 +435,9 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
             </div>
 
             {gpsGuidance && (
-              <div className="rounded-xl border border-[#C59B27]/50 bg-[#C59B27]/12 p-3 space-y-2 text-xs text-[#0F2E26] dark:text-[#F6F2E9]">
+              <div className="rounded-xl border border-[var(--theme-hero-accent)]/50 bg-[var(--theme-hero-accent)]/12 p-3 space-y-2 text-xs text-[var(--theme-text-heading)] dark:text-[var(--theme-text)]">
                 <div className="flex items-start gap-2 font-bold">
-                  <AlertCircle className="w-4 h-4 text-[#7A5A12] dark:text-[#D4AF47] shrink-0 mt-0.5" />
+                  <AlertCircle className="w-4 h-4 text-[var(--theme-accent-strong)] shrink-0 mt-0.5" />
                   <div>
                     <p>{gpsGuidance.title}</p>
                     <p className="font-normal opacity-90 mt-0.5">{gpsGuidance.summary}</p>
@@ -431,14 +452,14 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
                   <button
                     type="button"
                     onClick={handleRequestGPS}
-                    className="px-3 py-1.5 rounded-lg bg-[#047857] text-white text-xs font-bold cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-[var(--theme-primary)] text-[var(--theme-on-primary)] text-xs font-bold cursor-pointer"
                   >
                     إعادة طلب الموقع
                   </button>
                   <button
                     type="button"
                     onClick={() => setGpsGuidance(null)}
-                    className="px-3 py-1.5 rounded-lg border border-[#D8D1C0] dark:border-[#243B34] text-xs font-bold cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg border border-[var(--theme-border)] dark:border-[var(--theme-border)] text-xs font-bold cursor-pointer"
                   >
                     الاختيار اليدوي أعلاه
                   </button>
@@ -450,14 +471,14 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
               <div
                 className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium ${
                   gpsStatusMessage.type === 'warning'
-                    ? 'bg-[#C59B27]/15 text-[#0F2E26] dark:text-[#F6F2E9] border border-[#C59B27]/40'
-                    : 'bg-[#059669]/15 text-[#0F2E26] dark:text-[#F6F2E9] border border-[#059669]/45'
+                    ? 'bg-[var(--theme-hero-accent)]/15 text-[var(--theme-text-heading)] dark:text-[var(--theme-text)] border border-[var(--theme-hero-accent)]/40'
+                    : 'bg-[var(--theme-primary-soft)] text-[var(--theme-text-heading)] dark:text-[var(--theme-text)] border border-[var(--theme-primary)]/45'
                 }`}
               >
                 {gpsStatusMessage.type === 'warning' ? (
-                  <AlertCircle className="w-4 h-4 text-[#7A5A12] dark:text-[#D4AF47] shrink-0" />
+                  <AlertCircle className="w-4 h-4 text-[var(--theme-accent-strong)] shrink-0" />
                 ) : (
-                  <CheckCircle2 className="w-4 h-4 text-[#047857] dark:text-[#D4AF47] shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-[var(--theme-primary-text)] shrink-0" />
                 )}
                 <span className="leading-relaxed">{gpsStatusMessage.text}</span>
               </div>
@@ -469,28 +490,28 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
             <div className="space-y-4">
               
               {/* بطاقة الصلاة القادمة والعد التنازلي البارز */}
-              <div className="bg-gradient-to-r from-[#0F2E26] via-[#0F2E26] to-[#0F2E26] border-2 border-[#C59B27]/55 rounded-3xl p-4 sm:p-5 text-center shadow-xl relative overflow-hidden text-[#F6F2E9]">
-                <div className="text-xs text-[#B8B3A6] font-semibold mb-1 flex items-center justify-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-[#7A5A12] dark:text-[#D4AF47] shrink-0" />
+              <div className="bg-gradient-to-r from-[var(--theme-hero-bg)] via-[var(--theme-hero-via)] to-[var(--theme-hero-to)] border-2 border-[var(--theme-hero-accent)]/55 rounded-3xl p-4 sm:p-5 text-center shadow-xl relative overflow-hidden text-[var(--theme-hero-text)]">
+                <div className="text-xs text-[var(--theme-hero-muted)] font-semibold mb-1 flex items-center justify-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5 text-[var(--theme-hero-accent)] shrink-0" />
                   <span>الصلاة القادمة بإذن الله تعالى</span>
                 </div>
                 
-                <h2 className="text-2xl sm:text-4xl font-bold font-surah-title text-[#F6F2E9] mb-3">
+                <h2 className="text-2xl sm:text-4xl font-bold font-surah-title text-[var(--theme-hero-text)] mb-3">
                   صلاة {nextPrayer?.nameAr}
                 </h2>
 
-                <div className="inline-block bg-black/30 border border-[#C59B27]/55 px-5 sm:px-7 py-2.5 rounded-2xl shadow-inner max-w-full">
-                  <div className="text-[11px] text-[#B8B3A6] mb-0.5 font-medium">
+                <div className="inline-block bg-black/30 border border-[var(--theme-hero-accent)]/55 px-5 sm:px-7 py-2.5 rounded-2xl shadow-inner max-w-full">
+                  <div className="text-[11px] text-[var(--theme-hero-muted)] mb-0.5 font-medium">
                     الوقت المتبقي لرفع الأذان:
                   </div>
-                  <div className="text-2xl sm:text-4xl font-mono font-bold text-[#7A5A12] dark:text-[#D4AF47] tracking-wider">
+                  <div className="text-2xl sm:text-4xl font-mono font-bold text-[var(--theme-hero-accent)] tracking-wider">
                     {formatRemainingTime(remainingSeconds)}
                   </div>
                 </div>
 
-                <div className="text-xs text-[#B8B3A6] mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+                <div className="text-xs text-[var(--theme-hero-muted)] mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
                   <span>
-                    موعد الأذان: <strong className="text-[#F6F2E9] text-sm font-mono">{nextPrayer?.timeStr}</strong>
+                    موعد الأذان: <strong className="text-[var(--theme-hero-text)] text-sm font-mono">{nextPrayer ? formatClockTime(nextPrayer.timeStr, clockFormat) : ''}</strong>
                   </span>
                   <span aria-hidden="true">·</span>
                   <span>{currentMethodMeta.nameAr}</span>
@@ -500,7 +521,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
               </div>
 
               {highLatitudeNoteAr && (
-                <div className="rounded-2xl border border-amber-500/50 bg-amber-500/10 px-4 py-3 text-xs leading-relaxed">
+                <div className="rounded-2xl border border-[var(--theme-accent)]/50 bg-[var(--theme-hero-accent)]/10 px-4 py-3 text-xs leading-relaxed">
                   {highLatitudeNoteAr}
                 </div>
               )}
@@ -508,16 +529,35 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
               {/* شبكة مواقيت الصلوات الست (الفجر، الشروق، الظهر، العصر، المغرب، العشاء) */}
               <div className="space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-1 text-xs px-1">
-                  <span className="font-bold text-[#0F2E26] dark:text-[#D4AF47]">
+                  <span className="font-bold text-[var(--theme-text-heading)]">
                     مواقيت اليوم في {isUsingGPS ? 'موقعك الحالي' : selectedCity.name}:
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('settings')}
-                    className="text-[11px] text-[#047857] dark:text-[#B8B3A6] hover:underline font-semibold"
-                  >
-                    تعديل طريقة الحساب أو المذهب
-                  </button>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <div className="flex items-center gap-1" role="group" aria-label="صيغة الساعة">
+                      {(['24', '12'] as ClockFormat[]).map((format) => (
+                        <button
+                          key={format}
+                          type="button"
+                          aria-pressed={clockFormat === format}
+                          onClick={() => handleSelectClockFormat(format)}
+                          className={`min-h-[32px] px-2.5 py-1 rounded-lg border text-[11px] font-bold transition cursor-pointer rwr-focus ${
+                            clockFormat === format
+                              ? 'bg-[var(--theme-primary)] text-[var(--theme-on-primary)] border-[var(--theme-primary)]'
+                              : 'bg-[var(--theme-surface)] text-[var(--theme-text-muted)] border-[var(--theme-border)]'
+                          }`}
+                        >
+                          {format === '24' ? '24 ساعة' : '12 ساعة'}
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('settings')}
+                      className="text-[11px] text-[var(--theme-primary-text)] dark:text-[var(--theme-text-muted)] hover:underline font-semibold"
+                    >
+                      تعديل طريقة الحساب أو المذهب
+                    </button>
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
@@ -529,29 +569,29 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
                         key={p.id}
                         className={`min-w-0 p-3.5 rounded-2xl border-2 transition flex flex-col items-center justify-center text-center ${
                           isNext
-                            ? 'bg-[#0F2E26] text-[#F6F2E9] border-[#C59B27] shadow-md ring-2 ring-[#C59B27]/30'
-                            : 'bg-[#FAF7F0] dark:bg-[#0F2E26]/50 border-[#D8D1C0] dark:border-[#4F936C]/30 text-[#1C1B18] dark:text-[#F6F2E9]'
+                            ? 'bg-[var(--theme-hero-bg)] text-[var(--theme-hero-text)] border-[var(--theme-hero-accent)] shadow-md ring-2 ring-[var(--theme-hero-accent)]/30'
+                            : 'bg-[var(--theme-surface)] dark:bg-[var(--theme-surface)] border-[var(--theme-border)] dark:border-[var(--theme-border)] text-[var(--theme-text)] dark:text-[var(--theme-text)]'
                         }`}
                       >
                         <span
                           className={`text-xs font-bold ${
-                            isNext ? 'text-[#7A5A12] dark:text-[#D4AF47]' : 'text-[#545149] dark:text-[#B8B3A6]'
+                            isNext ? 'text-[var(--theme-hero-accent)]' : 'text-[var(--theme-text-muted)] dark:text-[var(--theme-text-muted)]'
                           }`}
                         >
                           {p.nameAr}
                         </span>
                         <span
                           className={`text-xl font-bold font-mono mt-1 ${
-                            isNext ? 'text-[#F6F2E9]' : 'text-[#0F2E26] dark:text-[#F6F2E9]'
+                            isNext ? 'text-[var(--theme-hero-text)]' : 'text-[var(--theme-text-heading)] dark:text-[var(--theme-text)]'
                           }`}
                         >
-                          {p.timeStr}
+                          {formatClockTime(p.timeStr, clockFormat)}
                         </span>
                         <span
                           className={`text-[11px] font-semibold mt-1 ${
                             isNext
-                              ? 'text-[#7A5A12] dark:text-[#D4AF47]'
-                              : 'text-[#545149] dark:text-[#B8B3A6]'
+                              ? 'text-[var(--theme-accent-strong)]'
+                              : 'text-[var(--theme-text-muted)] dark:text-[var(--theme-text-muted)]'
                           }`}
                         >
                           {isNext ? 'الصلاة القادمة' : p.isPast ? 'انقضت' : 'قادمة'}
@@ -570,22 +610,22 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
                     onClose();
                     onOpenAdhanStudio();
                   }}
-                  className="w-full text-right bg-[#FAF7F0] dark:bg-[#0F2E26]/70 border border-[#D8D1C0] dark:border-[#D4AF47]/40 hover:border-[#059669] dark:hover:border-[#D4AF47] rounded-2xl p-3.5 flex items-center justify-between gap-3 cursor-pointer transition group shadow-xs rwr-focus"
+                  className="w-full text-right bg-[var(--theme-surface)] dark:bg-[var(--theme-surface)] border border-[var(--theme-border)] dark:border-[var(--theme-accent)]/40 hover:border-[var(--theme-primary-text)] dark:hover:border-[var(--theme-accent)] rounded-2xl p-3.5 flex items-center justify-between gap-3 cursor-pointer transition group shadow-xs rwr-focus"
                 >
                   <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <div className="w-10 h-10 rounded-xl bg-[#047857] text-[#F6F2E9] flex items-center justify-center shrink-0">
-                      <Volume2 className="w-5 h-5 text-[#7A5A12] dark:text-[#D4AF47]" />
+                    <div className="w-10 h-10 rounded-xl bg-[var(--theme-primary)] text-[var(--theme-hero-text)] flex items-center justify-center shrink-0">
+                      <Volume2 className="w-5 h-5 text-[var(--theme-accent-strong)]" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <h4 className="font-bold text-sm text-[#0F2E26] dark:text-[#F6F2E9] truncate">
+                      <h4 className="font-bold text-sm text-[var(--theme-text-heading)] dark:text-[var(--theme-text)] truncate">
                         الأذان والمؤذن والتنبيهات
                       </h4>
-                      <p className="text-xs text-[#545149] dark:text-[#B8B3A6] truncate">
+                      <p className="text-xs text-[var(--theme-text-muted)] dark:text-[var(--theme-text-muted)] truncate">
                         اختيار مؤذن واحد للصلوات الخمس وتفعيل أو كتم تنبيه كل صلاة
                       </p>
                     </div>
                   </div>
-                  <ArrowLeft className="w-4 h-4 text-[#047857] dark:text-[#D4AF47] group-hover:-translate-x-1 transition shrink-0" />
+                  <ArrowLeft className="w-4 h-4 text-[var(--theme-primary-text)] group-hover:-translate-x-1 transition shrink-0" />
                 </button>
               )}
 
@@ -596,8 +636,8 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
           {activeTab === 'qibla' && (
             <div className="space-y-4 text-center">
               
-              <div className="bg-[#FAF7F0] dark:bg-[#0F2E26]/70 border border-[#D8D1C0] dark:border-[#243B34] rounded-2xl p-3.5 text-xs text-[#1C1B18] dark:text-[#B8B3A6]">
-                <span className="font-bold text-[#0F2E26] dark:text-[#F6F2E9] block mb-1 text-sm">
+              <div className="bg-[var(--theme-surface)] dark:bg-[var(--theme-surface)] border border-[var(--theme-border)] dark:border-[var(--theme-border)] rounded-2xl p-3.5 text-xs text-[var(--theme-text)] dark:text-[var(--theme-text-muted)]">
+                <span className="font-bold text-[var(--theme-text-heading)] dark:text-[var(--theme-text)] block mb-1 text-sm">
                   🕋 اتجاه القبلة نحو الكعبة المشرفة بمكة المكرمة
                 </span>
                 <p className="leading-relaxed">
@@ -608,52 +648,52 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
               </div>
 
               {/* قرص البوصلة */}
-              <div className="relative w-60 h-60 sm:w-72 sm:h-72 mx-auto rounded-full bg-gradient-to-tr from-[#0F2E26] to-[#059669] border-4 border-[#C59B27] shadow-2xl flex items-center justify-center overflow-hidden">
-                <span className="absolute top-3 font-bold text-[#7A5A12] dark:text-[#D4AF47] text-xs sm:text-sm">شمال (N)</span>
-                <span className="absolute bottom-3 font-bold text-[#B8B3A6] text-xs">جنوب (S)</span>
-                <span className="absolute right-3 font-bold text-[#B8B3A6] text-xs">شرق (E)</span>
-                <span className="absolute left-3 font-bold text-[#B8B3A6] text-xs">غرب (W)</span>
+              <div className="relative w-60 h-60 sm:w-72 sm:h-72 mx-auto rounded-full bg-gradient-to-tr from-[var(--theme-hero-bg)] to-[var(--theme-primary)] border-4 border-[var(--theme-hero-accent)] shadow-2xl flex items-center justify-center overflow-hidden">
+                <span className="absolute top-3 font-bold text-[var(--theme-hero-accent)] text-xs sm:text-sm">شمال (N)</span>
+                <span className="absolute bottom-3 font-bold text-[var(--theme-hero-muted)] text-xs">جنوب (S)</span>
+                <span className="absolute right-3 font-bold text-[var(--theme-hero-muted)] text-xs">شرق (E)</span>
+                <span className="absolute left-3 font-bold text-[var(--theme-hero-muted)] text-xs">غرب (W)</span>
 
-                <div className="w-44 h-44 sm:w-48 sm:h-48 rounded-full border border-[#D8D1C0] absolute" />
-                <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full border border-[#D8D1C0] absolute" />
+                <div className="w-44 h-44 sm:w-48 sm:h-48 rounded-full border border-[var(--theme-border)] absolute" />
+                <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full border border-[var(--theme-border)] absolute" />
 
                 {!isInMakkah && (
                 <div
                   className="w-full h-full absolute transition-transform duration-700 ease-out flex items-center justify-center"
                   style={{ transform: `rotate(${qiblaInfo.bearingDegrees}deg)` }}
                 >
-                  <div className="w-1.5 h-24 sm:h-28 bg-gradient-to-t from-transparent via-[#C59B27] to-[#F6F2E9] rounded-full shadow-lg -translate-y-10 sm:-translate-y-12 relative">
-                    <div className="w-6 h-6 rounded-full bg-[#C59B27] border-2 border-[#0F2E26] absolute -top-3 -left-[9px] flex items-center justify-center text-[10px] font-bold text-[#0F2E26] shadow-md">
+                  <div className="w-1.5 h-24 sm:h-28 bg-gradient-to-t from-transparent via-[var(--theme-hero-accent)] to-[var(--theme-hero-text)] rounded-full shadow-lg -translate-y-10 sm:-translate-y-12 relative">
+                    <div className="w-6 h-6 rounded-full bg-[var(--theme-hero-accent)] border-2 border-[var(--theme-hero-bg)] absolute -top-3 -left-[9px] flex items-center justify-center text-[10px] font-bold text-[var(--theme-hero-bg)] shadow-md">
                       🕋
                     </div>
                   </div>
                 </div>
                 )}
 
-                <div className="w-10 h-10 rounded-full bg-[#0F2E26] border-2 border-[#C59B27] flex items-center justify-center shadow-md z-10">
-                  <Compass className="w-5 h-5 text-[#7A5A12] dark:text-[#D4AF47]" />
+                <div className="w-10 h-10 rounded-full bg-[var(--theme-hero-bg)] border-2 border-[var(--theme-hero-accent)] flex items-center justify-center shadow-md z-10">
+                  <Compass className="w-5 h-5 text-[var(--theme-hero-accent)]" />
                 </div>
               </div>
 
               {/* بيانات القبلة */}
               <div className="grid grid-cols-3 gap-2 max-w-md mx-auto pt-1">
-                <div className="bg-[#FAF7F0] dark:bg-[#0F2E26]/70 border border-[#D8D1C0] dark:border-[#243B34] rounded-2xl p-2.5 min-w-0">
-                  <span className="block text-[#545149] dark:text-[#B8B3A6] text-[11px]">زاوية القبلة</span>
-                  <span className="font-bold text-base text-[#0F2E26] dark:text-[#D4AF47] font-mono">
+                <div className="bg-[var(--theme-surface)] dark:bg-[var(--theme-surface)] border border-[var(--theme-border)] dark:border-[var(--theme-border)] rounded-2xl p-2.5 min-w-0">
+                  <span className="block text-[var(--theme-text-muted)] dark:text-[var(--theme-text-muted)] text-[11px]">زاوية القبلة</span>
+                  <span className="font-bold text-base text-[var(--theme-text-heading)] font-mono">
                     {isInMakkah ? '—' : `${toArabicDigits(qiblaInfo.bearingDegrees)}°`}
                   </span>
                 </div>
 
-                <div className="bg-[#FAF7F0] dark:bg-[#0F2E26]/70 border border-[#D8D1C0] dark:border-[#243B34] rounded-2xl p-2.5 min-w-0">
-                  <span className="block text-[#545149] dark:text-[#B8B3A6] text-[11px]">الاتجاه العام</span>
-                  <span className="font-bold text-xs sm:text-sm text-[#047857] dark:text-[#F6F2E9] block truncate">
+                <div className="bg-[var(--theme-surface)] dark:bg-[var(--theme-surface)] border border-[var(--theme-border)] dark:border-[var(--theme-border)] rounded-2xl p-2.5 min-w-0">
+                  <span className="block text-[var(--theme-text-muted)] dark:text-[var(--theme-text-muted)] text-[11px]">الاتجاه العام</span>
+                  <span className="font-bold text-xs sm:text-sm text-[var(--theme-primary-text)] dark:text-[var(--theme-text)] block truncate">
                     {isInMakkah ? 'داخل مكة المكرمة' : qiblaInfo.directionLabel}
                   </span>
                 </div>
 
-                <div className="bg-[#FAF7F0] dark:bg-[#0F2E26]/70 border border-[#D8D1C0] dark:border-[#243B34] rounded-2xl p-2.5 min-w-0">
-                  <span className="block text-[#545149] dark:text-[#B8B3A6] text-[11px]">المسافة لمكة</span>
-                  <span className="font-bold text-xs sm:text-sm text-[#0F2E26] dark:text-[#F6F2E9] font-mono">
+                <div className="bg-[var(--theme-surface)] dark:bg-[var(--theme-surface)] border border-[var(--theme-border)] dark:border-[var(--theme-border)] rounded-2xl p-2.5 min-w-0">
+                  <span className="block text-[var(--theme-text-muted)] dark:text-[var(--theme-text-muted)] text-[11px]">المسافة لمكة</span>
+                  <span className="font-bold text-xs sm:text-sm text-[var(--theme-text-heading)] dark:text-[var(--theme-text)] font-mono">
                     {isInMakkah ? '٠' : toArabicDigits(qiblaInfo.distanceKm)} <span className="text-[10px]">كم</span>
                   </span>
                 </div>
@@ -668,7 +708,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
               
               {/* اختيار هيئة الحساب */}
               <div className="space-y-2">
-                <label className="block text-xs font-bold text-[#0F2E26] dark:text-[#D4AF47]">
+                <label className="block text-xs font-bold text-[var(--theme-text-heading)]">
                   هيئة الحساب الفلكي المعتمدة (تُحفظ تلقائياً):
                 </label>
                 <div className="space-y-2">
@@ -682,20 +722,20 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
                         onClick={() => handleSaveMethod(m.id)}
                         className={`w-full text-right p-3.5 rounded-2xl border-2 transition cursor-pointer flex items-center justify-between gap-2 rwr-focus ${
                           isSelected
-                            ? 'bg-[#059669]/15 dark:bg-[#0F2E26] border-[#059669] dark:border-[#D4AF47] shadow-xs'
-                            : 'bg-[#FAF7F0] dark:bg-[#0F2E26]/40 border-[#D8D1C0] dark:border-[#4F936C]/25 hover:border-[#059669]/45'
+                            ? 'bg-[var(--theme-primary-soft)] dark:bg-[var(--theme-surface-alt)] border-[var(--theme-primary)] dark:border-[var(--theme-accent)] shadow-xs'
+                            : 'bg-[var(--theme-surface)] dark:bg-[var(--theme-surface)] border-[var(--theme-border)] dark:border-[var(--theme-border)] hover:border-[var(--theme-primary-text)]/45'
                         }`}
                       >
                         <div className="min-w-0 flex-1">
-                          <div className="font-bold text-xs sm:text-sm text-[#0F2E26] dark:text-[#F6F2E9]">
+                          <div className="font-bold text-xs sm:text-sm text-[var(--theme-text-heading)] dark:text-[var(--theme-text)]">
                             {m.nameAr}
                           </div>
-                          <div className="text-[11px] text-[#545149] dark:text-[#B8B3A6] mt-0.5">
+                          <div className="text-[11px] text-[var(--theme-text-muted)] dark:text-[var(--theme-text-muted)] mt-0.5">
                             {m.subnameAr}
                           </div>
                         </div>
                         {isSelected && (
-                          <span className="w-6 h-6 rounded-full bg-[#047857] text-[#F6F2E9] flex items-center justify-center shrink-0">
+                          <span className="w-6 h-6 rounded-full bg-[var(--theme-primary)] text-[var(--theme-hero-text)] flex items-center justify-center shrink-0">
                             <Check className="w-3.5 h-3.5" />
                           </span>
                         )}
@@ -706,8 +746,8 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
               </div>
 
               {/* اختيار مذهب حساب صلاة العصر */}
-              <div className="space-y-2 pt-3 border-t border-[#D8D1C0] dark:border-[#243B34]">
-                <label className="block text-xs font-bold text-[#0F2E26] dark:text-[#D4AF47]">
+              <div className="space-y-2 pt-3 border-t border-[var(--theme-border)] dark:border-[var(--theme-border)]">
+                <label className="block text-xs font-bold text-[var(--theme-text-heading)]">
                   المذهب الفقهي لحساب وقت صلاة العصر:
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -716,17 +756,17 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
                     onClick={() => handleSaveAsr('standard')}
                     className={`p-3.5 rounded-2xl border-2 text-right transition rwr-focus ${
                       asrMethod === 'standard'
-                        ? 'bg-[#059669]/15 dark:bg-[#0F2E26] border-[#059669] dark:border-[#D4AF47]'
-                        : 'bg-[#FAF7F0] dark:bg-[#0F2E26]/40 border-[#D8D1C0] dark:border-[#4F936C]/25'
+                        ? 'bg-[var(--theme-primary-soft)] dark:bg-[var(--theme-surface-alt)] border-[var(--theme-primary)] dark:border-[var(--theme-accent)]'
+                        : 'bg-[var(--theme-surface)] dark:bg-[var(--theme-surface)] border-[var(--theme-border)] dark:border-[var(--theme-border)]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-[#0F2E26] dark:text-[#F6F2E9]">
+                      <span className="text-xs font-bold text-[var(--theme-text-heading)] dark:text-[var(--theme-text)]">
                         الجمهور (الشافعي والمالكي والحنبلي)
                       </span>
-                      {asrMethod === 'standard' && <Check className="w-4 h-4 text-[#047857] dark:text-[#D4AF47] shrink-0" />}
+                      {asrMethod === 'standard' && <Check className="w-4 h-4 text-[var(--theme-primary-text)] shrink-0" />}
                     </div>
-                    <div className="text-[11px] text-[#545149] dark:text-[#B8B3A6] mt-1">
+                    <div className="text-[11px] text-[var(--theme-text-muted)] dark:text-[var(--theme-text-muted)] mt-1">
                       يدخل وقت العصر إذا صار ظل كل شيء مثله (ظل واحد)
                     </div>
                   </button>
@@ -736,17 +776,17 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
                     onClick={() => handleSaveAsr('hanafi')}
                     className={`p-3.5 rounded-2xl border-2 text-right transition rwr-focus ${
                       asrMethod === 'hanafi'
-                        ? 'bg-[#059669]/15 dark:bg-[#0F2E26] border-[#059669] dark:border-[#D4AF47]'
-                        : 'bg-[#FAF7F0] dark:bg-[#0F2E26]/40 border-[#D8D1C0] dark:border-[#4F936C]/25'
+                        ? 'bg-[var(--theme-primary-soft)] dark:bg-[var(--theme-surface-alt)] border-[var(--theme-primary)] dark:border-[var(--theme-accent)]'
+                        : 'bg-[var(--theme-surface)] dark:bg-[var(--theme-surface)] border-[var(--theme-border)] dark:border-[var(--theme-border)]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-[#0F2E26] dark:text-[#F6F2E9]">
+                      <span className="text-xs font-bold text-[var(--theme-text-heading)] dark:text-[var(--theme-text)]">
                         المذهب الحنفي
                       </span>
-                      {asrMethod === 'hanafi' && <Check className="w-4 h-4 text-[#047857] dark:text-[#D4AF47] shrink-0" />}
+                      {asrMethod === 'hanafi' && <Check className="w-4 h-4 text-[var(--theme-primary-text)] shrink-0" />}
                     </div>
-                    <div className="text-[11px] text-[#545149] dark:text-[#B8B3A6] mt-1">
+                    <div className="text-[11px] text-[var(--theme-text-muted)] dark:text-[var(--theme-text-muted)] mt-1">
                       يدخل وقت العصر إذا صار ظل كل شيء مثليه (ظلان)
                     </div>
                   </button>
@@ -759,15 +799,15 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
       </main>
 
       {/* تذييل الصفحة */}
-      <footer className="mt-auto border-t border-[#D8D1C0] dark:border-[#243B34] bg-[#FAF7F0] dark:bg-[#10201C] px-4 py-3">
-        <div className="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs text-[#545149] dark:text-[#B8B3A6]">
+      <footer className="mt-auto border-t border-[var(--theme-border)] dark:border-[var(--theme-border)] bg-[var(--theme-surface)] dark:bg-[var(--theme-surface)] px-4 py-3">
+        <div className="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--theme-text-muted)] dark:text-[var(--theme-text-muted)]">
           <span className="text-[11px] sm:text-xs font-medium">
             حساب فلكي محلي ١٠٠٪ دون حاجة للاتصال بالإنترنت
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] font-bold text-xs transition shadow-xs rwr-focus min-h-[38px]"
+            className="px-5 py-2 rounded-xl bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-hero-text)] font-bold text-xs transition shadow-xs rwr-focus min-h-[38px]"
           >
             العودة للرئيسية
           </button>

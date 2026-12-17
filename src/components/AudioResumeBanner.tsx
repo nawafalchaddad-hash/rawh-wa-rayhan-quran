@@ -65,11 +65,11 @@ export const AudioResumeBanner: React.FC<Props> = ({
     <div dir="rtl" className="relative z-[45] w-full shrink-0 px-3 py-1.5" onTouchStart={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
       <div className="max-w-lg mx-auto space-y-1.5">
         {showAudio && resume && reciter && (
-          <div className="flex items-center justify-between gap-2 rounded-2xl bg-[#062B20]/95 border border-[#C59B27]/55 text-[#F6F2E9] px-3 py-2 shadow-lg">
+          <div className="flex items-center justify-between gap-2 rounded-2xl bg-[var(--theme-hero-bg)]/95 border border-[var(--theme-hero-accent)]/55 text-[var(--theme-hero-text)] px-3 py-2 shadow-lg">
             <div className="flex items-center gap-2 min-w-0 text-xs sm:text-sm">
-              <Headphones className="w-4 h-4 text-[#D4AF47] shrink-0" />
+              <Headphones className="w-4 h-4 text-[var(--theme-accent-strong)] shrink-0" />
               <span className="truncate">
-                <b className="text-[#D4AF47]">استئناف التلاوة:</b> {reciter.name} · سورة{' '}
+                <b className="text-[var(--theme-accent-strong)]">استئناف التلاوة:</b> {reciter.name} · سورة{' '}
                 {resume.surahName} · ص {toArabicDigits(resume.pageNumber)}{' '}
                 <span className="font-mono text-[11px]">{formatAudioTimestamp(resume.currentTime)}</span>
               </span>
@@ -78,7 +78,7 @@ export const AudioResumeBanner: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => { onResumeAudio(resume); setAudioDismissed(true); }}
-                className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#C59B27] text-[#0F2E26] font-bold text-xs cursor-pointer"
+                className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[var(--theme-hero-accent)] text-[var(--theme-text-heading)] font-bold text-xs cursor-pointer"
               >
                 <Play className="w-3 h-3 fill-current" /> متابعة
               </button>
@@ -89,9 +89,9 @@ export const AudioResumeBanner: React.FC<Props> = ({
           </div>
         )}
         {showBookmark && bookmark && (
-          <div className="flex items-center justify-between gap-2 rounded-2xl bg-[#FAF7F0]/95 dark:bg-[#071D15]/95 border border-[#C59B27]/55 text-[#0F2E26] dark:text-[#F6F2E9] px-3 py-2 shadow-lg">
+          <div className="flex items-center justify-between gap-2 rounded-2xl bg-[var(--theme-surface)]/95 dark:bg-[var(--theme-hero-bg)]/95 border border-[var(--theme-hero-accent)]/55 text-[var(--theme-text-heading)] dark:text-[var(--theme-text)] px-3 py-2 shadow-lg">
             <div className="flex items-center gap-2 min-w-0 text-xs sm:text-sm">
-              <Bookmark className="w-4 h-4 text-[#059669] shrink-0" style={bookmark.colorHex ? { color: bookmark.colorHex } : undefined} />
+              <Bookmark className="w-4 h-4 text-[var(--theme-primary-text)] shrink-0" style={bookmark.colorHex ? { color: bookmark.colorHex } : undefined} />
               <span className="truncate">
                 <b>علامة التوقف:</b> {bookmark.title || `سورة ${bookmark.surahName}`} · صفحة{' '}
                 {toArabicDigits(bookmark.pageNumber)}
@@ -104,7 +104,7 @@ export const AudioResumeBanner: React.FC<Props> = ({
                   onNavigateToPage(bookmark.pageNumber, bookmark.ayahNumberInSurah, bookmark.surahNumber);
                   setBookmarkDismissed(true);
                 }}
-                className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#047857] text-white font-bold text-xs cursor-pointer"
+                className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[var(--theme-primary)] text-[var(--theme-on-primary)] font-bold text-xs cursor-pointer"
               >
                 انتقال <ArrowLeft className="w-3.5 h-3.5" />
               </button>

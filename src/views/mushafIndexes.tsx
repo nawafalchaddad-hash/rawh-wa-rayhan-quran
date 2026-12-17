@@ -80,17 +80,17 @@ export const SurahIndexModal: React.FC<{
           aria-label="فهرس السور"
           className={`border rounded-3xl max-w-lg w-full p-5 shadow-2xl space-y-4 max-h-[85dvh] flex flex-col ${
             isDark
-              ? 'bg-[#181613] border-amber-500/30 text-[#f2ede2]'
-              : 'bg-[#fffdf9] border-amber-400/60 text-stone-900'
+              ? 'bg-[var(--theme-hero-bg)] border-[var(--theme-accent)]/30 text-[var(--theme-hero-text)]'
+              : 'bg-[var(--theme-surface)] border-[var(--theme-accent)]/60 text-[var(--theme-text)]'
           }`}
         >
           <div
             className={`flex items-center justify-between pb-2.5 border-b ${
-              isDark ? 'border-white/10' : 'border-stone-200'
+              isDark ? 'border-white/10' : 'border-[var(--theme-border)]'
             }`}
           >
             <div className="flex items-center gap-2">
-              <IslamicArch className="w-5 h-5 text-amber-600" />
+              <IslamicArch className="w-5 h-5 text-[var(--theme-accent-strong)]" />
               <h3 className="font-bold text-[15.5px]">
                 فهرس سور القرآن الكريم (١١٤)
               </h3>
@@ -99,7 +99,7 @@ export const SurahIndexModal: React.FC<{
               data-dialog-close
               aria-label="إغلاق فهرس السور"
               onClick={() => setIsSurahModalOpen(false)}
-              className="text-stone-400 hover:text-amber-500 p-1 cursor-pointer"
+              className="text-[var(--theme-text-muted)] hover:text-[var(--theme-hero-accent)] p-1 cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -118,13 +118,13 @@ export const SurahIndexModal: React.FC<{
                   setIsSurahModalOpen(false);
                 }
               }}
-              className={`w-full pr-9 pl-3 py-2.5 rounded-xl border text-[13.5px] focus:outline-none focus:border-amber-500 ${
+              className={`w-full pr-9 pl-3 py-2.5 rounded-xl border text-[13.5px] focus:outline-none focus:border-[var(--theme-accent)] ${
                 isDark
-                  ? 'bg-[#221f1a] border-white/10 text-white'
-                  : 'bg-white border-stone-300 text-stone-900'
+                  ? 'bg-[var(--theme-hero-bg)] border-white/10 text-white'
+                  : 'bg-[var(--theme-surface)] border-[var(--theme-border)] text-[var(--theme-text)]'
               }`}
             />
-            <Search className="w-4 h-4 text-stone-400 absolute right-3 top-3" />
+            <Search className="w-4 h-4 text-[var(--theme-text-muted)] absolute right-3 top-3" />
           </div>
 
           {surahIndexDirectPage && (
@@ -136,14 +136,14 @@ export const SurahIndexModal: React.FC<{
                 setSurahSearchText('');
                 setIsSurahModalOpen(false);
               }}
-              className="w-full p-3 rounded-xl bg-[#1b8a4e] hover:bg-[#157347] text-white border border-amber-500/60 flex items-center justify-between gap-2 text-right shadow-xs transition active:scale-[0.99] shrink-0 cursor-pointer"
+              className="w-full p-3 rounded-xl bg-[var(--theme-primary)] hover:bg-[var(--theme-hero-bg)] text-[var(--theme-on-primary)] border border-[var(--theme-accent)]/60 flex items-center justify-between gap-2 text-right shadow-xs transition active:scale-[0.99] shrink-0 cursor-pointer"
             >
               <div className="min-w-0">
                 <div className="font-bold text-sm sm:text-base truncate">
                   الانتقال إلى صفحة {toArabicDigits(surahIndexDirectPage.page)} — سورة{' '}
                   {surahIndexDirectPage.surahName}
                 </div>
-                <div className="text-[11px] text-emerald-100 mt-0.5">
+                <div className="text-[11px] text-[var(--theme-primary-soft)] mt-0.5">
                   {ARABIC_JUZ_NAMES[surahIndexDirectPage.juz - 1]} · اضغط أو Enter للفتح مباشرة
                 </div>
               </div>
@@ -154,7 +154,7 @@ export const SurahIndexModal: React.FC<{
           )}
 
           {filteredSurahsForIndex.length === 0 && !surahIndexDirectPage ? (
-            <div className="text-center py-12 text-xs text-stone-500">
+            <div className="text-center py-12 text-xs text-[var(--theme-text-muted)]">
               لم يتم العثور على سورة أو صفحة مطابقة لـ «{surahSearchText}»
             </div>
           ) : (
@@ -177,33 +177,33 @@ export const SurahIndexModal: React.FC<{
                   className={`cursor-pointer h-full w-full min-h-12 text-right flex items-center justify-between px-3 rounded-xl border ${
                     currentSurahNumber === s.number
                       ? isDark
-                        ? 'bg-[#2d2517] border-amber-500 text-amber-200 font-bold'
-                        : 'bg-[#fdf2d7] border-amber-500 text-amber-950 font-bold'
+                        ? 'bg-[var(--theme-hero-bg)] border-[var(--theme-accent)] text-[var(--theme-hero-accent)] font-bold'
+                        : 'bg-[var(--theme-surface)] border-[var(--theme-accent)] text-[var(--theme-accent-strong)] font-bold'
                       : isDark
-                      ? 'bg-[#211e19] border-white/10 hover:bg-[#2a2620] text-neutral-200'
-                      : 'bg-white border-stone-200 hover:bg-[#fcf8ee] text-stone-800'
+                      ? 'bg-[var(--theme-hero-bg)] border-white/10 hover:bg-[var(--theme-hero-bg)] text-[var(--theme-text-muted)]'
+                      : 'bg-[var(--theme-surface)] border-[var(--theme-border)] hover:bg-[var(--theme-surface)] text-[var(--theme-text)]'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span
                       className={`w-8 h-8 shrink-0 rounded-lg border flex items-center justify-center font-mono text-[13px] ${
                         isDark
-                          ? 'bg-[#2c2518] border-amber-500/30 text-amber-300'
-                          : 'bg-amber-100 border-amber-300 text-amber-900'
+                          ? 'bg-[var(--theme-hero-bg)] border-[var(--theme-accent)]/30 text-[var(--theme-hero-accent)]'
+                          : 'bg-[var(--theme-accent-soft)] border-[var(--theme-accent)] text-[var(--theme-accent-strong)]'
                       }`}
                     >
                       {s.number}
                     </span>
                     <div className="min-w-0">
                       <h4 className="text-[13.5px] sm:text-sm font-bold truncate">سورة {s.name}</h4>
-                      <p className="text-[11.5px] text-stone-500 truncate">
+                      <p className="text-[11.5px] text-[var(--theme-text-muted)] truncate">
                         {s.revelationType === 'Meccan' ? 'مكية' : 'مدنية'} · {s.numberOfAyahs}{' '}
                         آية
                       </p>
                     </div>
                   </div>
 
-                  <div className="text-left font-mono text-[13px] text-stone-500 shrink-0">
+                  <div className="text-left font-mono text-[13px] text-[var(--theme-text-muted)] shrink-0">
                     <span>ص {toArabicDigits(s.pageStart)}</span>
                   </div>
                 </button>
@@ -253,17 +253,17 @@ export const JuzHizbIndexModal: React.FC<{
           aria-label="فهرس الأجزاء والأحزاب"
           className={`border rounded-3xl max-w-lg w-full p-5 shadow-2xl space-y-4 max-h-[85dvh] flex flex-col ${
             isDark
-              ? 'bg-[#181613] border-amber-500/30 text-[#f2ede2]'
-              : 'bg-[#fffdf9] border-amber-400/60 text-stone-900'
+              ? 'bg-[var(--theme-hero-bg)] border-[var(--theme-accent)]/30 text-[var(--theme-hero-text)]'
+              : 'bg-[var(--theme-surface)] border-[var(--theme-accent)]/60 text-[var(--theme-text)]'
           }`}
         >
           <div
             className={`flex items-center justify-between pb-2.5 border-b ${
-              isDark ? 'border-white/10' : 'border-stone-200'
+              isDark ? 'border-white/10' : 'border-[var(--theme-border)]'
             }`}
           >
             <div className="flex items-center gap-2">
-              <IslamicArch className="w-5 h-5 text-amber-600" />
+              <IslamicArch className="w-5 h-5 text-[var(--theme-accent-strong)]" />
               <h3 className="font-bold text-[15.5px]">
                 فهرس الأجزاء (٣٠) والأحزاب (٦٠)
               </h3>
@@ -272,7 +272,7 @@ export const JuzHizbIndexModal: React.FC<{
               data-dialog-close
               aria-label="إغلاق فهرس الأجزاء والأحزاب"
               onClick={() => setIsJuzModalOpen(false)}
-              className="text-stone-400 hover:text-amber-500 p-1 cursor-pointer"
+              className="text-[var(--theme-text-muted)] hover:text-[var(--theme-hero-accent)] p-1 cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -281,7 +281,7 @@ export const JuzHizbIndexModal: React.FC<{
           {/* Switcher Tabs: الأجزاء (٣٠) | الأحزاب (٦٠) */}
           <div
             className={`grid grid-cols-2 gap-1.5 p-1 rounded-2xl border ${
-              isDark ? 'bg-[#211e19] border-white/10' : 'bg-[#f4efe1] border-[#e2d6bc]'
+              isDark ? 'bg-[var(--theme-hero-bg)] border-white/10' : 'bg-[var(--theme-surface)] border-[var(--theme-border)]'
             }`}
           >
             <button
@@ -289,10 +289,10 @@ export const JuzHizbIndexModal: React.FC<{
               onClick={() => setJuzModalTab('juz')}
               className={`py-2 rounded-xl text-[13.5px] font-extrabold cursor-pointer ${
                 juzModalTab === 'juz'
-                  ? 'bg-[#1b8a4e] text-white shadow-xs'
+                  ? 'bg-[var(--theme-primary)] text-[var(--theme-on-primary)] shadow-xs'
                   : isDark
-                  ? 'text-neutral-300 hover:text-white'
-                  : 'text-[#5c492b] hover:text-[#1f2421]'
+                  ? 'text-[var(--theme-text-muted)] hover:text-white'
+                  : 'text-[var(--theme-accent-strong)] hover:text-[var(--theme-text)]'
               }`}
             >
               الأجزاء (٣٠)
@@ -302,10 +302,10 @@ export const JuzHizbIndexModal: React.FC<{
               onClick={() => setJuzModalTab('hizb')}
               className={`py-2 rounded-xl text-[13.5px] font-extrabold cursor-pointer ${
                 juzModalTab === 'hizb'
-                  ? 'bg-[#1b8a4e] text-white shadow-xs'
+                  ? 'bg-[var(--theme-primary)] text-[var(--theme-on-primary)] shadow-xs'
                   : isDark
-                  ? 'text-neutral-300 hover:text-white'
-                  : 'text-[#5c492b] hover:text-[#1f2421]'
+                  ? 'text-[var(--theme-text-muted)] hover:text-white'
+                  : 'text-[var(--theme-accent-strong)] hover:text-[var(--theme-text)]'
               }`}
             >
               الأحزاب (٦٠)
@@ -335,11 +335,11 @@ export const JuzHizbIndexModal: React.FC<{
                     className={`h-full p-3 rounded-2xl border text-right flex flex-col justify-between cursor-pointer ${
                       isSelected
                         ? isDark
-                          ? 'bg-[#2d2517] border-amber-500 text-amber-200 font-bold'
-                          : 'bg-[#fdf2d7] border-amber-500 text-amber-950 font-bold'
+                          ? 'bg-[var(--theme-hero-bg)] border-[var(--theme-accent)] text-[var(--theme-hero-accent)] font-bold'
+                          : 'bg-[var(--theme-surface)] border-[var(--theme-accent)] text-[var(--theme-accent-strong)] font-bold'
                         : isDark
-                        ? 'bg-[#211e19] border-white/10 hover:bg-[#2a2620] text-neutral-200'
-                        : 'bg-white border-stone-200 hover:bg-[#fcf8ee] text-stone-800'
+                        ? 'bg-[var(--theme-hero-bg)] border-white/10 hover:bg-[var(--theme-hero-bg)] text-[var(--theme-text-muted)]'
+                        : 'bg-[var(--theme-surface)] border-[var(--theme-border)] hover:bg-[var(--theme-surface)] text-[var(--theme-text)]'
                     }`}
                   >
                     <span className="text-[13.5px] font-bold truncate">{ARABIC_JUZ_NAMES[jNum - 1]}</span>
@@ -347,7 +347,7 @@ export const JuzHizbIndexModal: React.FC<{
                       ({JUZ_OPENING_WORDS[jNum - 1]}) · سورة {startSurahName}: الآية{' '}
                       {toArabicDigits(hizbFirst?.ayah ?? 1)}
                     </div>
-                    <div className="flex items-center justify-between text-[11.5px] text-stone-500 font-mono mt-1.5">
+                    <div className="flex items-center justify-between text-[11.5px] text-[var(--theme-text-muted)] font-mono mt-1.5">
                       <span>
                         الحزبان {toEnglishHizbNumber((jNum - 1) * 2 + 1)}-
                         {toEnglishHizbNumber(jNum * 2)}
@@ -382,11 +382,11 @@ export const JuzHizbIndexModal: React.FC<{
                     className={`h-full p-3 rounded-2xl border text-right flex flex-col justify-between cursor-pointer ${
                       isSelected
                         ? isDark
-                          ? 'bg-[#2d2517] border-amber-500 text-amber-200 font-bold'
-                          : 'bg-[#fdf2d7] border-amber-500 text-amber-950 font-bold'
+                          ? 'bg-[var(--theme-hero-bg)] border-[var(--theme-accent)] text-[var(--theme-hero-accent)] font-bold'
+                          : 'bg-[var(--theme-surface)] border-[var(--theme-accent)] text-[var(--theme-accent-strong)] font-bold'
                         : isDark
-                        ? 'bg-[#211e19] border-white/10 hover:bg-[#2a2620] text-neutral-200'
-                        : 'bg-white border-stone-200 hover:bg-[#fcf8ee] text-stone-800'
+                        ? 'bg-[var(--theme-hero-bg)] border-white/10 hover:bg-[var(--theme-hero-bg)] text-[var(--theme-text-muted)]'
+                        : 'bg-[var(--theme-surface)] border-[var(--theme-border)] hover:bg-[var(--theme-surface)] text-[var(--theme-text)]'
                     }`}
                   >
                     <div className="flex items-center justify-between">
@@ -396,14 +396,14 @@ export const JuzHizbIndexModal: React.FC<{
                           {toEnglishHizbNumber(hItem.hizb)}
                         </span>
                       </span>
-                      <span className="text-[11px] px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold">
+                      <span className="text-[11px] px-1.5 py-0.5 rounded-md bg-[var(--theme-hero-accent)]/15 text-[var(--theme-accent-strong)] dark:text-[var(--theme-hero-accent)] font-bold">
                         الجزء {toArabicDigits(hItem.juz)}
                       </span>
                     </div>
                     <div className="text-[12.5px] opacity-85 mt-1 truncate">
                       سورة {sName}: الآية {toArabicDigits(hItem.ayah)}
                     </div>
-                    <div className="text-[11.5px] text-stone-500 font-mono mt-1 text-left">
+                    <div className="text-[11.5px] text-[var(--theme-text-muted)] font-mono mt-1 text-left">
                       ص {toWesternPageNumber(hItem.page)}
                     </div>
                   </button>

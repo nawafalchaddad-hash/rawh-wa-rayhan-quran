@@ -200,18 +200,18 @@ export const DedicationPage: React.FC<DedicationPageProps> = ({
   return (
     <div
       dir="rtl"
-      className="min-h-screen flex flex-col transition-colors duration-300 bg-[#F6F2E9] dark:bg-[#0C1815] text-[#1C1B18] dark:text-[#F6F2E9]"
+      className="min-h-screen flex flex-col transition-colors duration-300 bg-[var(--theme-bg)] dark:bg-[var(--theme-bg)] text-[var(--theme-text)] dark:text-[var(--theme-text)]"
     >
       <RuhSvgDefs />
 
       {/* 1. الشريط العلوي المتناغم للصفحة المستقلة (سطر واحد فقط بدون تكديس) */}
-      <header className="sticky top-0 z-30 bg-[#0F2E26]/95 dark:bg-[#071D15]/95 backdrop-blur-md border-b border-[#D8D1C0] text-[#F6F2E9] shadow-sm">
+      <header className="sticky top-0 z-30 bg-[var(--theme-hero-bg)]/95 dark:bg-[var(--theme-hero-bg)]/95 backdrop-blur-md border-b border-[var(--theme-border)] text-[var(--theme-hero-text)] shadow-sm">
         <div className="max-w-4xl mx-auto px-3.5 sm:px-6 h-15 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={onBackToMain}
-              className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] border border-[#C59B27]/55 text-xs sm:text-sm font-bold flex items-center gap-2 transition active:scale-95 rwr-focus shrink-0 whitespace-nowrap"
+              className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-hero-text)] border border-[var(--theme-hero-accent)]/55 text-xs sm:text-sm font-bold flex items-center gap-2 transition active:scale-95 rwr-focus shrink-0 whitespace-nowrap"
               aria-label="العودة إلى الشاشة الرئيسية"
             >
               <ArrowRight className="w-4 h-4 shrink-0" />
@@ -220,7 +220,7 @@ export const DedicationPage: React.FC<DedicationPageProps> = ({
 
             <div className="hidden sm:flex items-center gap-2 min-w-0">
               <RuhCardEmblem variant="waqf-dedication" size="sm" />
-              <span className="font-surah-title font-bold text-sm text-[#B8B3A6] truncate">
+              <span className="font-surah-title font-bold text-sm text-[var(--theme-hero-muted)] truncate">
                 صفحة الإهداء والوقف الخيري المستقلة
               </span>
             </div>
@@ -231,7 +231,7 @@ export const DedicationPage: React.FC<DedicationPageProps> = ({
               <button
                 type="button"
                 onClick={onToggleNightMode}
-                className="min-h-[40px] min-w-[40px] p-2 rounded-xl bg-white/10 hover:bg-white/20 text-[#C59B27] border border-[#D8D1C0] flex items-center justify-center transition rwr-focus"
+                className="min-h-[40px] min-w-[40px] p-2 rounded-xl bg-white/10 hover:bg-white/20 text-[var(--theme-hero-accent)] border border-[var(--theme-border)] flex items-center justify-center transition rwr-focus"
                 title={isNightMode ? 'تفعيل الوضع الفاتح' : 'تفعيل الوضع الليلي'}
                 aria-label="تبديل المظهر الفاتح والداكن"
               >
@@ -242,10 +242,10 @@ export const DedicationPage: React.FC<DedicationPageProps> = ({
             <button
               type="button"
               onClick={handleCopyDirectLink}
-              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[#F6F2E9] border border-[#D8D1C0] text-xs font-bold flex items-center gap-1.5 transition active:scale-95 rwr-focus whitespace-nowrap"
+              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[var(--theme-hero-text)] border border-[var(--theme-border)] text-xs font-bold flex items-center gap-1.5 transition active:scale-95 rwr-focus whitespace-nowrap"
               title="نسخ الرابط المباشر لصفحة الإهداء"
             >
-              <Link2 className="w-4 h-4 text-[#C59B27]" />
+              <Link2 className="w-4 h-4 text-[var(--theme-hero-accent)]" />
               <span className="hidden sm:inline">نسخ الرابط</span>
             </button>
           </div>
@@ -257,16 +257,16 @@ export const DedicationPage: React.FC<DedicationPageProps> = ({
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md px-4 py-3 rounded-2xl bg-[#0F2E26] text-[#F6F2E9] border border-[#C59B27] shadow-2xl flex items-center justify-between gap-3 animate-fade-in"
+          className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md px-4 py-3 rounded-2xl bg-[var(--theme-hero-bg)] text-[var(--theme-hero-text)] border border-[var(--theme-hero-accent)] shadow-2xl flex items-center justify-between gap-3 animate-fade-in"
         >
           <div className="flex items-center gap-2.5 text-xs sm:text-sm font-bold">
-            <CheckCircle2 className="w-5 h-5 text-[#0A9363] shrink-0" />
+            <CheckCircle2 className="w-5 h-5 text-[var(--theme-primary-text)] shrink-0" />
             <span>{toastMessage}</span>
           </div>
           <button
             type="button"
             onClick={() => setToastMessage(null)}
-            className="text-xs text-[#C59B27] hover:underline font-semibold shrink-0"
+            className="text-xs text-[var(--theme-hero-accent)] hover:underline font-semibold shrink-0"
           >
             إغلاق
           </button>
@@ -278,29 +278,29 @@ export const DedicationPage: React.FC<DedicationPageProps> = ({
         {/* بطاقة الإهداء الوقفية الرئيسية — مستوى ارتفاع واحد بدون صناديق متداخلة أو تكرار بصري */}
         <section
           aria-labelledby="dedication-hero-heading"
-          className="relative rounded-3xl overflow-hidden border border-[#C59B27]/65 bg-gradient-to-b from-[#0F2E26] via-[#0E3325] to-[#082017] text-[#F6F2E9] px-4 py-6 sm:px-8 sm:py-9 shadow-xl"
+          className="relative rounded-3xl overflow-hidden border border-[var(--theme-hero-accent)]/65 bg-gradient-to-b from-[var(--theme-hero-bg)] via-[var(--theme-hero-via)] to-[var(--theme-hero-to)] text-[var(--theme-hero-text)] px-4 py-6 sm:px-8 sm:py-9 shadow-xl"
         >
           <div className="max-w-2xl mx-auto text-center space-y-5">
             {/* الشعار الوقفي والوصف العلوي الهادئ */}
             <div className="flex flex-col items-center gap-2">
               <RuhCardEmblem variant="waqf-dedication" size="md" />
-              <div className="flex items-center justify-center gap-2 text-xs font-semibold text-[#C59B27]">
+              <div className="flex items-center justify-center gap-2 text-xs font-semibold text-[var(--theme-hero-accent)]">
                 <span>وقف خالص لوجه الله تعالى</span>
                 <span aria-hidden="true">·</span>
                 <span>صدقة جارية وعلم ينتفع به</span>
               </div>
             </div>
 
-            <p className="font-quran text-base sm:text-xl text-[#B8B3A6]">
+            <p className="font-quran text-base sm:text-xl text-[var(--theme-hero-muted)]">
               بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
             </p>
 
             {/* القسم المركزي الموحد: العنوان + اسم المرحوم في سطر واحد ومركزي دون أي تكرار بصري */}
-            <div className="py-5 border-y border-[#D8D1C0] space-y-3">
+            <div className="py-5 border-y border-[var(--theme-border)] space-y-3">
               {/* صيغة الإهداء المعتمدة، مقسمة بصرياً دون تغيير لفظها */}
               <h1
                 id="dedication-hero-heading"
-                className="font-surah-title text-sm sm:text-lg font-medium text-[#B8B3A6]"
+                className="font-surah-title text-sm sm:text-lg font-medium text-[var(--theme-hero-muted)]"
               >
                 إهداء ثواب هذا العمل، بإذن الله تعالى، إلى روح
               </h1>
@@ -308,18 +308,18 @@ export const DedicationPage: React.FC<DedicationPageProps> = ({
               {/* اسم المرحوم في سطر واحد ومركزي بارز دون تكرار */}
               <p
                 dir="rtl"
-                className="w-full text-center font-surah-title font-bold text-[clamp(1.6rem,6.2vw,2.6rem)] text-[#C59B27] tracking-normal whitespace-nowrap leading-snug select-all py-1"
+                className="w-full text-center font-surah-title font-bold text-[clamp(1.6rem,6.2vw,2.6rem)] text-[var(--theme-hero-accent)] tracking-normal whitespace-nowrap leading-snug select-all py-1"
               >
                 رَمَضَان أَحْمَد الشَّدَّاد
               </p>
 
-              <p className="font-surah-title text-sm sm:text-base text-[#F6F2E9] font-medium leading-loose">
+              <p className="font-surah-title text-sm sm:text-base text-[var(--theme-hero-text)] font-medium leading-loose">
                 اللهم ارحمه واغفر له، واجعل قبره روضة من رياض الجنة، واجمعنا به في مستقر رحمتك، وجميع موتى المسلمين
               </p>
             </div>
 
             {/* دعاء إهداء الثواب المتناغم دون تكرار الاسم مرة ثانية داخل البطاقة */}
-            <p className="text-xs sm:text-sm text-[#B8B3A6] leading-loose max-w-xl mx-auto">
+            <p className="text-xs sm:text-sm text-[var(--theme-hero-muted)] leading-loose max-w-xl mx-auto">
               اللهم اجعل كل تلاوة وآية وتدبّر وذكر في تطبيق «رَوْحٌ وَرَيْحَانٌ» في ميزان حسناته، وفي ميزان حسنات والديه وأهله وذريته وجميع موتى المسلمين، نوراً ورحمةً ورفعةً لهم في الفردوس الأعلى.
             </p>
 
@@ -328,27 +328,27 @@ export const DedicationPage: React.FC<DedicationPageProps> = ({
               <button
                 type="button"
                 onClick={handleShareDedicationPage}
-                className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] border border-[#C59B27]/55 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition active:scale-95 rwr-focus whitespace-nowrap"
+                className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-hero-text)] border border-[var(--theme-hero-accent)]/55 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition active:scale-95 rwr-focus whitespace-nowrap"
               >
-                <Share2 className="w-4 h-4 text-[#C59B27] shrink-0" />
+                <Share2 className="w-4 h-4 text-[var(--theme-hero-accent)] shrink-0" />
                 <span>مشاركة الإهداء</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleCopyDirectLink}
-                className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#142621] hover:bg-[#163f2e] text-[#F6F2E9] border border-[#C59B27]/55 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition active:scale-95 rwr-focus whitespace-nowrap"
+                className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[var(--theme-hero-surface)] hover:bg-[var(--theme-hero-surface-hover)] text-[var(--theme-hero-text)] border border-[var(--theme-hero-accent)]/55 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition active:scale-95 rwr-focus whitespace-nowrap"
               >
-                <Copy className="w-4 h-4 text-[#C59B27] shrink-0" />
+                <Copy className="w-4 h-4 text-[var(--theme-hero-accent)] shrink-0" />
                 <span>نسخ الرابط</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleWhatsAppShare}
-                className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#142621] hover:bg-[#163f2e] text-[#F6F2E9] border border-[#C59B27]/55 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition active:scale-95 rwr-focus whitespace-nowrap"
+                className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[var(--theme-hero-surface)] hover:bg-[var(--theme-hero-surface-hover)] text-[var(--theme-hero-text)] border border-[var(--theme-hero-accent)]/55 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition active:scale-95 rwr-focus whitespace-nowrap"
               >
-                <MessageCircle className="w-4 h-4 text-[#0A9363] shrink-0" />
+                <MessageCircle className="w-4 h-4 text-[var(--theme-primary-text)] shrink-0" />
                 <span>مشاركة عبر واتساب</span>
               </button>
             </div>
@@ -359,7 +359,7 @@ export const DedicationPage: React.FC<DedicationPageProps> = ({
                 <button
                   type="button"
                   onClick={onOpenMushaf}
-                  className="min-h-[42px] px-4 py-2 rounded-xl bg-[#C59B27] hover:bg-[#d4b46e] text-[#0F2E26] font-bold text-xs sm:text-sm flex items-center gap-2 shadow-2xs transition active:scale-95 rwr-focus whitespace-nowrap"
+                  className="min-h-[42px] px-4 py-2 rounded-xl bg-[var(--theme-hero-accent)] hover:bg-[var(--theme-hero-accent)] hover:brightness-110 text-[var(--theme-hero-bg)] font-bold text-xs sm:text-sm flex items-center gap-2 shadow-2xs transition active:scale-95 rwr-focus whitespace-nowrap"
                 >
                   <BookOpen className="w-4 h-4 shrink-0" />
                   <span>قراءة المصحف الشريف وإهداء الثواب</span>
@@ -370,9 +370,9 @@ export const DedicationPage: React.FC<DedicationPageProps> = ({
                 <button
                   type="button"
                   onClick={onOpenShareStudio}
-                  className="min-h-[42px] px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-[#F6F2E9] border border-[#C59B27]/55 font-bold text-xs sm:text-sm flex items-center gap-2 transition active:scale-95 rwr-focus whitespace-nowrap"
+                  className="min-h-[42px] px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-[var(--theme-hero-text)] border border-[var(--theme-hero-accent)]/55 font-bold text-xs sm:text-sm flex items-center gap-2 transition active:scale-95 rwr-focus whitespace-nowrap"
                 >
-                  <ImageIcon className="w-4 h-4 text-[#C59B27] shrink-0" />
+                  <ImageIcon className="w-4 h-4 text-[var(--theme-hero-accent)] shrink-0" />
                   <span>تصميم بطاقة الإهداء (صورة للنشر)</span>
                 </button>
               )}
@@ -382,17 +382,17 @@ export const DedicationPage: React.FC<DedicationPageProps> = ({
 
         {/* 3. قسم الأدعية المأثورة والآيات القرآنية بتنسيق تحريري صافٍ دون صناديق متداخلة */}
         <section aria-label="الأدعية المأثورة والآيات القرآنية" className="space-y-4">
-          <div className="bg-white dark:bg-[#0F2E26]/85 border border-[#D8D1C0] dark:border-[#243B34] rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+          <div className="bg-[var(--theme-surface)] dark:bg-[var(--theme-surface)]/85 border border-[var(--theme-border)] dark:border-[var(--theme-border)] rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
             <div className="space-y-0.5">
-              <h2 className="text-base sm:text-lg font-bold font-surah-title text-[#0F2E26] dark:text-[#F6F2E9]">
+              <h2 className="text-base sm:text-lg font-bold font-surah-title text-[var(--theme-text-heading)] dark:text-[var(--theme-text)]">
                 الأدعية المأثورة والآيات القرآنية للميت والوالدين
               </h2>
-              <p className="text-xs text-[#545149] dark:text-[#B8B3A6]">
+              <p className="text-xs text-[var(--theme-text-muted)] dark:text-[var(--theme-text-muted)]">
                 نصوص موثقة من القرآن الكريم وصحيح السنة النبوية قابلة للنسخ والمشاركة المباشرة
               </p>
             </div>
 
-            <div className="flex items-center gap-1 bg-[#F6F2E9] dark:bg-[#0C1815] p-1 rounded-xl border border-[#D8D1C0] dark:border-[#243B34] overflow-x-auto scrollbar-none shrink-0">
+            <div className="flex items-center gap-1 bg-[var(--theme-bg)] dark:bg-[var(--theme-bg)] p-1 rounded-xl border border-[var(--theme-border)] dark:border-[var(--theme-border)] overflow-x-auto scrollbar-none shrink-0">
               {(
                 [
                   { id: 'all', label: 'الكل' },
@@ -407,8 +407,8 @@ export const DedicationPage: React.FC<DedicationPageProps> = ({
                   onClick={() => setActiveTab(tab.id)}
                   className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap ${
                     activeTab === tab.id
-                      ? 'bg-[#047857] text-[#F6F2E9] shadow-2xs'
-                      : 'text-[#545149] dark:text-[#B8B3A6] hover:text-[#0F2E26] dark:hover:text-[#F6F2E9]'
+                      ? 'bg-[var(--theme-primary)] text-[var(--theme-hero-text)] shadow-2xs'
+                      : 'text-[var(--theme-text-muted)] dark:text-[var(--theme-text-muted)] hover:text-[var(--theme-text-heading)] dark:hover:text-[var(--theme-hero-text)]'
                   }`}
                 >
                   {tab.label}
@@ -421,15 +421,15 @@ export const DedicationPage: React.FC<DedicationPageProps> = ({
             {filteredItems.map((item) => (
               <article
                 key={item.id}
-                className="rounded-3xl border border-[#D8D1C0] dark:border-[#243B34] bg-white dark:bg-[#071D15] p-5 sm:p-6 shadow-2xs transition hover:border-[#059669] dark:hover:border-[#D4AF47] space-y-4"
+                className="rounded-3xl border border-[var(--theme-border)] dark:border-[var(--theme-border)] bg-[var(--theme-surface)] dark:bg-[var(--theme-hero-bg)] p-5 sm:p-6 shadow-2xs transition hover:border-[var(--theme-primary-text)] dark:hover:border-[var(--theme-accent)] space-y-4"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="space-y-1 min-w-0">
-                    <h3 className="text-sm sm:text-base font-bold text-[#0F2E26] dark:text-[#F6F2E9] flex items-center gap-2">
-                      <Scroll className="w-4 h-4 text-[#047857] dark:text-[#D4AF47] shrink-0" />
+                    <h3 className="text-sm sm:text-base font-bold text-[var(--theme-text-heading)] dark:text-[var(--theme-text)] flex items-center gap-2">
+                      <Scroll className="w-4 h-4 text-[var(--theme-primary-text)] dark:text-[var(--theme-accent)] shrink-0" />
                       <span className="truncate">{item.title}</span>
                     </h3>
-                    <span className="text-xs text-[#545149] dark:text-[#B8B3A6] block font-medium">
+                    <span className="text-xs text-[var(--theme-text-muted)] dark:text-[var(--theme-text-muted)] block font-medium">
                       {item.source}
                     </span>
                   </div>
@@ -438,18 +438,18 @@ export const DedicationPage: React.FC<DedicationPageProps> = ({
                     <button
                       type="button"
                       onClick={() => handleCopyItem(item)}
-                      className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#F6F2E9] dark:bg-[#0F2E26] text-[#0F2E26] dark:text-[#F6F2E9] hover:border-[#059669] transition border border-[#D8D1C0] dark:border-[#243B34] text-xs font-bold flex items-center gap-1.5 whitespace-nowrap"
+                      className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--theme-bg)] dark:bg-[var(--theme-surface)] text-[var(--theme-text-heading)] dark:text-[var(--theme-text)] hover:border-[var(--theme-primary-text)] transition border border-[var(--theme-border)] dark:border-[var(--theme-border)] text-xs font-bold flex items-center gap-1.5 whitespace-nowrap"
                       title="نسخ الدعاء"
                       aria-label={`نسخ ${item.title}`}
                     >
                       {copiedId === item.id ? (
                         <>
-                          <Check className="w-3.5 h-3.5 text-[#0A9363]" />
+                          <Check className="w-3.5 h-3.5 text-[var(--theme-primary-text)]" />
                           <span>تم النسخ</span>
                         </>
                       ) : (
                         <>
-                          <Copy className="w-3.5 h-3.5 text-[#047857] dark:text-[#D4AF47]" />
+                          <Copy className="w-3.5 h-3.5 text-[var(--theme-primary-text)] dark:text-[var(--theme-accent)]" />
                           <span>نسخ</span>
                         </>
                       )}
@@ -458,23 +458,23 @@ export const DedicationPage: React.FC<DedicationPageProps> = ({
                     <button
                       type="button"
                       onClick={() => handleShareItem(item)}
-                      className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] transition border border-[#C59B27]/55 text-xs font-bold flex items-center gap-1.5 whitespace-nowrap"
+                      className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-hero-text)] transition border border-[var(--theme-hero-accent)]/55 text-xs font-bold flex items-center gap-1.5 whitespace-nowrap"
                       title="مشاركة الدعاء"
                       aria-label={`مشاركة ${item.title}`}
                     >
-                      <Share2 className="w-3.5 h-3.5 text-[#C59B27]" />
+                      <Share2 className="w-3.5 h-3.5 text-[var(--theme-hero-accent)]" />
                       <span>مشاركة</span>
                     </button>
                   </div>
                 </div>
 
                 {/* نص الدعاء أو الآية بفواصل هادئة دون صناديق داخلية مكدسة */}
-                <div className="pt-3.5 border-t border-[#D8D1C0] dark:border-[#243B34]">
-                  <p className="text-base sm:text-lg leading-[2.1] font-quran text-[#0F2E26] dark:text-[#F6F2E9] select-text">
+                <div className="pt-3.5 border-t border-[var(--theme-border)] dark:border-[var(--theme-border)]">
+                  <p className="text-base sm:text-lg leading-[2.1] font-quran text-[var(--theme-text-heading)] dark:text-[var(--theme-text)] select-text">
                     {item.text.includes('رَمَضَان أَحْمَد الشَّدَّاد') ? (
                       <>
                         {item.text.split('رَمَضَان أَحْمَد الشَّدَّاد')[0]}
-                        <span className="inline-block whitespace-nowrap font-bold text-[#047857] dark:text-[#D4AF47] px-1">
+                        <span className="inline-block whitespace-nowrap font-bold text-[var(--theme-primary-text)] dark:text-[var(--theme-accent)] px-1">
                           رَمَضَان أَحْمَد الشَّدَّاد
                         </span>
                         {item.text.split('رَمَضَان أَحْمَد الشَّدَّاد')[1]}
@@ -486,8 +486,8 @@ export const DedicationPage: React.FC<DedicationPageProps> = ({
                 </div>
 
                 {item.notes && (
-                  <p className="text-xs text-[#545149] dark:text-[#B8B3A6] pt-2 border-t border-[#D8D1C0] dark:border-[#243B34] flex items-center gap-1.5">
-                    <ShieldCheck className="w-4 h-4 text-[#047857] dark:text-[#D4AF47] shrink-0" />
+                  <p className="text-xs text-[var(--theme-text-muted)] dark:text-[var(--theme-text-muted)] pt-2 border-t border-[var(--theme-border)] dark:border-[var(--theme-border)] flex items-center gap-1.5">
+                    <ShieldCheck className="w-4 h-4 text-[var(--theme-primary-text)] dark:text-[var(--theme-accent)] shrink-0" />
                     <span>{item.notes}</span>
                   </p>
                 )}
@@ -498,7 +498,7 @@ export const DedicationPage: React.FC<DedicationPageProps> = ({
       </main>
 
       {/* 4. تذييل الصفحة المستقلة */}
-      <footer className="mt-auto border-t border-[#D8D1C0] dark:border-[#243B34] bg-[#0F2E26] dark:bg-[#071D15] text-[#B8B3A6] py-4 px-4">
+      <footer className="mt-auto border-t border-[var(--theme-border)] dark:border-[var(--theme-border)] bg-[var(--theme-hero-bg)] dark:bg-[var(--theme-hero-bg)] text-[var(--theme-hero-muted)] py-4 px-4">
         <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
           <span>
             رَوْحٌ وَرَيْحَانٌ — وقف إسلامي مجاني خالٍ من الإعلانات والاشتراكات والتبرعات
@@ -506,7 +506,7 @@ export const DedicationPage: React.FC<DedicationPageProps> = ({
           <button
             type="button"
             onClick={onBackToMain}
-            className="px-4 py-2 rounded-xl bg-[#047857] hover:bg-[#065F46] text-[#F6F2E9] font-bold transition rwr-focus whitespace-nowrap"
+            className="px-4 py-2 rounded-xl bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-hero-text)] font-bold transition rwr-focus whitespace-nowrap"
           >
             العودة إلى الشاشة الرئيسية
           </button>

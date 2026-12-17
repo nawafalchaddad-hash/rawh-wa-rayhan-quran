@@ -278,7 +278,7 @@ export const HadithBookView: React.FC<HadithBookViewProps> = ({
 
       {/* بطاقة تعريف الكتاب + البحث والتصفية داخل الكتاب */}
       <section
-        className="rounded-[24px] border p-4 sm:p-5 space-y-3.5 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)]"
+        className="rounded-[24px] border p-4 sm:p-5 space-y-3.5 shadow-[0_8px_24px_-16px_color-mix(in_srgb,var(--theme-hero-bg)_12%,transparent)]"
         style={{
           backgroundColor: 'var(--theme-surface)',
           borderColor: 'var(--theme-border)',
@@ -488,12 +488,12 @@ export const HadithBookView: React.FC<HadithBookViewProps> = ({
                   key={`${bookId}-${rec.idInBook}`}
                   ref={isHighlighted ? highlightedCardRef : null}
                   data-hadith-number={rec.idInBook}
-                  className="rounded-[24px] border p-4 sm:p-5 space-y-3 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.1)] transition-all"
+                  className="rounded-[24px] border p-4 sm:p-5 space-y-3 shadow-[0_8px_24px_-16px_color-mix(in_srgb,var(--theme-hero-bg)_1%,transparent)] transition-all"
                   style={{
                     backgroundColor: 'var(--theme-surface)',
                     borderColor: isHighlighted ? 'var(--theme-primary)' : 'var(--theme-border)',
                     boxShadow: isHighlighted
-                      ? '0 0 0 2px var(--theme-primary-soft), 0 10px 26px -14px rgba(20,40,28,0.22)'
+                      ? '0 0 0 2px var(--theme-primary-soft), 0 10px 26px -14px color-mix(in_srgb,var(--theme-hero-bg)_22%,transparent)'
                       : undefined,
                   }}
                 >

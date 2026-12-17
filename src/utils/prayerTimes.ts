@@ -468,6 +468,41 @@ export function formatRemainingTime(seconds: number): string {
 /**
  * تحويل وقت 24 ساعة (مثل "05:21" أو "14:38") إلى صيغة 12 ساعة عربية واضحة ("05:21 ص" / "02:38 م")
  */
+/** خيار الساعة المحفوظ: 24 ساعة (الافتراضي كما كانت شاشة المواقيت) أو 12 ساعة بص/م. */
+export type ClockFormat = '24' | '12';
+const CLOCK_FORMAT_STORAGE_KEY = 'rwr_clock_format_v1';
+export const CLOCK_FORMAT_CHANGED_EVENT = 'rwr-clock-format-changed';
+
+export function getSavedClockFormat(): ClockFormat {
+  try {
+    return localStorage.getItem(CLOCK_FORMAT_STORAGE_KEY) === '12' ? '12' : '24';
+  } catch {
+    return '24';
+  }
+}
+
+export function saveClockFormat(format: ClockFormat): void {
+  try {
+    localStorage.setItem(CLOCK_FORMAT_STORAGE_KEY, format);
+  } catch {
+    // Ignore storage access failures
+  }
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent<ClockFormat>(CLOCK_FORMAT_CHANGED_EVENT, { detail: format }));
+  }
+}
+
+/** تنسيق وقت 24 ساعة بحسب خيار الساعة المحفوظ أو الممرر صراحة. */
+export function formatClockTime(time24: string, format: ClockFormat = getSavedClockFormat()): string {
+  if (format === '12') return formatTime12HourAr(time24);
+  const parts = time24.split(':');
+  if (parts.length < 2) return time24;
+  const h = parseInt(parts[0], 10);
+  const m = parseInt(parts[1], 10);
+  if (isNaN(h) || isNaN(m)) return time24;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+
 export function formatTime12HourAr(time24: string): string {
   const parts = time24.split(':');
   if (parts.length < 2) return time24;

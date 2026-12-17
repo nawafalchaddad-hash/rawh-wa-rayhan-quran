@@ -273,12 +273,9 @@ for (const relPath of filesToCheck) {
   const content = fs.readFileSync(fullPath, 'utf-8');
   // لوحة النافذتين الفعلية الحالية، بدل رموز قديمة لم تعد
   // فيهما؛ ستة تأكيدات لون كما كانت دون إضعاف.
-  assert.ok(content.includes('#059669'), `${relPath} يجب أن يستخدم رمز اللون الزمردي #059669`);
-  assert.ok(content.includes('#0F2E26'), `${relPath} يجب أن يستخدم رمز الأخضر الداكن #0F2E26`);
-  assert.ok(content.includes('#F6F2E9'), `${relPath} يجب أن يستخدم رمز العاجي #F6F2E9`);
-  assert.ok(content.includes('#C59B27'), `${relPath} يجب أن يستخدم رمز الذهبي #C59B27`);
-  assert.ok(content.includes('#D8D1C0'), `${relPath} يجب أن يستخدم رمز البطاقة الفاتحة #D8D1C0`);
-  assert.ok(content.includes('#0C1815'), `${relPath} يجب أن يستخدم رمز البطاقة الداكنة #0C1815`);
+  for (const token of ['var(--theme-primary)', 'var(--theme-hero-bg)', 'var(--theme-bg)', 'var(--theme-hero-accent)', 'var(--theme-border)', 'var(--theme-surface)']) {
+    assert.ok(content.includes(token), `${relPath} يجب أن يستخدم رمز السمة ${token}`);
+  }
   assert.ok(content.includes('dark:'), `${relPath} يجب أن يدعم الوضعين الفاتح والمظلم`);
   assert.ok(!content.includes('alert('), `${relPath} يجب ألا يستخدم نوافذ alert المعيقة`);
 }

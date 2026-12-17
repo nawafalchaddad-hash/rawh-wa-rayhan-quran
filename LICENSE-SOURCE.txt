@@ -40,9 +40,9 @@ LOCAL_FILES_SHA256:
 - src/data/quranData.ts  sha256=f8adf7efc8b707a873e716cc7d9e4f1fe733a38b70026403d73102b31da337c4
 - src/data/pages-meta.ts  sha256=87704fbd4892c2975b1c7be460f813f71a56489611bdb9e7e3ff1f436a984618
 - src/utils/mushafSettings.ts  sha256=4d7f7c0722240bbe6944f45360a3d1e6756a01cdba3b9ed595de81af04029b48
-- src/views/MushafView.tsx  sha256=2ffc5721d637d2182ea0f2f34eebcaf759eaef52e552cf025450645658545b18
+- src/views/MushafView.tsx  sha256=aa41cf3fdb2d966309ee8d5359e7e3dd4c29922a8f32131f1434267ccb99ba2b
 - src/views/useMushafAudio.ts  sha256=167b91e4e21d312548675b874506ea6426d06c6777d69dad04e4163084d167d4
-- src/views/useMushafNavigationGestures.ts  sha256=05976b03cbd56da890b4f2338b481af9b944b971879a715f3a4928d99741059d
+- src/views/useMushafNavigationGestures.ts  sha256=6a22aeaf9ee7e2683b6a4f7053dab8723ed5d4ac4f785b5a0c6b704317f9a56d
 - src/views/useMushafLibrary.ts  sha256=a23c75eaefdb7253296d540527786b16f2dbdd8ce0c6a86469c9d02adbace9a0
 - src/views/mushafData.ts  sha256=bc1a2f6e7188829395521b3565a01265ca796c67794e0d4258c8fb0a90c663af
 - src/views/mushafLogic.ts  sha256=31b55e838248ff645e5363c69a0eabb5671f15bcad17db72822f904f331d8fa6
@@ -172,7 +172,7 @@ APPROVED_AT=2026-12-15
 CHANGES_FROM_SOURCE=لم يحذف أي ذكر ولم يغير نص ذكر أو عدده؛ صحح عزو خاطئ أو ناقص (منه: باسمك اللهم أموت وأحيا والحمد لله الذي أحيانا بإضافة مسلم، والمعوذات في النوم بإضافة مسلم، وأعوذ بكلمات الله بلفظ الثلاث عند الترمذي) ووحّد فضل الإخلاص والمعوذتين بلفظ الحديث. نصان مختصران عن الحصن منبه عليهما ولم يكملا بعد (اللهم عافني في بدني، اللهم إني أسألك العفو والعافية) ولفظ ذكر التعار مختلف عن لفظ الحصن والبخاري ومنبه عليه.
 LOCAL_FILES_SHA256:
 - src/data/azkar.ts  sha256=717d4beeba0ec8e8aedcd8120d25cdeadbb8126a90b39a116218060424ce668f
-- src/components/AzkarView.tsx  sha256=832039e7791576fdc5f3164f1fd56778bf9c3c2356291264e466980dbd5501b3
+- src/components/AzkarView.tsx  sha256=004e1a16862c764ebaa5dd1ddf535526dc7b824589755ae1fc32318e4fc538cc
 - src/types/quran.ts  sha256=a1b1c0a3d7c32ce7a7f825098af3c9a0c4c8212c36be8c7b2ac4f16a5f3f976d
 
 [virtues-reasons] فضائل السور وأسباب النزول
@@ -311,7 +311,7 @@ CHANGES_FROM_SOURCE=NONE_RECORDED
 LOCAL_FILES_SHA256:
 - src/utils/downloadManager.ts  sha256=d6fa35a92f3aad8a0b1ed5e08b38ce19f28ee2b56778e9abc803b37e540c937e
 - src/components/IslamicSettingsModal.tsx  sha256=b60bf0958cacdcb2b9c2b5a52f044f3cc78008f4b41fc3ff2e8f62f9e0ac9993
-- public/sw.js  sha256=9853dad7a45d91dd537090a3af17a501ebb17f672a1eae017dc169d6c94b4a0e
+- public/sw.js  sha256=9263a88b458370222cb93b7c63ecf72f88af8f8c9229bb2122ea738981201796
 - src/services/repoDataSource.ts  sha256=ea61c54187824430acc8c829251a79494689de468948b2bd512e5f45aee0c813
 - public/brand/logo-256.png  sha256=6310ad07f5f6e74a910a34efd7f5693702bb8dd4902b8c341de3c6733607139c
 - src/components/SwUpdateBanner.tsx  sha256=2bd82587887ebdd687304b0cb1b015fba8b586b47ae793f87cebc55f5612431c

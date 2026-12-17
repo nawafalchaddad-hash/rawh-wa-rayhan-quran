@@ -411,7 +411,7 @@ export const QiblaView: React.FC<QiblaViewProps> = ({ onBack, onCitySynced }) =>
       {/* بطاقة اختيار الدولة العربية ثم المحافظة ثم المدينة + GPS */}
       <section
         aria-label="تحديد الموقع لحساب القبلة"
-        className="rounded-[26px] border p-4 sm:p-5 space-y-4 shadow-[0_8px_24px_-16px_rgba(20,30,22,0.12)]"
+        className="rounded-[26px] border p-4 sm:p-5 space-y-4 shadow-[0_8px_24px_-16px_color-mix(in_srgb,var(--theme-hero-bg)_12%,transparent)]"
         style={{
           backgroundColor: 'var(--theme-surface)',
           borderColor: 'var(--theme-border)',
@@ -615,7 +615,7 @@ export const QiblaView: React.FC<QiblaViewProps> = ({ onBack, onCitySynced }) =>
       {/* بطاقة البوصلة الواضحة والدرجات والمسافة */}
       <section
         aria-label="بوصلة اتجاه القبلة"
-        className="rounded-[28px] border p-5 sm:p-6 flex flex-col items-center gap-5 shadow-[0_10px_28px_-16px_rgba(20,30,22,0.14)]"
+        className="rounded-[28px] border p-5 sm:p-6 flex flex-col items-center gap-5 shadow-[0_10px_28px_-16px_color-mix(in_srgb,var(--theme-hero-bg)_14%,transparent)]"
         style={{
           backgroundColor: 'var(--theme-surface)',
           borderColor: 'var(--theme-border)',

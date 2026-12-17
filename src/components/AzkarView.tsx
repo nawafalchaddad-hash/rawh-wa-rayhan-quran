@@ -347,7 +347,7 @@ export const AzkarView: React.FC<AzkarViewProps> = ({ onBack, initialCategory, i
             <article
               key={item.id}
               id={`azkar-item-${item.id}`}
-              className="rounded-2xl border p-5 sm:p-6 transition-colors"
+              className={`rounded-2xl border p-5 sm:p-6 transition-colors ${item.id === initialZikrId ? '' : 'rwr-offscreen-card'}`}
               style={{
                 backgroundColor: isCompleted
                   ? 'var(--theme-surface-alt)'

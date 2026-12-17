@@ -62,14 +62,14 @@ export const MushafNotesModal: React.FC<{
             aria-modal="true"
         data-dialog-variant="sheet"
             aria-label="ملاحظات الآية"
-            className="w-full max-w-lg bg-[#f3f2ed] text-[#1f2421] rounded-t-[26px] sm:rounded-[26px] p-5 shadow-2xl max-h-[88dvh] flex flex-col space-y-4"
+            className="w-full max-w-lg bg-[var(--theme-surface)] text-[var(--theme-text)] rounded-t-[26px] sm:rounded-[26px] p-5 shadow-2xl max-h-[88dvh] flex flex-col space-y-4"
           >
-            <div className="flex items-center justify-between pb-2.5 border-b border-[#e2e0d8]">
+            <div className="flex items-center justify-between pb-2.5 border-b border-[var(--theme-border)]">
               <div className="flex items-center gap-2">
-                <Pencil className="w-5 h-5 text-[#1b8a4e]" />
+                <Pencil className="w-5 h-5 text-[var(--theme-primary-text)]" />
                 <div>
-                  <h3 className="font-bold text-base text-[#1f2421]">الملاحظات</h3>
-                  <p className="text-xs text-[#7a7d78]">
+                  <h3 className="font-bold text-base text-[var(--theme-text)]">الملاحظات</h3>
+                  <p className="text-xs text-[var(--theme-text-muted)]">
                     {selectedAyah.surah.name}: الآية{' '}
                     {toArabicDigits(selectedAyah.numberInSurah)} (صفحة{' '}
                     {toArabicDigits(currentPage)})
@@ -81,17 +81,17 @@ export const MushafNotesModal: React.FC<{
                 data-dialog-close
                 aria-label="إغلاق ملاحظات الآية"
                 onClick={() => setIsNotesOpen(false)}
-                className="p-1.5 rounded-full hover:bg-black/5 text-[#7a7d78]"
+                className="p-1.5 rounded-full hover:bg-black/5 text-[var(--theme-text-muted)]"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="bg-white rounded-2xl p-3.5 border border-[#e5e3dc] space-y-2.5">
+            <div className="bg-[var(--theme-surface)] rounded-2xl p-3.5 border border-[var(--theme-border)] space-y-2.5">
               <p
                 data-quran-preserve="true"
                 dir="rtl"
-                className="font-mushaf-uthmani text-base text-[#4a3c28] line-clamp-2"
+                className="font-mushaf-uthmani text-base text-[var(--theme-text)] line-clamp-2"
               >
                 ﴿ {selectedAyah.text} ﴾
               </p>
@@ -100,7 +100,7 @@ export const MushafNotesModal: React.FC<{
                 value={noteDraftText}
                 onChange={(e) => setNoteDraftText(e.target.value)}
                 placeholder="اكتب ملاحظتك أو فائدتك التدبرية حول هذه الآية..."
-                className="w-full p-3 rounded-xl bg-[#f7f6f1] border border-[#e2e0d8] text-sm text-[#1f2421] focus:outline-none focus:border-[#1b8a4e]"
+                className="w-full p-3 rounded-xl bg-[var(--theme-surface)] border border-[var(--theme-border)] text-sm text-[var(--theme-text)] focus:outline-none focus:border-[var(--theme-primary)]"
               />
               <div className="flex items-center justify-end gap-2">
                 {selectedAyahSavedNote && (
@@ -115,7 +115,7 @@ export const MushafNotesModal: React.FC<{
                 <button
                   type="button"
                   onClick={handleSaveAyahNote}
-                  className="px-5 py-2 rounded-xl bg-[#1b8a4e] hover:bg-[#15713f] text-white text-xs font-bold cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-[var(--theme-on-primary)] text-xs font-bold cursor-pointer"
                 >
                   حفظ الملاحظة
                 </button>
@@ -125,16 +125,16 @@ export const MushafNotesModal: React.FC<{
             {/* All Saved Notes List */}
             {Object.values(ayahNotes).length > 0 && (
               <div className="flex-1 overflow-y-auto space-y-2 pr-0.5">
-                <div className="text-xs font-bold text-[#7a7d78] px-1">
+                <div className="text-xs font-bold text-[var(--theme-text-muted)] px-1">
                   جميع ملاحظاتك المحفوظة ({toArabicDigits(Object.values(ayahNotes).length)}):
                 </div>
                 {Object.values(ayahNotes).map((n) => (
                   <div
                     key={n.id}
-                    className="bg-white rounded-2xl p-3.5 border border-[#e5e3dc] space-y-1.5"
+                    className="bg-[var(--theme-surface)] rounded-2xl p-3.5 border border-[var(--theme-border)] space-y-1.5"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-[#1b8a4e]">
+                      <span className="text-xs font-bold text-[var(--theme-primary-text)]">
                         سورة {n.surahName}: الآية {toArabicDigits(n.ayahNumberInSurah)} (ص{' '}
                         {toArabicDigits(n.page)})
                       </span>
@@ -146,21 +146,21 @@ export const MushafNotesModal: React.FC<{
                             setIsAyahSheetOpen(false);
                             goToPage(n.page, n.ayahNumberInSurah, n.surahNumber);
                           }}
-                          className="text-xs font-bold text-[#1b8a4e] hover:underline cursor-pointer"
+                          className="text-xs font-bold text-[var(--theme-primary-text)] hover:underline cursor-pointer"
                         >
                           انتقال
                         </button>
                         <button
                           type="button"
                           onClick={() => handleDeleteAyahNote(n.key)}
-                          className="text-[#7a7d78] hover:text-[#d92d20] p-1 cursor-pointer"
+                          className="text-[var(--theme-text-muted)] hover:text-[#d92d20] p-1 cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     </div>
-                    <p className="text-xs text-[#1f2421] leading-relaxed">{n.noteText}</p>
-                    <span className="text-[10.5px] text-[#8a8d88] block">{n.updatedAt}</span>
+                    <p className="text-xs text-[var(--theme-text)] leading-relaxed">{n.noteText}</p>
+                    <span className="text-[10.5px] text-[var(--theme-text-muted)] block">{n.updatedAt}</span>
                   </div>
                 ))}
               </div>
@@ -209,12 +209,12 @@ export const MushafFavoritesModal: React.FC<{
             aria-modal="true"
         data-dialog-variant="sheet"
             aria-label="الآيات المفضلة"
-            className="w-full max-w-lg bg-[#f3f2ed] text-[#1f2421] rounded-t-[26px] sm:rounded-[26px] p-5 shadow-2xl max-h-[85dvh] flex flex-col space-y-3.5"
+            className="w-full max-w-lg bg-[var(--theme-surface)] text-[var(--theme-text)] rounded-t-[26px] sm:rounded-[26px] p-5 shadow-2xl max-h-[85dvh] flex flex-col space-y-3.5"
           >
-            <div className="flex items-center justify-between pb-2.5 border-b border-[#e2e0d8]">
+            <div className="flex items-center justify-between pb-2.5 border-b border-[var(--theme-border)]">
               <div className="flex items-center gap-2">
-                <Star className="w-5 h-5 text-[#1b8a4e] fill-[#1b8a4e]" />
-                <h3 className="font-bold text-base text-[#1f2421]">
+                <Star className="w-5 h-5 text-[var(--theme-primary-text)] fill-[var(--theme-primary)]" />
+                <h3 className="font-bold text-base text-[var(--theme-text)]">
                   الآيات المفضلة ({toArabicDigits(Object.values(favoriteAyahs).length)})
                 </h3>
               </div>
@@ -223,7 +223,7 @@ export const MushafFavoritesModal: React.FC<{
                 data-dialog-close
                 aria-label="إغلاق الآيات المفضلة"
                 onClick={() => setIsFavoritesModalOpen(false)}
-                className="p-1.5 rounded-full hover:bg-black/5 text-[#7a7d78]"
+                className="p-1.5 rounded-full hover:bg-black/5 text-[var(--theme-text-muted)]"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -231,17 +231,17 @@ export const MushafFavoritesModal: React.FC<{
 
             <div className="flex-1 overflow-y-auto space-y-2.5">
               {Object.values(favoriteAyahs).length === 0 ? (
-                <div className="py-12 text-center text-xs text-[#7a7d78]">
+                <div className="py-12 text-center text-xs text-[var(--theme-text-muted)]">
                   لم تقم بإضافة آيات إلى المفضلة بعد. اضغط على أيقونة المفضلة في قائمة الآية لحفظها.
                 </div>
               ) : (
                 Object.values(favoriteAyahs).map((fav) => (
                   <div
                     key={fav.key}
-                    className="bg-white rounded-2xl p-3.5 border border-[#e5e3dc] space-y-2"
+                    className="bg-[var(--theme-surface)] rounded-2xl p-3.5 border border-[var(--theme-border)] space-y-2"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-[#1b8a4e]">
+                      <span className="text-xs font-bold text-[var(--theme-primary-text)]">
                         سورة {fav.surahName}: الآية {toArabicDigits(fav.ayahNumberInSurah)} · ص{' '}
                         {toArabicDigits(fav.page)}
                       </span>
@@ -253,7 +253,7 @@ export const MushafFavoritesModal: React.FC<{
                             setIsAyahSheetOpen(false);
                             goToPage(fav.page, fav.ayahNumberInSurah, fav.surahNumber);
                           }}
-                          className="px-2.5 py-1 rounded-lg bg-[#f3f2ed] text-[#1b8a4e] text-xs font-bold cursor-pointer"
+                          className="px-2.5 py-1 rounded-lg bg-[var(--theme-surface)] text-[var(--theme-primary-text)] text-xs font-bold cursor-pointer"
                         >
                           انتقال
                         </button>
@@ -265,7 +265,7 @@ export const MushafFavoritesModal: React.FC<{
                             setFavoriteAyahs(next);
                             localStorage.setItem('nur_favorite_ayahs', JSON.stringify(next));
                           }}
-                          className="text-[#7a7d78] hover:text-[#d92d20] p-1 cursor-pointer"
+                          className="text-[var(--theme-text-muted)] hover:text-[#d92d20] p-1 cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -274,7 +274,7 @@ export const MushafFavoritesModal: React.FC<{
                     <p
                       data-quran-preserve="true"
                       dir="rtl"
-                      className="font-mushaf-uthmani text-lg text-[#1f2421] leading-loose"
+                      className="font-mushaf-uthmani text-lg text-[var(--theme-text)] leading-loose"
                     >
                       ﴿ {fav.text} ﴾
                     </p>
