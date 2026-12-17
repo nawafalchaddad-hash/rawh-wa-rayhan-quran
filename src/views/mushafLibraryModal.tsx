@@ -1,5 +1,5 @@
 import React, { Dispatch, SetStateAction } from 'react';
-import { BookOpen, Check, ChevronLeft, ChevronRight, Copy, X } from 'lucide-react';
+import { BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Copy, X } from 'lucide-react';
 import { IslamicOrnament } from '../components/IslamicIcons';
 import {
   LINGUISTIC_OPTIONS,
@@ -20,6 +20,9 @@ import { UthmaniAyahMedallion } from './mushafOrnaments';
  * النشط ووضع الآية أو الصفحة كاملة ونص التفسير وإسناده
  * لمالكه الفعلي ونسخه باسم مصدره وحجم الخط والتنقل بين
  * الآيات.
+ * ورقة محتوى نصفية للتفسير فقط (ملاحظات نواف 2026-12-17):
+ * تبدأ بنحو نصف الشاشة فلا تغطي الصفحة كلها، وزر توسيع
+ * يرفعها عند الحاجة وزر طي يعيدها، وإغلاق واضح.
  */
 
 export const MushafLibraryModal: React.FC<{
@@ -57,6 +60,8 @@ export const MushafLibraryModal: React.FC<{
   } | null;
   libraryContent: string;
   handleStepAyah: (direction: 'prev' | 'next') => void;
+  isSheetExpanded?: boolean;
+  setIsSheetExpanded?: Dispatch<SetStateAction<boolean>>;
 }> = ({
   isLibraryOpen,
   setIsLibraryOpen,
@@ -82,6 +87,8 @@ export const MushafLibraryModal: React.FC<{
   libraryIrabData,
   libraryContent,
   handleStepAyah,
+  isSheetExpanded = false,
+  setIsSheetExpanded,
 }) => {
   return (
     <>
@@ -111,7 +118,9 @@ export const MushafLibraryModal: React.FC<{
             aria-modal="true"
         data-dialog-variant="sheet"
             aria-label="مكتبة الآية والتفسير"
-            className={`w-full max-w-2xl h-[88dvh] sm:h-[90dvh] max-h-[90dvh] rounded-t-[28px] sm:rounded-[28px] border shadow-2xl flex flex-col overflow-hidden ${
+            data-testid="tafsir-half-sheet"
+            data-expanded={isSheetExpanded ? 'true' : 'false'}
+            className={`w-full max-w-2xl ${isSheetExpanded ? 'h-[88dvh] sm:h-[90dvh]' : 'h-[55dvh] sm:h-[60dvh]'} max-h-[90dvh] rounded-t-[28px] sm:rounded-[28px] border shadow-2xl flex flex-col overflow-hidden transition-[height] duration-300 motion-reduce:transition-none ${
               isDark
                 ? 'bg-[#161512] text-[#f2ede2] border-amber-500/20'
                 : 'bg-[#fbf9f1] text-[#1f2421] border-[#e3d9c1]'
@@ -144,6 +153,17 @@ export const MushafLibraryModal: React.FC<{
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setIsSheetExpanded?.((prev) => !prev)}
+                  aria-expanded={isSheetExpanded}
+                  aria-label={isSheetExpanded ? 'طي ورقة التفسير إلى النصف' : 'توسيع ورقة التفسير'}
+                  title={isSheetExpanded ? 'طي إلى النصف' : 'توسيع'}
+                  className={`inline-flex min-h-[44px] items-center gap-1 rounded-xl border px-2.5 text-[13px] font-bold cursor-pointer ${isDark ? 'bg-[#26231e] border-white/10 text-[#f2ede2]' : 'bg-white border-[#ded6c1] text-[#1f2421]'}`}
+                >
+                  {isSheetExpanded ? <ChevronDown className="w-4 h-4" aria-hidden="true" /> : <ChevronUp className="w-4 h-4" aria-hidden="true" />}
+                  {isSheetExpanded ? 'طي' : 'توسيع'}
+                </button>
                 {/* Font Size Controls (A+ / A-) */}
                 <div
                   className={`flex items-center gap-1 border px-2 py-1 rounded-xl shadow-2xs ${
