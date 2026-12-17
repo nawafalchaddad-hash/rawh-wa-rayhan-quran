@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { useBackHandler } from '../hooks/useBackHandler';
+import { BACK_PRIORITY } from '../utils/accessibility';
 import {
   ArrowRight,
   Settings,
@@ -386,6 +388,20 @@ export const IslamicSettingsModal: React.FC<IslamicSettingsModalProps> = ({
     }
   ];
 
+  // الرجوع يطوي قسم الإعدادات أولاً ويلغي التأكيد وحده
+  useBackHandler(activeSection !== null, BACK_PRIORITY.collapse, () => {
+    setActiveSection(null);
+    return true;
+  });
+  useBackHandler(
+    confirmPackId !== null || showClearConfirm,
+    BACK_PRIORITY.confirm,
+    () => {
+      setConfirmPackId(null);
+      setShowClearConfirm(false);
+      return true;
+    }
+  );
   const activeSectionMeta = sectionsMeta.find((s) => s.id === activeSection);
 
   // مكون مفتاح التبديل التقني الموحد

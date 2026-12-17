@@ -125,12 +125,22 @@ public class MainActivity extends Activity {
     }
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
     @Override public void onBackPressed() {
-        if (customView != null) {
-            // الخروج من ملء الشاشة أولاً عبر واجهة الويب نفسها
-            web.evaluateJavascript("if(document.fullscreenElement)document.exitFullscreen();", null);
-            return;
-        }
-        if (web.canGoBack()) web.goBack(); else super.onBackPressed();
+        // مكدس رجوع واحد في الويب: كل ضغطة خطوة سابقة واحدة
+        // (قائمة، تأكيد، طي، نافذة، انسدال، تظليل، صفحة فقط،
+        // شاشة سابقة)، والخروج فقط من الرئيسية بلا شيء مفتوح.
+        // لا يخرج من ملء الشاشة قبل إغلاق الانسدال المفتوح داخلها.
+        web.evaluateJavascript(
+            "window.__rwrHandleBack?window.__rwrHandleBack():false",
+            value -> {
+                if ("true".equals(value)) return;
+                if (customView != null) {
+                    web.evaluateJavascript("if(document.fullscreenElement)document.exitFullscreen();", null);
+                } else if (web.canGoBack()) {
+                    web.goBack();
+                } else {
+                    super.onBackPressed();
+                }
+            });
     }
     @Override protected void onPause() { web.onPause(); super.onPause(); }
     @Override protected void onResume() { super.onResume(); web.onResume(); }

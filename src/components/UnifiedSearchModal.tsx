@@ -5,6 +5,8 @@
  */
 
 import React, { useState, useEffect, useRef, useTransition } from 'react';
+import { useBackHandler } from '../hooks/useBackHandler';
+import { BACK_PRIORITY } from '../utils/accessibility';
 import {
   Search,
   X,
@@ -49,6 +51,10 @@ export const UnifiedSearchModal: React.FC<UnifiedSearchModalProps> = ({
   const [executionTime, setExecutionTime] = useState<number | null>(null);
   const [quranLoadError, setQuranLoadError] = useState<string | null>(null);
   const [confirmClearHistory, setConfirmClearHistory] = useState(false);
+  useBackHandler(confirmClearHistory, BACK_PRIORITY.confirm, () => {
+    setConfirmClearHistory(false);
+    return true;
+  });
   const [isPending, startTransition] = useTransition();
 
   const inputRef = useRef<HTMLInputElement>(null);

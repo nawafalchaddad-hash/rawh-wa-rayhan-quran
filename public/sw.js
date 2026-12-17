@@ -9,7 +9,7 @@
 // رفع الإصدار عند كل تغيير يمس الفتح أو القشرة حتى يصل
 // التحديث إلى الهواتف ولا تبقى على بناء قديم (2026-12-16:
 // إصلاح شاشة البداية في المسارات الفرعية)
-const SW_VERSION = '38';
+const SW_VERSION = '41';
 const CACHE_PREFIX = 'ruh-wa-rihan-v';
 const FIRST_INSTALL_MARKER = '/__sw_meta__/first-install';
 const VERIFIED_CACHE_SEAL = '/__sw_meta__/precache-verified';

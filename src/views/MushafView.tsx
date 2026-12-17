@@ -49,6 +49,8 @@ import {
   JumpToPageModal,
 } from './mushafIndexes';
 import { AyahBottomSheet } from './mushafAyahSheet';
+import { useBackHandler } from '../hooks/useBackHandler';
+import { BACK_PRIORITY } from '../utils/accessibility';
 import { MushafShareDialog } from './mushafShareDialog';
 import { MushafBookmarksSheet } from './mushafBookmarksSheet';
 import { MushafNotesModal, MushafFavoritesModal } from './mushafNotesFavorites';
@@ -1205,8 +1207,6 @@ export const MushafView: React.FC<MushafViewProps> = ({
   const pureHintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wasFullscreenRef = useRef(false);
   const prePureFocusRef = useRef<HTMLElement | null>(null);
-  const pureHistoryGuardRef = useRef(false);
-  const suppressPurePopRef = useRef(false);
 
   const exitPureReading = useCallback(() => {
     if (!isPureReadingRef.current) return;
@@ -1214,11 +1214,6 @@ export const MushafView: React.FC<MushafViewProps> = ({
     setShowPureHint(false);
     setPureAnnouncement('خرجت من صفحة فقط، عادت الأشرطة');
     toggleControls(true);
-    if (pureHistoryGuardRef.current) {
-      pureHistoryGuardRef.current = false;
-      suppressPurePopRef.current = true;
-      try { window.history.back(); } catch { suppressPurePopRef.current = false; }
-    }
     if (document.fullscreenElement) {
       void document.exitFullscreen().catch(() => {});
     }
@@ -1247,16 +1242,8 @@ export const MushafView: React.FC<MushafViewProps> = ({
       await mushafRootRef.current.requestFullscreen();
     } catch {
       // بديل آمن بلا ادعاء ملء كاذب: صفحة فقط داخل التطبيق،
-      // وحارس تاريخ واحد يجعل الرجوع يخرج من الوضع وحده.
+      // ومكدس الرجوع الموحد يجعل الرجوع يخرج من الوضع وحده.
       setPureAnnouncement('ملء الشاشة غير متاح هنا، صفحة فقط داخل التطبيق. اضغط الهامش أو الرجوع لعودة الأشرطة');
-      if (!pureHistoryGuardRef.current) {
-        pureHistoryGuardRef.current = true;
-        try {
-          window.history.pushState({ rwrPureReadingGuard: true }, '');
-        } catch {
-          pureHistoryGuardRef.current = false;
-        }
-      }
     }
   }, []);
 
@@ -1275,24 +1262,9 @@ export const MushafView: React.FC<MushafViewProps> = ({
       }
       wasFullscreenRef.current = active;
     };
-    const onPopState = () => {
-      if (suppressPurePopRef.current) {
-        suppressPurePopRef.current = false;
-        return;
-      }
-      if (pureHistoryGuardRef.current && isPureReadingRef.current && !document.fullscreenElement) {
-        pureHistoryGuardRef.current = false;
-        setIsPureReading(false);
-        setPureAnnouncement('خرجت من صفحة فقط، عادت الأشرطة');
-        toggleControls(true);
-        prePureFocusRef.current?.focus?.();
-      }
-    };
     document.addEventListener('fullscreenchange', onFullscreenChange);
-    window.addEventListener('popstate', onPopState);
     return () => {
       document.removeEventListener('fullscreenchange', onFullscreenChange);
-      window.removeEventListener('popstate', onPopState);
     };
   }, [toggleControls]);
 
@@ -1343,6 +1315,56 @@ export const MushafView: React.FC<MushafViewProps> = ({
       if (zoomCapsuleTimerRef.current) clearTimeout(zoomCapsuleTimerRef.current);
     };
   }, [isZoomGestureActive, mushafZoom.scale, mushafPrefs.showZoomButtons]);
+
+  // مكدس الرجوع الموحد داخل المصحف: كل ضغطة خطوة سابقة
+  // واحدة بالأولوية الثابتة، فلا يخرج الرجوع من التطبيق
+  // ما دام شيء مفتوحاً أو مظللاً أو مكبراً.
+  useBackHandler(isSleepMenuOpen, BACK_PRIORITY.dropdown, () => {
+    setIsSleepMenuOpen(false);
+    return true;
+  });
+  useBackHandler(
+    isZoomCapsuleVisible && mushafZoom.scale > 1,
+    BACK_PRIORITY.dropdown,
+    () => {
+      resetMushafZoom();
+      return true;
+    }
+  );
+  useBackHandler(isConfirmingProgressReset, BACK_PRIORITY.confirm, () => {
+    setIsConfirmingProgressReset(false);
+    return true;
+  });
+  useBackHandler(
+    isAyahSheetOpen && sheetExpanded,
+    BACK_PRIORITY.collapse,
+    () => {
+      setSheetExpanded(false);
+      return true;
+    }
+  );
+  useBackHandler(isTafsirSheetExpanded, BACK_PRIORITY.collapse, () => {
+    setIsTafsirSheetExpanded(false);
+    return true;
+  });
+  // تظليل الآية يزال بالرجوع بعد إغلاق انسدالها، فلا يبقى
+  // عالقاً بلا طريق عودة كما وجده المالك على هاتفه.
+  useBackHandler(
+    selectedAyah !== null && !isAyahSheetOpen,
+    BACK_PRIORITY.highlight,
+    () => {
+      setSelectedAyah(null);
+      return true;
+    }
+  );
+  useBackHandler(isTarteelMode, BACK_PRIORITY.collapse, () => {
+    setIsTarteelMode(false);
+    return true;
+  });
+  useBackHandler(isPureReading, BACK_PRIORITY.pureReading, () => {
+    exitPureReading();
+    return true;
+  });
 
   // Bottom Sheet Drag Handlers (سحب اللوحة لأعلى لتوسيعها أو لأسفل لإغلاقها بسلاسة)
   const handleSheetDragStart = (clientY: number) => {
@@ -1463,8 +1485,6 @@ export const MushafView: React.FC<MushafViewProps> = ({
         toggleControls={toggleControls}
         setIsSurahModalOpen={setIsSurahModalOpen}
         setIsBookmarksSheetOpen={setIsBookmarksSheetOpen}
-        setIsFavoritesModalOpen={setIsFavoritesModalOpen}
-        setIsAudioRecitersOpen={setIsAudioRecitersOpen}
         setIsJumpModalOpen={setIsJumpModalOpen}
         setIsJuzModalOpen={setIsJuzModalOpen}
         currentJuz={currentJuz}
@@ -1597,6 +1617,11 @@ export const MushafView: React.FC<MushafViewProps> = ({
         handleCopyFullPage={handleCopyFullPage}
         ayahHighlights={ayahHighlights}
         handleSetAyahHighlight={handleSetAyahHighlight}
+        setIsFavoritesModalOpen={setIsFavoritesModalOpen}
+        currentSurahName={currentSurahName}
+        sideProgressPercent={sideProgressPercent}
+        setIsConfirmingProgressReset={setIsConfirmingProgressReset}
+        setIsSideProgressDetailsOpen={setIsSideProgressDetailsOpen}
         onCloseSheet={() => setIsAyahSheetOpen(false)}
       />
 
