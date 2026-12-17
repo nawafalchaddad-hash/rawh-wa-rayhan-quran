@@ -134,7 +134,7 @@
         },
         {
           "path": "src/components/IslamicSettingsModal.tsx",
-          "sha256": "2082596920d460e7042f49f519baecefc0c3a4cbf6fcbbcd5f050f3ea4778173"
+          "sha256": "003de613c487911ac7479b1143b59c2ddb4c8b175d48c2b2dc34209f2e6b5eb8"
         },
         {
           "path": "src/data/hizb-quarters.ts",
@@ -204,7 +204,7 @@
         },
         {
           "path": "src/components/IslamicSettingsModal.tsx",
-          "sha256": "2082596920d460e7042f49f519baecefc0c3a4cbf6fcbbcd5f050f3ea4778173"
+          "sha256": "003de613c487911ac7479b1143b59c2ddb4c8b175d48c2b2dc34209f2e6b5eb8"
         }
       ],
       "status": "مصدّق جزئياً",
@@ -504,11 +504,11 @@
         },
         {
           "path": "src/utils/adhanManager.ts",
-          "sha256": "b07f318279c7c2859837d0a73f9bfd48d21814b386fb9dbe6a1199e272efc93b"
+          "sha256": "86d871959ee939f015e0024b3ad6e671c94548da289b1596631e9e5b2220e6a9"
         },
         {
           "path": "src/components/AdhanView.tsx",
-          "sha256": "7528e7bdbdd0f3557fdb941c91ebf4e210a9ea469d8bbdaf3cdad351972aa360"
+          "sha256": "0fc8d4db26e24e2458f334498c96d4c0d5ba4e3ba173763eccc81e7bd147a57e"
         }
       ],
       "status": "غير موثق بعد — حقوق التسجيلات غير موثقة؛ الخطة: بحث مصدر كل تسجيل وتوثيقه، وما تعذر إثباته يُستبدل من مصدر مرخص دون إلغاء الميزة",
@@ -619,11 +619,11 @@
         },
         {
           "path": "src/components/IslamicSettingsModal.tsx",
-          "sha256": "2082596920d460e7042f49f519baecefc0c3a4cbf6fcbbcd5f050f3ea4778173"
+          "sha256": "003de613c487911ac7479b1143b59c2ddb4c8b175d48c2b2dc34209f2e6b5eb8"
         },
         {
           "path": "public/sw.js",
-          "sha256": "9853dad7a45d91dd537090a3af17a501ebb17f672a1eae017dc169d6c94b4a0e"
+          "sha256": "848fa27c8284dee65041a5536a1af1df3ad50ada0b42d2e1389247f12753db69"
         },
         {
           "path": "src/services/repoDataSource.ts",
