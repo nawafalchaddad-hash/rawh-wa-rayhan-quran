@@ -43,6 +43,7 @@ import {
   resolveCityTimeZone,
 } from '../utils/prayerTimes';
 import { InstallAppButton } from './InstallAppButton';
+import { SILENT_BYPASS_NOTICE, setAdhanLockScreen } from '../utils/silentBypass';
 
 interface AdhanViewProps {
   onBack: () => void;
@@ -133,6 +134,8 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
   const dropdownRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    // مزامنة حالة شاشة القفل مع خيار الأذان المحفوظ عند الفتح
+    setAdhanLockScreen(getAdhanConfig().bypassSilentMode);
     return () => {
       stopAdhanPreview();
     };
@@ -222,6 +225,13 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
         mode,
       },
     });
+  };
+
+  const handleToggleBypassSilent = () => {
+    const next = !config.bypassSilentMode;
+    persistConfig({ ...config, bypassSilentMode: next });
+    // تفعيل خيار الأذان يجعله يظهر على شاشة القفل ويوقظ الشاشة
+    setAdhanLockScreen(next);
   };
 
   const handleToggleVibration = () => {
@@ -796,6 +806,31 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
                   <span className="block mt-1 text-amber-600 dark:text-amber-400">{todaySummary.highLatitudeNoteAr}</span>
                 )}
               </p>
+            </div>
+
+            {/* تجاوز الوضع الساكن للأذان وحده، يحدده المستخدم هنا */}
+            <div className="pt-4 border-t" style={{ borderColor: 'var(--theme-border)' }} aria-label="تجاوز الوضع الساكن للأذان">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-2xl border flex items-center justify-center shrink-0" style={{ backgroundColor: config.bypassSilentMode ? 'var(--theme-primary-soft)' : 'var(--theme-reading-bg)', borderColor: 'var(--theme-border)', color: config.bypassSilentMode ? 'var(--theme-primary-text)' : 'var(--theme-text-muted)' }}>
+                    <Volume2 className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-sm sm:text-[15px] font-extrabold" style={{ color: 'var(--theme-text-heading)' }}>تجاوز الوضع الساكن للأذان والظهور على شاشة القفل</h3>
+                    <p className="text-xs font-medium" style={{ color: 'var(--theme-text-muted)' }}>{SILENT_BYPASS_NOTICE}</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  data-testid="adhan-silent-bypass-toggle"
+                  onClick={handleToggleBypassSilent}
+                  aria-pressed={config.bypassSilentMode}
+                  className="min-h-[38px] px-3.5 py-1.5 rounded-xl border inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer rwr-focus"
+                  style={{ backgroundColor: config.bypassSilentMode ? 'var(--theme-primary)' : 'var(--theme-surface)', borderColor: config.bypassSilentMode ? 'var(--theme-primary)' : 'var(--theme-border)', color: config.bypassSilentMode ? 'var(--theme-on-primary)' : 'var(--theme-text-muted)' }}
+                >
+                  {config.bypassSilentMode ? <><Check className="w-3.5 h-3.5" /><span>مفعّل</span></> : <span>معطّل</span>}
+                </button>
+              </div>
             </div>
 
             {/* الاهتزاز */}

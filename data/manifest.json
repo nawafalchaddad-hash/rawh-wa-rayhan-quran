@@ -429,7 +429,7 @@
         },
         {
           "path": "src/components/AudioRecitersBottomSheet.tsx",
-          "sha256": "49b5a040cb52fa25328fea84cc547d3d0790cbf0f4534f0e749ff9ef5b1b7a29"
+          "sha256": "648f6dd9b0eca6ae36826bf5ebf46f4a8e23fc3d2f0efb0b414d2080ef5999f2"
         }
       ],
       "status": "مصدّق جزئياً",
@@ -504,11 +504,11 @@
         },
         {
           "path": "src/utils/adhanManager.ts",
-          "sha256": "86d871959ee939f015e0024b3ad6e671c94548da289b1596631e9e5b2220e6a9"
+          "sha256": "9d14c936a042cfa43deb07e1a929347fe38effc3cb4d8a0082d7c0ee3908273e"
         },
         {
           "path": "src/components/AdhanView.tsx",
-          "sha256": "0b64e51a149062b11a234eb4925d526417b7c738a04e5ff196c4513a02ea120b"
+          "sha256": "182b93d6512a6b04c12cf7e11a585090e283a42d40ddde4e7366a13fed262aef"
         }
       ],
       "status": "غير موثق بعد — حقوق التسجيلات غير موثقة؛ الخطة: بحث مصدر كل تسجيل وتوثيقه، وما تعذر إثباته يُستبدل من مصدر مرخص دون إلغاء الميزة",
@@ -623,7 +623,7 @@
         },
         {
           "path": "public/sw.js",
-          "sha256": "aae218d304079fa6ddf336cfd9861867ae074454b1149190e1d19ee09cb1ff6c"
+          "sha256": "f6bce1b50df8b02b11ffa6790bb1475ef4d1f10b106879c1593f4ed685cbb85a"
         },
         {
           "path": "src/services/repoDataSource.ts",

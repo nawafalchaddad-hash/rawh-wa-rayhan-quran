@@ -300,6 +300,8 @@ for (const token of [
   'adhan-more-toggle',
   'adhan-more-panel',
   'adhan-vibration-toggle',
+  'adhan-silent-bypass-toggle',
+  'handleToggleBypassSilent',
   'adhan-pre-reminder-',
   'handleSelectVoice',
   'applyUnifiedAdhanVoice',

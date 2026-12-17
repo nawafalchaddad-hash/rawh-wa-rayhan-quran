@@ -3,6 +3,7 @@ import {
   matchRepoDataCache,
   repoDataUrl,
 } from '../services/repoDataSource';
+import { beginSilentBypass, endSilentBypass } from './silentBypass';
 
 export interface AdhanVoiceItem {
   id: string;
@@ -63,6 +64,8 @@ export interface AdhanConfig {
   isha: PrayerAdhanSetting;
   volume: number; // 0 to 100
   vibrationEnabled: boolean;
+  /** تجاوز الوضع الساكن للأذان وحده، يحدده المستخدم في قائمة الأذان. */
+  bypassSilentMode: boolean;
   preAdhanReminderMinutes: number; // 0 = off, 5, 10, 15
 }
 
@@ -252,6 +255,7 @@ export const DEFAULT_ADHAN_CONFIG: AdhanConfig = {
   isha: { voiceId: DEFAULT_ADHAN_VOICE_ID, mode: 'full', enabled: true },
   volume: 90,
   vibrationEnabled: true,
+  bypassSilentMode: false,
   preAdhanReminderMinutes: 0,
 };
 
@@ -318,6 +322,7 @@ export function getAdhanConfig(): AdhanConfig {
       ...DEFAULT_ADHAN_CONFIG,
       ...parsed,
       masterEnabled: parsed.masterEnabled !== false,
+      bypassSilentMode: parsed.bypassSilentMode === true,
       selectedVoiceId,
       fajrVoiceId: 'same',
       fajr: { ...DEFAULT_ADHAN_CONFIG.fajr, ...(parsed.fajr || {}) },
@@ -422,6 +427,7 @@ function ensureDomAdhanAudioElement(): HTMLAudioElement {
 }
 
 export function stopAdhanPreview(): void {
+  endSilentBypass('adhan');
   if (activeAdhanAudio) {
     activeAdhanAudio.onended = null;
     activeAdhanAudio.onerror = null;
@@ -482,6 +488,7 @@ export function playAdhanPreview(
   }
 ): HTMLAudioElement {
   stopAdhanPreview();
+  beginSilentBypass('adhan', getAdhanConfig().bypassSilentMode);
   const voice = getAdhanVoiceById(voiceId);
   const audio = ensureDomAdhanAudioElement();
   audio.volume = Math.max(0, Math.min(1, volume / 100));
@@ -489,6 +496,7 @@ export function playAdhanPreview(
   let usedFallback = false;
 
   audio.onended = () => {
+    endSilentBypass('adhan');
     if (activeBlobUrl) {
       URL.revokeObjectURL(activeBlobUrl);
       activeBlobUrl = null;
