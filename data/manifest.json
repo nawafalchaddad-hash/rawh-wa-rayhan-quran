@@ -46,7 +46,7 @@
         },
         {
           "path": "src/views/MushafView.tsx",
-          "sha256": "e970bfbee68f1f1f5f2a675fd4a7216d84d3f6d3b0cba8bc99302ba285e79fc6"
+          "sha256": "2ffc5721d637d2182ea0f2f34eebcaf759eaef52e552cf025450645658545b18"
         },
         {
           "path": "src/views/useMushafAudio.ts",
@@ -134,7 +134,7 @@
         },
         {
           "path": "src/components/IslamicSettingsModal.tsx",
-          "sha256": "404318ace072ee9bfab9218a7574d9df2cdca4661a69f8f2f39ab6611bd6da97"
+          "sha256": "b60bf0958cacdcb2b9c2b5a52f044f3cc78008f4b41fc3ff2e8f62f9e0ac9993"
         },
         {
           "path": "src/data/hizb-quarters.ts",
@@ -568,7 +568,7 @@
         },
         {
           "path": "src/components/UnifiedSearchModal.tsx",
-          "sha256": "f560e44b794ac414310708b34a068fd0a04378a38c1463d2e099e4d7143d29c4"
+          "sha256": "2d2ffb6e17d4dfc97040504c9d41cb1fdfd20da0e9d994f0d7412b26c9be1dad"
         },
         {
           "path": "src/repositories/searchHistoryRepository.ts",
@@ -595,11 +595,11 @@
         },
         {
           "path": "src/components/IslamicSettingsModal.tsx",
-          "sha256": "404318ace072ee9bfab9218a7574d9df2cdca4661a69f8f2f39ab6611bd6da97"
+          "sha256": "b60bf0958cacdcb2b9c2b5a52f044f3cc78008f4b41fc3ff2e8f62f9e0ac9993"
         },
         {
           "path": "public/sw.js",
-          "sha256": "0b8404974ab7edb9261c503201b298fe7a06583cf0c0ec8182a672d45acb8cb0"
+          "sha256": "9853dad7a45d91dd537090a3af17a501ebb17f672a1eae017dc169d6c94b4a0e"
         },
         {
           "path": "src/services/repoDataSource.ts",
@@ -761,7 +761,7 @@
         },
         {
           "path": "src/utils/accessibility.ts",
-          "sha256": "ca46a33782cfa4aa7e3eab18501127e902821d5b4c1b23d9361f80bb9e4d2a9c"
+          "sha256": "45137147ecf28f463bac38a82ad78f429bc5f1855cb9b9dd3784b3e2fe96eb16"
         },
         {
           "path": "docs/ACCESSIBILITY_STEP7.md",

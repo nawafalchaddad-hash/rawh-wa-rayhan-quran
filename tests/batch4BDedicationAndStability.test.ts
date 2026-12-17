@@ -3808,7 +3808,15 @@ async function runTests() {
     const view = readText('src/views/MushafView.tsx');
     assert.ok(view.includes('isPureReading'), 'pure reading state must exist');
     assert.ok(view.includes('data-pure-reading'), 'pure reading must be observable');
-    assert.ok(view.includes('rwrPureReadingGuard'), 'fallback back guard must exist');
+    assert.ok(view.includes('BACK_PRIORITY.pureReading'), 'pure reading must join unified back stack');
+    const acc = readText('src/utils/accessibility.ts');
+    assert.ok(acc.includes('registerBackHandler') && acc.includes('handleBackPress') && acc.includes('__rwrHandleBack'),
+      'unified back stack with Android bridge must exist');
+    assert.ok(view.includes('BACK_PRIORITY.highlight') && view.includes('setSelectedAyah(null)'),
+      'back must remove ayah highlight');
+    const app = readText('src/App.tsx');
+    assert.ok(app.includes('BACK_PRIORITY.screen') && app.includes('viewStackRef'),
+      'back must return to previous screen, exit only from home');
     assert.ok(view.includes('صفحة فقط داخل التطبيق'), 'fallback must announce honestly');
     const controls = readText('src/views/mushafViewportControls.tsx');
     const bottomBar = readText('src/views/mushafBottomBar.tsx');
