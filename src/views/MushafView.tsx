@@ -236,6 +236,17 @@ export const MushafView: React.FC<MushafViewProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mushafPrefs.focusEnabled]);
 
+  // وضع «صفحة فقط» (2026-12-17): حالة مؤقتة معزولة داخل
+  // المصحف وحده لا تُحفظ في أي إعداد ولا تغيّر سلوكاً آخر؛
+  // صفحة القرآن وحدها ملء الشاشة بلا أشرطة ولا أزرار ولا
+  // عدسة ولا كبسولة ولا شريط تلاوة، وضغطة هامش أو رجوع أو
+  // Escape تعيد الأشرطة. التكبير ونقر الآية والتقليب كما هي.
+  const [isPureReading, setIsPureReading] = useState<boolean>(false);
+  const isPureReadingRef = useRef(false);
+  isPureReadingRef.current = isPureReading;
+  const exitPureReadingRef = useRef<() => void>(() => {});
+  const effectiveControlsVisible = isControlsVisible && !isPureReading;
+
   // Preload & track Mushaf font readiness so text displays immediately with fast fallback then swaps seamlessly
   const isUthmaniFontReady = useMushafFontReady();
   useEffect(() => {
@@ -1144,6 +1155,8 @@ export const MushafView: React.FC<MushafViewProps> = ({
     setSheetDragOffsetY,
     isControlsVisible,
     toggleControls,
+    isPureReading,
+    onExitPureReading: () => exitPureReadingRef.current(),
     mushafPrefs,
     pageLineSegments,
     pendingAutoPlayPageRef,
@@ -1169,48 +1182,101 @@ export const MushafView: React.FC<MushafViewProps> = ({
     displayScale: mushafAppearance.displayScale,
   });
 
-  // ملء الشاشة على عنصر المصحف وحده (الاقتراح الهندسي
-  // 2026-12-17): بقية التطبيق خارج بنيوياً، والخروج بالرجوع
-  // أو الزر أو Esc مع استعادة الأشرطة والتركيز، وفي غلاف
-  // أندرويد يعالجها WebChromeClient غامراً، وإن تعذرت أخفيت
-  // الأشرطة بديلاً آمناً مع إعلان صريح لا ادعاء ملء كاذب.
+  // «صفحة فقط»: ملء شاشة على عنصر المصحف وحده مع إخفاء كل
+  // ما حول الصفحة، والخروج بضغطة هامش أو رجوع أو Escape
+  // يعيد الأشرطة. في غلاف أندرويد يعالجها WebChromeClient
+  // غامراً والرجوع يخرج من ملء الشاشة أولاً فيزامن الخروج
+  // هنا، وإن تعذر ملء الشاشة الحقيقي بقي الوضع داخل التطبيق
+  // مع إعلان صادق وحارس تاريخ يجعل الرجوع يخرج منه وحده.
   const mushafRootRef = useRef<HTMLDivElement | null>(null);
   const [isMushafFullscreen, setIsMushafFullscreen] = useState<boolean>(false);
+  const [pureAnnouncement, setPureAnnouncement] = useState<string>('');
   const wasFullscreenRef = useRef(false);
-  const preFullscreenFocusRef = useRef<HTMLElement | null>(null);
+  const prePureFocusRef = useRef<HTMLElement | null>(null);
+  const pureHistoryGuardRef = useRef(false);
+  const suppressPurePopRef = useRef(false);
+
+  const exitPureReading = useCallback(() => {
+    if (!isPureReadingRef.current) return;
+    setIsPureReading(false);
+    setPureAnnouncement('خرجت من صفحة فقط، عادت الأشرطة');
+    toggleControls(true);
+    if (pureHistoryGuardRef.current) {
+      pureHistoryGuardRef.current = false;
+      suppressPurePopRef.current = true;
+      try { window.history.back(); } catch { suppressPurePopRef.current = false; }
+    }
+    if (document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => {});
+    }
+    prePureFocusRef.current?.focus?.();
+  }, [toggleControls]);
+  exitPureReadingRef.current = exitPureReading;
+
+  const enterPureReading = useCallback(async () => {
+    if (isPureReadingRef.current) return;
+    prePureFocusRef.current = document.activeElement as HTMLElement | null;
+    setIsPureReading(true);
+    setPureAnnouncement('صفحة فقط: اضغط هامش الصفحة أو زر الرجوع لعودة الأشرطة');
+    try {
+      if (!mushafRootRef.current?.requestFullscreen) {
+        throw new Error('fullscreen-unsupported');
+      }
+      await mushafRootRef.current.requestFullscreen();
+    } catch {
+      // بديل آمن بلا ادعاء ملء كاذب: صفحة فقط داخل التطبيق،
+      // وحارس تاريخ واحد يجعل الرجوع يخرج من الوضع وحده.
+      setPureAnnouncement('ملء الشاشة غير متاح هنا، صفحة فقط داخل التطبيق. اضغط الهامش أو الرجوع لعودة الأشرطة');
+      if (!pureHistoryGuardRef.current) {
+        pureHistoryGuardRef.current = true;
+        try {
+          window.history.pushState({ rwrPureReadingGuard: true }, '');
+        } catch {
+          pureHistoryGuardRef.current = false;
+        }
+      }
+    }
+  }, []);
+
   useEffect(() => {
     const onFullscreenChange = () => {
       const active = Boolean(document.fullscreenElement);
       setIsMushafFullscreen(active);
-      if (!active && wasFullscreenRef.current) {
+      if (active) {
+        setIsPureReading(true);
+      } else if (wasFullscreenRef.current && isPureReadingRef.current) {
+        // خروج نظامي (رجوع/Escape/إيماءة نظام): يعيد الأشرطة
+        setIsPureReading(false);
+        setPureAnnouncement('خرجت من صفحة فقط، عادت الأشرطة');
         toggleControls(true);
-        preFullscreenFocusRef.current?.focus?.();
+        prePureFocusRef.current?.focus?.();
       }
       wasFullscreenRef.current = active;
     };
-    document.addEventListener('fullscreenchange', onFullscreenChange);
-    return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
-  }, [toggleControls]);
-  const toggleMushafFullscreen = useCallback(async () => {
-    try {
-      if (document.fullscreenElement) {
-        await document.exitFullscreen();
-      } else if (mushafRootRef.current?.requestFullscreen) {
-        preFullscreenFocusRef.current = document.activeElement as HTMLElement | null;
-        await mushafRootRef.current.requestFullscreen();
-        toggleControls(false);
-      } else {
-        throw new Error('fullscreen-unsupported');
+    const onPopState = () => {
+      if (suppressPurePopRef.current) {
+        suppressPurePopRef.current = false;
+        return;
       }
-    } catch {
-      // بديل آمن: إخفاء الأشرطة فقط مع إعلان صريح
-      toggleControls(false);
-      showToast('ملء الشاشة غير متاح هنا، أخفيت الأشرطة بدلاً منه');
-    }
-  }, [showToast, toggleControls]);
+      if (pureHistoryGuardRef.current && isPureReadingRef.current && !document.fullscreenElement) {
+        pureHistoryGuardRef.current = false;
+        setIsPureReading(false);
+        setPureAnnouncement('خرجت من صفحة فقط، عادت الأشرطة');
+        toggleControls(true);
+        prePureFocusRef.current?.focus?.();
+      }
+    };
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    window.addEventListener('popstate', onPopState);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFullscreenChange);
+      window.removeEventListener('popstate', onPopState);
+    };
+  }, [toggleControls]);
 
   // لوحة مفاتيح داخل المصحف فقط: +/− تكبير وتصغير، 0 إعادة،
-  // F ملء شاشة، وEsc يخرج منه. لا تعمل في حقول الإدخال.
+  // F صفحة فقط دخولاً وخروجاً، وEsc يخرج منها. لا تعمل في
+  // حقول الإدخال، ولا تغيّر أي إعداد محفوظ.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -1226,14 +1292,16 @@ export const MushafView: React.FC<MushafViewProps> = ({
       if (e.key === '+' || e.key === '=') stepMushafZoom(1);
       else if (e.key === '-') stepMushafZoom(-1);
       else if (e.key === '0') resetMushafZoom();
-      else if (e.key === 'f' || e.key === 'F') void toggleMushafFullscreen();
-      else if (e.key === 'Escape' && document.fullscreenElement) void toggleMushafFullscreen();
+      else if (e.key === 'f' || e.key === 'F') {
+        if (isPureReadingRef.current) exitPureReading();
+        else void enterPureReading();
+      } else if (e.key === 'Escape' && isPureReadingRef.current) exitPureReading();
       else return;
       e.preventDefault();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [resetMushafZoom, stepMushafZoom, toggleMushafFullscreen]);
+  }, [enterPureReading, exitPureReading, resetMushafZoom, stepMushafZoom]);
 
   // Bottom Sheet Drag Handlers (سحب اللوحة لأعلى لتوسيعها أو لأسفل لإغلاقها بسلاسة)
   const handleSheetDragStart = (clientY: number) => {
@@ -1313,6 +1381,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
       dir="rtl"
       data-preserve-dir="true"
       data-mushaf-root="true"
+      data-pure-reading={isPureReading ? 'true' : 'false'}
       data-mushaf-appearance-mode={mushafAppearance.appearanceMode}
       data-color-theme={colorTheme}
       style={{ backgroundColor: pagePaperColor, color: pageInkColor }}
@@ -1341,7 +1410,8 @@ export const MushafView: React.FC<MushafViewProps> = ({
         setCustomSleepMinutes={setCustomSleepMinutes}
         currentSurahNumber={currentSurahNumber}
         currentSurahName={currentSurahName}
-        isControlsVisible={isControlsVisible}
+        isControlsVisible={effectiveControlsVisible}
+        isPureReading={isPureReading}
         toggleControls={toggleControls}
         setIsSurahModalOpen={setIsSurahModalOpen}
         setIsBookmarksSheetOpen={setIsBookmarksSheetOpen}
@@ -1418,13 +1488,14 @@ export const MushafView: React.FC<MushafViewProps> = ({
 
       <MushafViewportControls
         isDark={isDark}
-        isControlsVisible={isControlsVisible}
+        isControlsVisible={effectiveControlsVisible}
         mushafZoomScale={mushafZoom.scale}
         stepMushafZoom={stepMushafZoom}
         resetMushafZoom={resetMushafZoom}
-        isMushafFullscreen={isMushafFullscreen}
-        toggleMushafFullscreen={toggleMushafFullscreen}
+        isPureReading={isPureReading}
+        onEnterPureReading={() => void enterPureReading()}
       />
+      <div aria-live="polite" className="sr-only">{pureAnnouncement}</div>
 
 
       <AyahBottomSheet

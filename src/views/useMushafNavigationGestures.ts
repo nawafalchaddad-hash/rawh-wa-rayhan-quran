@@ -52,6 +52,9 @@ export interface UseMushafNavigationGesturesOptions {
   setSheetDragOffsetY: Dispatch<SetStateAction<number>>;
   isControlsVisible: boolean;
   toggleControls: (force?: boolean) => void;
+  /** وضع «صفحة فقط»: هامش يخرج، آية تفتح قائمتها، تقليب يبقي الوضع والتكبير */
+  isPureReading?: boolean;
+  onExitPureReading?: () => void;
   mushafPrefs: MushafDisplayPrefs;
   pageLineSegments: AyahLineSegment[];
   pendingAutoPlayPageRef: { current: number | null };
@@ -100,6 +103,8 @@ export function useMushafNavigationGestures({
   setSheetDragOffsetY,
   isControlsVisible,
   toggleControls,
+  isPureReading = false,
+  onExitPureReading,
   mushafPrefs,
   pageLineSegments,
   pendingAutoPlayPageRef,
@@ -399,7 +404,7 @@ export function useMushafNavigationGestures({
     beginPan,
     movePan,
     commitZoomGesture,
-  } = useMushafZoom({ pageBoxRef, displayScale, currentPage });
+  } = useMushafZoom({ pageBoxRef, displayScale, currentPage, preserveZoomOnPageChange: isPureReading });
   const pendingTapRef = useRef<{
     timer: ReturnType<typeof setTimeout>;
     x: number;
@@ -515,8 +520,11 @@ export function useMushafNavigationGestures({
       const rect = boxEl.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
 
-      // Ignore taps outside the vertical Mushaf page box (e.g. top header or bottom footer)
-      if (clientY < rect.top - 4 || clientY > rect.bottom + 4) return;
+      // ضغطة هامش خارج صندوق الصفحة في «صفحة فقط» تعيد الأشرطة
+      if (clientY < rect.top - 4 || clientY > rect.bottom + 4) {
+        if (isPureReading) onExitPureReading?.();
+        return;
+      }
 
       const rawXPct = ((clientX - rect.left) / rect.width) * 100;
       const rawYPct = ((clientY - rect.top) / rect.height) * 100;
@@ -525,9 +533,21 @@ export function useMushafNavigationGestures({
 
       const activePage = currentPageRef.current;
 
+      // حافة الشاشة نفسها في «صفحة فقط» تقلب ولو مكبرة،
+      // فالصندوق المكبر أوسع من الشاشة وحافته خارجها
+      if (isPureReading && clientX < 28) {
+        if (activePage < 604) goToPage(activePage + 1);
+        return;
+      }
+      if (isPureReading && clientX > window.innerWidth - 28) {
+        if (activePage > 1) goToPage(activePage - 1);
+        return;
+      }
+
       // Edge tap navigation (rightmost 5.5% = previous page, leftmost 5.5% = next page)
-      // معطلة أثناء التكبير حتى لا تقلب الصفحة من حافة مكبرة
-      if (mushafZoomRef.current.scale > 1) {
+      // معطلة أثناء التكبير حتى لا تقلب الصفحة من حافة مكبرة،
+      // إلا في «صفحة فقط» فالحافة تقلب ويبقى الوضع والتكبير
+      if (mushafZoomRef.current.scale > 1 && !isPureReading) {
         // يكمل إلى نقر الآية أدناه
       } else if (rawXPct > 94.5) {
         if (activePage > 1) goToPage(activePage - 1);
@@ -549,6 +569,11 @@ export function useMushafNavigationGestures({
       }
 
       const hitAyah = findAyahAtPagePercent(xPctFromLeft, yPctFromTop);
+      if (!hitAyah && isPureReading) {
+        // هامش بلا آية في «صفحة فقط»: ضغطة تعيد الأشرطة
+        onExitPureReading?.();
+        return;
+      }
       if (hitAyah) {
         if (
           selectedAyah &&
@@ -577,7 +602,9 @@ export function useMushafNavigationGestures({
       pageAyahs.length,
       pageAyahsPageNum,
       selectedAyah,
-      toggleControls
+      toggleControls,
+      isPureReading,
+      onExitPureReading
     ]
   );
 
@@ -593,9 +620,22 @@ export function useMushafNavigationGestures({
       if (!boxEl) return;
       const rect = boxEl.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
-      if (clientY < rect.top - 4 || clientY > rect.bottom + 4) return;
+      if (clientY < rect.top - 4 || clientY > rect.bottom + 4) {
+        if (isPureReading) onExitPureReading?.();
+        return;
+      }
+      // هامش علوي/سفلي واضح في «صفحة فقط» يخرج دائماً،
+      // فلا يلتبس بنقر آية في أول سطر أو آخره
+      if (
+        isPureReading &&
+        (clientY < 28 || clientY > window.innerHeight - 28)
+      ) {
+        clearPendingTap();
+        onExitPureReading?.();
+        return;
+      }
       const rawXPct = ((clientX - rect.left) / rect.width) * 100;
-      if (mushafZoomRef.current.scale <= 1 && (rawXPct > 94.5 || rawXPct < 5.5)) {
+      if ((mushafZoomRef.current.scale <= 1 || isPureReading) && (rawXPct > 94.5 || rawXPct < 5.5 || (isPureReading && (clientX < 28 || clientX > window.innerWidth - 28)))) {
         clearPendingTap();
         resolvePageTapAtClientCoords(clientX, clientY);
         return;
@@ -618,7 +658,7 @@ export function useMushafNavigationGestures({
       }, 280);
       pendingTapRef.current = { timer, x: clientX, y: clientY, time: nowTap };
     },
-    [clearPendingTap, mushafZoomRef, resolvePageTapAtClientCoords, toggleDoubleTapZoom]
+    [clearPendingTap, mushafZoomRef, resolvePageTapAtClientCoords, toggleDoubleTapZoom, isPureReading, onExitPureReading]
   );
 
   /**
@@ -627,8 +667,12 @@ export function useMushafNavigationGestures({
    */
   const executeSwipeGesture = useCallback(
     (deltaX: number, deltaY: number) => {
-      // أثناء التكبير السحب تحريك للصفحة المكبرة لا قلب ولا أشرطة
-      if (mushafZoomRef.current.scale > 1) return true;
+      // أثناء التكبير السحب تحريك للصفحة المكبرة لا قلب ولا
+      // أشرطة، لكن النقرة بلا حركة تمر لنقر الآية والحافة
+      // والهامش فلا يبتلعها التحريك
+      if (mushafZoomRef.current.scale > 1) {
+        return Math.hypot(deltaX, deltaY) > 28;
+      }
       const now = Date.now();
       const activePage = currentPageRef.current;
 
@@ -681,7 +725,7 @@ export function useMushafNavigationGestures({
       ) {
         lastSwipeTimeRef.current = now;
         if (deltaY < 0) {
-          if (!isControlsVisible) {
+          if (!isControlsVisible && !isPureReading) {
             toggleControls(true);
           }
         } else if (mushafPrefs.focusEnabled) {
@@ -694,7 +738,7 @@ export function useMushafNavigationGestures({
 
       return false;
     },
-    [goToPage, isAyahSheetOpen, isLibraryOpen, isControlsVisible, mushafPrefs.focusEnabled, mushafPrefs.scrollMode, toggleControls]
+    [goToPage, isAyahSheetOpen, isLibraryOpen, isControlsVisible, mushafPrefs.focusEnabled, mushafPrefs.scrollMode, toggleControls, isPureReading]
   );
 
   const handleTouchStart = (e: React.TouchEvent) => {

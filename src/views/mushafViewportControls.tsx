@@ -1,13 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Maximize, Minimize, Search, ZoomIn, ZoomOut } from 'lucide-react';
+import { Maximize, Search, ZoomIn, ZoomOut } from 'lucide-react';
 
 /**
  * أدوات منفذ المصحف (الاقتراح الهندسي 2026-12-17): زر عدسة
  * واحد صغير عائم يظهر مع الأشرطة ويختفي معها، يفتح كبسولة
  * مؤقتة (تصغير/نسبة/تكبير/ملء شاشة) تختفي وحدها بعد 3
  * ثوانٍ، فلا أزرار دائمة تزحم الشريط العلوي ولا أثر في أي
- * شاشة غير المصحف. في ملء الشاشة يبقى زر خروج واحد 48px،
- * وأثناء التكبير زر نسبة يعيد الحجم. قائمة الآية خارج هذه
+ * شاشة غير المصحف. زر «صفحة فقط» في الكبسولة يدخل ملء
+ * شاشة المصحف وحده فتختفي هذه الطبقة كلها وتبقى صفحة
+ * القرآن وحدها، والخروج بضغطة هامش أو رجوع أو Escape.
+ * أثناء التكبير زر نسبة يعيد الحجم. قائمة الآية خارج هذه
  * الطبقة وخارج تحويل التكبير فلا تتأثر به.
  */
 export const MushafViewportControls: React.FC<{
@@ -16,16 +18,16 @@ export const MushafViewportControls: React.FC<{
   mushafZoomScale: number;
   stepMushafZoom: (direction: 1 | -1) => void;
   resetMushafZoom: () => void;
-  isMushafFullscreen: boolean;
-  toggleMushafFullscreen: () => void;
+  isPureReading: boolean;
+  onEnterPureReading: () => void;
 }> = ({
   isDark,
   isControlsVisible,
   mushafZoomScale,
   stepMushafZoom,
   resetMushafZoom,
-  isMushafFullscreen,
-  toggleMushafFullscreen,
+  isPureReading,
+  onEnterPureReading,
 }) => {
   const [isCapsuleOpen, setIsCapsuleOpen] = useState(false);
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -44,7 +46,7 @@ export const MushafViewportControls: React.FC<{
   useEffect(() => {
     if (isCapsuleOpen) armHideTimer();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isCapsuleOpen, mushafZoomScale, isMushafFullscreen]);
+  }, [isCapsuleOpen, mushafZoomScale, isPureReading]);
 
   const btnClass = `min-w-[48px] min-h-[48px] flex items-center justify-center rounded-full border shadow-lg cursor-pointer disabled:opacity-40 disabled:cursor-default ${
     isDark
@@ -52,28 +54,13 @@ export const MushafViewportControls: React.FC<{
       : 'bg-[#f6efe0]/95 border-[#b39868] text-[#4a381d]'
   }`;
   const percent = Math.round(mushafZoomScale * 100);
-  const showLens = isControlsVisible || mushafZoomScale > 1 || isMushafFullscreen;
+  const showLens = isControlsVisible || mushafZoomScale > 1;
+
+  // في «صفحة فقط» لا عدسة ولا كبسولة ولا زر خروج: الصفحة وحدها
+  if (isPureReading) return null;
 
   return (
     <div data-no-page-tap="true" className="contents">
-      {/* خروج ملء الشاشة يبقى ظاهراً دائماً أثناءه */}
-      {isMushafFullscreen && (
-        <button
-          type="button"
-          data-testid="mushaf-fullscreen-exit-btn"
-          onClick={toggleMushafFullscreen}
-          aria-label="الخروج من ملء الشاشة"
-          title="الخروج من ملء الشاشة"
-          className={`fixed z-50 ${btnClass}`}
-          style={{
-            top: 'calc(env(safe-area-inset-top, 0px) + 8px)',
-            insetInlineStart: '8px',
-          }}
-        >
-          <Minimize className="w-4 h-4" aria-hidden="true" />
-        </button>
-      )}
-
       {showLens && !isCapsuleOpen && (
         <button
           type="button"
@@ -81,11 +68,11 @@ export const MushafViewportControls: React.FC<{
           onClick={() => setIsCapsuleOpen(true)}
           aria-label={
             mushafZoomScale > 1
-              ? `أدوات التكبير وملء الشاشة، الحجم الحالي ${percent}٪`
-              : 'أدوات التكبير وملء الشاشة'
+              ? `أدوات التكبير وصفحة فقط، الحجم الحالي ${percent}٪`
+              : 'أدوات التكبير وصفحة فقط'
           }
           aria-expanded={false}
-          title="التكبير وملء الشاشة"
+          title="التكبير وصفحة فقط"
           className={`fixed z-50 ${btnClass}`}
           style={{
             bottom: 'calc(env(safe-area-inset-bottom, 0px) + 84px)',
@@ -105,7 +92,7 @@ export const MushafViewportControls: React.FC<{
         <div
           data-testid="mushaf-zoom-capsule"
           role="group"
-          aria-label="أدوات التكبير وملء الشاشة"
+          aria-label="أدوات التكبير وصفحة فقط"
           className={`fixed z-50 flex items-center gap-1.5 rounded-full border p-1 shadow-2xl backdrop-blur-xl ${
             isDark
               ? 'bg-[#1b1916]/95 border-amber-500/25 text-white'
@@ -152,17 +139,13 @@ export const MushafViewportControls: React.FC<{
           <button
             type="button"
             data-testid="mushaf-fullscreen-btn"
-            aria-pressed={isMushafFullscreen}
-            onClick={toggleMushafFullscreen}
+            aria-pressed={false}
+            onClick={onEnterPureReading}
             className={btnClass}
-            title={isMushafFullscreen ? 'الخروج من ملء الشاشة' : 'ملء الشاشة'}
-            aria-label={isMushafFullscreen ? 'الخروج من ملء الشاشة' : 'ملء الشاشة'}
+            title="صفحة فقط: ملء الشاشة بلا أشرطة ولا أزرار"
+            aria-label="صفحة فقط: ملء الشاشة بلا أشرطة ولا أزرار"
           >
-            {isMushafFullscreen ? (
-              <Minimize className="w-4 h-4" aria-hidden="true" />
-            ) : (
-              <Maximize className="w-4 h-4" aria-hidden="true" />
-            )}
+            <Maximize className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
       )}

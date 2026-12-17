@@ -25,10 +25,13 @@ export function useMushafZoom({
   pageBoxRef,
   displayScale,
   currentPage,
+  preserveZoomOnPageChange = false,
 }: {
   pageBoxRef: RefObject<HTMLDivElement | null>;
   displayScale: number;
   currentPage: number;
+  /** في «صفحة فقط» يبقى التكبير عند تقليب الصفحة كما هو */
+  preserveZoomOnPageChange?: boolean;
 }) {
   const [mushafZoom, setMushafZoom] = useState<MushafZoomState>(MUSHAF_ZOOM_RESET);
   const mushafZoomRef = useRef<MushafZoomState>(MUSHAF_ZOOM_RESET);
@@ -198,9 +201,12 @@ export function useMushafZoom({
     [applyMushafZoom]
   );
 
-  // تصفير التكبير عند قلب الصفحة حتى لا تبدأ صفحة جديدة مكبرة
+  // تصفير التكبير عند قلب الصفحة حتى لا تبدأ صفحة جديدة
+  // مكبرة، إلا في «صفحة فقط» فيبقى التكبير عند التقليب
+  const preserveZoomRef = useRef(preserveZoomOnPageChange);
+  preserveZoomRef.current = preserveZoomOnPageChange;
   useEffect(() => {
-    resetMushafZoom();
+    if (!preserveZoomRef.current) resetMushafZoom();
   }, [currentPage, resetMushafZoom]);
 
   return {
