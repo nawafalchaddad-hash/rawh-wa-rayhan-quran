@@ -47,6 +47,11 @@ export const BACK_PRIORITY = {
   confirm: 100,
   collapse: 90,
   dialog: 80,
+  // طيّ توسّع خارج نافذة نمطية (انسدال الآية «المزيد») أدنى
+  // من النافذة المفتوحة فوقه، فالرجوع يغلق النافذة العليا
+  // أولاً ولا يطوي ما خلفها؛ أما الطيّ داخل نافذة (تفسير/
+  // إعدادات) فيبقى collapse الأعلى منها.
+  collapseOutsideDialog: 75,
   ayahMenu: 70,
   highlight: 60,
   pureReading: 50,
@@ -63,6 +68,7 @@ interface BackEntry {
 const backEntries = new Set<BackEntry>();
 let backSeq = 0;
 let dialogBackFn: BackHandlerFn | null = null;
+let ayahSheetBackFn: BackHandlerFn | null = null;
 let backGuardSync: (() => void) | null = null;
 
 export function registerBackHandler(
@@ -84,9 +90,14 @@ export function hasBackHandlers(): boolean {
 
 /** ينفّذ أعلى معالج رجوع قائم؛ true إن استُهلك الرجوع. */
 export function handleBackPress(minPriority = 0): boolean {
-  const entries = Array.from(backEntries).filter((e) => e.priority >= minPriority).sort(
-    (a, b) => b.priority - a.priority || b.seq - a.seq
-  );
+  const entries = Array.from(backEntries).filter((e) => e.priority >= minPriority);
+  // انسدال الآية غير النمطي طبقة بأولويته المعلنة: طيّ
+  // «المزيد» فوقه، وإغلاقه فوق التظليل، ولا يسبق نافذة
+  // نمطية مفتوحة فوقه (كالقراء) فيغلقها الرجوع أولاً.
+  if (ayahSheetBackFn && BACK_PRIORITY.ayahMenu >= minPriority) {
+    entries.push({ priority: BACK_PRIORITY.ayahMenu, seq: 0, fn: ayahSheetBackFn });
+  }
+  entries.sort((a, b) => b.priority - a.priority || b.seq - a.seq);
   let dialogTried = false;
   for (const entry of entries) {
     if (entry.priority < BACK_PRIORITY.dialog && dialogBackFn && !dialogTried) {
@@ -330,25 +341,26 @@ export function installAccessibilityLayer(): () => void {
     }
   };
 
-  const closeTopOrAyah = (): boolean => {
+  const closeTopDialog = (): boolean => {
     const top = stack[stack.length - 1];
-    if (top) {
-      const close = closeButtonIn(top);
-      if (close) { close.click(); return true; }
-      if (top.hasAttribute('data-escape-click')) { top.click(); return true; }
-      const root = layerRootOf(top);
-      if (root.hasAttribute('data-escape-click')) { root.click(); return true; }
-      return false;
-    }
+    if (!top) return false;
+    const close = closeButtonIn(top);
+    if (close) { close.click(); return true; }
+    if (top.hasAttribute('data-escape-click')) { top.click(); return true; }
+    const root = layerRootOf(top);
+    if (root.hasAttribute('data-escape-click')) { root.click(); return true; }
+    return false;
+  };
+  const closeAyahSheet = (): boolean => {
     const sheet = ayahSheet();
-    if (sheet) {
-      const close = closeButtonIn(sheet);
-      if (close) { close.click(); return true; }
-    }
+    if (!sheet) return false;
+    const close = closeButtonIn(sheet);
+    if (close) { close.click(); return true; }
     return false;
   };
 
-  dialogBackFn = closeTopOrAyah;
+  dialogBackFn = closeTopDialog;
+  ayahSheetBackFn = closeAyahSheet;
   backGuardSync = syncHistoryGuard;
   // جسر غلاف أندرويد: يسأل المكدس قبل الخروج من ملء الشاشة
   // أو من التطبيق، فيغلق الرجوع الأعلى أولاً في كل موضع.

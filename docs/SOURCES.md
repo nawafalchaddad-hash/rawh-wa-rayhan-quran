@@ -2754,3 +2754,13 @@ CC BY-NC-SA 4.0 (نسبة، غير تجاري، مشاركة بالمثل) دو�
   التلاوات تدريجياً إلى MP3Quran مع بقاء البث المنسوب، وأذان
   مرخص بعد سماع بشري. الاختلافات حسمها الفحص أعلاه.
 
+
+
+## إضافات مرخّصة 2026-12-17 (فرع العمل فقط، لا دمج)
+
+قرار صاحب المشروع: إضافات لا بدائل ولا حذف.
+
+- أذان Beautiful adhan — Adam-synagda، Own work، CC0 1.0، Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg — إضافة اختيارية بثاً خارجياً بجانب الأربعة عشر، لا فجر مخصصاً بلا تثويب وسماع بشري.
+- أذان عاقب عزيز — المؤلف المصرّح Atcovi، Own work، النسخة الحالية CC0 1.0، Wikimedia Commons: https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3 — إضافة اختيارية بثاً خارجياً بجانب الأربعة عشر، لا فجر مخصصاً بلا تثويب وسماع بشري.
+- مسار إضافة MP3Quran بجانب المسار الحالي وEveryAyah الباقي: ملف سورة وتوقيتات آية من MP3Quran.net، وغياب التوقيتات يرجع معلناً إلى الحالي.
+- قرطبي OpenITI/KITAB إضافة مستقلة بجانب القرطبي الحالي المعلّق: نسخة `0671AbuCabdAllahQurtubi.JamicLiAhkamQuran.Tafsir01005-ara1` عند `8224be4f76e930bc40b76365473366f5b20c4608`، CC BY-NC-SA 4.0 بنسبة ومشاركة بالمثل وبيان تغييرات، جلب عند الطلب فقط، وحدود مقاطعها من altafsir.com مذكورة صراحة.
