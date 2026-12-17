@@ -47,8 +47,10 @@ import {
  * من سهمها، وإن ضاق الأعلى انقلبت تحت الآية بسهم علوي.
  * المرجع مرة واحدة في رأسها، ولا سابقة وتالية ظاهرتين
  * (السحب للصفحات وضغط آية أخرى، وبقاؤهما داخل «المزيد»
- * لقارئ الشاشة وكبير السن). «المزيد» يوسع القائمة نفسها
- * لمجموعات معنونة فيها كل الميزات بلا حذف، والحالة كلها
+ * لقارئ الشاشة وكبير السن). «المزيد» يوسع الانسدال نفسه بنفس الشكل الأبيض والإطار
+ * الأزرق والموقع فوق الآية وسهمه، لا ورقة كبيرة سابقة،
+ * لمجموعات معنونة فيها كل الميزات بتمرير مدمج داخله
+ * و«أقل» يعيده، والحالة كلها
  * في الأب MushafView. الإغلاق بالسحب لأسفل أو زر الإغلاق
  * أو Escape أو زر الرجوع، والتركيز ينتقل للقائمة عند فتحها.
  */
@@ -148,13 +150,14 @@ export const AyahBottomSheet: React.FC<{
     ayahHighlights[getAyahHighlightKey(selectedAyah.surah.number, selectedAyah.numberInSurah)]
       ?.color;
 
-  const cardClass = isDark ? 'bg-[#22201c]' : 'bg-white';
-  const titleClass = isDark ? 'text-[#f2ede2]' : 'text-[#1f2421]';
-  const subClass = isDark ? 'text-neutral-300' : 'text-[#5b5f59]';
-  const rowHover = isDark ? 'hover:bg-white/5' : 'hover:bg-[#faf9f5]';
-  const chipClass = isDark
-    ? 'bg-white/10 hover:bg-white/15 text-[#f2ede2]'
-    : 'bg-[#f3f2ed] hover:bg-[#e6e4dc] text-[#1f2421]';
+  // الانسدال أبيض بإطار أزرق كما الصورة في الوضعين، و«المزيد»
+  // يوسعه بنفس الشكل فتبقى لوحته فاتحة دائماً
+  void isDark;
+  const cardClass = 'bg-white';
+  const titleClass = 'text-[#1f2421]';
+  const subClass = 'text-[#5b5f59]';
+  const rowHover = 'hover:bg-[#faf9f5]';
+  const chipClass = 'bg-[#f3f2ed] hover:bg-[#e6e4dc] text-[#1f2421]';
 
   const openLibrary = () => {
     setActiveLibraryTab(defaultTafsirOption(mushafPrefs.defaultTafsirId));
@@ -198,19 +201,32 @@ export const AyahBottomSheet: React.FC<{
   const MENU_H = 6 * 54 + 10; // ستة بنود وإطار 5px من جهتين
   const vw = typeof window !== 'undefined' ? window.innerWidth : 390;
   const vh = typeof window !== 'undefined' ? window.innerHeight : 844;
-  const anchor = !sheetExpanded ? ayahMenuAnchor : null;
+  const anchor = ayahMenuAnchor;
+  // «المزيد» يوسع الانسدال نفسه في موقعه: عرض أوسع قليلاً
+  // للمجموعات، وينمو بعيداً عن الآية وسهمه ثابت عليها،
+  // وارتفاعه محصور بالمساحة المتاحة مع تمرير مدمج داخله
+  const menuW = sheetExpanded ? Math.min(320, vw - 16) : MENU_W;
   const menuLeft = anchor
-    ? Math.max(8, Math.min(anchor.x - MENU_W / 2, vw - MENU_W - 8))
-    : Math.max(8, (vw - MENU_W) / 2);
+    ? Math.max(8, Math.min(anchor.x - menuW / 2, vw - menuW - 8))
+    : Math.max(8, (vw - menuW) / 2);
   const placeBelow = anchor ? anchor.y - MENU_H - 18 < 8 : false;
   const menuTop = anchor
     ? placeBelow
       ? Math.min(anchor.y + 18, vh - MENU_H - 8)
       : anchor.y - MENU_H - 18
     : undefined;
+  const expandedMaxH = anchor
+    ? Math.max(
+        240,
+        Math.min(
+          Math.round(vh * 0.72),
+          (placeBelow ? vh - anchor.y : anchor.y) - 26,
+        ),
+      )
+    : Math.round(vh * 0.72);
   const arrowX = anchor
-    ? Math.max(26, Math.min(anchor.x - menuLeft, MENU_W - 26))
-    : MENU_W / 2;
+    ? Math.max(26, Math.min(anchor.x - menuLeft, menuW - 26))
+    : menuW / 2;
 
   const groupHeading = (text: string) => (
     <h4 className={`px-1 pt-1 text-[15px] font-extrabold ${subClass}`}>{text}</h4>
@@ -233,9 +249,15 @@ export const AyahBottomSheet: React.FC<{
         style={
           sheetExpanded
             ? {
-                transform: `translateY(${Math.max(-40, sheetDragOffsetY)}px)`,
-                left: 'max(8px, calc(50% - min(46vw, 170px)))',
-                bottom: 'max(env(safe-area-inset-bottom, 0px), 10px)',
+                left: menuLeft,
+                width: menuW,
+                maxHeight: expandedMaxH,
+                ...(anchor
+                  ? placeBelow
+                    ? { top: anchor.y + 18 }
+                    : { bottom: vh - anchor.y + 18 }
+                  : { bottom: 'max(env(safe-area-inset-bottom, 0px), 10px)' }),
+                ['--ayah-menu-origin' as string]: `${arrowX}px ${placeBelow ? '0%' : '100%'}`,
               }
             : {
                 left: menuLeft,
@@ -246,17 +268,11 @@ export const AyahBottomSheet: React.FC<{
               }
         }
         data-testid="ayah-menu"
-        data-anchor-placement={sheetExpanded ? 'expanded' : placeBelow ? 'below-ayah' : 'above-ayah'}
-        className={`pointer-events-auto absolute flex ${sheetExpanded ? 'w-[min(92vw,340px)] rounded-[24px] overflow-hidden border-2 shadow-[0_18px_50px_rgba(0,0,0,0.42)] max-h-[72dvh]' : 'ayah-menu-pop w-[210px] rounded-[22px] border-[5px] border-[#0b6fa4] bg-white shadow-[0_10px_28px_rgba(11,111,164,0.28)]'} flex-col transition-all duration-200 ease-out outline-none ${
-          sheetExpanded
-            ? isDark
-              ? 'bg-[#1d1b17] border-amber-500/30 text-[#f2ede2]'
-              : 'bg-white border-[#c9b586] text-[#1f2421]'
-            : 'text-[#1f2421]'
-        }`}
+        data-anchor-placement={sheetExpanded ? (placeBelow ? 'expanded-below-ayah' : 'expanded-above-ayah') : placeBelow ? 'below-ayah' : 'above-ayah'}
+        className={`pointer-events-auto absolute flex flex-col transition-all duration-200 ease-out outline-none ayah-menu-pop ${sheetExpanded ? '' : 'w-[210px]'} rounded-[22px] border-[5px] border-[#0b6fa4] bg-white shadow-[0_10px_28px_rgba(11,111,164,0.28)] text-[#1f2421]`}
       >
         {/* سهم الانسدال يشير إلى الآية المضغوطة كما الصورة */}
-        {!sheetExpanded && anchor && (
+        {anchor && (
           <span
             aria-hidden="true"
             data-testid="ayah-menu-arrow"
@@ -265,8 +281,8 @@ export const AyahBottomSheet: React.FC<{
           />
         )}
         {/* لا رأس ظاهر في الانسدال كما الصورة؛ المرجع والإغلاق
-            لقارئ الشاشة ولوحة المفاتيح، والرأس للموسعة فقط */}
-        {!sheetExpanded && (
+            لقارئ الشاشة ولوحة المفاتيح، والمزيد يوسعه بنفس الشكل بلا رأس ورقة */}
+        {(
           <>
             <h3 className="sr-only">{ayahRef}</h3>
             <button
@@ -281,48 +297,7 @@ export const AyahBottomSheet: React.FC<{
             </button>
           </>
         )}
-        {sheetExpanded && (
-        <div
-          className={`flex items-center gap-1 px-3 pt-1 border-b select-none shrink-0 ${
-            isDark ? 'border-white/10' : 'border-[#e8e2d2]'
-          }`}
-        >
-          <h3 className={`flex-1 ${sheetExpanded ? 'text-[16px]' : 'text-[13px]'} font-bold tracking-tight whitespace-nowrap shrink-0 ${titleClass}`}>
-            {ayahRef}
-          </h3>
-          <button
-            type="button"
-            aria-label="مقبض قائمة الآية: اسحب لأسفل للإغلاق أو انقر للمزيد والأقل"
-            aria-expanded={sheetExpanded}
-            title="اسحب لأعلى أو لأسفل"
-            onClick={() => setSheetExpanded((prev) => !prev)}
-            onTouchStart={(e) => handleSheetDragStart(e.touches[0].clientY)}
-            onTouchMove={(e) => handleSheetDragMove(e.touches[0].clientY)}
-            onTouchEnd={handleSheetDragEnd}
-            onMouseDown={(e) => handleSheetDragStart(e.clientY)}
-            onMouseMove={(e) => {
-              if (sheetDragStartYRef.current !== null) handleSheetDragMove(e.clientY);
-            }}
-            onMouseUp={handleSheetDragEnd}
-            className={`flex ${sheetExpanded ? 'h-11 w-16' : 'h-9 w-10'} cursor-grab items-center justify-center active:cursor-grabbing`}
-            style={{ touchAction: 'none' }}
-          >
-            <span className={`block h-1 ${sheetExpanded ? 'w-10' : 'w-7'} rounded-full ${isDark ? 'bg-white/25' : 'bg-[#c9c0a4]'}`} />
-          </button>
-          <button
-            type="button"
-            data-dialog-close
-            aria-label="إغلاق قائمة الآية"
-            title="إغلاق قائمة الآية"
-            onClick={() => onCloseSheet?.()}
-            className={`inline-flex ${sheetExpanded ? 'h-11 w-11' : 'h-9 w-9'} shrink-0 items-center justify-center rounded-full cursor-pointer ${isDark ? 'hover:bg-white/10' : 'hover:bg-black/5'}`}
-          >
-            <X className="w-5 h-5" aria-hidden="true" />
-          </button>
-        </div>
-        )}
-
-        <div className={sheetExpanded ? 'space-y-3 flex-1 overflow-y-auto px-3 py-3' : 'overflow-hidden rounded-[17px]'}>
+        <div data-testid={sheetExpanded ? 'ayah-menu-more-scroll' : undefined} className={sheetExpanded ? 'space-y-3 flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 py-3 rounded-[17px]' : 'overflow-hidden rounded-[17px]'}>
           {/* انسدال الصورة: ستة بنود عمودية، أيقونة يمين النص وفواصل */}
           {!sheetExpanded && (
           <div className="flex flex-col" role="group" aria-label="أفعال الآية الأولية">
@@ -386,7 +361,7 @@ export const AyahBottomSheet: React.FC<{
                 أقل
               </button>
               {/* المفضلة والسابقة والتالية داخل المزيد فقط لا ظاهرة */}
-              <div className={`rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.06)] divide-y overflow-hidden ${cardClass} ${isDark ? 'divide-white/10' : 'divide-[#f0efea]'}`}>
+              <div className={`rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.06)] divide-y overflow-hidden ${cardClass} divide-[#f0efea]`}>
                 <button
                   type="button"
                   onClick={() => handleToggleFavoriteAyah(selectedAyah)}
@@ -419,7 +394,7 @@ export const AyahBottomSheet: React.FC<{
               </div>
               {/* الاستماع */}
               {groupHeading('الاستماع')}
-              <div className={`rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.06)] divide-y overflow-hidden ${cardClass} ${isDark ? 'divide-white/10' : 'divide-[#f0efea]'}`}>
+              <div className={`rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.06)] divide-y overflow-hidden ${cardClass} divide-[#f0efea]`}>
                 <div className={`w-full px-4 py-2 flex items-center justify-between gap-3 ${rowHover}`}>
                   <button
                     type="button"
@@ -466,7 +441,7 @@ export const AyahBottomSheet: React.FC<{
 
               {/* الحفظ والتمييز */}
               {groupHeading('الحفظ والتمييز')}
-              <div className={`rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.06)] divide-y overflow-hidden ${cardClass} ${isDark ? 'divide-white/10' : 'divide-[#f0efea]'}`}>
+              <div className={`rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.06)] divide-y overflow-hidden ${cardClass} divide-[#f0efea]`}>
                 {bookmarkRows.map(({ color, name, hex }) => {
                   const bm = bookmarks[color];
                   return (
@@ -546,7 +521,7 @@ export const AyahBottomSheet: React.FC<{
                       type="button"
                       onClick={() => handleSetAyahHighlight(null)}
                       aria-label={`إزالة تمييز ${ayahRef}`}
-                      className={`min-h-12 rounded-xl border px-3 text-[15px] font-bold cursor-pointer ${isDark ? 'border-white/15 text-[#f2ede2]' : 'border-[#e5e3dc] text-[#1f2421]'}`}
+                      className={`min-h-12 rounded-xl border px-3 text-[15px] font-bold cursor-pointer border-[#e5e3dc] text-[#1f2421]`}
                     >
                       إزالة التمييز
                     </button>
@@ -556,7 +531,7 @@ export const AyahBottomSheet: React.FC<{
 
               {/* الدراسة */}
               {groupHeading('الدراسة')}
-              <div className={`rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.06)] divide-y overflow-hidden ${cardClass} ${isDark ? 'divide-white/10' : 'divide-[#f0efea]'}`}>
+              <div className={`rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.06)] divide-y overflow-hidden ${cardClass} divide-[#f0efea]`}>
                 <button
                   type="button"
                   onClick={openLibrary}
@@ -633,7 +608,7 @@ export const AyahBottomSheet: React.FC<{
 
               {/* النسخ */}
               {groupHeading('النسخ')}
-              <div className={`rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.06)] divide-y overflow-hidden ${cardClass} ${isDark ? 'divide-white/10' : 'divide-[#f0efea]'}`}>
+              <div className={`rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.06)] divide-y overflow-hidden ${cardClass} divide-[#f0efea]`}>
                 <button
                   type="button"
                   onClick={() => handleCopyAyah(selectedAyah, true)}
