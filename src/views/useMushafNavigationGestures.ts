@@ -48,6 +48,8 @@ export interface UseMushafNavigationGesturesOptions {
   setIsRangePlaying: (playing: boolean) => void;
   isAyahSheetOpen: boolean;
   setIsAyahSheetOpen: Dispatch<SetStateAction<boolean>>;
+  /** موضع ضغطة الآية لتنسدل قائمتها فوقها بسهم يشير إليها */
+  setAyahMenuAnchor?: Dispatch<SetStateAction<{ x: number; y: number } | null>>;
   setSheetExpanded: Dispatch<SetStateAction<boolean>>;
   setSheetDragOffsetY: Dispatch<SetStateAction<number>>;
   isControlsVisible: boolean;
@@ -99,6 +101,7 @@ export function useMushafNavigationGestures({
   setIsRangePlaying,
   isAyahSheetOpen,
   setIsAyahSheetOpen,
+  setAyahMenuAnchor,
   setSheetExpanded,
   setSheetDragOffsetY,
   isControlsVisible,
@@ -146,6 +149,8 @@ export function useMushafNavigationGestures({
     page: number;
     xPctFromLeft: number;
     yPctFromTop: number;
+    clientX: number;
+    clientY: number;
   } | null>(null);
   const prevInitialPageRef = useRef<number | undefined>(initialPage);
 
@@ -278,6 +283,7 @@ export function useMushafNavigationGestures({
           if (tappedAyah) {
             setSelectedAyah(tappedAyah);
             setSheetDragOffsetY(0);
+            setAyahMenuAnchor?.({ x: pendingTap.clientX, y: pendingTap.clientY });
             setIsAyahSheetOpen(true);
           }
         } else {
@@ -498,9 +504,10 @@ export function useMushafNavigationGestures({
   );
 
   const handleSelectAyahAndOpenSheet = useCallback(
-    (ayah: PageAyah) => {
+    (ayah: PageAyah, anchor?: { x: number; y: number }) => {
       setSelectedAyah(ayah);
       setSheetDragOffsetY(0);
+      setAyahMenuAnchor?.(anchor ?? null);
       setIsAyahSheetOpen(true);
       // Warm up Muyassar & Ibn Kathir for this page only when user selects an Ayah
       void preloadPageTafsir('muyassar', currentPageRef.current);
@@ -567,7 +574,9 @@ export function useMushafNavigationGestures({
         pendingTapCoordsRef.current = {
           page: activePage,
           xPctFromLeft,
-          yPctFromTop
+          yPctFromTop,
+          clientX,
+          clientY
         };
         return;
       }
@@ -587,13 +596,15 @@ export function useMushafNavigationGestures({
           if (isAyahSheetOpen) {
             setIsAyahSheetOpen(false);
             setSheetExpanded(false);
+            setAyahMenuAnchor?.(null);
             setSelectedAyah(null);
           } else {
+            setAyahMenuAnchor?.({ x: clientX, y: clientY });
             setIsAyahSheetOpen(true);
             if (isControlsVisible) toggleControls(false);
           }
         } else {
-          handleSelectAyahAndOpenSheet(hitAyah);
+          handleSelectAyahAndOpenSheet(hitAyah, { x: clientX, y: clientY });
         }
       }
     },

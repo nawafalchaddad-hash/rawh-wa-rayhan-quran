@@ -285,6 +285,8 @@ export const MushafView: React.FC<MushafViewProps> = ({
     return () => window.removeEventListener('rwr-ayah-highlights-changed', sync);
   }, []);
   const [isAyahSheetOpen, setIsAyahSheetOpen] = useState(false);
+  // موضع ضغطة الآية: تنسدل القائمة فوقها بسهم يشير إليها
+  const [ayahMenuAnchor, setAyahMenuAnchor] = useState<{ x: number; y: number } | null>(null);
   const [sheetExpanded, setSheetExpanded] = useState(false);
   const [sheetDragOffsetY, setSheetDragOffsetY] = useState(0);
   const sheetDragStartYRef = useRef<number | null>(null);
@@ -1158,6 +1160,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
     setIsRangePlaying,
     isAyahSheetOpen,
     setIsAyahSheetOpen,
+    setAyahMenuAnchor,
     setSheetExpanded,
     setSheetDragOffsetY,
     isControlsVisible,
@@ -1555,6 +1558,7 @@ export const MushafView: React.FC<MushafViewProps> = ({
 
       <AyahBottomSheet
         isAyahSheetOpen={isAyahSheetOpen}
+        ayahMenuAnchor={ayahMenuAnchor}
         selectedAyah={selectedAyah}
         sheetDragOffsetY={sheetDragOffsetY}
         isDark={isDark}
