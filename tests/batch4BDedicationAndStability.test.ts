@@ -303,7 +303,7 @@ async function runTests() {
   const indexCssBlocker = readText('src/index.css');
   assert.ok(indexCssBlocker.includes('--theme-primary: #75571F;'), 'Gold daytime primary must pass 4.5:1 on the gold background');
   const ayahSheet = readText('src/views/mushafAyahSheet.tsx');
-  assert.ok(ayahSheet.includes('الاستماع للآية') && ayahSheet.includes('text-[#1f2421]'), 'Listen row dark text on light menu must pass 4.5:1');
+  assert.ok(ayahSheet.includes('الاستماع للآيات') && ayahSheet.includes('text-[#1f2421]'), 'Listen row dark text on light menu must pass 4.5:1');
   const readme = readText('README.md');
   assert.ok(readme.includes('تفسير القرطبي معلّق حقوقياً'), 'README must announce the Qurtubi rights hold where it is mentioned');
   console.log('  ✓ Merge-blocker fixes verified.');
@@ -971,7 +971,7 @@ async function runTests() {
 
   // الخطوة 24 المرحلة الخامسة أولها: ورقة الآية في
   // mushafAyahSheet، نقل حرفي والحالة في الأب
-  for (const token of ['AyahBottomSheet', 'AYAH DRAGGABLE BOTTOM SHEET', 'handleSheetDragStart', 'نسخ الآية بالتشكيل', 'معجم كلمة من الآية', 'تمييز الآية بلون محفوظ']) {
+  for (const token of ['AyahBottomSheet', 'AYAH POPOVER MENU', 'handleSheetDragStart', 'نسخ الآية بالتشكيل', 'معجم كلمة من الآية', 'تمييز الآية بلون محفوظ']) {
     assert.ok(mushafAyahSheet.includes(token), `mushafAyahSheet must carry ${token}`);
   }
   assert.ok(mushafView.includes("from './mushafAyahSheet'"), 'MushafView must import its ayah sheet module');
@@ -3775,16 +3775,25 @@ async function runTests() {
     const settings = readText('src/components/IslamicSettingsModal.tsx');
     assert.ok(settings.includes('إظهار أزرار التكبير دائماً'), 'show zoom buttons option in settings');
     const ayahMenu = readText('src/views/mushafAyahSheet.tsx');
-    for (const item of ['نسخ الآية', 'علامة مرجعية', 'الاستماع للآية', 'المزيد من خيارات الآية']) {
+    for (const item of ['نسخ الآية', 'علامة مرجعية', 'الاستماع للآيات', 'المزيد من خيارات الآية']) {
       assert.ok(ayahMenu.includes(item), `small ayah menu must carry ${item}`);
     }
     assert.ok(ayahMenu.includes('ayah-menu'), 'small ayah menu testid');
-    // انسدال أصغر بنحو النصف طولاً وعرضاً بلا فراغات (نواف
-    // 2026-12-17): شبكة عمودين، عرض 188، لمس 48، نص مقروء
-    assert.ok(ayahMenu.includes('grid-cols-2') && ayahMenu.includes('w-[min(50vw,188px)]'),
-      'compact ayah menu about half width, two columns, no empty space');
-    assert.ok(ayahMenu.includes('min-h-[48px]') && ayahMenu.includes('text-[13.5px]'),
-      'compact tiles keep clear touch and readable text');
+    // انسدال صورة نواف حرفياً (2026-12-17): قائمة بيضاء بإطار
+    // أزرق سميك مستدير وسهم يشير إلى الآية المضغوطة، بنود
+    // عمودية أيقوناتها يمين النص وبينها فواصل، وتنسدل فوق
+    // موضع الضغطة بحركة من سهمها وتنقلب تحتها إن ضاق الأعلى
+    assert.ok(ayahMenu.includes('border-[5px] border-[#0b6fa4]') && ayahMenu.includes('bg-white'),
+      'ayah popover white with thick blue border like the image');
+    assert.ok(ayahMenu.includes('w-[210px]') && ayahMenu.includes('h-[54px]') && ayahMenu.includes('text-[17px]'),
+      'ayah popover image size: 210 wide, 54 rows, 17 text');
+    assert.ok(ayahMenu.includes('ayah-menu-arrow') && ayahMenu.includes('above-ayah') && ayahMenu.includes('below-ayah'),
+      'ayah popover arrow points at tapped ayah, flips below near top');
+    assert.ok(ayahMenu.includes('ayah-menu-pop') && ayahMenu.includes('الاستماع للآيات'),
+      'ayah popover unfolds with animation and image wording');
+    const navGestures = readText('src/views/useMushafNavigationGestures.ts');
+    assert.ok(navGestures.includes('setAyahMenuAnchor') && view.includes('ayahMenuAnchor'),
+      'tap anchor must reach the ayah popover');
     const library = readText('src/views/mushafLibraryModal.tsx');
     assert.ok(library.includes('tafsir-half-sheet') && library.includes('h-[55dvh]'),
       'tafsir content sheet starts half height');
