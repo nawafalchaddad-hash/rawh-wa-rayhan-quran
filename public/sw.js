@@ -718,7 +718,7 @@ async function migrateCachedMushafPages(targetCacheName) {
     const requests = await sourceCache.keys();
     for (const request of requests) {
       const requestUrl = new URL(request.url);
-      if (requestUrl.origin !== self.location.origin || !/^\\/mushaf-pages\\/page\\d{3}\\.webp$/.test(requestUrl.pathname)) continue;
+      if (requestUrl.origin !== self.location.origin || !/^\/mushaf-pages\/page\d{3}\.webp$/.test(requestUrl.pathname)) continue;
       const existing = await targetCache.match(request);
       if (existing && existing.status === 200) continue;
       const response = await sourceCache.match(request);
