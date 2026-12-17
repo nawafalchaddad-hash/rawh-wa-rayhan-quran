@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import { useBackHandler } from '../hooks/useBackHandler';
+import { BACK_PRIORITY } from '../utils/accessibility';
 import {
   X,
   BookOpen,
@@ -72,6 +74,10 @@ export const KhatmahModal: React.FC<KhatmahModalProps> = ({
     setActiveKhatmahId(id);
   };
 
+  useBackHandler(pendingDeleteId !== null, BACK_PRIORITY.confirm, () => {
+    setPendingDeleteId(null);
+    return true;
+  });
   const handleConfirmDelete = (id: string) => {
     const updated = deleteKhatmah(id);
     setKhatmahs(updated);

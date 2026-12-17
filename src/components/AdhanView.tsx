@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { useBackHandler } from '../hooks/useBackHandler';
+import { BACK_PRIORITY } from '../utils/accessibility';
 import {
   ArrowRight,
   Bell,
@@ -106,6 +108,10 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
     return Notification.permission;
   });
 
+  useBackHandler(isDropdownOpen, BACK_PRIORITY.dropdown, () => {
+    setIsDropdownOpen(false);
+    return true;
+  });
   const dropdownRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {

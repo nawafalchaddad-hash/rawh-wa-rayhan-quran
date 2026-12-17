@@ -2,6 +2,8 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { Sun, Moon, Palette, Check } from 'lucide-react';
 import { getLastViewedPage, saveLastViewedPage } from './utils/quranStorage';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
+import { useBackHandler } from './hooks/useBackHandler';
+import { BACK_PRIORITY } from './utils/accessibility';
 import {
   COLOR_THEMES,
   ColorThemeId,
@@ -229,6 +231,36 @@ export default function App() {
   const [isAutoplayBlocked, setIsAutoplayBlocked] = useState<boolean>(false);
 
   const themeMenuRef = useRef<HTMLDivElement | null>(null);
+
+  // مكدس الشاشات لزر رجوع الهاتف: كل ضغطة خطوة سابقة واحدة،
+  // والخروج فقط من الرئيسية بلا شيء مفتوح. التنقل العادي يدفع
+  // الشاشة السابقة، والرجوع يستهلكها دون دفع جديد.
+  const viewStackRef = useRef<AppView[]>([]);
+  const prevViewRef = useRef<AppView>(currentView);
+  const backNavRef = useRef(false);
+  useEffect(() => {
+    if (prevViewRef.current !== currentView) {
+      if (!backNavRef.current && prevViewRef.current !== 'dashboard') {
+        viewStackRef.current.push(prevViewRef.current);
+        if (viewStackRef.current.length > 20) viewStackRef.current.shift();
+      }
+      backNavRef.current = false;
+      prevViewRef.current = currentView;
+    }
+  }, [currentView]);
+  useBackHandler(currentView !== 'dashboard', BACK_PRIORITY.screen, () => {
+    backNavRef.current = true;
+    setCurrentView(viewStackRef.current.pop() ?? 'dashboard');
+    return true;
+  });
+  useBackHandler(isSplashVisible, BACK_PRIORITY.splash, () => {
+    setIsSplashVisible(false);
+    return true;
+  });
+  useBackHandler(isThemeMenuOpen, BACK_PRIORITY.dropdown, () => {
+    setIsThemeMenuOpen(false);
+    return true;
+  });
 
   // حفظ الصفحة الحالية في المصحف تلقائياً
   useEffect(() => {
