@@ -841,9 +841,10 @@ async function runTests() {
   assert.ok(mushafAudioText.includes('startAtSeconds,'), 'Ayah play seeks to pressed ayah');
   assert.ok(mushafAudioText.includes('فستبدأ التلاوة من أول السورة لا من الآية'), 'Missing timings announced honestly');
   assert.ok(readText('src/utils/unifiedAudioEngine.ts').includes('player.currentTime = seekOffsetSeconds'), 'Engine applies seek before playback');
-  // عنوان ورقة الآية سطر واحد، وأشرطة الفواصل في صف الترويسة
-  // لا معلقة فوق سطر الآيات الأول
-  assert.ok(readText('src/views/mushafAyahSheet.tsx').includes('whitespace-nowrap shrink-0'), 'Ayah sheet title stays one line');
+  // لا عنوان ورقة ظاهر في انسدال الآية ولا في «المزيد» الموسع
+  // بنفس الشكل (2026-12-17)؛ المرجع لقارئ الشاشة فقط، وأشرطة
+  // الفواصل في صف الترويسة لا معلقة فوق سطر الآيات الأول
+  assert.ok(readText('src/views/mushafAyahSheet.tsx').includes('<h3 className="sr-only">{ayahRef}</h3>'), 'Ayah popover ref is screen-reader only, no sheet title');
   const ribbonHeaderText = readText('src/views/mushafPageHeader.tsx');
   assert.ok(ribbonHeaderText.includes('أشرطة الفواصل الملونة داخل صف الترويسة'), 'Bookmark ribbons live in header row');
   assert.ok(!ribbonHeaderText.includes('absolute top-[calc(2.25rem'), 'Bookmark ribbons no longer hang over ayah text');
@@ -1030,19 +1031,14 @@ async function runTests() {
   const sheetText = JSON.stringify(sheetTree);
   assert.ok(sheetText.includes('البقرة'), 'Ayah sheet must open on selected ayah surah');
   assert.ok(sheetText.includes('٢٥٥'), 'Ayah sheet must show ayah number in Arabic digits');
-  const dragHeader = sheetEls.find((el) => el.props && typeof el.props.onTouchStart === 'function' && typeof el.props.onMouseDown === 'function');
-  assert.ok(dragHeader, 'Ayah sheet drag header must render');
-  dragHeader.props.onTouchStart({ touches: [{ clientY: 500 }] });
-  dragHeader.props.onTouchMove({ touches: [{ clientY: 430 }] });
-  dragHeader.props.onTouchEnd();
-  dragHeader.props.onMouseDown({ clientY: 500 });
-  dragHeader.props.onMouseMove({ clientY: 560 });
-  dragHeader.props.onMouseUp();
-  assert.deepEqual(sheetCalls.slice(0, 6), [['dragStart', 500], ['dragMove', 430], ['dragEnd'], ['dragStart', 500], ['dragMove', 560], ['dragEnd']], 'Sheet drag handlers must fire in order');
-  const grabPill = sheetEls.find((el) => el.props && el.props.title === 'اسحب لأعلى أو لأسفل');
-  assert.ok(grabPill, 'Sheet grab pill must render');
-  grabPill.props.onClick();
-  assert.ok(sheetCalls.some((c) => c[0] === 'expand'), 'Grab pill must toggle sheet expansion');
+  // «المزيد» يوسع الانسدال نفسه بلا رأس ورقة ولا مقبض سحب
+  // (2026-12-17)؛ «أقل» يعيده إلى القائمة الصغيرة
+  assert.ok(!sheetEls.some((el) => el.props && el.props.title === 'اسحب لأعلى أو لأسفل'),
+    'Expanded more must not render the old sheet grab pill');
+  const lessButton = sheetEls.find((el) => el.type === 'button' && JSON.stringify(el.props.children).includes('أقل'));
+  assert.ok(lessButton, 'Less button must render inside expanded popover');
+  lessButton.props.onClick();
+  assert.ok(sheetCalls.some((c) => c[0] === 'expand'), 'Less must collapse back to the small popover');
   const sheetButtonByText = (label: string) =>
     sheetEls.find((el) => el.type === 'button' && JSON.stringify(el.props.children).includes(label));
   sheetCalls.length = 0;
@@ -3791,6 +3787,12 @@ async function runTests() {
       'ayah popover arrow points at tapped ayah, flips below near top');
     assert.ok(ayahMenu.includes('ayah-menu-pop') && ayahMenu.includes('الاستماع للآيات'),
       'ayah popover unfolds with animation and image wording');
+    // «المزيد» يوسع الانسدال نفسه بنفس الشكل والموقع (2026-12-17):
+    // لا ورقة سفلية سابقة ولا رأس ورقة، تمرير مدمج و«أقل» يعيد
+    assert.ok(ayahMenu.includes('expanded-above-ayah') && ayahMenu.includes('ayah-menu-more-scroll'),
+      'more expands the same anchored popover with compact internal scroll');
+    assert.ok(!ayahMenu.includes('max-h-[72dvh]') && !ayahMenu.includes('border-[#c9b586]'),
+      'more must not return to the old cream bottom sheet');
     const navGestures = readText('src/views/useMushafNavigationGestures.ts');
     assert.ok(navGestures.includes('setAyahMenuAnchor') && view.includes('ayahMenuAnchor'),
       'tap anchor must reach the ayah popover');

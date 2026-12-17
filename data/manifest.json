@@ -78,7 +78,7 @@
         },
         {
           "path": "src/views/mushafAyahSheet.tsx",
-          "sha256": "66c12c29745596bca4dfe374da39c62521677339dbf41a417620278a88819d78"
+          "sha256": "992b6864a328727f4e14899e80f655a17e7b979efcb0ce70261d49077af6efd1"
         },
         {
           "path": "src/views/mushafShareDialog.tsx",
@@ -603,7 +603,7 @@
         },
         {
           "path": "public/sw.js",
-          "sha256": "041add4d204babd5eaacb85b11c786fd53aaeda274f94d7790bc0a076b9aaf69"
+          "sha256": "d14a85ba9df1bc73200dcda6310517a6f3161f09198118fc1e56c2a3826b6ee3"
         },
         {
           "path": "src/services/repoDataSource.ts",
