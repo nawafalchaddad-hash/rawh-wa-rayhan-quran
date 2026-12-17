@@ -296,6 +296,7 @@ async function getSwIdentity() {
         `trusted=${serveTrustedDataAsset.toString()}`,
         `install=${handleInstall.toString()}`,
         `activate=${handleActivate.toString()}`,
+        `mushafMigration=${migrateCachedMushafPages.toString()}`,
         `fetch=${handleFetch.toString()}`,
         `onlineFetch=${handleOnlineFetch.toString()}`,
         `precacheList=${loadPrecacheAssets.toString()}`,
@@ -704,6 +705,32 @@ async function replaceStaleMuyassarPack() {
   }
 }
 
+/**
+ * Migrate locally cached Mushaf pages before old application caches are removed.
+ * Only pageNNN.webp entries are copied; any failure aborts cache cleanup.
+ */
+async function migrateCachedMushafPages(targetCacheName) {
+  const keys = await caches.keys();
+  const targetCache = await caches.open(targetCacheName);
+  for (const sourceName of keys) {
+    if (sourceName === targetCacheName || !isOwnedByAppServiceWorker(sourceName)) continue;
+    const sourceCache = await caches.open(sourceName);
+    const requests = await sourceCache.keys();
+    for (const request of requests) {
+      const requestUrl = new URL(request.url);
+      if (requestUrl.origin !== self.location.origin || !/^\\/mushaf-pages\\/page\\d{3}\\.webp$/.test(requestUrl.pathname)) continue;
+      const existing = await targetCache.match(request);
+      if (existing && existing.status === 200) continue;
+      const response = await sourceCache.match(request);
+      if (!response || response.status !== 200) throw new Error('Mushaf cache entry is missing or invalid: ' + requestUrl.pathname);
+      const copied = await safeCachePut(targetCache, request, response.clone());
+      if (!copied) throw new Error('Mushaf cache migration failed: ' + requestUrl.pathname);
+      const verified = await targetCache.match(request);
+      if (!verified || verified.status !== 200) throw new Error('Mushaf cache migration verification failed: ' + requestUrl.pathname);
+    }
+  }
+  return true;
+}
 const handleActivate = (event) => {
   event.waitUntil(
     (async () => {
@@ -721,6 +748,12 @@ const handleActivate = (event) => {
         return;
       }
 
+      try {
+        await migrateCachedMushafPages(committedCacheName);
+      } catch (migrationError) {
+        console.error('[SW] Mushaf image migration failed; preserving old caches:', migrationError);
+        return;
+      }
       const keys = await caches.keys();
       await Promise.all(
         keys.map((key) => {
