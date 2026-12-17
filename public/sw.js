@@ -9,7 +9,7 @@
 // رفع الإصدار عند كل تغيير يمس الفتح أو القشرة حتى يصل
 // التحديث إلى الهواتف ولا تبقى على بناء قديم (2026-12-16:
 // إصلاح شاشة البداية في المسارات الفرعية)
-const SW_VERSION = '50';
+const SW_VERSION = '52';
 const CACHE_PREFIX = 'ruh-wa-rihan-v';
 const FIRST_INSTALL_MARKER = '/__sw_meta__/first-install';
 const VERIFIED_CACHE_SEAL = '/__sw_meta__/precache-verified';
@@ -296,6 +296,7 @@ async function getSwIdentity() {
         `trusted=${serveTrustedDataAsset.toString()}`,
         `install=${handleInstall.toString()}`,
         `activate=${handleActivate.toString()}`,
+        `mushafMigration=${migrateCachedMushafPages.toString()}`,
         `fetch=${handleFetch.toString()}`,
         `onlineFetch=${handleOnlineFetch.toString()}`,
         `precacheList=${loadPrecacheAssets.toString()}`,
@@ -704,6 +705,32 @@ async function replaceStaleMuyassarPack() {
   }
 }
 
+/**
+ * Migrate locally cached Mushaf pages before old application caches are removed.
+ * Only pageNNN.webp entries are copied; any failure aborts cache cleanup.
+ */
+async function migrateCachedMushafPages(targetCacheName) {
+  const keys = await caches.keys();
+  const targetCache = await caches.open(targetCacheName);
+  for (const sourceName of keys) {
+    if (sourceName === targetCacheName || !isOwnedByAppServiceWorker(sourceName)) continue;
+    const sourceCache = await caches.open(sourceName);
+    const requests = await sourceCache.keys();
+    for (const request of requests) {
+      const requestUrl = new URL(request.url);
+      if (requestUrl.origin !== self.location.origin || !/^\/mushaf-pages\/page\d{3}\.webp$/.test(requestUrl.pathname)) continue;
+      const existing = await targetCache.match(request);
+      if (existing && existing.status === 200) continue;
+      const response = await sourceCache.match(request);
+      if (!response || response.status !== 200) throw new Error('Mushaf cache entry is missing or invalid: ' + requestUrl.pathname);
+      const copied = await safeCachePut(targetCache, request, response.clone());
+      if (!copied) throw new Error('Mushaf cache migration failed: ' + requestUrl.pathname);
+      const verified = await targetCache.match(request);
+      if (!verified || verified.status !== 200) throw new Error('Mushaf cache migration verification failed: ' + requestUrl.pathname);
+    }
+  }
+  return true;
+}
 const handleActivate = (event) => {
   event.waitUntil(
     (async () => {
@@ -721,6 +748,12 @@ const handleActivate = (event) => {
         return;
       }
 
+      try {
+        await migrateCachedMushafPages(committedCacheName);
+      } catch (migrationError) {
+        console.error('[SW] Mushaf image migration failed; preserving old caches:', migrationError);
+        return;
+      }
       const keys = await caches.keys();
       await Promise.all(
         keys.map((key) => {
@@ -731,6 +764,12 @@ const handleActivate = (event) => {
           return Promise.resolve(false);
         })
       );
+
+      // فصل المعلّق عن التوزيع: كاشا الأذان الأصلي وكتب الحديث
+      // القديمة من نسخ سابقة يُحذفان فلا يُخدَّم معلّق من جهاز
+      // المستخدم؛ المرخّص يعيد تخزين نفسه عند أول استعمال.
+      await caches.delete(ADHAN_AUDIO_CACHE);
+      await caches.delete('rooh-wa-rayhan-hadith-v1');
 
       await replaceStaleMuyassarPack();
 
@@ -759,6 +798,26 @@ const handleFetch = (event) => {
     url.pathname.startsWith('/@') ||
     /\.(?:tsx?|jsx)$/.test(url.pathname)
   ) {
+    return;
+  }
+
+  // فصل المعلّق عن التوزيع: صور مزوّد المصحف وملفات الأذان
+  // الأصلية وكتب الحديث القديمة لا تُجلب ولا تُخزَّن ولا
+  // تُخدَّم من كاش قديم، حتى لو طلبها بناء أقدم على الجهاز.
+  const isPendingDistributionRequest =
+    url.hostname === 'files.quran.app' ||
+    url.pathname.includes('/public/audio/adhan/') ||
+    url.pathname.startsWith('/audio/adhan/') ||
+    url.pathname.includes('/data/hadith/book-');
+  if (isPendingDistributionRequest) {
+    event.respondWith(
+      new Response(
+        JSON.stringify({
+          error: 'هذا المحتوى بانتظار إذن أصحابه ولا يُوزَّع في هذه النسخة',
+        }),
+        { status: 503, headers: { 'Content-Type': 'application/json' } }
+      )
+    );
     return;
   }
 

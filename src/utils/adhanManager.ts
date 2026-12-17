@@ -4,6 +4,10 @@ import {
   repoDataUrl,
 } from '../services/repoDataSource';
 import { beginSilentBypass, endSilentBypass } from './silentBypass';
+import {
+  DistributionLicenseStatus,
+  ORIGINAL_ADHAN_DISTRIBUTION_HOLD,
+} from './distributionRights';
 
 export interface AdhanVoiceItem {
   id: string;
@@ -23,6 +27,8 @@ export interface AdhanVoiceItem {
   durationLabel?: string;
   /** لا يُقدَّم أيٌّ من الإضافات أذانَ فجر مخصصاً بلا إثبات تثويب وسماع بشري. */
   prayerScope?: 'general';
+  /** حالة توزيع الصوت: المرخّص وحده يظهر ويوزَّع. */
+  licenseStatus: DistributionLicenseStatus;
 }
 
 export interface AdhanCountryGroup {
@@ -94,11 +100,12 @@ function buildVoice(
     audioUrl: `${ROOH_ADHAN_BASE_URL}/${fileName}`,
     localFallbackUrl: `/audio/adhan/${fileName}`,
     isFajrDedicated,
+    licenseStatus: 'PENDING_PERMISSION',
   };
 }
 
 function buildLicensedVoice(
-  voice: Omit<AdhanVoiceItem, 'countryGroup' | 'localFallbackUrl' | 'isFajrDedicated' | 'isLicensedAddition' | 'prayerScope'>
+  voice: Omit<AdhanVoiceItem, 'countryGroup' | 'localFallbackUrl' | 'isFajrDedicated' | 'isLicensedAddition' | 'prayerScope' | 'licenseStatus'>
 ): AdhanVoiceItem {
   return {
     ...voice,
@@ -109,6 +116,7 @@ function buildLicensedVoice(
     isFajrDedicated: false,
     isLicensedAddition: true,
     prayerScope: 'general',
+    licenseStatus: 'VERIFIED_LICENSED',
   };
 }
 
@@ -207,6 +215,22 @@ export const LICENSED_ADHAN_VOICES: AdhanVoiceItem[] = ADHAN_VOICES_LIST.filter(
 );
 
 /**
+ * ما يظهر ويوزَّع فعلاً: المرخّص وحده ما دام حجز الأصلي
+ * قائماً. الأربعة عشر باقية في الفهرس أعلاه بلا حذف، وتعود
+ * للعرض برفع الحجز عند ثبوت إذن كل تسجيل.
+ */
+export const DISTRIBUTED_ADHAN_VOICES: AdhanVoiceItem[] =
+  ORIGINAL_ADHAN_DISTRIBUTION_HOLD
+    ? ADHAN_VOICES_LIST.filter((v) => v.licenseStatus === 'VERIFIED_LICENSED')
+    : ADHAN_VOICES_LIST;
+
+export const DISTRIBUTED_ADHAN_GROUPS: AdhanCountryGroup[] =
+  ADHAN_COUNTRY_GROUPS.map((g) => ({
+    country: g.country,
+    voices: g.voices.filter((v) => DISTRIBUTED_ADHAN_VOICES.includes(v)),
+  })).filter((g) => g.voices.length > 0);
+
+/**
  * الصوت الافتراضي بقرار المالك (2026-12-15): الصوت الشامي
  * «سوريا» من مجموعة الشام، بدل «الحرم المدني» سابقاً. الأصوات
  * الأربعة عشر كلها باقية في القائمة، واختيار المستخدم المحفوظ
@@ -215,12 +239,20 @@ export const LICENSED_ADHAN_VOICES: AdhanVoiceItem[] = ADHAN_VOICES_LIST.filter(
  */
 export const DEFAULT_ADHAN_VOICE_ID = 'sham-syria';
 
-export const FAJR_DEDICATED_VOICES: AdhanVoiceItem[] = ADHAN_VOICES_LIST.filter(
+/**
+ * الافتراضي الموزَّع ما دام الأصلي محجوباً: أول مرخّص، لا
+ * الشامي المعلّق. اختيار المستخدم المحفوظ لصوت معلّق يُنقّى
+ * إلى هذا في القراءة والحفظ، ويعود متاحاً برفع الحجز.
+ */
+export const DISTRIBUTED_DEFAULT_ADHAN_VOICE_ID =
+  DISTRIBUTED_ADHAN_VOICES[0]?.id || DEFAULT_ADHAN_VOICE_ID;
+
+export const FAJR_DEDICATED_VOICES: AdhanVoiceItem[] = DISTRIBUTED_ADHAN_VOICES.filter(
   (v) => v.isFajrDedicated
 );
 
 // للتوافق مع أي مكونات أخرى تستخدم قائمة MUEZZINS
-export const MUEZZINS: Muezzin[] = ADHAN_VOICES_LIST.map((v) => ({
+export const MUEZZINS: Muezzin[] = DISTRIBUTED_ADHAN_VOICES.map((v) => ({
   id: v.id,
   name: v.name,
   location: v.isFajrDedicated ? 'أذان فجر مخصص' : `أذان ${v.countryGroup}`,
@@ -236,9 +268,11 @@ export const MUEZZINS: Muezzin[] = ADHAN_VOICES_LIST.map((v) => ({
 
 export function getAdhanVoiceById(voiceId?: string): AdhanVoiceItem {
   return (
-    ADHAN_VOICES_LIST.find((v) => v.id === voiceId) ||
-    ADHAN_VOICES_LIST.find((v) => v.id === DEFAULT_ADHAN_VOICE_ID) ||
-    ADHAN_VOICES_LIST[0]
+    DISTRIBUTED_ADHAN_VOICES.find((v) => v.id === voiceId) ||
+    DISTRIBUTED_ADHAN_VOICES.find(
+      (v) => v.id === DISTRIBUTED_DEFAULT_ADHAN_VOICE_ID
+    ) ||
+    DISTRIBUTED_ADHAN_VOICES[0]
   );
 }
 
@@ -246,13 +280,13 @@ const ADHAN_SETTINGS_KEY = 'rwr_adhan_config_v3';
 
 export const DEFAULT_ADHAN_CONFIG: AdhanConfig = {
   masterEnabled: true,
-  selectedVoiceId: DEFAULT_ADHAN_VOICE_ID,
+  selectedVoiceId: DISTRIBUTED_DEFAULT_ADHAN_VOICE_ID,
   fajrVoiceId: 'same',
-  fajr: { voiceId: DEFAULT_ADHAN_VOICE_ID, mode: 'full', enabled: true },
-  dhuhr: { voiceId: DEFAULT_ADHAN_VOICE_ID, mode: 'full', enabled: true },
-  asr: { voiceId: DEFAULT_ADHAN_VOICE_ID, mode: 'full', enabled: true },
-  maghrib: { voiceId: DEFAULT_ADHAN_VOICE_ID, mode: 'full', enabled: true },
-  isha: { voiceId: DEFAULT_ADHAN_VOICE_ID, mode: 'full', enabled: true },
+  fajr: { voiceId: DISTRIBUTED_DEFAULT_ADHAN_VOICE_ID, mode: 'full', enabled: true },
+  dhuhr: { voiceId: DISTRIBUTED_DEFAULT_ADHAN_VOICE_ID, mode: 'full', enabled: true },
+  asr: { voiceId: DISTRIBUTED_DEFAULT_ADHAN_VOICE_ID, mode: 'full', enabled: true },
+  maghrib: { voiceId: DISTRIBUTED_DEFAULT_ADHAN_VOICE_ID, mode: 'full', enabled: true },
+  isha: { voiceId: DISTRIBUTED_DEFAULT_ADHAN_VOICE_ID, mode: 'full', enabled: true },
   volume: 90,
   vibrationEnabled: true,
   bypassSilentMode: false,
@@ -260,7 +294,7 @@ export const DEFAULT_ADHAN_CONFIG: AdhanConfig = {
 };
 
 function sanitizeVoiceId(voiceId?: string): string {
-  return ADHAN_VOICES_LIST.some((v) => v.id === voiceId)
+  return DISTRIBUTED_ADHAN_VOICES.some((v) => v.id === voiceId)
     ? (voiceId as string)
     : DEFAULT_ADHAN_CONFIG.selectedVoiceId;
 }
@@ -315,7 +349,7 @@ export function getAdhanConfig(): AdhanConfig {
       parsed.fajrVoiceId && parsed.fajrVoiceId !== 'same' ? parsed.fajrVoiceId : undefined,
     ];
     const selectedVoiceId = sanitizeVoiceId(
-      legacyCandidates.find((id) => ADHAN_VOICES_LIST.some((v) => v.id === id))
+      legacyCandidates.find((id) => DISTRIBUTED_ADHAN_VOICES.some((v) => v.id === id))
     );
 
     const merged: AdhanConfig = {
@@ -353,7 +387,7 @@ export function saveAdhanConfig(config: AdhanConfig): void {
   const normalized = applyUnifiedAdhanVoice(
     config,
     sanitizeVoiceId(
-      legacyCandidates.find((id) => ADHAN_VOICES_LIST.some((v) => v.id === id))
+      legacyCandidates.find((id) => DISTRIBUTED_ADHAN_VOICES.some((v) => v.id === id))
     )
   );
   try {

@@ -41,7 +41,10 @@ import type { ShareCardCategory } from './components/ShareStudioModal';
 const AzkarView = lazy(() => import('./components/AzkarView').then((m) => ({ default: m.AzkarView })));
 const SeerahView = lazy(() => import('./components/SeerahView').then((m) => ({ default: m.SeerahView })));
 const QiblaView = lazy(() => import('./components/QiblaView').then((m) => ({ default: m.QiblaView })));
-const HadithBookView = lazy(() => import('./components/HadithBookView').then((m) => ({ default: m.HadithBookView })));
+// فصل المعلّق عن التوزيع: شاشة الكتاب تعرض متون الحزم
+// المرخصة وحدها؛ مكوّن الكتب القديمة بدرجاتها باقٍ في الكود
+// بلا توجيه ولا دخول في الحزمة حتى إذن أصحاب الطبقات.
+const LicensedHadithReader = lazy(() => import('./components/LicensedHadithReader').then((m) => ({ default: m.LicensedHadithReader })));
 const TasbihView = lazy(() => import('./components/TasbihView').then((m) => ({ default: m.TasbihView })));
 const AdhanView = lazy(() => import('./components/AdhanView').then((m) => ({ default: m.AdhanView })));
 const FullScreenAdhanOverlay = lazy(() => import('./components/FullScreenAdhanOverlay').then((m) => ({ default: m.FullScreenAdhanOverlay })));
@@ -64,7 +67,7 @@ const SECONDARY_LOADERS: Array<() => Promise<unknown>> = [
   () => import('./components/TasbihView'),
   () => import('./components/AdhanView'),
   () => import('./components/QiblaView'),
-  () => import('./components/HadithBookView'),
+  () => import('./components/LicensedHadithReader'),
   () => import('./components/SeerahView'),
   () => import('./components/DuasNamesView'),
   () => import('./components/MemorizationModal'),
@@ -1190,15 +1193,17 @@ export default function App() {
             />
           )}
           {currentView === 'hadith' && (
-            <HadithBookView
-              bookId={selectedHadithBookId}
-              initialHadithNumber={selectedHadithNumber}
-              onSelectBook={(id) => {
-                setSelectedHadithBookId(id);
-                setSelectedHadithNumber(null);
-              }}
-              onBack={() => setCurrentView('dashboard')}
-            />
+            <div className="w-full max-w-2xl mx-auto px-4 sm:px-6 pt-5 pb-10">
+              <LicensedHadithReader
+                bookId={selectedHadithBookId === 'abudawud' ? 'abu-dawud' : selectedHadithBookId === 'ibnmajah' ? 'ibn-majah' : selectedHadithBookId}
+                initialHadithNumber={selectedHadithNumber}
+                onSelectBook={(id) => {
+                  setSelectedHadithBookId(id);
+                  setSelectedHadithNumber(null);
+                }}
+                onBack={() => setCurrentView('dashboard')}
+              />
+            </div>
           )}
           {currentView === 'tasbih' && (
             <TasbihView onBack={() => setCurrentView('dashboard')} />

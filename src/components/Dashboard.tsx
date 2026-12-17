@@ -38,9 +38,9 @@ import {
 } from '../utils/prayerTimes';
 import { CANONICAL_BOOKS, HadithBookId } from '../data/canonicalHadiths';
 import {
-  CrossBookSearchResult,
-  searchAcrossAllHadithBooks,
-} from '../services/roohHadithService';
+  LicensedHadithSearchResult,
+  searchLicensedHadithBooks,
+} from '../services/licensedHadithService';
 
 interface DashboardProps {
   currentPage: number;
@@ -134,7 +134,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const [searchProgress, setSearchProgress] = useState<{ loaded: number; total: number } | null>(
     null
   );
-  const [hadithResults, setHadithResults] = useState<CrossBookSearchResult[] | null>(null);
+  const [hadithResults, setHadithResults] = useState<LicensedHadithSearchResult[] | null>(null);
   const [hadithTotalMatches, setHadithTotalMatches] = useState<number>(0);
   const [hadithVisibleCount, setHadithVisibleCount] = useState<number>(12);
   const [hadithSearchError, setHadithSearchError] = useState<string | null>(null);
@@ -175,7 +175,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
     setSearchProgress({ loaded: 0, total: CANONICAL_BOOKS.length });
 
     try {
-      const { results, totalMatches, failedBooks } = await searchAcrossAllHadithBooks(trimmed, {
+      const { results, totalMatches, failedBooks } = await searchLicensedHadithBooks(trimmed, {
         signal: controller.signal,
         maxResults: 150,
         onProgress: (loaded, total) => setSearchProgress({ loaded, total }),
@@ -186,7 +186,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       setHadithResults(results);
       setHadithTotalMatches(totalMatches);
       if (failedBooks.length === CANONICAL_BOOKS.length) {
-        setHadithSearchError('تعذّر الوصول إلى فهارس الكتب حالياً. تحقق من الاتصال بالإنترنت ثم أعد المحاولة.');
+        setHadithSearchError('تعذّر الوصول إلى حزم متون الكتب المرخصة حالياً. تحقق من الاتصال بالإنترنت ثم أعد المحاولة.');
       } else if (failedBooks.length > 0) {
         setHadithSearchError(`تعذّر فحص ${failedBooks.length} من الكتب؛ النتائج المعروضة من بقية الكتب.`);
       }
@@ -1255,7 +1255,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   كتب الحديث الصحيحة
                 </h2>
                 <p className="text-[11px]" style={{ color: 'var(--theme-text-muted)' }}>
-                  تصفح وبحث داخل الكتب الثمانية المعتمدة
+                  متون مرخصة بترقيم مصدرها بلا أبواب ولا درجات؛ الطبقات المعلّقة محجوبة حتى إذن أصحابها
                 </p>
               </div>
             </div>
@@ -1274,7 +1274,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   data-testid="hadith-books-search-input"
                   value={hadithQuery}
                   onChange={(e) => setHadithQuery(e.target.value)}
-                  placeholder="ابحث في الكتب الثمانية (النص، الراوي، الرقم، الكتاب)..."
+                  placeholder="ابحث في متون الكتب الثمانية المرخصة (النص، الرقم، الكتاب)..."
                   className="w-full min-h-[44px] rounded-2xl border pr-10 pl-9 py-2 text-xs sm:text-sm rwr-focus"
                   style={{
                     backgroundColor: 'var(--theme-reading-bg)',
@@ -1325,7 +1325,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               >
                 <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" style={{ color: 'var(--theme-primary-text)' }} />
                 <span>
-                  جاري البحث في فهارس الكتب الثمانية ({searchProgress.loaded}/{searchProgress.total})...
+                  جاري البحث في متون الكتب الثمانية المرخصة ({searchProgress.loaded}/{searchProgress.total})...
                 </span>
               </div>
             )}
@@ -1406,39 +1406,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
                               color: 'var(--theme-text-heading)',
                             }}
                           >
-                            حديث {res.hadithNumber}
+                            رقم المصدر {res.hadithNumber}
                           </span>
-                          {res.gradeLabelAr && (
-                            <span
-                              className="text-[10.5px] font-bold px-2 py-0.5 rounded-lg"
-                              style={{
-                                backgroundColor: 'var(--theme-accent-soft)',
-                                color: 'var(--theme-accent-strong)',
-                              }}
-                            >
-                              {res.gradeLabelAr}
-                            </span>
-                          )}
                         </div>
                         <ChevronLeft
                           className="w-4 h-4 shrink-0"
                           style={{ color: 'var(--theme-text-muted)' }}
                         />
                       </div>
-
-                      {(res.companionNameAr || res.chapterTitleAr) && (
-                        <p
-                          className="text-[11px] font-semibold truncate"
-                          style={{ color: 'var(--theme-text-muted)' }}
-                        >
-                          {[
-                            res.companionNameAr ? `الراوي: ${res.companionNameAr}` : null,
-                            res.chapterTitleAr || null,
-                          ]
-                            .filter(Boolean)
-                            .join(' · ')}
-                        </p>
-                      )}
 
                       {res.excerpt && (
                         <p

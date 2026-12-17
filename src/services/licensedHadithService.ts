@@ -28,6 +28,11 @@ import {
   matchRepoDataCache,
   repoDataUrl,
 } from './repoDataSource';
+import { CANONICAL_BOOKS, HadithBookId } from '../data/canonicalHadiths';
+import {
+  cleanHadithDisplayText,
+  normalizeArabicForSearch,
+} from '../utils/arabicSearchNormalize';
 
 export const LICENSED_HADITH_CACHE_NAME = 'rooh-licensed-hadith-v1';
 
@@ -235,3 +240,123 @@ export async function loadLicensedHadithPack(
   return { pack, fromDeviceCache: false };
 }
 
+
+/** ربط معرف كتاب التطبيق بمعرف حزمته المرخصة. */
+export const CANONICAL_TO_LICENSED_BOOK: Record<HadithBookId, LicensedHadithBookId> = {
+  bukhari: 'bukhari',
+  muslim: 'muslim',
+  abudawud: 'abu-dawud',
+  tirmidhi: 'tirmidhi',
+  nasai: 'nasai',
+  ibnmajah: 'ibn-majah',
+  malik: 'malik',
+  ahmad: 'ahmad',
+};
+
+export interface LicensedHadithSearchResult {
+  bookId: HadithBookId;
+  bookNameAr: string;
+  shortNameAr: string;
+  /** رقم الحديث بترقيم مصدر الحزمة المرخصة. */
+  hadithNumber: number;
+  excerpt: string;
+  score: number;
+}
+
+/**
+ * بحث عبر متون الحزم المرخصة الثمانية وحدها، بعد فصل طبقات
+ * الحديث القديمة المعلّقة عن التوزيع. لا درجة ولا باب في
+ * النتيجة لأن الحزم متون بترقيم مصدرها. الحزم تُقرأ من كاش
+ * الجهاز إن نُزّلت، وتُجلب عند أول بحث صريح من المستخدم مع
+ * إعلان التقدم، ثم تبقى في ذاكرة الجلسة.
+ */
+export async function searchLicensedHadithBooks(
+  rawQuery: string,
+  options?: {
+    signal?: AbortSignal;
+    maxResults?: number;
+    onProgress?: (loadedBooks: number, totalBooks: number) => void;
+    loadPack?: (
+      bookId: LicensedHadithBookId,
+      signal?: AbortSignal
+    ) => Promise<{ pack: LicensedHadithPack }>;
+  }
+): Promise<{
+  results: LicensedHadithSearchResult[];
+  totalMatches: number;
+  failedBooks: HadithBookId[];
+}> {
+  const normQuery = normalizeArabicForSearch(rawQuery);
+  if (!normQuery) return { results: [], totalMatches: 0, failedBooks: [] };
+  const tokens = normQuery.split(' ').filter(Boolean);
+  const isPureNumber = /^\d+$/.test(normQuery);
+  const maxResults = options?.maxResults ?? 150;
+  const loadPack = options?.loadPack ?? loadLicensedHadithPack;
+  const allMatches: LicensedHadithSearchResult[] = [];
+  const failedBooks: HadithBookId[] = [];
+  let loadedCount = 0;
+
+  for (let start = 0; start < CANONICAL_BOOKS.length; start += 2) {
+    if (options?.signal?.aborted) {
+      throw new DOMException('Aborted', 'AbortError');
+    }
+    const batch = CANONICAL_BOOKS.slice(start, start + 2);
+    const batchResults = await Promise.all(
+      batch.map(async (bookMeta, idxInBatch) => {
+        const bookOrder = start + idxInBatch;
+        try {
+          const { pack } = await loadPack(
+            CANONICAL_TO_LICENSED_BOOK[bookMeta.id],
+            options?.signal
+          );
+          loadedCount += 1;
+          options?.onProgress?.(loadedCount, CANONICAL_BOOKS.length);
+          return { bookMeta, bookOrder, pack };
+        } catch (err) {
+          if (err instanceof DOMException && err.name === 'AbortError') throw err;
+          failedBooks.push(bookMeta.id);
+          loadedCount += 1;
+          options?.onProgress?.(loadedCount, CANONICAL_BOOKS.length);
+          return { bookMeta, bookOrder, pack: null };
+        }
+      })
+    );
+
+    for (const { bookMeta, bookOrder, pack } of batchResults) {
+      if (!pack) continue;
+      const normBookName = normalizeArabicForSearch(
+        `${bookMeta.nameAr} ${bookMeta.shortNameAr}`
+      );
+      for (const rec of pack.records) {
+        const numStr = String(rec.n);
+        let score = 0;
+        if (isPureNumber) {
+          if (numStr === normQuery) score = 1000 - bookOrder * 5;
+          else if (numStr.startsWith(normQuery)) score = 600 - bookOrder * 5;
+          else continue;
+        } else {
+          const normText = normalizeArabicForSearch(rec.text);
+          const combined = `${normText} ${normBookName} ${numStr}`;
+          if (!tokens.every((tk) => combined.includes(tk))) continue;
+          score = normText.includes(normQuery) ? 500 : 280;
+          score -= bookOrder * 4;
+        }
+        allMatches.push({
+          bookId: bookMeta.id,
+          bookNameAr: bookMeta.nameAr,
+          shortNameAr: bookMeta.shortNameAr,
+          hadithNumber: rec.n,
+          excerpt: cleanHadithDisplayText(rec.text).slice(0, 220),
+          score,
+        });
+      }
+    }
+  }
+
+  allMatches.sort((a, b) => b.score - a.score);
+  return {
+    results: allMatches.slice(0, maxResults),
+    totalMatches: allMatches.length,
+    failedBooks,
+  };
+}

@@ -6,6 +6,7 @@ on:
       - cleanup/public-release
       - main
       - uiux/tarjuman-exact
+      - uiux/rawh-wa-rayhan
   pull_request:
     branches:
       - main

@@ -134,6 +134,9 @@ function createSwHarness(options?: {
           const found = bucket.get(key);
           return found ? found.clone() : undefined;
         },
+        async keys() {
+          return Array.from(bucket.keys()).map((key) => new Request(new URL(key, 'https://ruh-wa-rayhan.app').href));
+        },
         async put(req: string | Request, res: Response) {
           const key = typeof req === 'string' ? req : new URL(req.url).pathname;
           if (options?.simulateQuotaExceededOnAsset && key === options.simulateQuotaExceededOnAsset) {
@@ -367,6 +370,45 @@ function createSwHarness(options?: {
   assert.strictEqual(harnessRetrySuccess.store.has(base), false, 'يجب تنظيف الكاش القديم التابع للتطبيق بعد التفعيل');
   assert.strictEqual(harnessRetrySuccess.store.has('foreign-cache-v1'), true, 'يُمنع حذف الكاشات الأجنبية غير التابعة للتطبيق');
   console.log('   ✓ نجح: اختيار -r3، Rollback الآمن، استعادة الكاش بعد إعادة التشغيل، وحماية الكاشات الأجنبية.');
+  console.log('3A. اختبار ترحيل صور المصحف المحلية:');
+  const legacyMushafCache = 'ruh-wa-rihan-v9-12345678';
+  const harnessMushafMigration = createSwHarness({
+    hasActiveWorker: true,
+    initialCaches: {
+      [legacyMushafCache]: {
+        '/mushaf-pages/page001.webp': new Response(new Uint8Array([1, 2, 3]), { headers: { 'Content-Type': 'image/webp' } }),
+        '/mushaf-pages/page604.webp': new Response(new Uint8Array([4, 5, 6]), { headers: { 'Content-Type': 'image/webp' } }),
+        '/unrelated/keep.bin': new Response('unrelated')
+      },
+      'foreign-cache-v1': { '/mushaf-pages/page002.webp': new Response(new Uint8Array([7, 8, 9])) }
+    }
+  });
+  await harnessMushafMigration.dispatchInstall();
+  await harnessMushafMigration.dispatchActivate();
+  const migrationIdentity = await harnessMushafMigration.context.getSwIdentity();
+  const migratedBucket = harnessMushafMigration.store.get(migrationIdentity.baseCacheName)!;
+  assert.ok(migratedBucket.has('/mushaf-pages/page001.webp'));
+  assert.ok(migratedBucket.has('/mushaf-pages/page604.webp'));
+  assert.strictEqual(harnessMushafMigration.store.has(legacyMushafCache), false);
+  assert.strictEqual(harnessMushafMigration.store.has('foreign-cache-v1'), true);
+  assert.strictEqual(migratedBucket.has('/mushaf-pages/page002.webp'), false);
+  assert.strictEqual(migratedBucket.has('/unrelated/keep.bin'), false);
+  console.log('3B. اختبار فشل ترحيل صورة المصحف والإبقاء على الكاش القديم:');
+  const harnessMushafMigrationFail = createSwHarness({
+    hasActiveWorker: true,
+    simulateQuotaExceededOnAsset: '/mushaf-pages/page003.webp',
+    initialCaches: {
+      [legacyMushafCache]: { '/mushaf-pages/page003.webp': new Response(new Uint8Array([10, 11, 12])) },
+      'ruh-wa-rihan-v9-87654321': { '/mushaf-pages/page004.webp': new Response(new Uint8Array([13, 14, 15])) }
+    }
+  });
+  await harnessMushafMigrationFail.dispatchInstall();
+  await harnessMushafMigrationFail.dispatchActivate();
+  const failedMigrationIdentity = await harnessMushafMigrationFail.context.getSwIdentity();
+  assert.strictEqual(harnessMushafMigrationFail.store.has(legacyMushafCache), true);
+  assert.strictEqual(harnessMushafMigrationFail.store.has('ruh-wa-rihan-v9-87654321'), true);
+  assert.strictEqual(harnessMushafMigrationFail.store.has(failedMigrationIdentity.baseCacheName), true);
+  assert.strictEqual(harnessMushafMigrationFail.store.get(failedMigrationIdentity.baseCacheName)?.has('/mushaf-pages/page003.webp'), false);
 
   // 4. اختبار رفض الختم المتلاعب بـ retryIndex ورفض تعدد الكاشات المختومة
   console.log('4. اختبار رفض عدم تطابق retryIndex ورفض تعدد الكاشات المختومة:');

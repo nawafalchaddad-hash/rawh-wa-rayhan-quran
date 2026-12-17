@@ -1,6 +1,65 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { toArabicDigits } from '../utils/arabicNumbers';
 import { toWesternPageNumber } from './mushafData';
+
+/**
+ * خط بسيط خارج علامة نهاية الآية وشريط رأس السورة بلون سمة أشد
+ * (قرار المالك 2026-12-17). نسخة ثانية من صورة الصفحة نفسها
+ * فوقها، يعزل مرشح SVG فيها الزخرفة الخضراء وحدها (ألفا من
+ * هيمنة الأخضر: الحبر الأسود والورق الأبيض ألفاهما صفر)،
+ * ثم يوسعها قليلاً ويطرح الأصل فيبقى خط خارجي رفيع حول
+ * العلامة والشريط، يملأ بلون --theme-accent-strong. لا يمس
+ * رسم حرف ولا يغير ملف الصورة، ويعمل نهاراً وليلاً لأن العزل
+ * من الصورة الأصلية لا من المعروضة المقلوبة ليلاً.
+ */
+export const MushafOrnamentOutlineImage: React.FC<{
+  src: string;
+  className?: string;
+}> = ({ src, className = 'absolute inset-0 w-full h-full block object-fill pointer-events-none' }) => {
+  const filterId = `mushaf-ornament-outline-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  return (
+    <>
+      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false">
+        <defs>
+          <filter
+            id={filterId}
+            x="-5%"
+            y="-5%"
+            width="110%"
+            height="110%"
+            colorInterpolationFilters="sRGB"
+          >
+            <feColorMatrix
+              type="matrix"
+              values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2 4 -2 0 0"
+              result="ornamentMask"
+            />
+            <feComponentTransfer in="ornamentMask" result="ornamentSolid">
+              <feFuncA type="discrete" tableValues="0 1 1 1" />
+            </feComponentTransfer>
+            <feMorphology in="ornamentSolid" operator="dilate" radius="1.5" result="ornamentDilated" />
+            <feComposite in="ornamentDilated" in2="ornamentSolid" operator="out" result="ornamentRing" />
+            <feFlood style={{ floodColor: 'var(--theme-accent-strong)' }} result="ornamentColor" />
+            <feComposite in="ornamentColor" in2="ornamentRing" operator="in" />
+          </filter>
+        </defs>
+      </svg>
+      <img
+        src={src}
+        alt=""
+        aria-hidden="true"
+        data-mushaf-ornament-outline="true"
+        referrerPolicy="no-referrer"
+        draggable={false}
+        onError={(e) => {
+          e.currentTarget.style.display = 'none';
+        }}
+        style={{ filter: `url(#${filterId})` }}
+        className={className}
+      />
+    </>
+  );
+};
 
 /**
  * Ornate Surah Circle Component (الدائرة الزخرفية لشريط السورة):
@@ -154,11 +213,21 @@ export const UthmaniAyahMedallion: React.FC<{
       aria-label={`آية ${label}`}
     >
       <svg viewBox="0 0 36 36" className="w-full h-full overflow-visible" fill="none">
+        {/* خط بسيط خارج العلامة بلون سمة أشد (قرار المالك 2026-12-17) */}
+        <circle
+          cx="18"
+          cy="18"
+          r="17.4"
+          fill="none"
+          stroke="var(--theme-accent-strong)"
+          strokeWidth="1.7"
+          data-ayah-medallion-outer-path="true"
+        />
         {/* Scalloped 8-point rosette outer frame inspired by Madinah Mushaf */}
         <path
           d="M18 1.8 L22.2 4.6 L27.2 4.2 L29.6 8.6 L33.8 11.4 L32.8 16.3 L34.8 20.9 L31.4 24.7 L30.6 29.6 L25.7 30.8 L22.2 34.4 L18 32.2 L13.8 34.4 L10.3 30.8 L5.4 29.6 L4.6 24.7 L1.2 20.9 L3.2 16.3 L2.2 11.4 L6.4 8.6 L8.8 4.2 L13.8 4.6 Z"
           fill="var(--theme-surface-alt)"
-          stroke="var(--theme-accent)"
+          stroke="var(--theme-accent-strong)"
           strokeWidth="1.35"
         />
         {/* Inner double ring */}

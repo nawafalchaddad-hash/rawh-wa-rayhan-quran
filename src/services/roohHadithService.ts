@@ -5,6 +5,16 @@ import {
   matchRepoDataCache,
   repoDataUrl,
 } from './repoDataSource';
+import { HADITH_PENDING_LAYERS_HOLD } from '../utils/distributionRights';
+
+export {
+  normalizeArabicForSearch,
+  cleanHadithDisplayText,
+} from '../utils/arabicSearchNormalize';
+import {
+  normalizeArabicForSearch,
+  cleanHadithDisplayText,
+} from '../utils/arabicSearchNormalize';
 
 /**
  * المصدر الرسمي الوحيد لبيانات كتب الحديث الثمانية — مستودع تطبيق
@@ -140,26 +150,6 @@ export function getBookIndexFileUrl(bookId: HadithBookId): string {
   return `${ROOH_HADITH_BASE_URL}/book-index-${slug}.json.gz`;
 }
 
-export function normalizeArabicForSearch(text: string): string {
-  return text
-    .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
-    .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
-    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u200E\u200F]/g, '')
-    .replace(/[أإآٱ]/g, 'ا')
-    .replace(/ى/g, 'ي')
-    .replace(/ة/g, 'ه')
-    .replace(/ؤ/g, 'و')
-    .replace(/ئ/g, 'ي')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .toLowerCase();
-}
-
-export function cleanHadithDisplayText(text?: string): string {
-  if (!text) return '';
-  return text.replace(/[\u200E\u200F]/g, '').replace(/\s+/g, ' ').trim();
-}
-
 function isGzipBytes(bytes: Uint8Array): boolean {
   return bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b;
 }
@@ -232,12 +222,27 @@ async function fetchGzJsonWithBrowserCache<T>(url: string, signal?: AbortSignal)
 }
 
 /**
+ * فصل المعلّق عن التوزيع: كتب data/hadith القديمة بدرجاتها
+ * وأبوابها وتحقيقاتها باقية في المستودع بلا حذف، لكنها لا
+ * تُجلب ولا تُعرض ما دام الحجز قائماً؛ المعروض متون الحزم
+ * المرخصة وحدها (licensedHadithService).
+ */
+export function assertHadithDistributionAllowed(): void {
+  if (HADITH_PENDING_LAYERS_HOLD) {
+    throw new Error(
+      'طبقات الحديث القديمة بانتظار إذن أصحابها ولا تُوزَّع في هذه النسخة؛ المتاح متون الحزم المرخصة'
+    );
+  }
+}
+
+/**
  * جلب كتاب حديث واحد عند فتح أيقونته فقط وفك ضغطه وتخزينه مؤقتاً في المتصفح
  */
 export async function loadHadithBook(
   bookId: HadithBookId,
   signal?: AbortSignal
 ): Promise<LoadedHadithBook> {
+  assertHadithDistributionAllowed();
   const cached = memoryBookCache.get(bookId);
   if (cached) return cached;
 
@@ -296,6 +301,7 @@ export async function loadHadithBookIndex(
   bookId: HadithBookId,
   signal?: AbortSignal
 ): Promise<RepoHadithIndexEntry[]> {
+  assertHadithDistributionAllowed();
   const cached = memoryIndexCache.get(bookId);
   if (cached) return cached;
 
@@ -334,6 +340,7 @@ export async function searchAcrossAllHadithBooks(
   totalMatches: number;
   failedBooks: HadithBookId[];
 }> {
+  assertHadithDistributionAllowed();
   const normQuery = normalizeArabicForSearch(rawQuery);
   if (!normQuery) {
     return { results: [], totalMatches: 0, failedBooks: [] };

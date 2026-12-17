@@ -13,6 +13,7 @@ import { sanitizeQuranText } from '../utils/arabicTextSanitizer';
 import { toArabicDigits } from '../utils/arabicNumbers';
 import { apiUrl } from '../utils/apiBase';
 import { getUnifiedQuranData } from '../utils/quranDataProvider';
+import { MUSHAF_PAGE_IMAGES_HOLD } from '../utils/distributionRights';
 import {
   PageAyah,
   AyahLineSegment,
@@ -129,20 +130,21 @@ function saveMushafPageToCache(page: number, ayahs: PageAyah[]): void {
  * Select optimal high-clarity Madinah Mushaf page image URL for the user's device screen
  */
 export function getOptimalMushafImageUrl(page: number): { primary: string; fallback: string } {
+  // صور محلية مولّدة من النسخة الرقمية الرسمية لمجمع الملك
+  // فهد (حفص، AI متجهات) بإذنه المنشور؛ لا صور مزوّد خارجي.
+  if (MUSHAF_PAGE_IMAGES_HOLD || page < 1 || page > 604) {
+    return { primary: '', fallback: '' };
+  }
   const padPage = String(page).padStart(3, '0');
-  const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
-  const width = typeof window !== 'undefined' ? window.innerWidth || 400 : 400;
-  const preferredWidth = width * dpr >= 720 ? 1024 : 800;
-  return {
-    primary: `https://files.quran.app/hafs/madani/width_${preferredWidth}/page${padPage}.png`,
-    fallback: `https://files.quran.app/hafs/madani/width_800/page${padPage}.png`
-  };
+  const localUrl = `/mushaf-pages/page${padPage}.webp`;
+  return { primary: localUrl, fallback: localUrl };
 }
 
 /**
  * Preload a Mushaf page image in the background (capped at 12 images in RAM with clean listener disposal)
  */
 export function preloadMushafPageImage(page: number): void {
+  if (MUSHAF_PAGE_IMAGES_HOLD) return;
   if (typeof window === 'undefined' || page < 1 || page > 604) return;
   if (loadedPageImagesCache.has(page) || preloadedImageElements.has(page)) return;
 
@@ -443,7 +445,7 @@ function measureUthmaniSegmentWeight(text: string): number {
 
 /**
  * Compute Exact Per-Line, Per-Ayah Bounding Segments (AyahLineSegment[]) for any Madinah Mushaf Page.
- * Uses the exact 15-line vertical grid of files.quran.app/hafs/madani (800x1294):
+ * Uses the exact 15-line vertical grid of the locally generated King Fahd Complex page images (800x1294):
  * - Line L (1..15) topPct = 1.35 + (L - 1) * 6.585, heightPct = 6.45
  * - Active line horizontal span: rightMargin = 3.2%, activeWidth = 92.2%
  */
@@ -453,10 +455,19 @@ export function computePageLineSegments(
 ): AyahLineSegment[] {
   if (!ayahs || ayahs.length === 0) return [];
 
-  const LINE_RIGHT_MARGIN_PCT = page <= 2 ? 6.0 : 3.2;
-  const LINE_ACTIVE_WIDTH_PCT = page <= 2 ? 88.0 : 92.2;
-  const getLineTopPct = (lineNum: number) => 1.35 + (lineNum - 1) * 6.585;
-  const LINE_HEIGHT_PCT = 6.45;
+  const LINE_RIGHT_MARGIN_PCT = page <= 2 ? 14.0 : 3.2;
+  const LINE_ACTIVE_WIDTH_PCT = page <= 2 ? 72.0 : 92.2;
+  // الصفحتان 1-2 لوحة المجمع الرسمية في وسط الصورة المحلية،
+  // فأسطرها أخفض من شبكة الصفحات العادية؛ المراكز مقاسة من
+  // الصورة المولّدة نفسها حتى يصيب اللمس والتظليل الآية.
+  const OPENING_LINE_CENTERS_PCT: Record<number, number> = {
+    2: 32.1, 3: 38.2, 4: 44.8, 5: 50.9, 6: 56.9, 7: 63.1, 8: 69.8,
+  };
+  const getLineTopPct = (lineNum: number) =>
+    page <= 2 && OPENING_LINE_CENTERS_PCT[lineNum] !== undefined
+      ? OPENING_LINE_CENTERS_PCT[lineNum] - 2.6
+      : 1.35 + (lineNum - 1) * 6.585;
+  const LINE_HEIGHT_PCT = page <= 2 ? 5.2 : 6.45;
 
   // Check if ayahs have exact `byLine` data from api.quran.com
   const hasExactLineData = ayahs.some(

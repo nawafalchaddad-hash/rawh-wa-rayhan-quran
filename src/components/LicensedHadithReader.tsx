@@ -1,11 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Loader2, Search, X } from 'lucide-react';
+import { ArrowRight, Loader2, Search, X } from 'lucide-react';
 import {
+  CANONICAL_TO_LICENSED_BOOK,
   LicensedHadithBookId,
   LicensedHadithPack,
   loadLicensedHadithPack,
 } from '../services/licensedHadithService';
-import { normalizeArabicForSearch } from '../services/roohHadithService';
+import { normalizeArabicForSearch } from '../utils/arabicSearchNormalize';
+import { CANONICAL_BOOKS, HadithBookId } from '../data/canonicalHadiths';
 
 const PAGE_SIZE = 10;
 
@@ -15,7 +17,13 @@ const PAGE_SIZE = 10;
  * بترقيم مصدرها بلا أبواب ولا درجات، وأن الدرجات والأبواب بانتظار
  * إذن أصحابها وتضاف طبقة مستقلة لاحقاً دون إعادة بناء.
  */
-export const LicensedHadithReader: React.FC<{ bookId: LicensedHadithBookId }> = ({ bookId }) => {
+export const LicensedHadithReader: React.FC<{
+  bookId: LicensedHadithBookId;
+  /** عند استعماله شاشة كتاب رئيسية: رجوع وتبديل كتاب ورقم ابتدائي. */
+  onBack?: () => void;
+  onSelectBook?: (id: HadithBookId) => void;
+  initialHadithNumber?: number | null;
+}> = ({ bookId, onBack, onSelectBook, initialHadithNumber = null }) => {
   const [pack, setPack] = useState<LicensedHadithPack | null>(null);
   const [fromDevice, setFromDevice] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -26,7 +34,7 @@ export const LicensedHadithReader: React.FC<{ bookId: LicensedHadithBookId }> = 
     const controller = new AbortController();
     setPack(null);
     setError(null);
-    setQuery('');
+    setQuery(initialHadithNumber ? String(initialHadithNumber) : '');
     setPage(1);
     loadLicensedHadithPack(bookId, controller.signal)
       .then(({ pack: loaded, fromDeviceCache }) => {
@@ -43,7 +51,7 @@ export const LicensedHadithReader: React.FC<{ bookId: LicensedHadithBookId }> = 
         );
       });
     return () => controller.abort();
-  }, [bookId]);
+  }, [bookId, initialHadithNumber]);
 
   const filtered = useMemo(() => {
     if (!pack) return [];
@@ -72,6 +80,47 @@ export const LicensedHadithReader: React.FC<{ bookId: LicensedHadithBookId }> = 
 
   return (
     <div className="space-y-2.5">
+      {onBack && (
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={onBack}
+            className="min-h-[42px] px-3.5 rounded-xl border inline-flex items-center gap-2 text-sm font-bold cursor-pointer rwr-focus"
+            style={{
+              backgroundColor: 'var(--theme-surface)',
+              borderColor: 'var(--theme-border)',
+              color: 'var(--theme-text-heading)',
+            }}
+          >
+            <ArrowRight className="w-4 h-4" />
+            عودة
+          </button>
+          {onSelectBook &&
+            CANONICAL_BOOKS.map((book) => {
+              const isActive = CANONICAL_TO_LICENSED_BOOK[book.id] === bookId;
+              return (
+                <button
+                  key={book.id}
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => onSelectBook(book.id)}
+                  className="min-h-[42px] px-3 rounded-xl border text-xs font-bold cursor-pointer rwr-focus"
+                  style={{
+                    backgroundColor: isActive
+                      ? 'var(--theme-primary)'
+                      : 'var(--theme-surface)',
+                    borderColor: 'var(--theme-border)',
+                    color: isActive
+                      ? 'var(--theme-on-primary)'
+                      : 'var(--theme-text-heading)',
+                  }}
+                >
+                  {book.shortNameAr}
+                </button>
+              );
+            })}
+        </div>
+      )}
       <p className="text-[11px] leading-relaxed text-[var(--theme-text-muted)] dark:text-[var(--theme-text-muted)]">
         {pack.book.titleAr}: {pack.book.recordCount.toLocaleString('ar-EG')} حديثاً
         {fromDevice ? '، مقروءة من جهازك وتعمل دون إنترنت' : ''}. {pack.source.attribution}.
@@ -79,7 +128,7 @@ export const LicensedHadithReader: React.FC<{ bookId: LicensedHadithBookId }> = 
         {pack.source.doi ? `، DOI: ${pack.source.doi}` : ''}، الإصدار: {pack.source.version}.
         {' '}بيان التغييرات: {pack.source.changes}
         {' '}الحزمة بترقيم مصدرها بلا أبواب ولا درجات؛ الدرجات والأبواب بانتظار إذن أصحابها
-        أو مصدر مرخّص وتضاف لاحقاً دون إعادة بناء، وكتب التطبيق الحالية باقية كما هي دون حذف.
+        أو مصدر مرخّص وتضاف لاحقاً دون إعادة بناء، وطبقات الكتب القديمة بدرجاتها وأبوابها محجوبة عن العرض والتوزيع حتى إذن أصحابها، وباقية موثقة بلا حذف.
       </p>
       <div className="relative">
         <Search className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--theme-text-muted)] dark:text-[var(--theme-text-muted)]" />

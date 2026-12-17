@@ -30,6 +30,15 @@ import { PAGES_META } from '../data/pages-meta';
 import { SURAHS_LIST } from '../data/surahs-list';
 import { toArabicDigits } from '../utils/arabicNumbers';
 import { PageAyah, getAyahsForPage } from '../utils/pageAyahs';
+import { MUSHAF_PAGE_IMAGES_HOLD } from '../utils/distributionRights';
+import {
+  getMushafSettings,
+  getMushafImageInkPreset,
+  resolveMushafAppearance,
+  shouldShowMushafOrnamentOutline
+} from '../utils/mushafSettings';
+import { getSavedColorTheme, getSavedNightMode } from '../utils/themeSystem';
+import { MushafOrnamentOutlineImage } from '../views/mushafOrnaments';
 import {
   getRecitedPages,
   markPageAsRecited,
@@ -575,7 +584,28 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
   const displayedAyahs = filteredAyahs.length > 0 ? filteredAyahs : pageAyahs;
 
   const pad = String(selectedPage).padStart(3, '0');
-  const imageUrl = `https://files.quran.app/hafs/madani/width_1024/page${pad}.png`;
+  // صورة محلية مولّدة من نسخة مجمع الملك فهد الرقمية الرسمية
+  // بإذنه المنشور؛ لا صورة مزوّد خارجي.
+  const imageUrl = MUSHAF_PAGE_IMAGES_HOLD
+    ? ''
+    : `/mushaf-pages/page${pad}.webp`;
+  // صورة الحفظ تخضع لوصفة سمة المصحف نفسها: رأس السورة وعلامات
+  // نهاية الآيات بلون السمة وخط خارجي أشد حول العلامة، والحبر ثابت.
+  const memorizationMushafSettings = getMushafSettings();
+  const memorizationColorTheme = getSavedColorTheme();
+  const memorizationIsNight = getSavedNightMode();
+  const memorizationInkPreset = getMushafImageInkPreset(
+    memorizationMushafSettings,
+    memorizationColorTheme
+  );
+  const memorizationPaperColor = resolveMushafAppearance(
+    memorizationMushafSettings,
+    memorizationColorTheme,
+    memorizationIsNight
+  ).paperHex;
+  const memorizationOrnamentOutline = shouldShowMushafOrnamentOutline(
+    memorizationMushafSettings
+  );
 
   const dailyGoalLabels: Record<SavedMemorizationPlan['dailyGoalType'], string> = {
     half_page: 'نصف صفحة يومياً',
@@ -1479,7 +1509,7 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
                       }`}
                     >
                       <ImageIcon className="w-3.5 h-3.5 shrink-0" />
-                      <span>صفحة المصحف المصورة</span>
+                      <span>صفحة المصحف</span>
                     </button>
                   </div>
 
@@ -1619,22 +1649,50 @@ export const MemorizationModal: React.FC<MemorizationModalProps> = ({
                     كشف الصفحة والتأكد من الحفظ
                   </button>
                 </div>
-              ) : viewMode === 'fit' ? (
+              ) : imageUrl ? (
                 <div className="w-full flex items-center justify-center py-2">
-                  <img
-                    src={imageUrl}
-                    alt={`مصحف المدينة - صفحة ${selectedPage}`}
-                    className="max-h-[75vh] max-w-full w-auto h-auto object-contain rounded-2xl shadow-xl border-2 border-[var(--theme-hero-accent)]/55 bg-[var(--theme-surface)]"
-                  />
-                </div>
-              ) : (
-                <div className="w-full py-2">
-                  <div className="max-w-lg mx-auto bg-[var(--theme-surface)] rounded-2xl overflow-hidden border-2 border-[var(--theme-hero-accent)]/55 shadow-xl">
+                  <div
+                    className={
+                      viewMode === 'fit'
+                        ? 'relative inline-block max-w-full rounded-2xl shadow-xl border-2 border-[var(--theme-hero-accent)]/55 overflow-hidden'
+                        : 'relative w-full max-w-lg rounded-2xl shadow-xl border-2 border-[var(--theme-hero-accent)]/55 overflow-hidden'
+                    }
+                    style={{ backgroundColor: memorizationPaperColor }}
+                  >
                     <img
                       src={imageUrl}
                       alt={`مصحف المدينة - صفحة ${selectedPage}`}
-                      className="w-full h-auto block object-contain"
+                      style={{
+                        filter: memorizationIsNight
+                          ? memorizationInkPreset.nightImageFilter
+                          : memorizationInkPreset.dayImageFilter,
+                        mixBlendMode: memorizationIsNight ? 'normal' : 'multiply'
+                      }}
+                      className={
+                        viewMode === 'fit'
+                          ? 'max-h-[75vh] max-w-full w-auto h-auto block object-contain'
+                          : 'w-full h-auto block object-contain'
+                      }
                     />
+                    {memorizationOrnamentOutline && (
+                      <MushafOrnamentOutlineImage src={imageUrl} />
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div className="w-full max-w-2xl mx-auto py-2 space-y-3">
+                  <p className="text-xs font-semibold text-center" style={{ color: 'var(--theme-text-muted)' }}>
+                    عرض نصي بالرسم العثماني من نص المصحف المحلي.
+                  </p>
+                  <div className="rounded-2xl border-2 border-[var(--theme-hero-accent)]/55 bg-[var(--theme-surface)] shadow-xl p-5 space-y-4">
+                    {displayedAyahs.map((ayah) => (
+                      <p
+                        key={ayah.ayahNumber}
+                        className="font-quran font-bold text-2xl sm:text-3xl text-[var(--theme-text-heading)] dark:text-[var(--theme-text)] leading-[2.2] select-text break-words"
+                      >
+                        {ayah.text} ﴿{toArabicDigits(ayah.ayahNumber)}﴾
+                      </p>
+                    ))}
                   </div>
                 </div>
               )}
