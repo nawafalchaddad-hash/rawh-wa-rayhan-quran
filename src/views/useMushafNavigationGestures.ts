@@ -1,5 +1,6 @@
 import React, {
   useEffect,
+  useState,
   useRef,
   useCallback,
   useMemo,
@@ -20,6 +21,13 @@ import {
   MushafDisplayPrefs,
 } from './mushafLogic';
 import { MushafGoToPage } from './useMushafAudio';
+import {
+  MushafZoomState,
+  MUSHAF_ZOOM_RESET,
+  clampMushafZoomOffset,
+  pinchMushafZoomScale,
+  stepMushafZoomScale,
+} from './mushafZoom';
 
 // الخطوة 24 المرحلة السابعة تاليها: خطاف تنقل المصحف وإيماءاته
 // مستخرج حرفياً من MushafView دون تغيير سلوك أو أسماء خصائص
@@ -379,6 +387,46 @@ export function useMushafNavigationGestures({
   const wheelAccumRef = useRef<number>(0);
   const lastWheelFlipRef = useRef<number>(0);
 
+  // تكبير الصفحة قرصاً وزراً (2026-12-17): تحويل بصري معزول،
+  // عند التكبير يتحول السحب الأحادي إلى تحريك للصفحة المكبرة
+  // ولا يقلب صفحة، والنقر يبقى يفتح الآية بإحداثيات المستطيل
+  // بعد التحويل، ويصفر التكبير عند قلب الصفحة.
+  const [mushafZoom, setMushafZoom] = useState<MushafZoomState>(MUSHAF_ZOOM_RESET);
+  const mushafZoomRef = useRef<MushafZoomState>(MUSHAF_ZOOM_RESET);
+  const [isZoomGestureActive, setIsZoomGestureActive] = useState<boolean>(false);
+  const pinchStartDistanceRef = useRef<number>(0);
+  const pinchStartZoomRef = useRef<MushafZoomState>(MUSHAF_ZOOM_RESET);
+  const panStartRef = useRef<{ x: number; y: number; zoom: MushafZoomState } | null>(null);
+
+  const applyMushafZoom = useCallback((next: MushafZoomState) => {
+    const box = pageBoxRef.current;
+    const clamped = clampMushafZoomOffset(
+      next,
+      box ? box.offsetWidth : 0,
+      box ? box.offsetHeight : 0
+    );
+    mushafZoomRef.current = clamped;
+    setMushafZoom(clamped);
+  }, []);
+
+  const resetMushafZoom = useCallback(() => {
+    mushafZoomRef.current = MUSHAF_ZOOM_RESET;
+    setMushafZoom(MUSHAF_ZOOM_RESET);
+  }, []);
+
+  const stepMushafZoom = useCallback(
+    (direction: 1 | -1) => {
+      const cur = mushafZoomRef.current;
+      applyMushafZoom({ ...cur, scale: stepMushafZoomScale(cur.scale, direction) });
+    },
+    [applyMushafZoom]
+  );
+
+  // تصفير التكبير عند قلب الصفحة حتى لا تبدأ صفحة جديدة مكبرة
+  useEffect(() => {
+    resetMushafZoom();
+  }, [currentPage, resetMushafZoom]);
+
   // Immediately mark pageImageLoaded = true if the browser already has the image complete in cache
   useEffect(() => {
     const imgEl = pageImgRef.current;
@@ -394,6 +442,10 @@ export function useMushafNavigationGestures({
     const el = viewportRef.current;
     if (!el) return;
     const onNativeTouchMove = (ev: TouchEvent) => {
+      if (ev.touches.length > 1 && ev.cancelable) {
+        ev.preventDefault();
+        return;
+      }
       if (ev.touches.length === 1 && touchStartX.current !== null && touchStartY.current !== null) {
         touchLastX.current = ev.touches[0].clientX;
         touchLastY.current = ev.touches[0].clientY;
@@ -508,11 +560,14 @@ export function useMushafNavigationGestures({
       }
 
       // Edge tap navigation (rightmost 5.5% = previous page, leftmost 5.5% = next page)
-      if (rawXPct > 94.5) {
+      // معطلة أثناء التكبير حتى لا تقلب الصفحة من حافة مكبرة
+      if (mushafZoomRef.current.scale > 1) {
+        // يكمل إلى نقر الآية أدناه
+      } else if (rawXPct > 94.5) {
         if (activePage > 1) goToPage(activePage - 1);
         return;
       }
-      if (rawXPct < 5.5) {
+      else if (rawXPct < 5.5) {
         if (activePage < 604) goToPage(activePage + 1);
         return;
       }
@@ -567,6 +622,8 @@ export function useMushafNavigationGestures({
    */
   const executeSwipeGesture = useCallback(
     (deltaX: number, deltaY: number) => {
+      // أثناء التكبير السحب تحريك للصفحة المكبرة لا قلب ولا أشرطة
+      if (mushafZoomRef.current.scale > 1) return true;
       const now = Date.now();
       const activePage = currentPageRef.current;
 
@@ -638,12 +695,27 @@ export function useMushafNavigationGestures({
   const handleTouchStart = (e: React.TouchEvent) => {
     if (e.touches.length > 1) {
       isPinchGestureRef.current = true;
+      setIsZoomGestureActive(true);
+      pinchStartDistanceRef.current = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      pinchStartZoomRef.current = mushafZoomRef.current;
+      panStartRef.current = null;
       touchStartX.current = null;
       touchStartY.current = null;
       touchLastX.current = null;
       touchLastY.current = null;
       touchMaxDistanceRef.current = 0;
       return;
+    }
+    if (mushafZoomRef.current.scale > 1) {
+      panStartRef.current = {
+        x: e.touches[0].clientX,
+        y: e.touches[0].clientY,
+        zoom: mushafZoomRef.current,
+      };
+      setIsZoomGestureActive(true);
     }
     isPinchGestureRef.current = false;
     const clientX = e.touches[0].clientX;
@@ -659,12 +731,31 @@ export function useMushafNavigationGestures({
   const handleTouchMove = (e: React.TouchEvent) => {
     if (e.touches.length > 1) {
       isPinchGestureRef.current = true;
+      const distance = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      applyMushafZoom({
+        ...pinchStartZoomRef.current,
+        scale: pinchMushafZoomScale(
+          pinchStartZoomRef.current.scale,
+          pinchStartDistanceRef.current,
+          distance
+        ),
+      });
       touchStartX.current = null;
       touchStartY.current = null;
       touchLastX.current = null;
       touchLastY.current = null;
       touchMaxDistanceRef.current = 999;
       return;
+    }
+    if (panStartRef.current && e.touches.length === 1) {
+      applyMushafZoom({
+        ...panStartRef.current.zoom,
+        offsetX: panStartRef.current.zoom.offsetX + (e.touches[0].clientX - panStartRef.current.x),
+        offsetY: panStartRef.current.zoom.offsetY + (e.touches[0].clientY - panStartRef.current.y),
+      });
     }
     if (touchStartX.current !== null && touchStartY.current !== null && e.touches.length === 1) {
       const curX = e.touches[0].clientX;
@@ -681,6 +772,8 @@ export function useMushafNavigationGestures({
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
+    panStartRef.current = null;
+    setIsZoomGestureActive(false);
     if (isPinchGestureRef.current || touchStartX.current === null) {
       isPinchGestureRef.current = false;
       touchStartX.current = null;
@@ -719,6 +812,8 @@ export function useMushafNavigationGestures({
   };
 
   const handleTouchCancel = (e: React.TouchEvent) => {
+    panStartRef.current = null;
+    setIsZoomGestureActive(false);
     // If the mobile browser/WebView fired touchcancel after the user already dragged a valid swipe distance,
     // complete the swipe instead of dropping it!
     if (!isPinchGestureRef.current && touchStartX.current !== null) {
@@ -794,6 +889,11 @@ export function useMushafNavigationGestures({
 
   // عجلة الفأرة في نمط التمرير العمودي: تجميع حتى عتبة ثم صفحة واحدة
   const handleViewportWheel = (e: React.WheelEvent) => {
+    if (e.ctrlKey || e.metaKey) {
+      stepMushafZoom(e.deltaY < 0 ? 1 : -1);
+      return;
+    }
+    if (mushafZoomRef.current.scale > 1) return;
     if (mushafPrefs.scrollMode !== 'vertical-scroll') return;
     if (isTarteelMode || isLibraryOpen || isAyahSheetOpen || isSurahModalOpen || isJuzModalOpen || isJumpModalOpen) return;
     wheelAccumRef.current += e.deltaY;
@@ -868,5 +968,10 @@ export function useMushafNavigationGestures({
     handleJumpSubmit,
     primaryImageUrl,
     fallbackImageUrl,
+    mushafZoom,
+    mushafZoomRef,
+    isZoomGestureActive,
+    stepMushafZoom,
+    resetMushafZoom,
   };
 }

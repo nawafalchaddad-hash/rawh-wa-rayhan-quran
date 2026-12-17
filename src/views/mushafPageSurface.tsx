@@ -1,6 +1,7 @@
 import React, { Dispatch, RefObject, SetStateAction } from 'react';
 import { loadedPageImagesCache } from './mushafLogic';
 import { MushafSettings, getInkPreset } from '../utils/mushafSettings';
+import { MushafZoomState, MUSHAF_ZOOM_RESET } from './mushafZoom';
 
 /**
  * سطح صفحة المصحف (الخطوة 24 المرحلة السادسة، سطح
@@ -30,6 +31,8 @@ export const MushafPageSurface: React.FC<{
   mushafAppearance: MushafSettings;
   frameColorValue: string;
   frameBandValue: string;
+  mushafZoom?: MushafZoomState;
+  isZoomGestureActive?: boolean;
   children: React.ReactNode;
 }> = ({
   pageBoxRef,
@@ -41,6 +44,8 @@ export const MushafPageSurface: React.FC<{
   mushafAppearance,
   frameColorValue,
   frameBandValue,
+  mushafZoom = MUSHAF_ZOOM_RESET,
+  isZoomGestureActive = false,
   children,
 }) => {
   return (
@@ -70,13 +75,14 @@ export const MushafPageSurface: React.FC<{
           data-testid="mushaf-page-box"
           style={{
             backgroundColor: pagePaperColor,
-            transform: `scale(${mushafAppearance.displayScale})`,
+            transform: `translate(${mushafZoom.offsetX}px, ${mushafZoom.offsetY}px) scale(${mushafAppearance.displayScale * mushafZoom.scale})`,
             transformOrigin: 'center center',
             // بلا إطار خارجي نهائياً بطلب المالك: لا حد ولا ظل ولا انحناء مهما كان المحفوظ
             border: 'none',
             boxShadow: 'none',
             borderRadius: '0px',
-            transition: 'transform 200ms ease-out',
+            transition: isZoomGestureActive ? 'none' : 'transform 200ms ease-out',
+            willChange: mushafZoom.scale > 1 ? 'transform' : undefined,
           }}
           className="relative w-full h-full max-w-[calc((100dvh-68px-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))*0.74)] mx-auto select-none cursor-pointer"
         >

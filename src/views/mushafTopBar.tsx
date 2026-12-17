@@ -6,6 +6,10 @@ import {
   Search,
   Star,
   Bookmark,
+  ZoomIn,
+  ZoomOut,
+  Maximize,
+  Minimize,
 } from 'lucide-react';
 import { IslamicArch } from '../components/IslamicIcons';
 import { toArabicDigits } from '../utils/arabicNumbers';
@@ -39,6 +43,11 @@ export const MushafTopBar: React.FC<{
   sideProgressPercent: number;
   setIsConfirmingProgressReset: Dispatch<SetStateAction<boolean>>;
   setIsSideProgressDetailsOpen: Dispatch<SetStateAction<boolean>>;
+  mushafZoomScale?: number;
+  stepMushafZoom?: (direction: 1 | -1) => void;
+  resetMushafZoom?: () => void;
+  isMushafFullscreen?: boolean;
+  toggleMushafFullscreen?: () => void;
 }> = ({
   isControlsVisible,
   toggleControls,
@@ -57,7 +66,17 @@ export const MushafTopBar: React.FC<{
   sideProgressPercent,
   setIsConfirmingProgressReset,
   setIsSideProgressDetailsOpen,
+  mushafZoomScale = 1,
+  stepMushafZoom = () => {},
+  resetMushafZoom = () => {},
+  isMushafFullscreen = false,
+  toggleMushafFullscreen = () => {},
 }) => {
+  const zoomBtnClass = `min-w-[48px] min-h-[48px] flex items-center justify-center rounded-xl border cursor-pointer disabled:opacity-40 disabled:cursor-default ${
+    isDark
+      ? 'bg-white/5 hover:bg-white/10 text-neutral-200 border-white/5'
+      : 'bg-white/80 hover:bg-white text-[#5c492b] border-[#dfd1b2]'
+  }`;
   return (
     <>
       {/* Top Mushaf Controls Bar (Revealed smoothly when swiping up or clicking top header, enlarged +1 step) */}
@@ -188,6 +207,30 @@ export const MushafTopBar: React.FC<{
             >
               <Search className={`w-4 h-4 ${isDark ? 'text-amber-300' : 'text-[#8b734b]'}`} />
               <span className="hidden sm:inline">انتقال</span>
+            </button>
+          </div>
+
+          <div className="flex items-center gap-1.5" data-no-page-tap="true">
+            <button type="button" data-testid="mushaf-zoom-out-btn" disabled={mushafZoomScale <= 1}
+              onClick={() => stepMushafZoom(-1)} className={zoomBtnClass}
+              title="تصغير صفحة المصحف" aria-label="تصغير صفحة المصحف">
+              <ZoomOut className="w-4 h-4" aria-hidden="true" />
+            </button>
+            <button type="button" data-testid="mushaf-zoom-reset-btn" disabled={mushafZoomScale <= 1}
+              onClick={resetMushafZoom} className={`${zoomBtnClass} px-2 text-[13px] font-bold tabular-nums`}
+              title="إعادة حجم الصفحة" aria-label={`حجم الصفحة ${Math.round(mushafZoomScale * 100)}٪، اضغط للإعادة`}>
+              <span aria-live="polite">{Math.round(mushafZoomScale * 100)}٪</span>
+            </button>
+            <button type="button" data-testid="mushaf-zoom-in-btn" disabled={mushafZoomScale >= 3}
+              onClick={() => stepMushafZoom(1)} className={zoomBtnClass}
+              title="تكبير صفحة المصحف" aria-label="تكبير صفحة المصحف">
+              <ZoomIn className="w-4 h-4" aria-hidden="true" />
+            </button>
+            <button type="button" data-testid="mushaf-fullscreen-btn" aria-pressed={isMushafFullscreen}
+              onClick={toggleMushafFullscreen} className={zoomBtnClass}
+              title={isMushafFullscreen ? 'الخروج من ملء الشاشة' : 'ملء الشاشة'}
+              aria-label={isMushafFullscreen ? 'الخروج من ملء الشاشة' : 'ملء الشاشة'}>
+              {isMushafFullscreen ? <Minimize className="w-4 h-4" aria-hidden="true" /> : <Maximize className="w-4 h-4" aria-hidden="true" />}
             </button>
           </div>
 

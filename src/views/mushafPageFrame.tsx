@@ -24,6 +24,7 @@ import { ScholarlyEntryType } from '../data/surahVirtuesAndReasonsDb';
 import { getSurahAudioProgress } from '../utils/surahProgress';
 import { MushafSettings, getInkPreset } from '../utils/mushafSettings';
 import { AyahHighlightRecord } from '../utils/ayahHighlights';
+import { MushafZoomState, MUSHAF_ZOOM_RESET } from './mushafZoom';
 
 /**
  * إطار صفحة المصحف (الخطوة 24 المرحلة السادسة، 2026-12-15):
@@ -138,6 +139,12 @@ export const MushafPageFrame: React.FC<{
   hizbStartOnPage: (HizbStart & { topPct: number }) | null;
   currentHizbQuarterDisplay: { hizbNum: number; englishHizbStr: string; quarterFraction: string; fullLabel: string; hizbMeta: HizbStart };
   showToast: (msg: string) => void;
+  mushafZoom?: MushafZoomState;
+  isZoomGestureActive?: boolean;
+  stepMushafZoom?: (direction: 1 | -1) => void;
+  resetMushafZoom?: () => void;
+  isMushafFullscreen?: boolean;
+  toggleMushafFullscreen?: () => void;
 }> = ({
   toastMessage,
   currentPage,
@@ -232,6 +239,12 @@ export const MushafPageFrame: React.FC<{
   hizbStartOnPage,
   currentHizbQuarterDisplay,
   showToast,
+  mushafZoom = MUSHAF_ZOOM_RESET,
+  isZoomGestureActive = false,
+  stepMushafZoom = () => {},
+  resetMushafZoom = () => {},
+  isMushafFullscreen = false,
+  toggleMushafFullscreen = () => {},
 }) => {
   return (
     <>
@@ -282,6 +295,11 @@ export const MushafPageFrame: React.FC<{
         sideProgressPercent={sideProgressPercent}
         setIsConfirmingProgressReset={setIsConfirmingProgressReset}
         setIsSideProgressDetailsOpen={setIsSideProgressDetailsOpen}
+        mushafZoomScale={mushafZoom.scale}
+        stepMushafZoom={stepMushafZoom}
+        resetMushafZoom={resetMushafZoom}
+        isMushafFullscreen={isMushafFullscreen}
+        toggleMushafFullscreen={toggleMushafFullscreen}
       />
 
       <MushafPageViewport
@@ -354,6 +372,8 @@ export const MushafPageFrame: React.FC<{
           mushafAppearance={mushafAppearance}
           frameColorValue={frameColorValue}
           frameBandValue={frameBandValue}
+          mushafZoom={mushafZoom}
+          isZoomGestureActive={isZoomGestureActive}
         >
               <MushafTarteelLayer
                 isTarteelMode={isTarteelMode}

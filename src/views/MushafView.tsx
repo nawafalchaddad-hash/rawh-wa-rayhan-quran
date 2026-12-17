@@ -2,7 +2,9 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import {
   Play,
   X,
-  Repeat
+  Repeat,
+  Minimize,
+  ZoomOut
 } from 'lucide-react';
 import {
   SURAHS_LIST,
@@ -1116,6 +1118,10 @@ export const MushafView: React.FC<MushafViewProps> = ({
     handleJumpSubmit,
     primaryImageUrl,
     fallbackImageUrl,
+    mushafZoom,
+    isZoomGestureActive,
+    stepMushafZoom,
+    resetMushafZoom,
   } = useMushafNavigationGestures({
     initialPage,
     onPageChange,
@@ -1162,6 +1168,35 @@ export const MushafView: React.FC<MushafViewProps> = ({
     showToast,
     goToPageRef,
   });
+
+  // ملء الشاشة الحقيقي (2026-12-17): واجهة المتصفح القياسية،
+  // وفي غلاف أندرويد يعالجها WebChromeClient، وإن تعذرت أخفيت
+  // الأشرطة بديلاً آمناً مع إعلان صريح لا ادعاء ملء كاذب.
+  const [isMushafFullscreen, setIsMushafFullscreen] = useState<boolean>(false);
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      setIsMushafFullscreen(Boolean(document.fullscreenElement));
+    };
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
+  }, []);
+  const toggleMushafFullscreen = useCallback(async () => {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+        toggleControls(true);
+      } else if (document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen();
+        toggleControls(false);
+      } else {
+        throw new Error('fullscreen-unsupported');
+      }
+    } catch {
+      // بديل آمن: إخفاء الأشرطة فقط مع إعلان صريح
+      toggleControls(false);
+      showToast('ملء الشاشة غير متاح هنا، أخفيت الأشرطة بدلاً منه');
+    }
+  }, [showToast, toggleControls]);
 
   // Bottom Sheet Drag Handlers (سحب اللوحة لأعلى لتوسيعها أو لأسفل لإغلاقها بسلاسة)
   const handleSheetDragStart = (clientY: number) => {
@@ -1339,7 +1374,59 @@ export const MushafView: React.FC<MushafViewProps> = ({
         hizbStartOnPage={hizbStartOnPage}
         currentHizbQuarterDisplay={currentHizbQuarterDisplay}
         showToast={showToast}
+        mushafZoom={mushafZoom}
+        isZoomGestureActive={isZoomGestureActive}
+        stepMushafZoom={stepMushafZoom}
+        resetMushafZoom={resetMushafZoom}
+        isMushafFullscreen={isMushafFullscreen}
+        toggleMushafFullscreen={toggleMushafFullscreen}
       />
+
+      {/* خروج عائم صغير عند إخفاء الأشرطة في ملء الشاشة أو التكبير */}
+      {!isControlsVisible && (isMushafFullscreen || mushafZoom.scale > 1) && (
+        <div
+          data-no-page-tap="true"
+          className="fixed z-50 flex items-center gap-1.5"
+          style={{
+            top: 'calc(env(safe-area-inset-top, 0px) + 8px)',
+            insetInlineStart: '8px',
+          }}
+        >
+          {isMushafFullscreen && (
+            <button
+              type="button"
+              data-testid="mushaf-fullscreen-exit-btn"
+              onClick={toggleMushafFullscreen}
+              aria-label="الخروج من ملء الشاشة"
+              title="الخروج من ملء الشاشة"
+              className={`min-w-[48px] min-h-[48px] flex items-center justify-center rounded-full border shadow-lg cursor-pointer ${
+                isDark
+                  ? 'bg-[#1c1914]/95 border-[#b99b66] text-[#e6cf9e]'
+                  : 'bg-[#f6efe0]/95 border-[#b39868] text-[#4a381d]'
+              }`}
+            >
+              <Minimize className="w-4 h-4" aria-hidden="true" />
+            </button>
+          )}
+          {mushafZoom.scale > 1 && (
+            <button
+              type="button"
+              data-testid="mushaf-zoom-reset-float-btn"
+              onClick={resetMushafZoom}
+              aria-label={`إعادة حجم الصفحة، الحجم الحالي ${Math.round(mushafZoom.scale * 100)}٪`}
+              title="إعادة حجم الصفحة"
+              className={`min-w-[48px] min-h-[48px] px-2 flex items-center justify-center gap-1 rounded-full border shadow-lg cursor-pointer text-[13px] font-bold tabular-nums ${
+                isDark
+                  ? 'bg-[#1c1914]/95 border-[#b99b66] text-[#e6cf9e]'
+                  : 'bg-[#f6efe0]/95 border-[#b39868] text-[#4a381d]'
+              }`}
+            >
+              <ZoomOut className="w-4 h-4" aria-hidden="true" />
+              <span aria-live="polite">{Math.round(mushafZoom.scale * 100)}٪</span>
+            </button>
+          )}
+        </div>
+      )}
 
 
       <AyahBottomSheet

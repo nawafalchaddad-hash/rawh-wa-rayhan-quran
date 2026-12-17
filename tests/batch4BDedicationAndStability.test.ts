@@ -3023,6 +3023,9 @@ async function runTests() {
     navHookNow += 100;
     navHookApi.handleTouchEnd({ changedTouches: [{ clientX: 160, clientY: 300 }], target: null });
     assert.deepEqual(navHookPages, [43, 44, 45], 'Pinch must not flip a page');
+    assert.equal(navHookApi.mushafZoomRef?.current?.scale ?? navHookApi.mushafZoom.scale, 2, 'Pinch must zoom page to 200%');
+    navHookApi.resetMushafZoom();
+    assert.equal(navHookApi.mushafZoomRef.current.scale, 1, 'Zoom reset must clear scale');
     // عجلة الفأرة في النمط العمودي: تجميع حتى العتبة
     // ثم صفحة واحدة، وحارسها يمنع القلب الفوري التالي
     navHookNow += 400;
@@ -3710,6 +3713,30 @@ async function runTests() {
     assert.ok(audio.includes('فلا يمكن تحديد نطاق الآيات أو تكراره'), 'range without timings must announce explicitly');
     assert.ok(audio.includes('playRangeQueueRef.current = [];'), 'range queue must clear without timings');
     console.log('  ✓ Merge blockers batch 4 (range/repeat without timings) verified.');
+  }
+
+  // تكبير وملء شاشة معزولان عن هيكلة الصفحة (2026-12-17)
+  {
+    const zoom = await import('../src/views/mushafZoom');
+    assert.equal(zoom.clampMushafZoomScale(0.5), 1, 'zoom floor is 1');
+    assert.equal(zoom.clampMushafZoomScale(9), 3, 'zoom ceiling is 3');
+    assert.equal(zoom.pinchMushafZoomScale(1, 100, 200), 2, 'pinch doubles scale');
+    assert.equal(zoom.stepMushafZoomScale(1, 1), 1.25, 'zoom step is 0.25');
+    const clamped = zoom.clampMushafZoomOffset({ scale: 2, offsetX: 9999, offsetY: -9999 }, 400, 600);
+    assert.equal(clamped.offsetX, 200, 'pan offset clamped to half zoom gain');
+    assert.equal(clamped.offsetY, -300, 'pan offset clamped vertically');
+    assert.deepEqual(zoom.clampMushafZoomOffset({ scale: 1, offsetX: 50, offsetY: 50 }, 400, 600),
+      { scale: 1, offsetX: 0, offsetY: 0 }, 'zoom reset clears offset');
+    const gestures = readText('src/views/useMushafNavigationGestures.ts');
+    assert.ok(gestures.includes('pinchMushafZoomScale'), 'pinch must drive zoom');
+    assert.ok(gestures.includes('أثناء التكبير السحب تحريك'), 'zoomed drag must pan not flip');
+    const view = readText('src/views/MushafView.tsx');
+    assert.ok(view.includes('requestFullscreen'), 'real fullscreen must be requested');
+    assert.ok(view.includes('ملء الشاشة غير متاح هنا'), 'fullscreen fallback must announce honestly');
+    const surface = readText('src/views/mushafPageSurface.tsx');
+    assert.ok(surface.includes('mushafAppearance.displayScale * mushafZoom.scale'),
+      'zoom must compose with saved display scale, not replace it');
+    console.log('  ✓ Mushaf zoom + fullscreen isolation verified.');
   }
 
   console.log('\n=== ALL BATCH 4B/C & DEDICATION TESTS PASSED SUCCESSFULLY ===');
