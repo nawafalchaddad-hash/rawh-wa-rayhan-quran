@@ -101,7 +101,7 @@ import {
 import { getBookFileUrl, getBookIndexFileUrl } from '../src/services/roohHadithService';
 import { licensedHadithPackUrls } from '../src/services/licensedHadithService';
 import { OFFLINE_PACKS } from '../src/utils/downloadManager';
-import { ADHAN_VOICES_LIST, DEFAULT_ADHAN_CONFIG, DEFAULT_ADHAN_VOICE_ID } from '../src/utils/adhanManager';
+import { ADHAN_VOICES_LIST, ORIGINAL_ADHAN_VOICES, LICENSED_ADHAN_VOICES, DEFAULT_ADHAN_CONFIG, DEFAULT_ADHAN_VOICE_ID } from '../src/utils/adhanManager';
 import { SEERAH_DATA } from '../src/data/seerah';
 import { POPULAR_CITIES, calculatePrayerTimes, calculateQibla } from '../src/utils/prayerTimes';
 import { normalizeSurahSearchText } from '../src/views/mushafData';
@@ -3108,13 +3108,16 @@ async function runTests() {
     getBookIndexFileUrl('ahmad'),
     ...licensedHadithPackUrls('ahmad'),
     ...licensedHadithPackUrls('malik'),
-    ...ADHAN_VOICES_LIST.map((v) => v.audioUrl),
+    ...ORIGINAL_ADHAN_VOICES.map((v) => v.audioUrl),
     ...OFFLINE_PACKS.flatMap((pack) => pack.assets.map((a) => a.url)).filter((u) =>
       u.startsWith('https://raw.githubusercontent.com/')
     ),
     repoDataUrl('data/tafsir/saadi/1.json.gz.b64'),
   ];
-  assert.equal(ADHAN_VOICES_LIST.length, 14, 'All fourteen adhan voices remain');
+  assert.equal(ORIGINAL_ADHAN_VOICES.length, 14, 'All fourteen original adhan voices remain');
+  assert.equal(LICENSED_ADHAN_VOICES.length, 2, 'Two licensed adhan additions sit beside the fourteen');
+  assert.equal(ADHAN_VOICES_LIST.length, 16, 'Adhan additions delete and replace nothing');
+  assert.ok(LICENSED_ADHAN_VOICES.every((v) => v.licenseName === 'CC0 1.0' && v.attribution && v.sourceUrl && !v.isFajrDedicated), 'Licensed additions carry attribution and no Fajr claim');
   for (const url of pinnedUrls) {
     assert.ok(url.startsWith(`${REPO_DATA_BASE_URL}/`), `Data URL must be pinned: ${url}`);
     assert.ok(!url.includes('cleanup/public-release'), `Data URL must not use work branch: ${url}`);
@@ -3339,7 +3342,7 @@ async function runTests() {
   );
   const adhanViewText = readText('src/components/AdhanView.tsx');
   assert.ok(
-    adhanViewText.includes('حقوق تسجيلات الأذان الأربعة عشر المعروضة غير موثقة بعد'),
+    adhanViewText.includes('حقوق تسجيلات الأذان الأربعة عشر الأصلية غير موثقة بعد') && adhanViewText.includes('إضافتان مرخّصتان'),
     'Adhan view must show the undocumented-rights notice in the UI itself'
   );
   console.log('  ✓ Content rights table and Qurtubi hold verified.');

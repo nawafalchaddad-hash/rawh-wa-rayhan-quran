@@ -477,6 +477,9 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
                   >
                     {selectedVoice.countryGroup}
                     {selectedVoice.isFajrDedicated ? ' · أذان فجر مخصص' : ''}
+                    {selectedVoice.isLicensedAddition
+                      ? ` · مرخّص ${selectedVoice.licenseName || ''} · ${selectedVoice.attribution || ''}`
+                      : ''}
                   </span>
                 </div>
                 <ChevronDown
@@ -568,11 +571,23 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
                               onClick={() => handleSelectVoice(voice.id)}
                               className="flex-1 text-right min-w-0 flex items-center gap-2 cursor-pointer focus:outline-none py-1"
                             >
-                              <span
-                                className="text-xs sm:text-sm font-bold truncate"
-                                style={{ color: 'var(--theme-text-heading)' }}
-                              >
-                                {voice.name}
+                              <span className="min-w-0">
+                                <span
+                                  className="block text-xs sm:text-sm font-bold truncate"
+                                  style={{ color: 'var(--theme-text-heading)' }}
+                                >
+                                  {voice.name}
+                                  {voice.durationLabel ? ` · ${voice.durationLabel}` : ''}
+                                </span>
+                                {voice.isLicensedAddition && (
+                                  <span
+                                    className="block text-[10.5px] font-semibold leading-relaxed"
+                                    style={{ color: 'var(--theme-text-muted)' }}
+                                  >
+                                    إضافة مرخّصة {voice.licenseName} — {voice.attribution} — بث من{' '}
+                                    {voice.sourceName}، أذان عام لا فجر مخصص
+                                  </span>
+                                )}
                               </span>
                               {voice.isFajrDedicated && (
                                 <span
@@ -640,10 +655,12 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
             className="text-xs font-semibold leading-relaxed"
             style={{ color: 'var(--theme-text-muted)' }}
           >
-            حقوق تسجيلات الأذان الأربعة عشر المعروضة غير موثقة بعد؛
-            تبقى الميزة والأصوات موثقة في سجل المصادر، ولا يُدّعى لها
-            ترخيص حتى يثبت إذن كل تسجيل أو يُستبدل بمصدر مرخّص بقرار
-            صاحب المشروع.
+            حقوق تسجيلات الأذان الأربعة عشر الأصلية غير موثقة بعد؛
+            تبقى كلها كما هي موثقة في سجل المصادر، ولا يُدّعى لها
+            ترخيص حتى يثبت إذن كل تسجيل. وبجانبها إضافتان مرخّصتان
+            CC0 1.0 من Wikimedia Commons بنسبتهما الظاهرة في القائمة،
+            بثاً خارجياً اختيارياً لا بديلاً عن أي صوت، ولا تُقدَّمان
+            أذان فجر مخصصاً لعدم إثبات التثويب والسماع البشري بعد.
           </p>
           <p
             className="text-xs font-semibold leading-relaxed"
@@ -990,7 +1007,7 @@ export const AdhanView: React.FC<AdhanViewProps> = ({
                         <optgroup key={group.country} label={group.country}>
                           {group.voices.map((voice) => (
                             <option key={voice.id} value={voice.id}>
-                              {voice.name} ({voice.countryGroup}){voice.isFajrDedicated ? ' — أذان فجر' : ''}
+                              {voice.name} ({voice.countryGroup}){voice.isFajrDedicated ? ' — أذان فجر' : ''}{voice.isLicensedAddition ? ` — مرخّص ${voice.licenseName}` : ''}
                             </option>
                           ))}
                         </optgroup>

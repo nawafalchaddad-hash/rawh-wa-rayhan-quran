@@ -12,6 +12,8 @@ import {
   saveAdhanConfig,
   getAdhanVoiceById,
   ADHAN_VOICES_LIST,
+  ORIGINAL_ADHAN_VOICES,
+  LICENSED_ADHAN_VOICES,
   DEFAULT_ADHAN_VOICE_ID,
   DEFAULT_ADHAN_CONFIG,
   AdhanConfig
@@ -107,9 +109,22 @@ assert.strictEqual(defaultAdhan.fajr.enabled, DEFAULT_ADHAN_CONFIG.fajr.enabled)
 // ورجوع المعرف غير المعروف، والأصوات الأربعة عشر كلها باقية
 // ومنها «الحرم المدني» الافتراضي السابق وشاميا الأقصى ولبنان.
 assert.strictEqual(DEFAULT_ADHAN_VOICE_ID, 'sham-syria');
-assert.strictEqual(ADHAN_VOICES_LIST.length, 14);
-for (const keptId of ['saudi-madinah', 'sham-syria', 'sham-aqsa', 'sham-lebanon']) {
-  assert.ok(ADHAN_VOICES_LIST.some((v) => v.id === keptId), `الصوت ${keptId} باقٍ في القائمة الحية`);
+// إضافات لا بدائل ولا حذف: الأربعة عشر الأصلية كلها باقية،
+// وفوقها إضافتان مرخّصتان CC0 بنسبة ومصدر، غير افتراضيتين
+// ولا أذان فجر مخصصاً بلا إثبات تثويب وسماع بشري.
+assert.strictEqual(ORIGINAL_ADHAN_VOICES.length, 14);
+assert.strictEqual(LICENSED_ADHAN_VOICES.length, 2);
+assert.strictEqual(ADHAN_VOICES_LIST.length, 16);
+for (const keptId of ['saudi-madinah','saudi-riyadh','egypt-abdulbasit','egypt-cairo-fajr','sham-syria','sham-aqsa','sham-lebanon','jordan-albani','iraq-arake','iraq-fajr','gulf-kuwait','gulf-qatar','gulf-dubai','gulf-oman']) {
+  assert.ok(ORIGINAL_ADHAN_VOICES.some((v) => v.id === keptId), `الصوت الأصلي ${keptId} باقٍ في القائمة الحية`);
+}
+for (const licensed of LICENSED_ADHAN_VOICES) {
+  assert.strictEqual(licensed.licenseName, 'CC0 1.0');
+  assert.ok(licensed.sourceUrl?.startsWith('https://commons.wikimedia.org/wiki/File:'));
+  assert.ok(licensed.audioUrl.startsWith('https://upload.wikimedia.org/'));
+  assert.ok(licensed.attribution && licensed.attribution.includes('CC0 1.0'));
+  assert.strictEqual(licensed.isFajrDedicated, false);
+  assert.strictEqual(licensed.prayerScope, 'general');
 }
 assert.strictEqual(defaultAdhan.selectedVoiceId, 'sham-syria');
 for (const prayerKey of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const) {

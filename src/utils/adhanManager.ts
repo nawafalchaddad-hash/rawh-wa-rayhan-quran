@@ -12,6 +12,16 @@ export interface AdhanVoiceItem {
   audioUrl: string;
   localFallbackUrl: string;
   isFajrDedicated?: boolean;
+  /** إضافة مرخّصة بجانب الأصوات الأربعة عشر، لا بديل عنها ولا حذف منها. */
+  isLicensedAddition?: boolean;
+  sourceName?: string;
+  sourceUrl?: string;
+  licenseName?: string;
+  licenseUrl?: string;
+  attribution?: string;
+  durationLabel?: string;
+  /** لا يُقدَّم أيٌّ من الإضافات أذانَ فجر مخصصاً بلا إثبات تثويب وسماع بشري. */
+  prayerScope?: 'general';
 }
 
 export interface AdhanCountryGroup {
@@ -84,6 +94,21 @@ function buildVoice(
   };
 }
 
+function buildLicensedVoice(
+  voice: Omit<AdhanVoiceItem, 'countryGroup' | 'localFallbackUrl' | 'isFajrDedicated' | 'isLicensedAddition' | 'prayerScope'>
+): AdhanVoiceItem {
+  return {
+    ...voice,
+    countryGroup: 'إضافات مرخّصة',
+    // البث من المصدر الرسمي وحده؛ لا ملف ثنائي جديد في المستودع أو الحزمة،
+    // والاحتياطي هو الرابط الرسمي نفسه لا ملف محلي غير موجود.
+    localFallbackUrl: voice.audioUrl,
+    isFajrDedicated: false,
+    isLicensedAddition: true,
+    prayerScope: 'general',
+  };
+}
+
 export const ADHAN_COUNTRY_GROUPS: AdhanCountryGroup[] = [
   {
     country: 'السعودية',
@@ -129,9 +154,54 @@ export const ADHAN_COUNTRY_GROUPS: AdhanCountryGroup[] = [
       buildVoice('gulf-oman', 'عُمان', 'دول الخليج', 'gulf-oman.mp3'),
     ],
   },
+  {
+    // إضافات مرخّصة بقرار المالك 2026-12-17: إلحاق فقط بجانب
+    // الأربعة عشر، اختيارية غير افتراضية، بث خارجي من المصدر
+    // الرسمي مع النسبة والترخيص ظاهرين. لا تثويب فجر مثبتاً
+    // لأيٍّ منها، فلا تُصنَّف أذان فجر مخصصاً حتى سماع بشري موثق.
+    country: 'إضافات مرخّصة',
+    voices: [
+      buildLicensedVoice({
+        id: 'licensed-beautiful-adhan',
+        name: 'أذان مرخّص — Beautiful adhan',
+        fileName: 'Beautiful_adhan.ogg.mp3',
+        audioUrl:
+          'https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b0/Beautiful_adhan.ogg/Beautiful_adhan.ogg.mp3',
+        sourceName: 'Wikimedia Commons',
+        sourceUrl: 'https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg',
+        licenseName: 'CC0 1.0',
+        licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+        attribution: 'Beautiful adhan — Adam-synagda (Own work)، Wikimedia Commons، CC0 1.0',
+        durationLabel: '2:34',
+      }),
+      buildLicensedVoice({
+        id: 'licensed-aaqib-azeez',
+        name: 'أذان مرخّص — عاقب عزيز',
+        fileName: 'The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3',
+        audioUrl:
+          'https://upload.wikimedia.org/wikipedia/commons/7/7d/The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3',
+        sourceName: 'Wikimedia Commons',
+        sourceUrl:
+          'https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3',
+        licenseName: 'CC0 1.0',
+        licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+        attribution:
+          'The Adhan — Aaqib Azeez، المؤلف المصرّح Atcovi (Own work)، Wikimedia Commons، CC0 1.0',
+        durationLabel: '1:27',
+      }),
+    ],
+  },
 ];
 
 export const ADHAN_VOICES_LIST: AdhanVoiceItem[] = ADHAN_COUNTRY_GROUPS.flatMap((g) => g.voices);
+
+/** الأصوات الأربعة عشر الأصلية باقية كلها؛ الإضافات المرخّصة فوقها لا بدلاً منها. */
+export const ORIGINAL_ADHAN_VOICES: AdhanVoiceItem[] = ADHAN_VOICES_LIST.filter(
+  (v) => !v.isLicensedAddition
+);
+export const LICENSED_ADHAN_VOICES: AdhanVoiceItem[] = ADHAN_VOICES_LIST.filter(
+  (v) => v.isLicensedAddition
+);
 
 /**
  * الصوت الافتراضي بقرار المالك (2026-12-15): الصوت الشامي
@@ -288,11 +358,16 @@ export async function precacheAdhanVoice(voiceId: string): Promise<void> {
       (response) => response.arrayBuffer(),
       { mode: 'cors', label: 'ملف الأذان' }
     );
+    const contentType = voice.audioUrl.toLowerCase().endsWith('.ogg')
+      ? 'audio/ogg'
+      : voice.audioUrl.toLowerCase().endsWith('.wav')
+        ? 'audio/wav'
+        : 'audio/mpeg';
     await cache.put(
       voice.audioUrl,
       new Response(bytes, {
         status: 200,
-        headers: { 'Content-Type': 'audio/mpeg' },
+        headers: { 'Content-Type': contentType },
       })
     );
   } catch {
